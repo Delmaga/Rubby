@@ -159,6 +159,45 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #app[data-skin="systeme"] .lap .ic,#app[data-skin="systeme"] .card,#app[data-skin="systeme"] .th{border-radius:4px}
 #app[data-skin="systeme"] h1,#app[data-skin="systeme"] .top h2{text-transform:uppercase;letter-spacing:.04em}
 #app[data-skin="win"] .lap .ic{border-radius:10px}
+
+/* ===== Barre des tâches (comme sur le PC) ===== */
+.scr{padding-bottom:calc(92px + var(--safe))!important}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe));width:min(520px,calc(100% - 18px));display:flex;align-items:center;gap:6px;padding:8px 10px;z-index:200;
+  background:color-mix(in srgb,var(--bg2) 72%,transparent);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--acc) 16%,transparent);animation:barin .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes barin{from{opacity:0;transform:translate(-50%,16px)}}
+.b-gem{width:36px;height:36px;flex:none;border:0;background:none;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 50%,transparent))}
+.b-gem svg{width:27px;height:27px}.b-gem:active{transform:scale(.88)}
+.b-apps{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.b-apps::-webkit-scrollbar{display:none}
+.b-apps button{width:36px;height:36px;flex:none;border:0;border-radius:11px;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.b-apps button:active{transform:scale(.86) translateY(-2px)}
+.b-apps button svg{width:19px;height:19px;color:#fff;stroke-width:2.1}
+.b-tray{display:flex;align-items:center;gap:9px;flex:none;padding-left:8px;margin-left:2px;border-left:1px solid var(--line)}
+.b-net{width:9px;height:9px;border-radius:50%;background:var(--off);box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
+.b-net.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.b-bell{position:relative;border:0;background:none;color:var(--txt);cursor:pointer;padding:0;display:grid;place-items:center}.b-bell svg{width:20px;height:20px}
+.b-bdg{position:absolute;top:-5px;right:-6px;min-width:15px;height:15px;border-radius:8px;background:var(--bad);color:#fff;font-size:9px;font-weight:700;display:none;place-items:center;padding:0 3px}
+.b-bdg.on{display:grid}
+.b-clock{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* variantes par thème (comme l'OS) */
+#app[data-skin="systeme"] .bar{border-radius:0;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 45%,transparent),0 0 20px color-mix(in srgb,var(--acc) 25%,transparent)}
+#app[data-skin="systeme"] .b-apps button{border-radius:0}
+#app[data-skin="win"] .bar{border-radius:12px;background:color-mix(in srgb,#202020 86%,transparent)}
+#app[data-skin="win"] .b-apps button{border-radius:7px}
+#app[data-skin="mac"] .bar{border-radius:26px;padding:7px 12px;background:color-mix(in srgb,var(--bg2) 60%,transparent)}
+#app[data-skin="mac"] .b-apps{gap:7px}#app[data-skin="mac"] .b-apps button{width:40px;height:40px;border-radius:13px}#app[data-skin="mac"] .b-apps button:active{transform:scale(1.15) translateY(-6px)}
+#app[data-skin="linux"] .bar{border-radius:10px;background:color-mix(in srgb,#2a2a2e 90%,transparent)}
+#app[data-mode="light"] .bar{background:color-mix(in srgb,#fff 80%,transparent)}
+/* ===== Animations d'ouverture des apps ===== */
+.scr.on{animation:appOpen .34s cubic-bezier(.2,.9,.3,1.14);transform-origin:50% 92%}
+@keyframes appOpen{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:none}}
+#s-home.on{animation:homeIn .3s ease}
+@keyframes homeIn{from{opacity:0;transform:scale(1.03)}}
+.lap:active .ic{animation:tap .25s}
+@keyframes tap{50%{transform:scale(.8)}}
+/* ===== Retour visuel sur l'écran distant ===== */
+.rc-ripple{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);pointer-events:none;animation:rcrip .5s ease-out forwards;z-index:3}
+@keyframes rcrip{from{opacity:.85;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(6)}}
 </style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="bwrap"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><i class="bdrop" style="--s:16px;--x:92px;--y:-58px;--d:.85s"></i><i class="bdrop" style="--s:10px;--x:118px;--y:-20px;--d:.95s"></i><i class="bdrop" style="--s:22px;--x:-96px;--y:44px;--d:.9s"></i><i class="bdrop" style="--s:8px;--x:-74px;--y:-64px;--d:1s"></i><i class="bdrop" style="--s:13px;--x:70px;--y:70px;--d:1.05s"></i><i class="bdrop sys"></i></div><div class="wm">RUBBY</div><div class="bbar"><i></i></div></div>
@@ -263,6 +302,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   </div>
   <p class="sub" style="text-align:center;margin-top:16px" id="verLbl">Rubby Mobile</p>
 </section>
+<section class="scr" id="s-notif">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Notifications</h2></div>
+  <div id="notifList"><p class="sub" style="margin:0">Aucune notification pour l'instant. Quand un ticket, un mail ou un message arrive, il apparaîtra ici, au style Rubby.</p></div>
+</section>
+<div id="bar" class="bar" hidden>
+  <button class="b-gem" onclick="home()" aria-label="Accueil"><svg viewBox="0 0 120 120"><defs><linearGradient id="bgem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".6" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#bgem)"/></svg></button>
+  <div class="b-apps" id="barApps"></div>
+  <div class="b-tray">
+    <span class="b-net" id="barNet" title="Connexion PC"></span>
+    <button class="b-bell" onclick="go('notif')" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="b-bdg" id="barBell">0</span></button>
+    <span class="b-clock" id="barClock">00:00</span>
+  </div>
+</div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -295,9 +347,10 @@ function applyTheme(){
   try{document.querySelector('meta[name=theme-color]').setAttribute('content',t.bg);}catch(e){}
   $('#hello').textContent=PREF.theme==='systeme'?'SYSTÈME':(t.n==='Rubby'?'Rubby':'Rubby · '+t.n);
   if(document.getElementById('launcher'))drawLauncher();
+  if(document.getElementById('barApps'))drawBar();
 }
 
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');window.scrollTo(0,0);}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');window.scrollTo(0,0);showBar(id!=='setup');}
 function go(id){show(id); if(id==='launch')loadApps(); if(id==='file')loadFiles(); if(id==='lib')drawShelf(); if(id==='son')drawSon(); if(id==='mail')drawMail(); if(id==='set')drawSet();}
 function home(){show('home');}
 const APPS_MENU=[
@@ -313,6 +366,9 @@ const APPS_MENU=[
 function hexToHsl(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);let hh=0,s2=0,l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s2=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;hh/=6;}return[hh*360,s2*100,l*100];}
 function hsl(h,s2,l){return`hsl(${(h%360+360)%360} ${Math.max(0,Math.min(100,s2))}% ${Math.max(0,Math.min(100,l))}%)`;}
 function iconBg(i){const t=THEMES[PREF.theme]||THEMES.rubby,acc=PREF.acc||t.acc,[h,s2,l]=hexToHsl(acc);const hue=h+i*34;return`linear-gradient(145deg,${hsl(hue,Math.max(50,s2),Math.min(62,l+6))},${hsl(hue+18,Math.max(45,s2-6),Math.max(34,l-10))})`;}
+function drawBar(){const el=$('#barApps');if(!el)return;el.innerHTML=APPS_MENU.map((a,i)=>`<button style="background:${iconBg(i)}" onclick="go('${a[0]}')" title="${a[1]}">${a[3]}</button>`).join('');}
+function tickClock(){const c=$('#barClock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function showBar(on){const b=$('#bar');if(b)b.hidden=!on;}
 function drawLauncher(){ $('#launcher').innerHTML=APPS_MENU.map((a,i)=>`<button class="lap ${a[2]}" onclick="go('${a[0]}')"><span class="ic" style="background:${iconBg(i)}">${a[3]}<span class="bdg" data-bdg="${a[0]}">0</span></span><b>${a[1]}</b></button>`).join(''); }
 
 let CFG=null; try{CFG=JSON.parse(localStorage.getItem('rubby.rc')||'null');}catch(e){}
@@ -322,7 +378,7 @@ async function cmd(type,payload){if(!pc.online){toast('PC hors ligne');return;}t
 function sendKey(k){cmd('key',k);}
 function togglePower(){const b=$('#powerBtn');if(pc.online){toast('PC déjà allumé');return;}if(!CFG){toast("Relie ton PC d'abord (ce soir)");return;}b.classList.add('loading');$('#powerLabel').textContent='Réveil du PC…';cmd('wake');setTimeout(()=>{b.classList.remove('loading');if(!pc.online)$('#powerLabel').textContent='Pas de réponse — réglage à finir sur le PC';},9000);}
 function power(a){if(!pc.online){toast('PC hors ligne');return;}if((a==='shutdown'||a==='restart')&&!confirm(a==='shutdown'?'Éteindre le PC ?':'Redémarrer le PC ?'))return;cmd('power',a);toast({lock:'PC verrouillé',sleep:'Mise en veille…',restart:'Redémarrage…',shutdown:'Extinction…'}[a]);}
-function setOnline(on,info){pc.online=on;info=info||{};on?APP.setAttribute('data-on',''):APP.removeAttribute('data-on');$('#pcdot').classList.toggle('on',on);$('#pcstate').textContent=on?'En ligne':'Hors ligne';if(info.name)$('#pcname').textContent=info.name;$('#pcping').textContent=on&&info.ping?info.ping+' ms':'';const pb=$('#powerBtn');pb.classList.toggle('off',!on);pb.classList.remove('loading');$('#powerLabel').textContent=on?'PC allumé — tout est prêt':'Appuie au centre pour allumer le PC';const off=$('#rcOff');if(off)off.querySelector('b').textContent=on?'Connecté — en attente de l’image':'PC hors ligne';}
+function setOnline(on,info){pc.online=on;info=info||{};on?APP.setAttribute('data-on',''):APP.removeAttribute('data-on');$('#pcdot').classList.toggle('on',on);$('#pcstate').textContent=on?'En ligne':'Hors ligne';if(info.name)$('#pcname').textContent=info.name;$('#pcping').textContent=on&&info.ping?info.ping+' ms':'';const pb=$('#powerBtn');pb.classList.toggle('off',!on);pb.classList.remove('loading');$('#powerLabel').textContent=on?'PC allumé — tout est prêt':'Appuie au centre pour allumer le PC';const off=$('#rcOff');if(off)off.querySelector('b').textContent=on?'Connecté — en attente de l’image':'PC hors ligne';const n=$('#barNet');if(n)n.classList.toggle('on',on);}
 let pollT=null;function startPoll(){clearInterval(pollT);poll();pollT=setInterval(poll,4000);}
 async function poll(){if(!CFG)return;try{const r=await sb('rc_status?device=eq.'+CFG.device+'&select=*&order=at.desc&limit=1');if(r&&r[0]&&Date.now()-new Date(r[0].at).getTime()<15000)setOnline(true,r[0].info||{});else setOnline(false);}catch(e){setOnline(false);}}
 
@@ -363,19 +419,20 @@ function rcFull(){const v=$('#rview');const on=!v.classList.contains('full');v.c
 function rcKbd(){$('#rkbd').focus();toast('Clavier actif — ce que tu tapes va sur le PC');}
 function rcPt(e){const v=$('#rview'),r=v.getBoundingClientRect();return{xp:+(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))).toFixed(4),yp:+(Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))).toFixed(4)};}
 function rcCursor(e){const c=$('#rcCur'),v=$('#rview'),r=v.getBoundingClientRect();if(!c)return;c.style.display='block';c.style.left=(e.clientX-r.left)+'px';c.style.top=(e.clientY-r.top)+'px';}
+function rcRipple(e){const v=$('#rview'),r=v.getBoundingClientRect(),el=document.createElement('span');el.className='rc-ripple';el.style.left=(e.clientX-r.left)+'px';el.style.top=(e.clientY-r.top)+'px';v.appendChild(el);setTimeout(()=>el.remove(),500);}
 function initRemote(){
   const v=$('#rview');if(!v)return;let down=0,lastTap=0,lt=null,moved=false,sx,sy,consumed=false;
   v.addEventListener('pointerdown',e=>{if(!pc.online){toast('PC hors ligne');return;}v.setPointerCapture&&v.setPointerCapture(e.pointerId);down++;moved=false;consumed=false;sx=e.clientX;sy=e.clientY;rcCursor(e);
-    lt=setTimeout(()=>{if(!moved){cmd('rclick',Object.assign(rcPt(e),{b:'right'}));navigator.vibrate&&navigator.vibrate(18);consumed=true;}},540);});
+    lt=setTimeout(()=>{if(!moved){cmd('rclick',Object.assign(rcPt(e),{b:'right'}));rcRipple(e);navigator.vibrate&&navigator.vibrate(18);consumed=true;}},540);});
   v.addEventListener('pointermove',e=>{if(!down)return;rcCursor(e);if(!moved&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>7){moved=true;clearTimeout(lt);}if(moved)cmd('rmove',rcPt(e));});
-  v.addEventListener('pointerup',e=>{down=Math.max(0,down-1);clearTimeout(lt);if(consumed||moved)return;const now=Date.now();if(now-lastTap<300){cmd('rdbl',rcPt(e));lastTap=0;}else{cmd('rclick',Object.assign(rcPt(e),{b:'left'}));lastTap=now;}});
+  v.addEventListener('pointerup',e=>{down=Math.max(0,down-1);clearTimeout(lt);if(consumed||moved)return;const now=Date.now();rcRipple(e);if(now-lastTap<300){cmd('rdbl',rcPt(e));lastTap=0;}else{cmd('rclick',Object.assign(rcPt(e),{b:'left'}));lastTap=now;}});
   v.addEventListener('wheel',e=>{e.preventDefault();cmd('rscroll',{dy:Math.round(e.deltaY)});},{passive:false});
   v.addEventListener('dblclick',e=>e.preventDefault());
   const k=$('#rkbd');if(k){k.addEventListener('input',e=>{if(e.target.value){cmd('type',e.target.value);e.target.value='';}});k.addEventListener('keydown',e=>{if(['Enter','Backspace','Tab','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){cmd('key',e.key);e.preventDefault();}});}
 }
 
-const APP_VERSION='1.4.0';
-applyTheme(); applyBig(); drawLauncher();
+const APP_VERSION='1.5.0';
+applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();
 async function checkUpdate(){let d=null;try{d=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();}catch(e){}window.__ver=d;if(d&&d.version&&d.version!==APP_VERSION)return showUpdate(d);boot();}
