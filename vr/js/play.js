@@ -4,9 +4,11 @@
 // + livres qu'on ouvre et dont on tourne les pages (scans ou texte).
 import * as THREE from 'three';
 import { canvasTex, store, say, toast, rand } from './util.js';
+import { ANCH, COLL, WATER } from './layout.js';
 
 const G = -9.8;
-const GRAB_PROPS = ['09_coussin_rouge', '13_tasse_the', '14_pot_crayons', '11_sphere_doree', '23_manette', '24_casque_audio', '21_service_the'];
+import { GRAB } from './world.js';
+const GRAB_PROPS = [...GRAB];
 
 export class Play {
   constructor(app) {
@@ -20,7 +22,7 @@ export class Play {
 
   /* ---------- enregistrer un objet préhensible ---------- */
   add(obj, { kind = 'prop', bounce = 0.3, onDrop = null } = {}) {
-    obj.updateMatrixWorld(true);
+    obj.matrixAutoUpdate = true; obj.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3());
     const it = { obj, kind, bounce, onDrop, vel: new THREE.Vector3(), held: null, sleep: true,
       bottom: obj.position.y - box.min.y, radius: Math.max(0.06, box.getSize(new THREE.Vector3()).length() / 2), center: c.sub(obj.position), last: new THREE.Vector3(), hist: [] };
@@ -61,19 +63,19 @@ export class Play {
 
   /* ---------- panier de basket (salle de jeu, mur de droite) ---------- */
   _hoop() {
-    const W = this.app.world, g = new THREE.Group(); g.position.set(12.92, 0, 5.2); g.rotation.y = -Math.PI / 2; W.root.add(g); this.hoopG = g;
+    const W = this.app.world, g = new THREE.Group(), H = ANCH.hoop; g.position.set(H.x, 0, H.z); g.rotation.y = H.face; W.root.add(g); this.hoopG = g;   // panier réglementaire : cercle à 3,05 m
     const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .25, roughness: .05 });
-    const board = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.03), glass); board.position.set(0, 2.45, 0.05); g.add(board);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.64, 0.02), W.mat.gold); frame.position.set(0, 2.45, 0.025); frame.scale.set(1, 1, 0.5); g.add(frame);
-    const sq = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.24), new THREE.MeshBasicMaterial({ map: canvasTex(128, 96, gg => { gg.strokeStyle = '#ffc455'; gg.lineWidth = 6; gg.strokeRect(6, 6, 116, 84); }), transparent: true })); sq.position.set(0, 2.3, 0.07); g.add(sq);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 8, 32), new THREE.MeshStandardMaterial({ color: 0xff7a1a, metalness: .6, roughness: .3 })); rim.rotation.x = Math.PI / 2; rim.position.set(0, 2.2, 0.3); g.add(rim);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.05, 0.03), glass); board.position.set(0, 3.4, 0.0); g.add(board);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.84, 1.09, 0.02), W.mat.gold); frame.position.set(0, 3.4, -0.025); frame.scale.set(1, 1, 0.5); g.add(frame);
+    const sq = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.24), new THREE.MeshBasicMaterial({ map: canvasTex(128, 96, gg => { gg.strokeStyle = '#ffc455'; gg.lineWidth = 6; gg.strokeRect(6, 6, 116, 84); }), transparent: true })); sq.scale.setScalar(1.75); sq.position.set(0, 3.25, 0.02); g.add(sq);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 8, 32), new THREE.MeshStandardMaterial({ color: 0xff7a1a, metalness: .6, roughness: .3 })); rim.scale.setScalar(1.15); rim.rotation.x = Math.PI / 2; rim.position.set(0, 3.05, 0.38); g.add(rim);
     // filet
-    const net = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.13, 0.3, 16, 3, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: .7 })); net.position.set(0, 2.05, 0.3); g.add(net); this.net = net;
+    const net = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.13, 0.3, 16, 3, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: .7 })); net.scale.setScalar(1.15); net.position.set(0, 2.88, 0.38); g.add(net); this.net = net;
     // tableau des scores
-    this.scoreTex = canvasTex(256, 96, () => {}); const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshBasicMaterial({ map: this.scoreTex, transparent: true })); sc.position.set(0, 2.92, 0.06); g.add(sc);
+    this.scoreTex = canvasTex(256, 96, () => {}); const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshBasicMaterial({ map: this.scoreTex, transparent: true })); sc.position.set(0, 4.15, 0.02); g.add(sc);
     this._drawScore();
-    g.updateMatrixWorld(true); this.rimC = rim.getWorldPosition(new THREE.Vector3()); this.rimR = 0.2;
-    this.boardX = board.getWorldPosition(new THREE.Vector3()).x - 0.02;
+    g.updateMatrixWorld(true); this.rimC = rim.getWorldPosition(new THREE.Vector3()); this.rimR = 0.23;
+    this.boardZ = board.getWorldPosition(new THREE.Vector3()).z + 0.02;
   }
   _drawScore() {
     const c = this.scoreTex.image, g = c.getContext('2d'); g.clearRect(0, 0, 256, 96);
@@ -91,7 +93,7 @@ export class Play {
     });
     this.ballR = 0.11;
     const ball = new THREE.Mesh(new THREE.SphereGeometry(this.ballR, 28, 18), new THREE.MeshStandardMaterial({ map: tex, roughness: .7 }));
-    ball.position.set(10.5, this.ballR, 4.6); this.app.world.root.add(ball);
+    this.ballR = 0.12; ball.scale.setScalar(0.12 / 0.11); ball.position.set(ANCH.ball[0], this.ballR, ANCH.ball[1]); this.app.world.root.add(ball);
     this.ball = this.add(ball, { kind: 'ball', bounce: 0.78 }); this.ball.radius = this.ballR; this.ball.bottom = this.ballR; this.ball.center.set(0, 0, 0);
   }
 
@@ -101,7 +103,7 @@ export class Play {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.2, 24), new THREE.MeshStandardMaterial({ color: 0xf2ece2, metalness: .3, roughness: .35 })); body.position.y = 0.1; g.add(body);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.04, 20), W.mat.gold); cap.position.y = 0.22; g.add(cap);
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0375, 0.0375, 0.02, 24), W.mat.gold); band.position.y = 0.06; g.add(band);
-    const pos = store.get('bottlePos2', [-9.0, 0.77, -7.5]); g.position.fromArray(pos); W.root.add(g);
+    const pos = store.get('bottlePos3', [ANCH.desk[0] + 1.05, ANCH.desk[1], ANCH.desk[2] + 0.2]); g.position.fromArray(pos); W.root.add(g);
     this.bottle = this.add(g, { kind: 'bottle', bounce: 0.15 }); this.sips = store.get('sips', { day: new Date().toDateString(), n: 0 });
     this.drinkT = 0;
   }
@@ -111,7 +113,7 @@ export class Play {
     if (!p) { toast('Mets le casque pour caler la gourde'); return; }
     const hp = this.holdPoint(p); hp.y = Math.max(0, hp.y - 0.1);
     this.bottle.obj.position.copy(hp); this.bottle.sleep = true; this.bottle.vel.set(0, 0, 0);
-    store.set('bottlePos2', hp.toArray()); toast('Gourde calée sur la vraie');
+    store.set('bottlePos3', hp.toArray()); toast('Gourde calée sur la vraie');
   }
   _drinkCheck(dt) {
     const it = this.bottle; if (!it.held) { this.drinkT = 0; return; }
@@ -131,7 +133,7 @@ export class Play {
     const W = this.app.world;
     const cover = canvasTex(256, 340, (g, w, h) => { g.fillStyle = '#8a1424'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffc455'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#ffc455'; g.font = '800 30px Manrope,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Le carnet', w / 2, 140); g.fillText('de Rubby', w / 2, 180); g.font = '500 18px Manrope,system-ui,sans-serif'; g.fillText('Lire', w / 2, 260); });
     const book = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 0.23), [new THREE.MeshStandardMaterial({ color: 0xf4ecd8 }), new THREE.MeshStandardMaterial({ color: 0xf4ecd8 }), new THREE.MeshStandardMaterial({ map: cover }), new THREE.MeshStandardMaterial({ color: 0x8a1424 }), new THREE.MeshStandardMaterial({ color: 0xf4ecd8 }), new THREE.MeshStandardMaterial({ color: 0x8a1424 })]);
-    book.position.set(-9.15, 0.47, 4.55); book.rotation.y = 0.4; W.root.add(book); book.userData.book = 'carnet'; this.bookMesh = book; this.meshes.push(book);
+    book.position.set(...ANCH.book); book.position.y += 0.015; book.rotation.y = 0.4; W.root.add(book); book.userData.book = 'carnet'; this.bookMesh = book; this.meshes.push(book);
     // le lecteur : un grand livre ouvert qui flotte devant toi
     this.reader = new THREE.Group(); this.reader.visible = false; this.app.scene.add(this.reader);
     const PW = 0.36, PH = 0.48; this.pageW = PW;
@@ -207,11 +209,11 @@ export class Play {
       if (o.position.y - it.bottom < floorY) {
         o.position.y = floorY + it.bottom;
         if (it.vel.y < 0) { const v = -it.vel.y; it.vel.y = v * it.bounce; it.vel.x *= 0.9; it.vel.z *= 0.9; if (it.kind === 'ball' && v > 1.2) this.app.sfx && this.app.sfx('tick'); }
-        if (Math.abs(it.vel.y) < 0.25 && it.vel.lengthSq() < 0.05) { it.vel.set(0, 0, 0); it.sleep = true; if (it.kind === 'bottle') store.set('bottlePos2', o.position.toArray()); }
+        if (Math.abs(it.vel.y) < 0.25 && it.vel.lengthSq() < 0.05) { it.vel.set(0, 0, 0); it.sleep = true; if (it.kind === 'bottle') store.set('bottlePos3', o.position.toArray()); }
       }
       // murs
-      for (const [ax, lim] of [['x', 12.85], ['z', 8.85]]) { if (Math.abs(o.position[ax]) > lim - it.radius * 0.5) { o.position[ax] = Math.sign(o.position[ax]) * (lim - it.radius * 0.5); it.vel[ax] *= -0.5; } }
-      if (o.position.y > 3.1) { o.position.y = 3.1; it.vel.y = -Math.abs(it.vel.y) * 0.3; }
+      this._walls(it);
+      const ceil = o.position.z > -8 ? 4.0 : 30; if (o.position.y > ceil) { o.position.y = ceil; it.vel.y = -Math.abs(it.vel.y) * 0.3; }
       if (it.kind === 'ball') this._ballHoop(it, dt);
     }
     // dribble : une main qui frappe la balle vers le bas
@@ -226,10 +228,23 @@ export class Play {
     if (this.flip.visible) { this.flipT += dt / 0.45; const k = Math.min(1, this.flipT), e = k * k * (3 - 2 * k); this.flip.rotation.y = this.flipDir > 0 ? -Math.PI * e : Math.PI * (1 - e); if (k >= 1) this.flip.visible = false; }
     if (this.netT > 0) { this.netT -= dt; this.net.scale.y = 1 + Math.sin(this.netT * 30) * 0.15 * this.netT; }
   }
+  // murs, garde-corps, meubles hauts : la balle rebondit ; dans l'eau elle flotte
+  _walls(it) {
+    const p = it.obj.position, r = (it.radius || 0.1) * 0.7;
+    for (const c of COLL) {
+      if (c[5] === 'water') continue;
+      if (p.y - r > c[4]) continue;
+      if (p.x < c[0] - r || p.x > c[2] + r || p.z < c[1] - r || p.z > c[3] + r) continue;
+      if (c[5] !== 'wall' && c[4] < 1.0 && p.y > c[4] - 0.05) continue;     // posée dessus : géré par les surfaces
+      const pen = [[p.x - (c[0] - r), 'x', -1], [(c[2] + r) - p.x, 'x', 1], [p.z - (c[1] - r), 'z', -1], [(c[3] + r) - p.z, 'z', 1]].sort((a, b) => a[0] - b[0])[0];
+      p[pen[1]] += pen[2] * pen[0]; if (Math.sign(it.vel[pen[1]]) !== pen[2]) it.vel[pen[1]] *= -0.5;
+    }
+    for (const w of WATER) if (p.x > w.x0 && p.x < w.x1 && p.z > w.z0 && p.z < w.z1 && p.y < w.y + 0.02) { it.vel.y += (w.y - p.y) * 40 * 0.016; it.vel.multiplyScalar(0.97); it.sleep = false; }
+  }
   _ballHoop(it, dt) {
     const p = it.obj.position, r = this.ballR;
-    // panneau (mur) : rebond
-    if (p.x > this.boardX - r && p.y > 2.15 && p.y < 2.75 && Math.abs(p.z - this.rimC.z) < 0.45) { p.x = this.boardX - r; it.vel.x = -Math.abs(it.vel.x) * 0.6; }
+    // panneau : rebond
+    if (p.z < this.boardZ + r && p.z > this.boardZ - 0.3 && p.y > 2.85 && p.y < 3.95 && Math.abs(p.x - this.rimC.x) < 0.92) { p.z = this.boardZ + r; it.vel.z = Math.abs(it.vel.z) * 0.6; }
     // cercle : rebond sur l'anneau
     const dx = p.x - this.rimC.x, dz = p.z - this.rimC.z, dh = Math.hypot(dx, dz), dy = p.y - this.rimC.y;
     const ringD = Math.hypot(dh - this.rimR, dy);

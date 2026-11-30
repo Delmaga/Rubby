@@ -7,9 +7,11 @@ import { Watch } from './watch.js';
 import { Atelier } from './atelier.js';
 import { LinkStart } from './linkstart.js';
 import { Play } from './play.js';
+import { Nav } from './nav.js';
+import { Ambience } from './ambience.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
@@ -36,22 +38,28 @@ app.watch = new Watch(app);
 app.atelier = new Atelier(app);
 app.link = new LinkStart(app);
 app.play = new Play(app);
+app.nav = new Nav(); app.rubby.nav = app.nav;
+app.ambience = new Ambience(app);
 const I = app.input, W = app.world, R = app.rubby;
 
 /* ---------- position de départ ---------- */
 const look = I.look;
 function placeAt(key) { const s = ROOMS[key]; rig.position.set(s.spot[0], 0, s.spot[1]); look.yaw = s.look; look.pitch = 0; rig.rotation.y = look.yaw; }
-placeAt('salon');
+const qs0 = new URLSearchParams(location.search);
+placeAt(ROOMS[qs0.get('room')] ? qs0.get('room') : 'salon');
 
 /* ---------- déplacement ---------- */
 const headWorld = (out = new THREE.Vector3()) => camera.getWorldPosition(out);
 function teleportTo(x, z) {
+  [x, z] = app.nav.nearestFree(x, z);
   const h = headWorld(); const dx = x - h.x, dz = z - h.z;
   rig.position.x += dx; rig.position.z += dz; clampRig(); sfx('tick');
 }
 function clampRig() { const h = headWorld(); const B = W.bounds, cx = clamp(h.x, B.x0, B.x1), cz = clamp(h.z, B.z0, B.z1); rig.position.x += cx - h.x; rig.position.z += cz - h.z; }
 app.goRoom = key => { const s = ROOMS[key]; if (renderer.xr.isPresenting) { teleportTo(s.spot[0], s.spot[1]); } else placeAt(key); toast(s.name); };
 let snapCool = 0;
+// marche avec collisions : on glisse le long des murs et des meubles
+function walk(dx, dz) { const h = headWorld(); const [nx, nz] = app.nav.slide(h.x, h.z, dx, dz); rig.position.x += nx - h.x; rig.position.z += nz - h.z; clampRig(); }
 function move(dt) {
   if (app.inLink) return;
   const xr = renderer.xr.isPresenting;
@@ -59,10 +67,10 @@ function move(dt) {
     look.yaw -= I.lookDelta.x * 0.004; look.pitch = clamp(look.pitch - I.lookDelta.y * 0.004, -1.3, 1.3); I.lookDelta.x = I.lookDelta.y = 0;
     rig.rotation.y = look.yaw; camera.rotation.set(look.pitch, 0, 0, 'YXZ');
     const k = I.keys, f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0), s = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
-    if (f || s) { const v = new THREE.Vector3(s, 0, -f).normalize().multiplyScalar(2.2 * dt).applyAxisAngle(new THREE.Vector3(0, 1, 0), look.yaw); rig.position.add(v); clampRig(); hideHelp(); }
+    if (f || s) { const v = new THREE.Vector3(s, 0, -f).normalize().multiplyScalar(2.2 * dt).applyAxisAngle(new THREE.Vector3(0, 1, 0), look.yaw); walk(v.x, v.z); hideHelp(); }
   } else {
     const L = I.leftXR, Rr = I.rightXR;
-    if (L && L.kind === 'controller') { const [ax, ay] = I.gamepadAxes(L); if (Math.abs(ax) > 0.15 || Math.abs(ay) > 0.15) { const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize(); const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)); rig.position.addScaledVector(dir, -ay * 2 * dt).addScaledVector(right, ax * 2 * dt); clampRig(); } }
+    if (L && L.kind === 'controller') { const [ax, ay] = I.gamepadAxes(L); if (Math.abs(ax) > 0.15 || Math.abs(ay) > 0.15) { const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize(); const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)); const v = dir.multiplyScalar(-ay * 2 * dt).addScaledVector(right, ax * 2 * dt); walk(v.x, v.z); } }
     snapCool -= dt;
     if (Rr && Rr.kind === 'controller') { const [ax] = I.gamepadAxes(Rr); if (Math.abs(ax) > 0.6 && snapCool <= 0) { snapCool = 0.35; const h = headWorld(); rig.position.sub(h); rig.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -Math.sign(ax) * Math.PI / 6); rig.position.add(h); rig.rotation.y -= Math.sign(ax) * Math.PI / 6; } }
   }
@@ -75,7 +83,7 @@ function targets() {
   const t = [...arch, ...R.hitMeshes, ...app.atelier.parts, R.panel.mesh, app.watch.panel.mesh, app.atelier.panel.mesh];
   app.atelier.minis.forEach(g => g.traverse(o => { if (o.userData.mini && o.isMesh) t.push(o); }));
   if (app.watch.obj.visible) t.push(app.watch.face);
-  t.push(...app.play.hitMeshes());
+  t.push(...app.play.hitMeshes()); if (W.doorMeshes) t.push(...W.doorMeshes);
   return t.filter(o => o.visible !== false && isShown(o));
 }
 function isShown(o) { while (o) { if (o.visible === false) return false; o = o.parent; } return true; }
@@ -94,6 +102,7 @@ function classify(hit) {
   if (u.part) return { type: 'part', mesh: o, hit };
   if (u.mini) return { type: 'mini', id: u.mini, hit };
   if (u.watch) return { type: 'watch', hit };
+  if (u.door != null) return { type: 'door', id: u.door, hit };
   if (u.floor) return { type: 'floor', hit };
   return null;
 }
@@ -116,6 +125,7 @@ I.on('select', p => {
   if (c.type === 'part') { if (app.atelier.explodeGoal) app.atelier.select(c.mesh); return; }
   if (c.type === 'mini') { app.atelier.takeOut(c.id); return; }
   if (c.type === 'watch') { app.watch.pickFace(c.hit.uv); return; }
+  if (c.type === 'door') { W.toggleDoor(c.id); sfx('tick'); return; }
   if (c.type === 'floor') { teleportTo(c.hit.point.x, c.hit.point.z); return; }
 });
 I.on('altselect', p => { const c = classify(pick(p)); if (c && c.type === 'rubby') { R.flick(); } });
@@ -192,6 +202,7 @@ function startAudio() {
     AC = new (window.AudioContext || window.webkitAudioContext)(); ambGain = AC.createGain(); ambGain.gain.value = app.audio.muted ? 0 : app.audio.ambience * 0.25; ambGain.connect(AC.destination);
     const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
     const src = AC.createBufferSource(); src.buffer = buf; src.loop = true; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; src.connect(lp).connect(ambGain); src.start();
+    app.ambience.start(AC, ambGain);
     [220, 277.2, 329.6].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f / 2; g.gain.value = 0.05; const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 0.07 + i * 0.03; lg.gain.value = 0.04; l.connect(lg).connect(g.gain); o.connect(g).connect(ambGain); o.start(); l.start(); });
   } catch (e) {}
 }
@@ -203,6 +214,7 @@ function sfx(kind) {
   if (kind === 'whoosh') { o.type = 'sawtooth'; o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(900, t + 3.8); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * v, t + 2); g.gain.linearRampToValueAtTime(0, t + 4.2); o.start(t); o.stop(t + 4.3); }
 }
 app.sfx = sfx;
+app.setAmbiance = h => { setOverride({ hour: h }); W.refresh(); app.watch.refreshPanel(); toast(h == null ? 'Heure réelle' : h < 17.5 && h >= 7 ? 'Plein jour' : h < 20 && h >= 17.5 ? 'Coucher de soleil' : 'Nuit'); };
 app.setVol = (k, d) => { app.audio[k] = clamp(Math.round((app.audio[k] + d) * 10) / 10, 0, 1); store.set(k === 'voice' ? 'vVoice' : 'vAmb', app.audio[k]); voiceCfg.volume = app.audio.voice; if (ambGain) ambGain.gain.value = app.audio.muted ? 0 : app.audio.ambience * 0.25; app.watch.refreshPanel(); if (k === 'voice') say('Comme ça ?'); };
 app.toggleMute = () => { app.audio.muted = !app.audio.muted; voiceCfg.muted = app.audio.muted; if (ambGain) ambGain.gain.value = app.audio.muted ? 0 : app.audio.ambience * 0.25; app.watch.refreshPanel(); };
 
@@ -234,7 +246,7 @@ function setAR(on) {
     R.root.position.copy(h).addScaledVector(dir, 1.3).setY(0); R.target.copy(R.root.position); R.urgent = 0; R.arAnchor = R.root.position.clone();
     app.atelier.home.copy(h).addScaledVector(dir, 0.7).add(new THREE.Vector3(0.4, -0.35, 0)); app.atelier.obj.position.copy(app.atelier.home);
     app.atelier.panel.mesh.position.copy(app.atelier.home).add(new THREE.Vector3(0, 0.4, 0)); app.atelier.panel.mesh.lookAt(h);
-  } else { W.refresh(); R.arAnchor = null; app.atelier.home.copy(W.benchTop).add(new THREE.Vector3(0, 0.38, 0)); app.atelier.panel.mesh.position.copy(W.benchTop).add(new THREE.Vector3(0, 0.95, -0.2)); app.atelier.panel.mesh.rotation.set(0, 0, 0); if (!app.atelier.onWrist) app.atelier.obj.position.copy(app.atelier.home); }
+  } else { W.refresh(); R.arAnchor = null; app.atelier.home.copy(W.benchTop).add(new THREE.Vector3(0, 0.38, 0)); app.atelier.panel.mesh.position.copy(W.benchTop).add(W.benchPanel.offset); app.atelier.panel.mesh.rotation.set(0, W.benchPanel.rot, 0); if (!app.atelier.onWrist) app.atelier.obj.position.copy(app.atelier.home); }
 }
 if (navigator.xr) {
   navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) { $('#btnVR').hidden = false; $('#btnVR').onclick = () => enterXR('immersive-vr'); } }).catch(() => {});
@@ -246,14 +258,14 @@ let helpHidden = false; function hideHelp() { if (helpHidden) return; helpHidden
 setTimeout(hideHelp, 15000);
 
 /* ---------- boucle ---------- */
-const clock = new THREE.Timer(); let fpsAcc = 0, fpsN = 0, refreshAcc = 0;
+const clock = new THREE.Timer(); let fpsAcc = 0, fpsN = 0, refreshAcc = 0, lampAcc = 1;
 renderer.setAnimationLoop(() => {
   clock.update(); const dt = Math.min(clock.getDelta(), 0.05), t = clock.getElapsed();
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { app.fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
   refreshAcc += dt; if (refreshAcc > 60) { refreshAcc = 0; W.refresh(); }   // l'heure avance : ciel et décor suivent
   I.updateXR(scene); move(dt);
   const pos = headWorld(), quat = camera.getWorldQuaternion(new THREE.Quaternion());
-  W.update(dt, t);
+  W.update(dt, t); app.ambience.update(pos); if ((lampAcc += dt) > 0.5) { lampAcc = 0; W.followPlayer(pos); }
   R.update(dt, t, { pos, quat });
   app.watch.update(dt, t); app.atelier.update(dt, t); app.link.update(dt); app.play.update(dt, t);
   flickCheck(dt); hovers();

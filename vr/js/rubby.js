@@ -14,7 +14,12 @@ const LINES = {
     salon: 'On se pose sur le canapé ? Je mets ce que vous voulez sur l’écran.',
     biblio: 'Je lisais… Vous voulez que je vous raconte ?',
     atelier: 'L’atelier ! On reprend une création ?',
-    jeu: 'On joue ? Je vous encourage, promis.'
+    jeu: 'On joue ? Je vous encourage, promis.',
+    chambre: 'Vous êtes dans ma chambre… Ne regardez pas le désordre !',
+    cuisine: 'Je vous prépare quelque chose ? Un thé, un chocolat ?',
+    terrasse: 'Regardez la ville… On va nager un peu ?',
+    basket: 'Un petit match ? Je vous préviens, je ne perds jamais !',
+    cinema: 'Séance cinéma ! Je m’installe à côté de vous.'
   },
   talk: ['Je surveille votre PC, tout va bien.', 'Pensez à boire un peu d’eau, maître.', 'Vous savez que je vous trouve très doué ?', 'J’ai rangé la réserve pendant votre absence.', 'Si quelqu’un s’approche de votre PC, je vous préviens tout de suite.'],
   fear: 'Non non non, pas la pichenette…',
@@ -34,7 +39,7 @@ export class Rubby {
     this.mood = 'happy'; this.moodT = 0; this.lastTalk = 0; this.idle = 0; this.greeted = {}; this.hitMeshes = [];
     this.target = new THREE.Vector3(); this.room = null; this.headY = 1.35;
     this._spirit(); this._bubble(); this._effects();
-    const spot = ROOMS.the.rubby; this.root.position.set(spot[0], 0, spot[1]); this.target.copy(this.root.position);
+    const spot = ROOMS.salon.rubby; this.root.position.set(spot[0], 0, spot[1]); this.target.copy(this.root.position);
     this._tryModel();
   }
 
@@ -154,12 +159,16 @@ export class Rubby {
   /* ---------- routine selon l'heure ---------- */
   scheduleRoom() {
     const h = now().getHours();
-    if (h >= 23 || h < 7) return 'biblio';      // elle dort sur son futon
+    if (h >= 23 || h < 7) return 'chambre';     // elle dort dans son lit
+    if (h < 9) return 'cuisine';                  // petit-déjeuner
     if (h < 12) return 'bureau';
     if (h < 14) return 'the';
     if (h < 16) return 'biblio';
-    if (h < 18) return 'atelier';
+    if (h < 17) return 'atelier';
+    if (h < 18) return 'basket';
+    if (h < 19) return 'terrasse';               // coucher de soleil au bord de la piscine
     if (h < 20) return 'jeu';
+    if (h < 21) return 'cinema';
     return 'salon';                               // soirée, en pyjama
   }
 
@@ -173,10 +182,23 @@ export class Rubby {
     else if (this.arAnchor) { goal = this.arAnchor.clone(); }
     else { const r = this.scheduleRoom(); if (r !== this.room) { this.room = r; } const s = ROOMS[r].rubby; goal = new THREE.Vector3(s[0], 0, s[1]); }
     if (this.model && this.mood === 'sleep' && !(this.urgent > 0) && !this.arAnchor) goal = new THREE.Vector3(SLEEP.pos[0], 0, SLEEP.pos[1]); // elle dort sur la banquette de la bibliothèque
-    this.target.lerp(goal, 1 - Math.exp(-dt * 1.2));
-    const prev = this.root.position.clone();
-    if (this.model) { const step = this.target.clone().sub(this.root.position); step.y = 0; const L = step.length(), vmax = 1.1 * dt; if (L > vmax) step.setLength(vmax); this.root.position.add(step); }
-    else this.root.position.lerp(this.target, 1 - Math.exp(-dt * 1.5));
+    // chemin par les portes (A*), recalculé quand le but bouge
+    const P = this.root.position; this.repath = (this.repath || 0) - dt;
+    if (!this.route || !this.goalKey || Math.hypot(goal.x - this.goalKey[0], goal.z - this.goalKey[1]) > 0.5 || this.repath < 0) {
+      this.route = this.nav ? this.nav.path(P.x, P.z, goal.x, goal.z) : [[goal.x, goal.z]];
+      this.goalKey = [goal.x, goal.z]; this.repath = this.urgent > 0 ? 0.6 : 4;
+    }
+    while (this.route.length > 1 && Math.hypot(this.route[0][0] - P.x, this.route[0][1] - P.z) < 0.4) this.route.shift();
+    const wp = this.route[0], last = this.route[this.route.length - 1];
+    const remain = Math.hypot(last[0] - P.x, last[1] - P.z) + (this.route.length > 1 ? 0.5 : 0);
+    const vmaxS = this.urgent > 0 ? 1.6 : 1.1;
+    const dir = new THREE.Vector3(wp[0] - P.x, 0, wp[1] - P.z); const dl = dir.length();
+    const want = dl > 1e-3 ? dir.multiplyScalar(Math.min(vmaxS, remain * 1.5) / dl) : dir.set(0, 0, 0);
+    if (remain < 0.06) want.set(0, 0, 0);
+    this.vel = (this.vel || new THREE.Vector3()).lerp(want, 1 - Math.exp(-dt * 5));
+    this.target.set(last[0], 0, last[1]);
+    const prev = P.clone();
+    P.addScaledVector(this.vel, dt);
     const mv = this.root.position.clone().sub(prev); mv.y = 0; this.speed = dt > 0 ? mv.length() / dt : 0;
     // tournée vers le joueur s'il est proche
     const toP = player.pos.clone().sub(this.root.position); toP.y = 0; const dist = toP.length();
