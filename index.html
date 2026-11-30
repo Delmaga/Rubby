@@ -199,6 +199,97 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 /* ===== Retour visuel sur l'écran distant ===== */
 .rc-ripple{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);pointer-events:none;animation:rcrip .5s ease-out forwards;z-index:3}
 @keyframes rcrip{from{opacity:.85;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(6)}}
+
+/* ======================================================================
+   INTERFACE RUBBY OS — mêmes boutons, champs, cartes, icônes et animations
+   que l'OS du PC, thème par thème (le contenu de l'app ne change pas)
+   ====================================================================== */
+#app{--liq1:color-mix(in srgb,var(--acc) 45%,#fff);--liq2:var(--acc);--liq3:color-mix(in srgb,var(--acc) 62%,#3b0010);--solid:var(--bg2)}
+@keyframes rbJelly{0%{transform:scale(1)}30%{transform:scale(1.12,.86)}50%{transform:scale(.92,1.08)}70%{transform:scale(1.04,.97)}100%{transform:scale(1)}}
+@keyframes rbBlob{0%{opacity:0;transform:scale(.4,.3)}40%{opacity:1;transform:scale(1.06,.94)}65%{transform:scale(.97,1.04)}100%{transform:none}}
+@keyframes rbToastDrop{0%{opacity:0;transform:translate(-50%,-60px) scale(.6,1.3)}50%{opacity:1;transform:translate(-50%,6px) scale(1.06,.92)}100%{transform:translate(-50%,0)}}
+@keyframes rbDp{from{transform:translate(0,0) scale(1)}to{transform:translate(3px,-6px) scale(1.12)}}
+@keyframes rbSpray{0%{transform:translate(0,0) scale(.4)}45%{transform:translate(var(--x),var(--y)) scale(1)}100%{transform:translate(calc(var(--x) * 1.2),calc(var(--y) + 60px)) scale(.6);opacity:0}}
+.rb-drop{position:fixed;z-index:9999;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;pointer-events:none;background:radial-gradient(circle at 32% 30%,#fff 0 18%,var(--liq1) 24%,var(--liq2) 62%,var(--liq3));animation:rbSpray .72s cubic-bezier(.2,.7,.4,1) forwards}
+.rb-ring{position:fixed;z-index:9999;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;border:1.5px solid #7de3ff;box-shadow:0 0 10px #38bdf8;animation:rbRing .45s ease-out forwards}
+@keyframes rbRing{to{transform:scale(4.5);opacity:0}}
+
+/* ---------- RUBBY : liquide ---------- */
+#app[data-skin="rubby"] .btn.acc{position:relative;border:0;border-radius:999px 999px 999px 999px / 70% 70% 90% 90%;background:linear-gradient(180deg,var(--liq1),var(--liq2) 55%,var(--liq3));color:#fff;text-shadow:0 1px 1px #0004;box-shadow:0 6px 14px color-mix(in srgb,var(--liq2) 45%,transparent),inset 0 -3px 0 #0002;overflow:visible}
+#app[data-skin="rubby"] .btn.acc::before{content:"";position:absolute;left:14%;top:4px;width:36%;height:5px;border-radius:9px;background:#fff;opacity:.5;pointer-events:none}
+#app[data-skin="rubby"] .btn:active,#app[data-skin="rubby"] .back:active,#app[data-skin="rubby"] .sat:active{transform:none;animation:rbJelly .5s cubic-bezier(.3,1.6,.4,1)}
+#app[data-skin="rubby"] .btn:not(.acc){border-radius:999px;background:var(--card2);box-shadow:inset 0 1px 0 #ffffff26}
+#app[data-skin="rubby"] .btn.ghost{background:transparent;border:1.5px solid color-mix(in srgb,var(--liq2) 55%,transparent)}
+#app[data-skin="rubby"] .back{box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1.5px color-mix(in srgb,var(--liq2) 40%,transparent)}
+#app[data-skin="rubby"] .card,#app[data-skin="rubby"] .pcbar{position:relative;overflow:visible;border:0;border-radius:30px 38px 34px 26px / 34px 28px 36px 30px;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--solid) 84%,var(--acc)),var(--solid));
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 75%,#fff 10%),0 0 16px color-mix(in srgb,var(--acc) 35%,transparent),0 18px 40px #0008}
+#app[data-skin="rubby"] .card::before,#app[data-skin="rubby"] .pcbar::before{content:"";position:absolute;right:-9px;top:-11px;width:22px;height:22px;border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;background:radial-gradient(circle at 32% 30%,#fff 0 16%,var(--liq1) 22%,var(--liq2) 60%,var(--liq3));pointer-events:none;animation:rbDp 2.8s ease-in-out infinite alternate}
+#app[data-skin="rubby"] .card::after,#app[data-skin="rubby"] .pcbar::after{content:"";position:absolute;left:26px;top:7px;width:28%;height:4px;border-radius:9px;background:#fff;opacity:.22;pointer-events:none}
+#app[data-skin="rubby"] .inp,#app[data-skin="rubby"] textarea,#app[data-skin="rubby"] select{border-radius:999px;border:1.5px solid color-mix(in srgb,var(--liq2) 30%,var(--line));background:color-mix(in srgb,var(--bg2) 70%,transparent);padding-left:18px}
+#app[data-skin="rubby"] textarea{border-radius:22px}
+#app[data-skin="rubby"] .inp:focus,#app[data-skin="rubby"] textarea:focus{border-color:var(--liq2);box-shadow:0 0 0 4px color-mix(in srgb,var(--liq2) 20%,transparent)}
+#app[data-skin="rubby"] .lap .ic,#app[data-skin="rubby"] .list .it .ic{border-radius:58% 42% 52% 48% / 46% 56% 44% 54%;box-shadow:0 6px 14px color-mix(in srgb,var(--acc) 40%,transparent),inset 0 -3px 5px #0003,inset 0 1px 0 #ffffff70}
+#app[data-skin="rubby"] .lap .ic::after{content:"";position:absolute;left:18%;top:14%;width:20%;height:20%;border-radius:50%;background:#fff;opacity:.6;pointer-events:none}
+#app[data-skin="rubby"] .lap:active .ic{animation:rbJelly .55s cubic-bezier(.3,1.6,.4,1)}
+#app[data-skin="rubby"] .tg{box-shadow:inset 0 1px 3px #0005}
+#app[data-skin="rubby"] .tg.on{background:linear-gradient(180deg,var(--liq1),var(--liq2) 55%,var(--liq3))}
+#app[data-skin="rubby"] .power{background:radial-gradient(circle at 34% 26%,#ffffffb0 0 6%,transparent 7%),radial-gradient(circle at 50% 38%,var(--liq1),var(--liq2) 55%,var(--liq3));box-shadow:0 0 0 2.5px color-mix(in srgb,var(--liq2) 70%,#fff 20%),0 0 0 8px color-mix(in srgb,var(--liq2) 16%,transparent),0 0 46px color-mix(in srgb,var(--liq2) 45%,transparent),0 18px 40px #0009,inset 0 -8px 14px #0003}
+#app[data-skin="rubby"] .power svg{color:#fff;filter:drop-shadow(0 2px 3px #0005)}
+#app[data-skin="rubby"] .power.off{filter:saturate(.45) brightness(.72)}
+#app[data-skin="rubby"] .power.off svg{color:#fff}
+#app[data-skin="rubby"] .power:active{animation:rbJelly .5s cubic-bezier(.3,1.6,.4,1);transform:translate(-50%,-50%)}
+#app[data-skin="rubby"] .sat{border:0;background:linear-gradient(170deg,color-mix(in srgb,var(--solid) 80%,var(--acc)),var(--solid));box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 60%,transparent),0 8px 18px #0007,inset 0 1px 0 #ffffff22}
+#app[data-skin="rubby"] .toast{border-radius:30px 38px 34px 26px / 34px 28px 36px 30px;background:linear-gradient(170deg,color-mix(in srgb,var(--solid) 84%,var(--acc)),var(--solid));box-shadow:0 0 0 1.5px var(--liq2),0 0 16px color-mix(in srgb,var(--acc) 40%,transparent),0 18px 40px #0009}
+#app[data-skin="rubby"] .toast.show{animation:rbToastDrop .65s cubic-bezier(.25,1.6,.45,1)}
+#app[data-skin="rubby"] .scr.on{animation:rbBlob .5s cubic-bezier(.25,1.6,.45,1);transform-origin:50% 40%}
+#app[data-skin="rubby"] .th{border-radius:26px 30px 24px 32px}
+#app[data-skin="rubby"] .th.sel{border-color:var(--liq2);box-shadow:0 0 14px color-mix(in srgb,var(--liq2) 50%,transparent)}
+#app[data-skin="rubby"] input[type=range]::-webkit-slider-thumb{background:radial-gradient(circle at 32% 30%,#fff 0 18%,var(--liq1) 26%,var(--liq2) 62%,var(--liq3))}
+#app[data-skin="rubby"] #upd .notes,#whatsnew .box{border-radius:30px 38px 34px 26px / 34px 28px 36px 30px}
+
+/* ---------- SYSTÈME : hologramme ---------- */
+#app[data-skin="systeme"] .btn{border-radius:0;border:1.5px solid #7de3ffaa;background:rgba(56,189,248,.08);color:#d8f4ff;text-transform:uppercase;letter-spacing:.1em;font-size:13px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#app[data-skin="systeme"] .btn.acc{background:linear-gradient(180deg,rgba(56,189,248,.45),rgba(14,116,190,.45));border-color:#7de3ff;color:#fff;box-shadow:0 0 16px #38bdf899,inset 0 0 12px #7de3ff55;text-shadow:0 0 6px #4fd3ff}
+#app[data-skin="systeme"] .btn:active{background:rgba(56,189,248,.3);box-shadow:0 0 18px #38bdf8}
+#app[data-skin="systeme"] .back,#app[data-skin="systeme"] .sat{border-radius:0;border:1.5px solid #7de3ff88;background:rgba(10,40,80,.45);box-shadow:inset 0 0 14px rgba(79,211,255,.12)}
+#app[data-skin="systeme"] .card,#app[data-skin="systeme"] .pcbar,#app[data-skin="systeme"] .toast,#app[data-skin="systeme"] #upd .notes{border-radius:0;border:1px solid rgba(159,239,255,.35);background:linear-gradient(180deg,rgba(14,46,88,.6),rgba(7,26,56,.7));box-shadow:inset 0 0 18px rgba(79,211,255,.1),0 0 12px rgba(56,189,248,.15)}
+#app[data-skin="systeme"] .inp,#app[data-skin="systeme"] textarea,#app[data-skin="systeme"] select{border-radius:0;border:1px solid #7de3ff66;background:rgba(2,14,30,.7);color:#d8f4ff}
+#app[data-skin="systeme"] .inp:focus{border-color:#7de3ff;box-shadow:0 0 12px #38bdf866}
+#app[data-skin="systeme"] .lap .ic{border-radius:0;clip-path:polygon(25% 3%,75% 3%,99% 50%,75% 97%,25% 97%,1% 50%);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 45%,#021),#020a18 75%)!important;box-shadow:none}
+#app[data-skin="systeme"] .lap .ic svg{color:#9fe7ff;filter:drop-shadow(0 0 4px #38bdf8)}
+#app[data-skin="systeme"] .power{border-radius:0;clip-path:polygon(25% 3%,75% 3%,99% 50%,75% 97%,25% 97%,1% 50%);background:radial-gradient(circle at 50% 45%,rgba(56,189,248,.35),#020a18 72%)}
+#app[data-skin="systeme"] .power svg{color:#9fe7ff;filter:drop-shadow(0 0 10px #38bdf8)}
+#app[data-skin="systeme"] .tg,#app[data-skin="systeme"] .tg::after{border-radius:0}
+#app[data-skin="systeme"] .tg.on{background:rgba(56,189,248,.55);box-shadow:0 0 10px #38bdf8}
+
+/* ---------- WINDOWS ---------- */
+#app[data-skin="win"] .btn{border-radius:4px;background:color-mix(in srgb,#fff 7%,transparent);border:1px solid #ffffff14;box-shadow:inset 0 1px 0 #ffffff12}
+#app[data-skin="win"] .btn.acc{background:var(--acc);color:#000;border-color:transparent;box-shadow:inset 0 -1px 0 #0003}
+#app[data-skin="win"] .back,#app[data-skin="win"] .sat{border-radius:6px}
+#app[data-skin="win"] .card,#app[data-skin="win"] .pcbar,#app[data-skin="win"] .toast{border-radius:8px;background:color-mix(in srgb,#2b2b2b 88%,transparent);border:1px solid #ffffff14;box-shadow:0 8px 24px #0007}
+#app[data-skin="win"] .inp,#app[data-skin="win"] textarea,#app[data-skin="win"] select{border-radius:4px;border:1px solid #ffffff14;border-bottom:2px solid #ffffff40;background:#ffffff0d}
+#app[data-skin="win"] .inp:focus{border-bottom-color:var(--acc)}
+#app[data-skin="win"] .lap .ic{border-radius:6px;box-shadow:inset 0 1px 0 #ffffff55,0 1px 2px #0006}
+#app[data-skin="win"] .tg.on{background:var(--acc)}#app[data-skin="win"] .tg.on::after{background:#000}
+
+/* ---------- macOS ---------- */
+#app[data-skin="mac"] .btn{border-radius:8px;background:#ffffff1a;box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #0005}
+#app[data-skin="mac"] .btn.acc{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 75%,#fff),var(--acc));color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 1px 3px #0006}
+#app[data-skin="mac"] .card,#app[data-skin="mac"] .pcbar,#app[data-skin="mac"] .toast{border-radius:12px;background:color-mix(in srgb,#2a2a2e 80%,transparent);backdrop-filter:blur(30px) saturate(1.6);border:1px solid #ffffff1c;box-shadow:0 10px 30px #0008}
+#app[data-skin="mac"] .inp,#app[data-skin="mac"] textarea,#app[data-skin="mac"] select{border-radius:7px;background:#ffffff12;border:1px solid #ffffff1c}
+#app[data-skin="mac"] .inp:focus{box-shadow:0 0 0 3.5px color-mix(in srgb,var(--acc) 45%,transparent);border-color:var(--acc)}
+#app[data-skin="mac"] .lap .ic{border-radius:23%;box-shadow:inset 0 1px 0 #ffffff80,inset 0 -1px 0 #0003,0 3px 8px #0006}
+#app[data-skin="mac"] .lap:active .ic{transform:scale(1.12) translateY(-6px);animation:none}
+
+/* ---------- LINUX ---------- */
+#app[data-skin="linux"] .btn{border-radius:6px;background:#ffffff14;border:1px solid #ffffff12}
+#app[data-skin="linux"] .btn.acc{background:var(--acc);color:#fff;border-color:transparent}
+#app[data-skin="linux"] .back,#app[data-skin="linux"] .sat{border-radius:50%}
+#app[data-skin="linux"] .card,#app[data-skin="linux"] .pcbar,#app[data-skin="linux"] .toast{border-radius:10px;background:#2c2c30;border:1px solid #ffffff12;box-shadow:0 6px 18px #0006}
+#app[data-skin="linux"] .inp,#app[data-skin="linux"] textarea,#app[data-skin="linux"] select{border-radius:6px;background:#1f1f22;border:1px solid #ffffff1a}
+#app[data-skin="linux"] .inp:focus{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
+#app[data-skin="linux"] .lap .ic{border-radius:28%;box-shadow:0 2px 4px #0005,inset 0 -9px 0 #00000030}
 </style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="bwrap"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><i class="bdrop" style="--s:16px;--x:92px;--y:-58px;--d:.85s"></i><i class="bdrop" style="--s:10px;--x:118px;--y:-20px;--d:.95s"></i><i class="bdrop" style="--s:22px;--x:-96px;--y:44px;--d:.9s"></i><i class="bdrop" style="--s:8px;--x:-74px;--y:-64px;--d:1s"></i><i class="bdrop" style="--s:13px;--x:70px;--y:70px;--d:1.05s"></i><i class="bdrop sys"></i></div><div class="wm">RUBBY</div><div class="bbar"><i></i></div></div>
@@ -432,7 +523,13 @@ function initRemote(){
   const k=$('#rkbd');if(k){k.addEventListener('input',e=>{if(e.target.value){cmd('type',e.target.value);e.target.value='';}});k.addEventListener('keydown',e=>{if(['Enter','Backspace','Tab','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){cmd('key',e.key);e.preventDefault();}});}
 }
 
-const APP_VERSION='1.6.0';
+
+/* gouttes au toucher (comme les clics sur Rubby OS) */
+document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button,.lap,.sat,.power,.tg,.th,.it');if(!t)return;const sk=APP.dataset.skin;
+  if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
+  else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
+}catch(_){}},{passive:true});
+const APP_VERSION='1.7.0';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();
