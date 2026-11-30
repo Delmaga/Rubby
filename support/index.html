@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rubby Support">
+<meta name="theme-color" content="#0a0810"><title>Rubby Support</title>
+<style>
+:root{--acc:#ff3d7f;--acc2:#ff8a5b;--bg:#0a0810;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.1);--tx:#fff;--mut:rgba(255,255,255,.55);--ok:#23c56a;--warn:#ffb020;--bad:#e23a4a;--r:20px;--rsm:14px;--line:rgba(255,255,255,.08);--font:-apple-system,'Segoe UI',system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 var(--font);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:radial-gradient(60% 40% at 15% 0%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),radial-gradient(50% 40% at 100% 15%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 70%);background-attachment:fixed}
+header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px}
+header .logo{width:34px;height:34px;flex:none}
+header b{font-size:19px;font-weight:800}header small{display:block;color:var(--mut);font-size:12px}
+.hbtn{background:var(--card2);border:0;color:var(--tx);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;position:relative;display:grid;place-items:center}
+.hbtn .n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center;padding:0 5px}
+.hbtn .n.on{display:grid}
+.scr{flex:1;padding:8px 16px calc(24px + var(--safe));display:none;animation:in .25s ease}
+.scr.on{display:flex;flex-direction:column}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:23px;margin:10px 0 4px;font-weight:800}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.btn{border:0;background:var(--card2);color:var(--tx);border-radius:var(--rsm);padding:15px;font:inherit;font-weight:600;cursor:pointer;width:100%;display:flex;gap:10px;align-items:center;justify-content:center;transition:transform .1s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.acc{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.sm{padding:10px 14px;width:auto;font-size:13px}
+.chips{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:var(--rsm);padding:15px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:transform .1s,border-color .15s,background .15s;text-align:left}
+.chip:active{transform:scale(.98)}
+.chip .e{font-size:22px;flex:none}.chip b{font-size:15px}.chip small{display:block;color:var(--mut);font-size:12.5px}
+.inp,textarea{width:100%;padding:14px 16px;border-radius:var(--rsm);border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:inherit;outline:none;resize:none}
+.inp:focus{border-color:var(--acc)}
+.bubbles{display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;padding:4px 0 10px}
+.bub{max-width:82%;padding:11px 14px;border-radius:16px;font-size:14.5px;line-height:1.4;animation:pop .25s ease;position:relative}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.bub.ia{background:var(--card2);border-bottom-left-radius:5px;align-self:flex-start}
+.bub.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.bub .tag{font-size:11px;opacity:.75;display:block;margin-bottom:3px;font-weight:700}
+.bub .tm{font-size:10px;opacity:.55;display:block;margin-top:4px;text-align:right}
+.bub.sys{align-self:center;background:rgba(255,255,255,.06);color:var(--mut);font-size:12.5px;border-radius:20px;padding:6px 14px;border:1px dashed var(--line)}
+.route{display:grid;gap:10px;margin-top:6px}
+.route .opt{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--rsm);border:1px solid var(--line);background:var(--card);cursor:pointer;transition:transform .1s}
+.route .opt:active{transform:scale(.98)}
+.route .opt .e{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.route .opt.urgent .e{background:rgba(255,176,32,.2)}.route .opt.call .e{background:rgba(226,58,74,.2)}.route .opt.mail .e{background:rgba(35,197,106,.18)}
+.route .opt b{font-size:15px}.route .opt small{color:var(--mut);font-size:12.5px;display:block}
+.bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 0;background:linear-gradient(transparent,var(--bg) 40%)}
+.bar .inp{flex:1}.bar .send{width:48px;flex:none;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:18px;cursor:pointer}
+.tk{display:flex;gap:12px;padding:14px;border-radius:var(--rsm);background:var(--card);border:1px solid var(--line);margin-bottom:10px;cursor:pointer;align-items:center}
+.tk .pr{width:10px;height:10px;border-radius:50%;flex:none}
+.tk.p-call .pr{background:var(--bad);box-shadow:0 0 8px var(--bad)}.tk.p-ticket .pr{background:var(--warn)}.tk.p-mail .pr{background:var(--ok)}
+.tk.closed{opacity:.55}
+.tk b{font-size:15px}.tk small{color:var(--mut);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.tk .when{margin-left:auto;color:var(--mut);font-size:11.5px;white-space:nowrap;text-align:right}
+.tk .unread{background:var(--acc);color:#fff;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px}
+.badge{background:var(--acc);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin:2px 4px 2px 0}
+.pill.urgent{background:rgba(255,176,32,.2);color:var(--warn)}.pill.call{background:rgba(226,58,74,.2);color:#ff9aa2}.pill.mail{background:rgba(35,197,106,.18);color:#8ef0b4}.pill.cat{background:var(--card2);color:var(--mut)}
+.pill.st-open{background:rgba(255,176,32,.18);color:var(--warn)}.pill.st-claimed{background:color-mix(in srgb,var(--acc) 22%,transparent);color:#fff}.pill.st-closed{background:rgba(255,255,255,.1);color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(20,14,22,.96);padding:12px 18px;border-radius:14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50;opacity:0;transition:opacity .2s;max-width:88%;text-align:center}
+.toast.show{opacity:1}
+.hd{font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;margin:16px 2px 8px;font-weight:700}
+.row{display:flex;gap:8px}
+.nt{display:flex;gap:12px;padding:13px 14px;border-radius:var(--rsm);background:var(--card);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.nt.unread{border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.nt .d{width:8px;height:8px;border-radius:50%;background:var(--acc);margin-top:6px;flex:none;opacity:0}
+.nt.unread .d{opacity:1}
+.nt b{font-size:14px;display:block}.nt small{color:var(--mut);font-size:12.5px;display:block}
+.nt .w{margin-left:auto;color:var(--mut);font-size:11px;white-space:nowrap}
+.cmdhint{font-size:11.5px;color:var(--mut);margin:4px 2px 0}
+.cmdhint code{background:var(--card2);padding:1px 6px;border-radius:6px;color:var(--acc)}
+</style></head><body>
+<div id="app">
+<header>
+  <svg class="logo" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#ff3d7f"/><stop offset="1" stop-color="#7a1030"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#g)"/></svg>
+  <div><b>Rubby Support</b><small id="hsub">On est là pour t'aider</small></div>
+  <button class="hbtn" onclick="go('notifs')" style="margin-left:auto">🔔<span class="n" id="bellN">0</span></button>
+  <button class="hbtn" onclick="go('settings')">⚙︎</button>
+</header>
+
+<section class="scr on" id="s-home">
+  <h1>Un souci ? Dis-le-nous.</h1>
+  <p class="sub">Réponds à quelques questions, l'assistant te guide vers la meilleure solution.</p>
+  <button class="btn acc" onclick="startFlow()">▸ Démarrer</button>
+  <div class="hd">Tes demandes</div>
+  <div id="myTickets"><p class="sub" style="margin:0">Aucune demande pour l'instant.</p></div>
+</section>
+
+<section class="scr" id="s-flow">
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" style="width:46px;padding:10px" onclick="go('home')">‹</button><b style="align-self:center">Assistant Rubby</b></div>
+  <div class="bubbles" id="bubbles"></div>
+  <div id="flowInput"></div>
+</section>
+
+<section class="scr" id="s-send">
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" style="width:46px;padding:10px" onclick="go('flow')">‹</button><b style="align-self:center">Envoyer</b></div>
+  <div class="card" id="recap"></div>
+  <div class="route" id="routeOpts"></div>
+</section>
+
+<section class="scr" id="s-chat">
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" style="width:46px;padding:10px" onclick="back()">‹</button><div style="align-self:center;flex:1"><b id="chatTitle">Demande</b><small id="chatSub" style="color:var(--mut);display:block;font-size:12px"></small></div><button class="btn sm ghost" id="chatAction" style="display:none"></button></div>
+  <div id="chatMeta"></div>
+  <div class="bubbles" id="chatMsgs"></div>
+  <div id="chatBar"></div>
+</section>
+
+<section class="scr" id="s-admin">
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" style="width:46px;padding:10px" onclick="go('home')">‹</button><b style="align-self:center">Boîte de réception</b></div>
+  <div class="row" style="margin:8px 0;flex-wrap:wrap"><button class="btn ghost sm" id="fall" onclick="adminFilter('all')">Tout</button><button class="btn ghost sm" id="fcall" onclick="adminFilter('call')">Appels</button><button class="btn ghost sm" id="fticket" onclick="adminFilter('ticket')">Tickets</button><button class="btn ghost sm" id="fmail" onclick="adminFilter('mail')">Mails</button><button class="btn ghost sm" id="fclosed" onclick="adminFilter('closed')">Fermés</button></div>
+  <div id="adminList"></div>
+  <div class="hd">Utilisateurs (<span id="uCount">0</span>)</div>
+  <div id="adminUsers"><p class="sub" style="margin:0">Personne encore.</p></div>
+</section>
+
+<section class="scr" id="s-notifs">
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" style="width:46px;padding:10px" onclick="go('home')">‹</button><b style="align-self:center;flex:1">Notifications</b><button class="btn sm ghost" onclick="readAll()">Tout lu</button></div>
+  <div id="notifList"><p class="sub" style="margin:0">Aucune notification.</p></div>
+</section>
+
+<section class="scr" id="s-settings">
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" style="width:46px;padding:10px" onclick="go('home')">‹</button><b style="align-self:center">Réglages</b></div>
+  <div class="card"><b id="roleLbl">Mode utilisateur</b><p class="sub" id="roleTxt" style="margin:8px 0 0"></p></div>
+  <div class="card"><b>Ton nom</b><p class="sub" style="margin:8px 0 10px">Ce que le staff voit sur tes demandes.</p><input class="inp" id="myName" placeholder="Ton prénom"><button class="btn sm acc" style="margin-top:10px" onclick="saveName()">Enregistrer</button></div>
+  <div id="ownerArea">
+    <div class="hd">Espace staff</div>
+    <div class="card"><p class="sub" style="margin:0 0 10px">Entre le code staff pour gérer les demandes.</p>
+    <input class="inp" id="ownerCode" placeholder="Code staff" type="password"><input class="inp" id="staffName" placeholder="Ton nom (staff)" style="margin-top:8px"><button class="btn acc" style="margin-top:10px" onclick="beStaff()">Devenir staff</button></div>
+  </div>
+  <div id="staffArea" style="display:none"><div class="hd">Staff</div><div class="card"><p class="sub" style="margin:0 0 10px">Tu es connecté en tant que <b id="whoStaff"></b>.</p><button class="btn ghost sm" onclick="quitStaff()">Quitter le mode staff</button></div></div>
+  <div class="hd">Serveur</div>
+  <div class="card"><p class="sub" style="margin:0 0 10px" id="sbState">Non relié (mode démo local).</p>
+  <input class="inp" id="sbUrl" placeholder="Adresse Supabase"><input class="inp" id="sbKey" placeholder="Clé anon" style="margin-top:8px"><button class="btn" style="margin-top:10px" onclick="saveSB()">Relier</button></div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');}
+function go(id){ if(id==='admin'&&!isStaff())id='home'; show(id); if(id==='admin')drawAdmin(); if(id==='home')drawMine(); if(id==='settings')drawSettings(); if(id==='notifs')drawNotifs(); }
+function back(){go(isStaff()?'admin':'home');}
+
+/* ===================== petite IA locale (classement) ===================== */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’]/g,' ');
+const CATS={
+  bug:{label:'Un bug / ça ne marche pas',emoji:'🐞',kw:['bug','bugue','marche pas','marche plus','fonctionne pas','fonctionne plus','plante','plantage','crash','crashe','freeze','fige','ecran noir','ecran blanc','page blanche','erreur','ca rame','rame','lag','latence','lent','lenteur','saccade','se ferme','se coupe','rien ne se passe','bloque','coince','probleme','souci','defaut','ne repond plus','repond pas','disparu','affiche pas','affiche plus','charge pas','reste noir']},
+  install:{label:'Installer / mettre à jour',emoji:'⬇️',kw:['installer','installation','installe pas','telecharger','telecharge pas','mise a jour','maj','update','mettre a jour','setup','exe','smartscreen','antivirus bloque','extraire','dezipper','zip','version']},
+  compte:{label:'Compte / connexion',emoji:'👤',kw:['compte','connexion','connecter','connecte pas','se connecter','login','identifiant','pseudo','mot de passe','mdp','oublie mon mot de passe','inscription','inscrire','creer un compte','deconnecte','email','code','verification','acceder a mon compte','acces']},
+  messages:{label:'Messages / SMS',emoji:'💬',kw:['message','sms','imessage','conversation','recoit pas','recois pas','envoie pas','lien avec windows','phone link','groupe']},
+  son_music:{label:'Son / musique',emoji:'🎵',kw:['son','musique','volume','audio','casque','micro','spotify','deezer','pas de son','entends pas','mixer','melangeur','playlist','mute','couper le son']},
+  distant:{label:'Écran / contrôle à distance',emoji:'📱',kw:['ecran a distance','voir l ecran','controle a distance','telecommande','rubby mobile','telephone','allumer le pc','allumer a distance','wake','souris a distance','clavier a distance','qr code','appairage','appairer','relier mon tel']},
+  discord:{label:'Discord',emoji:'🎮',kw:['discord','vocal','appel discord','salon','serveur discord','notif discord','autoriser rubby']},
+  biblio:{label:'Bibliothèque / livres',emoji:'📚',kw:['bibliotheque','livre','tranche','couverture','etagere','planche','tome','serie']},
+  jeu:{label:'Jeux / performance',emoji:'🕹️',kw:['jeu','jeux','valorant','valo','rocket league','fortnite','fps','performance','mode jeu','anticheat','jeu rame','stream','obs','twitch']},
+  idee:{label:'Une idée / une demande',emoji:'💡',kw:['idee','suggestion','proposer','vous pourriez','ajouter','je voudrais','je veux','fonctionnalite','ameliorer','rajouter','ce serait cool','j aimerais']},
+  question:{label:'Juste une question',emoji:'❓',kw:['comment','comment faire','ou se trouve','ou est','c est quoi','comprends pas','tuto','expliquer','comment ca marche','a quoi sert','je cherche']},
+  securite:{label:'Sécurité / piratage',emoji:'🔒',kw:['pirate','piratage','hacke','hacker','vole','acces non autorise','quelqu un a acces','intrusion','arnaque','virus','danger','pirater']},
+  paiement:{label:'Paiement / abonnement',emoji:'💳',kw:['paiement','payer','abonnement','facture','rembours','prix','argent','carte bancaire','achat']}
+};
+const URG=['urgent','tres urgent','vite','maintenant','la tout de suite','plus rien','je peux plus rien faire','bloque completement','impossible d utiliser','marche plus du tout','perdu toutes mes donnees','pc casse','grave','au secours','panique'];
+const CALME=['quand vous pouvez','pas presse','pas urgent','plus tard','une question','je me demandais','petit detail','simple question','juste pour savoir'];
+const BAD=['connard','encule','pute','salope','fdp','ntm','nique','batard','va te faire','ferme ta gueule','attarde','suicide toi','creve'];
+const SPAM=['http://','https://','www.','clique ici','gagne de l argent','crypto','telegram @','promo code'];
+function classify(text){
+  const t=' '+norm(text)+' '; let best=null,scores={};
+  for(const [id,c] of Object.entries(CATS)){ let sc=0; for(const k of c.kw){ if(t.includes(k)) sc+=(k.split(' ').length>1?2.2:1)*(id==='securite'?2.2:1); } scores[id]=sc; if(sc>0&&(!best||sc>scores[best]))best=id; }
+  if(scores.securite>0)best='securite';
+  let urg=0; URG.forEach(k=>{if(t.includes(k))urg+=2;}); CALME.forEach(k=>{if(t.includes(k))urg-=2;});
+  if(best==='securite')urg+=3; if(best==='idee'||best==='question')urg-=1;
+  let bad=false; BAD.forEach(k=>{if(t.includes(k))bad=true;}); let spam=0; SPAM.forEach(k=>{if(norm(text).includes(k))spam++;});
+  const level= urg>=3?'call':urg>=1?'ticket':best==='bug'||best==='securite'||best==='compte'||best==='distant'?'ticket':'mail';
+  return {cat:best||'question',catLabel:(CATS[best]||CATS.question).label,emoji:(CATS[best]||CATS.question).emoji,level,urg,bad,spam:spam>=2};
+}
+window.classify=classify;
+
+/* ===================== état ===================== */
+let CFG=null; try{CFG=JSON.parse(localStorage.getItem('rubby.sup')||'null');}catch(e){}
+let DB; try{DB=JSON.parse(localStorage.getItem('rubby.sup.db')||'{"tickets":[],"users":[],"notifs":[]}');}catch(e){DB={tickets:[],users:[],notifs:[]};}
+DB.notifs=DB.notifs||[];
+function saveDB(){localStorage.setItem('rubby.sup.db',JSON.stringify(DB));}
+const STAFF_CODE='rubby';
+const me=()=>{let u=localStorage.getItem('rubby.sup.me');if(!u){u='user-'+Math.random().toString(36).slice(2,7);localStorage.setItem('rubby.sup.me',u);}return u;};
+const myName=()=>localStorage.getItem('rubby.sup.name')||me();
+const isStaff=()=>localStorage.getItem('rubby.sup.role')==='staff';
+const staffName=()=>localStorage.getItem('rubby.sup.staffname')||'Staff';
+const hhmm=ts=>new Date(ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+function rel(ts){const d=(Date.now()-ts)/1000;if(d<60)return"à l'instant";if(d<3600)return Math.floor(d/60)+' min';if(d<86400)return Math.floor(d/3600)+' h';return Math.floor(d/86400)+' j';}
+
+/* ===================== notifications ===================== */
+function notify(to,title,body,ticket){
+  DB.notifs.unshift({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),to,title,body,ticket,at:Date.now(),read:false}); saveDB(); refreshBell();
+  try{ if(window.NOVA&&NOVA.notify&&audienceIsMe(to))NOVA.notify({title,body,app:'support'}); }catch(e){}
+  try{ if('Notification'in window&&Notification.permission==='granted'&&audienceIsMe(to))new Notification(title,{body}); }catch(e){}
+}
+function notifyStaff(title,body,ticket){notify('staff',title,body,ticket);}
+function audienceIsMe(to){return isStaff()?to==='staff':to==='user:'+me();}
+function myNotifs(){return DB.notifs.filter(n=>audienceIsMe(n.to));}
+function refreshBell(){const n=myNotifs().filter(n=>!n.read).length;const b=$('#bellN');b.textContent=n;b.classList.toggle('on',n>0);}
+function drawNotifs(){const list=myNotifs();$('#notifList').innerHTML=list.length?list.map(n=>`<div class="nt ${n.read?'':'unread'}" onclick="openNotif('${n.id}')"><span class="d"></span><div><b>${esc(n.title)}</b><small>${esc(n.body)}</small></div><span class="w">${rel(n.at)}</span></div>`).join(''):'<p class="sub" style="margin:0">Aucune notification.</p>';}
+function openNotif(id){const n=DB.notifs.find(x=>x.id===id);if(!n)return;n.read=true;saveDB();refreshBell();if(n.ticket&&DB.tickets.find(t=>t.id===n.ticket))openTicket(n.ticket);else drawNotifs();}
+function readAll(){myNotifs().forEach(n=>n.read=true);saveDB();refreshBell();drawNotifs();}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===================== flux assistant (l'IA décide) ===================== */
+let flow=null;
+function startFlow(){ flow={cat:null,text:'',cls:null}; show('flow'); $('#bubbles').innerHTML=''; ia("Salut 👋 Je suis l'assistant Rubby. C'est à propos de quoi ?"); askCat(); }
+function bub(txt,who){const b=document.createElement('div');b.className='bub '+who;b.innerHTML=txt;$('#bubbles').appendChild(b);$('#bubbles').scrollTop=1e6;}
+const ia=t=>bub(t,'ia'),usr=t=>bub(t,'me');
+function askCat(){const top=['bug','question','idee','compte','install','distant'];
+  $('#flowInput').innerHTML='<div class="chips">'+top.map(id=>`<div class="chip" onclick="pickCat('${id}')"><span class="e">${CATS[id].emoji}</span><div><b>${CATS[id].label}</b></div></div>`).join('')+`<div class="chip" onclick="pickCat('autre')"><span class="e">✍️</span><div><b>Autre — je préfère écrire</b><small>l'assistant comprend tout seul</small></div></div></div>`;}
+function pickCat(id){
+  if(id==='autre'){usr('Je préfère écrire');ia("Vas-y, explique ton souci avec tes mots. Je m'occupe du reste.");askFree('Explique ton souci…');return;}
+  flow.cat=id;usr(CATS[id].label);ia('Décris-moi un peu plus 👇');askFree('Quelques mots…');
+}
+function askFree(ph){$('#flowInput').innerHTML=`<div class="bar"><input class="inp" id="freeTxt" placeholder="${ph}"><button class="send" onclick="freeGo()">➤</button></div>`;setTimeout(()=>$('#freeTxt')?.focus(),100);}
+function freeGo(){
+  const v=$('#freeTxt').value.trim();if(!v)return;usr(v);flow.text=(flow.text?flow.text+' ':'')+v;
+  const c=classify(flow.text);if(flow.cat&&flow.cat!=='autre'){c.cat=flow.cat;c.catLabel=CATS[flow.cat].label;c.emoji=CATS[flow.cat].emoji;}flow.cls=c;
+  if(c.bad){ia("Je comprends que tu sois énervé, mais je ne peux pas t'aider si tu parles comme ça 🙏 Reformule calmement.");askFree('Reformule calmement…');return;}
+  const verdict=c.level==='call'?"C'est <b>très urgent</b> 🚨.":c.level==='ticket'?"C'est <b>important</b> ⚠️.":"Ça peut <b>attendre un peu</b> 🙂.";
+  ia(`Ok : <b>${c.catLabel}</b> ${c.emoji}. ${verdict}`);$('#flowInput').innerHTML='';
+  setTimeout(()=>{ia("J'analyse ce que tu as écrit pour t'orienter…");setTimeout(toSend,650);},450);
+}
+const ROUTE={call:['call','📞','Appel','Jugé très urgent — le staff est prévenu tout de suite'],ticket:['ticket','🎫','Ticket','Jugé important — tu discutes par chat avec photos/vidéos'],mail:['mail','✉️','Mail','Jugé pas pressé — réponse par email']};
+function toSend(){
+  const c=flow.cls;show('send');
+  $('#recap').innerHTML=`<div class="hd" style="margin-top:0">L'assistant a décidé</div><span class="pill cat">${c.emoji} ${c.catLabel}</span><span class="pill ${c.level}">${c.level==='call'?'Très urgent':c.level==='ticket'?'Important':'Peut attendre'}</span><p class="sub" style="margin:12px 0 0">« ${esc(flow.text||c.catLabel)} »</p>`;
+  const reco=ROUTE[c.level],others=['call','ticket','mail'].filter(k=>k!==c.level).map(k=>ROUTE[k]);
+  $('#routeOpts').innerHTML=`<p class="sub" style="margin:0 0 4px">Ce que je te conseille :</p>`+
+    `<div class="opt ${reco[0]}" style="border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)" onclick="createTicket('${reco[0]}')"><span class="e">${reco[1]}</span><div><b>${reco[2]} <span class="badge">conseillé</span></b><small>${reco[3]}${c.level==='call'?" · l'appel arrive bientôt, en attendant c'est un ticket très urgent":''}</small></div></div>`+
+    `<p class="sub" style="margin:14px 0 4px">Ou si tu préfères :</p>`+
+    others.map(o=>`<div class="opt ${o[0]}" style="opacity:.75" onclick="createTicket('${o[0]}')"><span class="e">${o[1]}</span><div><b>${o[2]}</b></div></div>`).join('');
+}
+function createTicket(kind){
+  const c=flow.cls,now=Date.now();
+  const t={id:'t'+now,user:me(),userName:myName(),reason:flow.text||c.catLabel,cat:c.cat,catLabel:c.catLabel,emoji:c.emoji,level:c.level,kind,createdAt:now,status:'open',claimedBy:null,closedAt:null,deleteAt:null,spam:c.spam,
+    msgs:[{who:'user',t:flow.text||c.catLabel,at:now}]};
+  DB.tickets.unshift(t);
+  if(!DB.users.find(u=>u.id===me()))DB.users.push({id:me(),name:myName(),at:now,approved:false});
+  saveDB();
+  notifyStaff('Nouvelle demande · '+(kind==='call'?'📞 très urgent':kind==='mail'?'✉️ mail':'🎫 ticket'),myName()+' — '+c.catLabel,t.id);
+  toast(kind==='call'?"Demande d'appel envoyée 📞":kind==='mail'?'Mail envoyé ✉️':'Ticket envoyé 🎫');
+  openTicket(t.id);
+}
+
+/* ===================== ticket / chat ===================== */
+let curT=null;
+function openTicket(id){ curT=DB.tickets.find(t=>t.id===id); if(!curT)return; show('chat');
+  // marquer lu
+  myNotifs().filter(n=>n.ticket===id&&!n.read).forEach(n=>n.read=true); saveDB(); refreshBell();
+  const stat=curT.status==='closed'?'<span class="pill st-closed">Fermé</span>':curT.status==='claimed'?`<span class="pill st-claimed">Pris en charge${isStaff()?' · '+esc(curT.claimedBy||''):''}</span>`:'<span class="pill st-open">Ouvert</span>';
+  $('#chatTitle').innerHTML=`${curT.emoji} ${esc(curT.catLabel)}`;
+  $('#chatSub').textContent=(curT.kind==='call'?'Appel demandé':curT.kind==='mail'?'Par mail':'Ticket')+' · créé '+new Date(curT.createdAt).toLocaleString('fr-FR');
+  // méta (visible pour le staff surtout)
+  $('#chatMeta').innerHTML=`<div class="card" style="padding:12px 14px">${isStaff()?`<b>${esc(curT.userName)}</b> · `:''}<span class="pill cat">${curT.emoji} ${esc(curT.catLabel)}</span><span class="pill ${curT.level}">${curT.level==='call'?'Très urgent':curT.level==='ticket'?'Important':'Peut attendre'}</span>${stat}${curT.spam&&isStaff()?'<span class="pill call">⚠ à vérifier</span>':''}<div class="sub" style="margin:8px 0 0">Reçu ${hhmm(curT.createdAt)} · ${rel(curT.createdAt)}</div>${curT.status==='closed'&&curT.deleteAt?`<div class="sub" style="margin:4px 0 0">Suppression automatique dans ${Math.max(0,Math.ceil((curT.deleteAt-Date.now())/3600000))} h</div>`:''}</div>`;
+  // action staff : donner l'accès
+  const act=$('#chatAction'); const u=DB.users.find(x=>x.id===curT.user);
+  if(isStaff()&&u&&!u.approved){act.style.display='';act.textContent="Donner l'accès";act.onclick=()=>grantAccess(curT.user);}else act.style.display='none';
+  // barre d'envoi (fermé = pas d'envoi)
+  $('#chatBar').innerHTML=curT.status==='closed'?`<p class="sub" style="text-align:center">Ce ticket est fermé.</p>`:`<div class="bar"><input class="inp" id="chatInp" placeholder="${isStaff()?'Message… (/claim, /close)':'Écris un message…'}"><button class="send" onclick="sendChat()">➤</button></div>${isStaff()?'<p class="cmdhint"><code>/claim</code> prendre en charge · <code>/close</code> fermer (suppr. 24 h)</p>':''}`;
+  $('#chatInp')&&$('#chatInp').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+  drawMsgs();
+}
+function drawMsgs(){
+  const mine=!isStaff();
+  $('#chatMsgs').innerHTML=curT.msgs.filter(m=>!(m.sys&&mine)).map(m=>{
+    if(m.sys)return `<div class="bub sys">${esc(m.t)} · ${hhmm(m.at)}</div>`;
+    const side=m.who==='user'?(isStaff()?'ia':'me'):(isStaff()?'me':'ia');
+    const tag=m.who==='staff'?`<span class="tag">${esc(m.staffName||'Support')}</span>`:(m.who==='user'&&isStaff()?`<span class="tag">${esc(curT.userName)}</span>`:'');
+    return `<div class="bub ${side}">${tag}${m.img?`<div style="font-size:13px">🖼️ ${esc(m.img)}</div>`:''}${esc(m.t)}<span class="tm">${hhmm(m.at)}</span></div>`;
+  }).join('');$('#chatMsgs').scrollTop=1e6;
+}
+function sendChat(){
+  const inp=$('#chatInp');if(!inp||!curT)return;const v=inp.value.trim();if(!v)return;
+  if(isStaff()&&v[0]==='/'){return command(v);}
+  const c=classify(v);if(c.bad){toast('Message trop agressif — reformule 🙏');return;}
+  const now=Date.now();
+  curT.msgs.push({who:isStaff()?'staff':'user',staffName:isStaff()?staffName():null,t:v,at:now});
+  curT.status==='open'&&isStaff()&&(curT.status='claimed',curT.claimedBy=staffName()); // répondre = prendre en charge
+  saveDB();inp.value='';drawMsgs();
+  if(isStaff())notify('user:'+curT.user,'Réponse du support',staffName()+' : '+v.slice(0,60),curT.id);
+  else notifyStaff('Nouveau message · '+curT.userName,v.slice(0,60),curT.id);
+}
+function command(v){
+  const cmd=v.slice(1).trim().toLowerCase(),now=Date.now();
+  if(cmd==='claim'){ curT.status='claimed';curT.claimedBy=staffName();
+    curT.msgs.push({who:'system',sys:true,t:'Pris en charge par '+staffName(),at:now});saveDB();
+    notifyStaff('Ticket pris en charge',staffName()+' s\'occupe de « '+curT.catLabel+' »',curT.id); // staff seulement
+    $('#chatInp').value='';openTicket(curT.id);toast('Ticket pris en charge'); }
+  else if(cmd==='close'){ curT.status='closed';curT.closedAt=now;curT.deleteAt=now+24*3600*1000;
+    curT.msgs.push({who:'system',sys:true,t:'Ticket fermé par '+staffName(),at:now});saveDB();
+    notify('user:'+curT.user,'Ton ticket est résolu','« '+curT.catLabel+' » a été fermé par le support. Il sera supprimé dans 24 h.',curT.id);
+    notifyStaff('Ticket fermé',staffName()+' a fermé « '+curT.catLabel+' »',curT.id);
+    $('#chatInp').value='';openTicket(curT.id);toast('Ticket fermé · suppression dans 24 h'); }
+  else { toast('Commande inconnue'); }
+}
+function grantAccess(uid){const u=DB.users.find(x=>x.id===uid);if(!u)return;u.approved=true;saveDB();notify('user:'+uid,'Accès validé ✅','Ton compte Rubby est validé, tu peux te connecter.',curT&&curT.id);toast('Accès donné à '+u.name);openTicket(curT.id);}
+
+/* ===================== mes demandes ===================== */
+function drawMine(){const mine=DB.tickets.filter(t=>t.user===me());
+  $('#myTickets').innerHTML=mine.length?mine.map(t=>`<div class="tk p-${t.kind} ${t.status==='closed'?'closed':''}" onclick="openTicket('${t.id}')"><span class="pr"></span><div><b>${t.emoji} ${esc(t.catLabel)}</b><small>${esc(lastMsgText(t))}</small></div><span class="when">${rel((t.msgs[t.msgs.length-1]||t).at||t.createdAt)}<br>${t.status==='closed'?'Fermé':t.status==='claimed'?'En cours':'Envoyé'}</span></div>`).join(''):'<p class="sub" style="margin:0">Aucune demande pour l\'instant.</p>';}
+function lastMsgText(t){const m=[...t.msgs].reverse().find(x=>!x.sys);return m?(m.t||'pièce jointe'):t.reason;}
+
+/* ===================== staff / admin ===================== */
+let aFilter='all';
+function drawAdmin(){ let list=DB.tickets.slice(); list=aFilter==='all'?list:aFilter==='closed'?list.filter(t=>t.status==='closed'):list.filter(t=>t.kind===aFilter&&t.status!=='closed');
+  document.querySelectorAll('#s-admin .row .btn').forEach(b=>b.classList.remove('acc'));$('#f'+aFilter)?.classList.add('acc');
+  $('#adminList').innerHTML=list.length?list.map(t=>{
+    const unread=DB.notifs.filter(n=>n.to==='staff'&&n.ticket===t.id&&!n.read).length;
+    const st=t.status==='closed'?'<span class="pill st-closed">Fermé</span>':t.status==='claimed'?`<span class="pill st-claimed">${esc(t.claimedBy||'pris')}</span>`:'<span class="pill st-open">Ouvert</span>';
+    return `<div class="tk p-${t.kind} ${t.status==='closed'?'closed':''}" onclick="openTicket('${t.id}')"><span class="pr"></span><div><b>${t.emoji} ${esc(t.userName)} ${t.spam?'<span class="pill call" style="padding:1px 7px">⚠</span>':''}</b><small>${esc(lastMsgText(t))}</small><div style="margin-top:4px">${st}</div></div><span class="when">${rel((t.msgs[t.msgs.length-1]||t).at||t.createdAt)}${unread?`<br><span class="unread">${unread}</span>`:''}</span></div>`;}).join(''):'<p class="sub" style="margin:0">Rien pour l\'instant.</p>';
+  $('#uCount').textContent=DB.users.length;
+  $('#adminUsers').innerHTML=DB.users.length?DB.users.map(u=>`<div class="tk" style="cursor:default"><span class="pr" style="background:${u.approved?'var(--ok)':'var(--warn)'}"></span><div><b>${esc(u.name)}</b><small>${u.approved?'accès validé':'en attente d\'accès'} · inscrit ${rel(u.at)}</small></div>${u.approved?'':`<button class="btn sm acc" style="margin-left:auto" onclick="event.stopPropagation();grantAccess('${u.id}')">Valider</button>`}</div>`).join(''):'<p class="sub" style="margin:0">Personne encore.</p>';
+}
+function adminFilter(f){aFilter=f;drawAdmin();}
+
+/* ===================== suppression auto 24 h ===================== */
+function sweep(){const n=Date.now();const before=DB.tickets.length;DB.tickets=DB.tickets.filter(t=>!(t.status==='closed'&&t.deleteAt&&n>t.deleteAt));if(DB.tickets.length!==before){saveDB();if($('#s-admin').classList.contains('on'))drawAdmin();if($('#s-home').classList.contains('on'))drawMine();}}
+setInterval(sweep,60000);
+
+/* ===================== réglages / rôle ===================== */
+function drawSettings(){const st=isStaff();
+  $('#roleLbl').textContent=st?'Mode staff':'Mode utilisateur';
+  $('#roleTxt').textContent=st?'Tu vois toutes les demandes, tu réponds, /claim et /close.':'Tu peux créer une demande d\'aide.';
+  $('#ownerArea').style.display=st?'none':'';$('#staffArea').style.display=st?'':'none';$('#whoStaff').textContent=staffName();
+  $('#myName').value=localStorage.getItem('rubby.sup.name')||'';
+  $('#sbState').textContent=CFG?'Relié au serveur.':'Non relié (mode démo local sur cet appareil).';
+  $('#hsub').textContent=st?'Espace staff ('+staffName()+')':'On est là pour t\'aider';}
+function saveName(){const v=$('#myName').value.trim();if(v){localStorage.setItem('rubby.sup.name',v);toast('Nom enregistré');drawSettings();}}
+function beStaff(){ if($('#ownerCode').value!==STAFF_CODE)return toast('Code incorrect'); const nm=$('#staffName').value.trim()||'Staff'; localStorage.setItem('rubby.sup.role','staff');localStorage.setItem('rubby.sup.staffname',nm); toast('Mode staff activé');refreshBell();drawSettings();go('admin'); }
+function quitStaff(){localStorage.removeItem('rubby.sup.role');toast('Mode staff quitté');refreshBell();drawSettings();go('home');}
+function saveSB(){const url=$('#sbUrl').value.trim().replace(/^(https?:\/\/[^/]+).*$/i,'$1'),key=$('#sbKey').value.trim();if(!/^https:\/\//.test(url)||key.length<20)return toast('Adresse ou clé incorrecte');CFG={url,key};localStorage.setItem('rubby.sup',JSON.stringify(CFG));toast('Relié au serveur');drawSettings();}
+
+/* démarrage */
+window.addEventListener('load',()=>{ try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){} drawMine();refreshBell();if(isStaff())$('#hsub').textContent='Espace staff ('+staffName()+')'; });
+</script>
+</body></html>
