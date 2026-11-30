@@ -5,445 +5,354 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rubby">
-<meta name="theme-color" content="#0a0810">
+<meta name="theme-color" content="#140a14">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Rubby Mobile</title>
+<title>Rubby</title>
 <style>
-/* ====================== THÈMES ====================== */
-:root{--acc:#ff3d7f;--acc2:#ff8a5b;--bg:#0a0810;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.1);--tx:#fff;--mut:rgba(255,255,255,.55);--ok:#23c56a;--off:#8a8a93;--r:20px;--rsm:14px;--nav:rgba(12,9,16,.82);--line:rgba(255,255,255,.08);--font:-apple-system,'Segoe UI',system-ui,sans-serif;--up:none;--ls:normal;--safe:env(safe-area-inset-bottom,0px)}
-#app[data-skin="systeme"]{--acc:#4fd3ff;--acc2:#7fe3ff;--bg:#030a16;--card:rgba(120,210,255,.08);--card2:rgba(120,210,255,.16);--mut:rgba(200,240,255,.6);--r:4px;--rsm:3px;--nav:rgba(5,16,34,.85);--line:rgba(130,220,255,.2);--font:'Chakra Petch','Segoe UI',system-ui,sans-serif;--up:uppercase;--ls:.06em}
-#app[data-skin="iphone"]{--acc:#0a84ff;--acc2:#64b5ff;--bg:#000;--card:rgba(255,255,255,.08);--card2:rgba(255,255,255,.16);--tx:#fff;--mut:rgba(235,235,245,.6);--r:22px;--rsm:12px;--nav:rgba(18,18,20,.8);--line:rgba(255,255,255,.1);--font:-apple-system,'SF Pro Display','Segoe UI',system-ui,sans-serif}
-#app[data-skin="android"]{--acc:#b69bff;--acc2:#8ad6a0;--bg:#131016;--card:rgba(255,255,255,.07);--card2:rgba(182,155,255,.18);--mut:rgba(230,224,240,.6);--r:26px;--rsm:18px;--nav:rgba(28,24,34,.9);--line:rgba(255,255,255,.08);--font:'Roboto','Segoe UI',system-ui,sans-serif}
+:root{--bg:#140a14;--bg2:#1b111c;--acc:#ff3d6e;--acc2:#7c3aed;--txt:#fff;--mut:rgba(255,255,255,.55);--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.09);--radius:18px;--ok:#23c56a;--off:#8a8a93;--warn:#ffb020;--bad:#e23a4a;--font:-apple-system,'Segoe UI',system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px)}
+#app[data-mode="light"]{--txt:#15131a;--mut:rgba(0,0,0,.5);--card:rgba(0,0,0,.045);--card2:rgba(0,0,0,.09);--line:rgba(0,0,0,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 var(--font);overscroll-behavior:none;user-select:none;-webkit-user-select:none;transition:background .3s}
-#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:
-  radial-gradient(60% 40% at 15% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),
-  radial-gradient(60% 40% at 100% 20%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent 70%);
-  background-attachment:fixed;color:var(--tx);font-family:var(--font)}
-.scr{flex:1;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 112px;display:none;animation:in .3s ease}
+html,body{margin:0;height:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;font:16px/1.4 var(--font);background:var(--bg)}
+#app{max-width:540px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;color:var(--txt);font-family:var(--font);
+  background:radial-gradient(70% 50% at 10% -5%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 60%),radial-gradient(60% 45% at 100% 10%,color-mix(in srgb,var(--acc2) 22%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .3s}
+.scr{flex:1;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(26px + var(--safe));display:none;animation:in .28s ease}
 .scr.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;text-transform:var(--up);letter-spacing:var(--ls)}
-.sub{color:var(--mut);font-size:13.5px;margin-bottom:18px}
-.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:12px}
-.btn{border:0;background:var(--card2);color:var(--tx);border-radius:var(--rsm);padding:14px;font:inherit;font-weight:600;cursor:pointer;transition:transform .1s,background .15s;display:flex;align-items:center;justify-content:center;gap:8px;text-transform:var(--up);letter-spacing:var(--ls)}
-.btn:active{transform:scale(.95)}
-.btn.acc{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 35%,transparent)}
-#app[data-skin="systeme"] .btn.acc{color:#031018}
-.btn.danger{background:#e23a4a;color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{background:var(--card);border-radius:var(--r);padding:18px 14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;border:1px solid var(--line);transition:transform .1s,background .15s;min-height:104px;justify-content:space-between}
-.tile:active{transform:scale(.96);background:var(--card2)}
-.tile .ic{width:40px;height:40px;border-radius:var(--rsm);display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
-.tile .ic svg{width:22px;height:22px}
-.tile b{font-size:15px;font-weight:700}
-.tile small{color:var(--mut);font-size:12px;display:block;margin-top:-6px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.hd{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:18px 2px 10px;font-weight:700}
+.btn{border:0;background:var(--card2);color:var(--txt);border-radius:calc(var(--radius) - 4px);padding:14px;font:inherit;font-weight:600;cursor:pointer;width:100%;display:flex;gap:10px;align-items:center;justify-content:center;transition:transform .1s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.acc{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.sm{padding:10px 14px;width:auto;font-size:13px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.top h2{margin:0;font-size:21px;font-weight:800}
 svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pcbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;border:1px solid var(--line)}
+.pcbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--off);flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.5}}
-.pcbar b{font-weight:700}.pcbar small{color:var(--mut);display:block;font-size:12px}
-.pcbar .pid{margin-left:auto;font-size:12px;color:var(--mut)}
-.power{width:148px;height:148px;border-radius:50%;margin:8px auto 6px;border:0;cursor:pointer;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--acc) 30%,var(--card2)),var(--card) 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent),0 14px 40px rgba(0,0,0,.5)}
-.power:active{transform:scale(.96)}
-.power svg{width:52px;height:52px;color:var(--acc);stroke-width:2.4;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--acc) 60%,transparent))}
+.pcbar b{font-weight:700}.pcbar small{display:block;color:var(--mut);font-size:12px}
+.pcbar .pg{margin-left:auto;font-size:12px;color:var(--mut)}
+.radial{position:relative;height:330px;margin:6px auto 4px;max-width:330px}
+.power{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;z-index:3;
+  background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--acc) 34%,var(--card2)),var(--bg2) 72%);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent),0 14px 46px rgba(0,0,0,.5),0 0 40px color-mix(in srgb,var(--acc) 22%,transparent);transition:transform .12s}
+.power:active{transform:translate(-50%,-50%) scale(.95)}
+.power svg{width:50px;height:50px;color:var(--acc);stroke-width:2.4;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--acc) 60%,transparent))}
 .power.off svg{color:var(--off);filter:none}
-.power .ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);display:none;animation:spin 1s linear infinite}
+.power .ring{position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);display:none;animation:spin 1s linear infinite}
 .power.loading .ring{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
-.plabel{text-align:center;color:var(--mut);font-size:13px;margin-bottom:18px}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;display:flex;justify-content:space-around;padding:10px 6px calc(10px + var(--safe));background:var(--nav);backdrop-filter:blur(22px);border-top:1px solid var(--line);z-index:30}
-.nav button{background:0;border:0;color:var(--mut);font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 8px;border-radius:12px;text-transform:var(--up)}
-.nav button svg{width:23px;height:23px}
-.nav button.on{color:var(--acc)}
-.slider{display:flex;align-items:center;gap:12px;margin:14px 0}
-.slider .ic{width:38px;height:38px;border-radius:var(--rsm);background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden;color:var(--acc)}
-.slider .ic img{width:100%;height:100%;object-fit:cover}
-.slider .meta{flex:1;min-width:0}
-.slider .meta b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sat{position:absolute;width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px);color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .14s,background .15s,opacity .2s;animation:satin .5s cubic-bezier(.2,.9,.3,1.3) backwards}
+.sat:active{transform:scale(.9)}
+.sat svg{width:21px;height:21px}.sat span{font-size:10.5px;font-weight:600}
+.sat.lock{left:4%;top:12%;animation-delay:.05s}.sat.sleep{right:4%;top:12%;animation-delay:.12s}
+.sat.restart{left:4%;bottom:12%;animation-delay:.19s}.sat.off{right:4%;bottom:12%;color:#ff9aa2;animation-delay:.26s}
+.sat.off svg{color:#ff5a6a}
+@keyframes satin{from{opacity:0;transform:scale(.4)}}
+#app:not([data-on]) .sat{opacity:.5}
+.plabel{text-align:center;color:var(--mut);font-size:13px;margin:2px 0 14px}
+.hd-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}
+.lap{background:none;border:0;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;padding:4px 0;transition:transform .1s}
+.lap:active{transform:scale(.92)}
+.lap .ic{width:60px;height:60px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 85%,#000),var(--acc2));box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2);position:relative}
+.lap .ic svg{width:28px;height:28px;color:#fff;stroke-width:2.1}
+.lap .ic .bdg{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:none;place-items:center;padding:0 5px;box-shadow:0 0 0 2px var(--bg)}
+.lap .ic .bdg.on{display:grid}
+.lap b{font-size:12px;font-weight:600;text-align:center;line-height:1.15}
+.lap.i-con .ic{background:linear-gradient(145deg,#2563eb,#60a5fa)}
+.lap.i-son .ic{background:linear-gradient(145deg,#7c3aed,#a78bfa)}
+.lap.i-file .ic{background:linear-gradient(145deg,#d97706,#fbbf24)}
+.lap.i-launch .ic{background:linear-gradient(145deg,#059669,#34d399)}
+.lap.i-lib .ic{background:linear-gradient(145deg,#b45309,#f59e0b)}
+.lap.i-mail .ic{background:linear-gradient(145deg,#2563eb,#38bdf8)}
+.lap.i-ticket .ic{background:linear-gradient(145deg,#db2777,#f472b6)}
+.lap.i-set .ic{background:linear-gradient(145deg,#4b5563,#9ca3af)}
+.inp,textarea,select{width:100%;padding:13px 15px;border-radius:calc(var(--radius) - 4px);border:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 60%,transparent);color:var(--txt);font:inherit;outline:none;margin:6px 0}
+.inp:focus{border-color:var(--acc)}
+.rowb{display:flex;gap:8px}.rowb .btn{flex:1}
+#view{width:100%;border-radius:calc(var(--radius) - 4px);background:#000;aspect-ratio:16/9;display:grid;place-items:center;color:#8a8a93;font-size:13px;overflow:hidden;margin-bottom:10px}
+#view img{width:100%;height:100%;object-fit:contain}
+#pad{height:38vh;background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);display:grid;place-items:center;color:var(--mut);font-size:13px;touch-action:none;margin-bottom:10px}
+.slider{display:flex;align-items:center;gap:12px;margin:12px 0}
+.slider .ic{width:38px;height:38px;border-radius:11px;background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden}
+.slider .ic img{width:100%;height:100%;object-fit:cover}.slider .ic.av{border-radius:50%}
+.slider .meta{flex:1;min-width:0}.slider .meta b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:6px;background:var(--card2);margin-top:6px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.mute{width:34px;height:34px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);flex:none}
-.mute.on{background:#e23a4a}
-#pad{height:44vh;background:var(--card);border-radius:var(--r);margin-bottom:12px;position:relative;touch-action:none;display:grid;place-items:center;color:var(--mut);font-size:13px;border:1px dashed var(--line)}
-.keys{display:flex;gap:8px}.keys .btn{flex:1}
-#view{width:100%;border-radius:var(--rsm);background:#000;aspect-ratio:16/9;display:grid;place-items:center;color:var(--mut);font-size:13px;overflow:hidden}
-#view img{width:100%;height:100%;object-fit:contain}
-.center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
-.logo{width:92px;height:92px;margin-bottom:20px}
-.inp{width:100%;padding:14px 16px;border-radius:var(--rsm);border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:inherit;margin:7px 0;outline:none}
-.inp:focus{border-color:var(--acc)}
-.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe));transform:translateX(-50%);background:rgba(20,14,22,.96);padding:12px 18px;border-radius:14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50;max-width:88%;text-align:center;opacity:0;transition:opacity .2s,transform .2s;color:#fff}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
-.hd{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:18px 2px 8px;font-weight:700}
-.face{width:120px;height:120px;border-radius:30px;background:var(--card);display:grid;place-items:center;margin:0 auto 18px;border:1px solid var(--line)}
-.face svg{width:60px;height:60px;color:var(--acc)}
+.val{min-width:40px;text-align:right;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
 .list .it{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .list .it:last-child{border:0}
-.list .it .ic{width:40px;height:40px;border-radius:var(--rsm);background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden}
-.list .it .ic img{width:100%;height:100%;object-fit:cover;border-radius:var(--rsm)}
+.list .it .ic{width:42px;height:42px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none;overflow:hidden;font-size:18px}
+.list .it .ic img{width:100%;height:100%;object-fit:cover;border-radius:12px}
 .list .it b{font-size:15px}.list .it small{color:var(--mut);font-size:12.5px;display:block}
 .chev{margin-left:auto;color:var(--mut)}
-.mini{display:flex;gap:8px;margin-top:10px}.mini .btn{flex:1;padding:16px}
-.np{display:flex;align-items:center;gap:14px}
-.np .cov{width:64px;height:64px;border-radius:var(--rsm);background:var(--card2) center/cover;flex:none}
-.np b{font-size:16px;display:block}.np small{color:var(--mut)}
-.scrub{height:5px;border-radius:5px;background:var(--card2);margin:14px 0 4px;overflow:hidden}.scrub i{display:block;height:100%;background:var(--acc);width:40%}
-.tsml{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
-.ctr{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:16px}
-.ctr button{background:0;border:0;color:var(--tx);cursor:pointer}.ctr svg{width:30px;height:30px;fill:var(--tx);stroke:none}
-.ctr .play{width:66px;height:66px;border-radius:50%;background:var(--acc);display:grid;place-items:center}.ctr .play svg{width:30px;height:30px;fill:#fff}
-/* bibliothèque */
-.shelf{display:flex;gap:6px;align-items:flex-end;height:150px;padding:10px 12px;background:linear-gradient(180deg,#4a2f1c,#3a2415);border-radius:var(--rsm);margin-bottom:10px;overflow-x:auto;box-shadow:inset 0 -6px 0 #241209}
-#app[data-skin="systeme"] .shelf{background:linear-gradient(180deg,#0e2e58,#07203f)}
-.spine{flex:none;width:30px;height:130px;border-radius:2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:#fff;font-weight:700;text-align:center;padding:6px 2px;box-shadow:2px 0 5px rgba(0,0,0,.4);overflow:hidden}
-/* thèmes (réglages) */
+.set{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}.set .m{flex:1}.set .m b{font-size:15px;display:block}.set .m small{color:var(--mut);font-size:12.5px}
+.tg{width:50px;height:30px;border-radius:30px;background:var(--card2);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tg.on{background:var(--acc)}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tg.on::after{transform:translateX(20px)}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.th{border-radius:16px;padding:14px;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden;height:92px;display:flex;flex-direction:column;justify-content:flex-end}
+.th{border-radius:16px;padding:12px;cursor:pointer;border:2px solid transparent;height:84px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .th.sel{border-color:var(--acc)}
-.th b{font-size:13px;position:relative;z-index:2}
-.th .pv{position:absolute;inset:0;opacity:.9}
-.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.th .pv{position:absolute;inset:0;z-index:0}
+.th b,.th .dotc{position:relative;z-index:1}
+.th b{font-size:13.5px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.th .dotc{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer}
-.sw button.sel{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
-.badge{background:var(--acc);color:#fff;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700;margin-left:auto}
-
-/* ===== SPLASH RUBBY (démarrage) ===== */
-#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg);overflow:hidden;animation:bootFade .5s ease 2.1s forwards}
+.sw button.sel{border-color:var(--txt);box-shadow:0 0 0 2px var(--acc)}
+.shelf{display:flex;gap:5px;align-items:flex-end;height:150px;padding:10px 12px;background:linear-gradient(180deg,#4a2f1c,#2a1810);border-radius:var(--radius);overflow-x:auto;box-shadow:inset 0 -6px 0 #1c0f07}
+.spine{flex:none;width:30px;height:130px;border-radius:2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;color:#fff;font-weight:700;padding:6px 2px;box-shadow:2px 0 5px rgba(0,0,0,.4);overflow:hidden}
+.toast{position:fixed;left:50%;bottom:calc(30px + var(--safe));transform:translateX(-50%);background:rgba(20,14,22,.96);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:300;opacity:0;transition:opacity .2s;max-width:88%;text-align:center}
+.toast.show{opacity:1}
+#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg);animation:bootFade .5s ease 2.1s forwards}
 #boot.gone{display:none}
-#boot .glow{position:absolute;inset:-20%;background:radial-gradient(40% 40% at 50% 46%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%);opacity:0;animation:bgl 1.4s ease .1s forwards}
-@keyframes bgl{to{opacity:1}}
-#boot .bc{display:flex;flex-direction:column;align-items:center;gap:22px}
-#boot svg.gem{width:116px;height:116px;overflow:visible;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--acc) 55%,transparent))}
-#boot .gem .fill{fill:url(#bg2);opacity:0;transform-origin:60px 60px;animation:bfi .7s cubic-bezier(.2,.9,.3,1.3) .7s forwards}
+#boot .g{width:112px;height:112px;overflow:visible;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--acc) 55%,transparent))}
+#boot .g .fill{fill:url(#bg);opacity:0;transform-origin:60px 60px;animation:bfi .7s cubic-bezier(.2,.9,.3,1.3) .7s forwards}
 @keyframes bfi{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-#boot .gem .ln{fill:none;stroke:var(--acc2);stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400;animation:bdr 1s cubic-bezier(.6,0,.2,1) forwards}
-#boot .gem .ln.i{stroke:#ffffffb0;stroke-width:1.4;animation-delay:.35s}
+#boot .g .ln{fill:none;stroke:color-mix(in srgb,var(--acc) 60%,#fff);stroke-width:2.2;stroke-dasharray:400;stroke-dashoffset:400;animation:bdr 1s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes bdr{to{stroke-dashoffset:0}}
-#boot .wm{font:800 26px var(--font);letter-spacing:.42em;margin-right:-.42em;opacity:0;transform:translateY(10px);animation:bup .7s ease 1s forwards;text-transform:uppercase}
-#boot .wm b{background:linear-gradient(90deg,#fff,var(--acc2),#fff);-webkit-background-clip:text;color:transparent;background-size:200% 100%;animation:bsw 3s linear 1.6s infinite}
-@keyframes bsw{to{background-position:-200% 0}}
-@keyframes bup{to{opacity:1;transform:none}}
-#boot .bar{width:170px;height:3px;border-radius:3px;background:#ffffff14;overflow:hidden;opacity:0;animation:bup .5s ease 1.2s forwards}
-#boot .bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--acc),var(--acc2));animation:bld 1.2s cubic-bezier(.5,0,.5,1) infinite}
-@keyframes bld{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+#boot .wm{position:absolute;margin-top:170px;font:800 24px var(--font);letter-spacing:.4em;margin-right:-.4em;color:var(--txt);opacity:0;animation:bup .6s ease 1s forwards;text-transform:uppercase}
+@keyframes bup{to{opacity:1}}
 @keyframes bootFade{to{opacity:0;visibility:hidden}}
-/* drops */
-#boot .drop{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--acc2),var(--acc) 55%,color-mix(in srgb,var(--acc) 45%,#000));opacity:0;animation:bdp 1s cubic-bezier(.2,.9,.3,1.3) forwards}
-@keyframes bdp{0%{opacity:0;transform:translate(0,0) scale(.2)}60%{opacity:1}100%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}}
-/* ===== Système : décor holographique fidèle à l'OS ===== */
-#app[data-skin="systeme"] .card,#app[data-skin="systeme"] .tile,#app[data-skin="systeme"] .pcbar{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent),inset 0 0 14px color-mix(in srgb,var(--acc) 10%,transparent);position:relative}
-#app[data-skin="systeme"] .tile::before,#app[data-skin="systeme"] .card::before{content:"";position:absolute;left:8px;right:8px;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:.7}
-#app[data-skin="systeme"] h1{text-shadow:0 0 10px color-mix(in srgb,var(--acc) 70%,transparent)}
-#app[data-skin="systeme"] .nav{box-shadow:0 -1px 0 var(--acc),0 0 18px color-mix(in srgb,var(--acc) 25%,transparent)}
-#app[data-skin="systeme"] .power{box-shadow:inset 0 0 0 2px var(--acc),0 0 30px color-mix(in srgb,var(--acc) 40%,transparent)}
-
-/* ===== Mise à jour au lancement ===== */
-#upd{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px;background:var(--bg);text-align:center;animation:updin .3s ease}
-@keyframes updin{from{opacity:0}}
-#upd .gem2{width:84px;height:84px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--acc) 55%,transparent));animation:updpulse 1.6s ease-in-out infinite}
-@keyframes updpulse{50%{transform:scale(1.06)}}
-#upd h2{margin:0;font-size:22px;font-weight:800}
-#upd .v{color:var(--acc);font-weight:700;font-size:14px}
-#upd .notes{width:100%;max-width:340px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:40vh;overflow:auto}
-#upd .notes h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#upd{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px;background:var(--bg);text-align:center;color:var(--txt)}
+#upd .g2{width:80px;height:80px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--acc) 55%,transparent));animation:pulse 1.6s ease-in-out infinite}
+#upd h2{margin:0;font-size:22px;font-weight:800}#upd .v{color:var(--acc);font-weight:700;font-size:14px}
+#upd .notes{width:100%;max-width:340px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:38vh;overflow:auto}
+#upd .notes h3{margin:0 0 8px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 #upd .notes div{font-size:14px;padding:5px 0;display:flex;gap:8px}#upd .notes div::before{content:"✦";color:var(--acc)}
-#upd .pbar{width:200px;height:5px;border-radius:5px;background:var(--card2);overflow:hidden}
-#upd .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:5px;transition:width .3s linear}
+#upd .pbar{width:200px;height:5px;border-radius:5px;background:var(--card2);overflow:hidden}#upd .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s linear}
 #upd .st{color:var(--mut);font-size:13px}
-/* Quoi de neuf (après mise à jour) */
-#whatsnew{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:rgba(5,3,8,.6);backdrop-filter:blur(6px);animation:updin .3s ease}
-#whatsnew .box{width:min(380px,90vw);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+#whatsnew{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:rgba(5,3,8,.6);backdrop-filter:blur(6px)}
+#whatsnew .box{width:min(380px,90vw);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6);color:var(--txt)}
 #whatsnew h2{margin:0 0 4px;font-size:20px;font-weight:800}#whatsnew .v{color:var(--acc);font-size:13px;font-weight:700;margin-bottom:14px}
 #whatsnew .notes div{font-size:14px;padding:6px 0;display:flex;gap:9px;border-bottom:1px solid var(--line)}#whatsnew .notes div:last-child{border:0}#whatsnew .notes div::before{content:"✦";color:var(--acc)}
-#whatsnew button{margin-top:16px;width:100%}
+#app[data-skin="systeme"] .lap .ic,#app[data-skin="systeme"] .card,#app[data-skin="systeme"] .th{border-radius:4px}
+#app[data-skin="systeme"] h1,#app[data-skin="systeme"] .top h2{text-transform:uppercase;letter-spacing:.04em}
+#app[data-skin="win"] .lap .ic{border-radius:10px}
 </style></head><body>
 <div id="app" data-skin="rubby">
-<div id="boot"><div class="glow"></div><div class="bc">
-  <svg class="gem" viewBox="0 0 120 120"><defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#ff3d7f"/><stop offset="1" stop-color="#7a1030"/></linearGradient></defs>
-    <path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln i" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg>
-  <div class="wm"><b>RUBBY</b></div><div class="bar"><i></i></div>
-</div>
-  <i class="drop" style="width:12px;height:12px;left:calc(50% + 10px);top:calc(50% - 40px);--x:70px;--y:-50px;animation-delay:.9s"></i>
-  <i class="drop" style="width:8px;height:8px;left:calc(50% - 20px);top:calc(50% - 30px);--x:-80px;--y:-40px;animation-delay:1s"></i>
-</div>
+<div id="boot"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#ff3d6e"/><stop offset="1" stop-color="#7a1030"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><div class="wm">RUBBY</div></div>
 
-<!-- VERROUILLAGE -->
-<section class="scr" id="s-lock"><div class="center">
-  <div class="face"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg></div>
-  <h1 style="text-align:center">Rubby</h1><p class="sub">Confirme que c'est bien toi</p>
-  <button class="btn acc" style="width:100%" onclick="doUnlock()">Déverrouiller avec Face ID</button>
-</div></section>
-
-<!-- APPAIRAGE -->
-<section class="scr" id="s-setup"><div class="center">
-  <svg class="logo" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#ff3d7f"/><stop offset="1" stop-color="#7a1030"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#g)"/><path d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26" stroke="#fff" stroke-width="2" opacity=".55" fill="none"/></svg>
+<section class="scr" id="s-setup"><div style="min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:20px 4px">
+  <svg style="width:80px;height:80px;margin:0 auto 18px" viewBox="0 0 120 120"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#ff3d6e"/><stop offset="1" stop-color="#7a1030"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#g3)"/></svg>
   <h1 style="text-align:center">Relier à ton PC</h1>
-  <p class="sub">Entre l'adresse et la clé de ton serveur (les mêmes que sur Messages), puis le code à 6 chiffres affiché dans Rubby sur le PC.</p>
+  <p class="sub" style="text-align:center">Adresse + clé de ton serveur (comme Messages), puis le code à 6 chiffres affiché dans Rubby sur le PC.</p>
   <input class="inp" id="su-url" placeholder="Adresse du serveur" autocapitalize="off" autocorrect="off">
   <input class="inp" id="su-key" placeholder="Clé « anon public »" autocapitalize="off" autocorrect="off">
   <input class="inp" id="su-code" placeholder="Code à 6 chiffres du PC" inputmode="numeric" maxlength="6">
-  <button class="btn acc" style="width:100%;margin-top:10px" onclick="pair()">Relier</button>
-  <button class="btn" style="width:100%;margin-top:8px;background:transparent" onclick="go('home')">Voir sans PC pour l'instant</button>
+  <button class="btn acc" onclick="pair()" style="margin-top:8px">Relier</button>
+  <button class="btn ghost" onclick="skipPair()" style="margin-top:10px">Voir sans PC pour l'instant</button>
 </div></section>
 
-<!-- ACCUEIL -->
 <section class="scr on" id="s-home">
-  <h1 id="h-title">Rubby</h1><p class="sub" id="hello">Ton PC, dans ta poche</p>
-  <div class="pcbar"><span class="dot" id="pcdot"></span><div><b id="pcname">Mon PC</b><small id="pcstate">Hors ligne</small></div><span class="pid" id="pcping"></span></div>
-  <button class="power off" id="powerBtn" onclick="togglePower()"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></button>
-  <p class="plabel" id="powerLabel">Appuie pour allumer le PC</p>
-  <div class="grid">
-    <div class="tile" onclick="go('screen')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div><b>Voir l'écran</b><small>+ souris & clavier</small></div></div>
-    <div class="tile" onclick="go('music')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div><b>Musique</b><small id="npmini">—</small></div></div>
-    <div class="tile" onclick="go('son')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg></div><div><b>Son</b><small>tout régler</small></div></div>
-    <div class="tile" onclick="go('launch')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div><b>Lancer</b><small>jeux + applis</small></div></div>
-    <div class="tile" onclick="go('library')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM10 4h6v16h-6zM16 5l4 1-3 15-4-1"/></svg></div><div><b>Bibliothèque</b><small>tes livres</small></div></div>
-    <div class="tile" onclick="go('files')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><b>Fichiers</b><small>parcourir</small></div></div>
+  <h1 id="hello">Rubby</h1><p class="sub">Ton PC, dans ta poche</p>
+  <div class="pcbar"><span class="dot" id="pcdot"></span><div><b id="pcname">Mon PC</b><small id="pcstate">Hors ligne</small></div><span class="pg" id="pcping"></span></div>
+  <div class="radial">
+    <button class="sat lock" onclick="power('lock')"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Verrouiller</span></button>
+    <button class="sat sleep" onclick="power('sleep')"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>Veille</span></button>
+    <button class="sat restart" onclick="power('restart')"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg><span>Redémarrer</span></button>
+    <button class="sat off" onclick="power('shutdown')"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Éteindre</span></button>
+    <button class="power off" id="powerBtn" onclick="togglePower()"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></button>
   </div>
-  <div class="hd">Alimentation</div>
-  <div class="grid">
-    <button class="btn" onclick="power('lock')">Verrouiller</button>
-    <button class="btn" onclick="power('sleep')">Veille</button>
-    <button class="btn" onclick="power('restart')">Redémarrer</button>
-    <button class="btn danger" onclick="power('shutdown')">Éteindre</button>
-  </div>
+  <p class="plabel" id="powerLabel">Appuie au centre pour allumer le PC</p>
+  <div class="hd-apps" id="launcher"></div>
 </section>
 
-<!-- ÉCRAN -->
-<section class="scr" id="s-screen">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('home')">‹</button><h1 style="margin:0;font-size:22px">Écran du PC</h1></div>
+<section class="scr" id="s-con">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Connexion à distance</h2></div>
   <div id="view">PC hors ligne</div>
-  <div class="mini"><button class="btn" onclick="cmd('snap')">Capture → tél.</button><button class="btn" onclick="go('pad')">Clavier</button></div>
-  <p class="sub" style="margin-top:14px">Touche l'écran pour bouger la souris, tape pour cliquer. Fluide pour tout, sauf les jeux rapides.</p>
+  <div class="rowb"><button class="btn" onclick="cmd('click','left')">Clic gauche</button><button class="btn" onclick="cmd('click','right')">Clic droit</button></div>
+  <div class="hd">Pavé tactile</div>
+  <div id="pad">Glisse ton doigt pour bouger la souris · tape pour cliquer</div>
+  <div class="hd">Clavier</div>
+  <input class="inp" id="typebox" placeholder="Écris ici pour taper sur le PC…">
+  <div class="rowb"><button class="btn" onclick="sendKey('Enter')">Entrée</button><button class="btn" onclick="sendKey('Backspace')">Effacer</button><button class="btn" onclick="sendKey('Escape')">Échap</button></div>
+  <button class="btn acc" style="margin-top:12px" onclick="cmd('takeover')">⎚ Prendre entièrement la main</button>
 </section>
 
-<!-- MANETTE -->
-<section class="scr" id="s-pad">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('screen')">‹</button><h1 style="margin:0;font-size:22px">Souris & clavier</h1></div>
-  <div id="pad">Glisse ton doigt pour bouger la souris</div>
-  <div class="keys"><button class="btn" onclick="cmd('click','left')">Clic gauche</button><button class="btn" onclick="cmd('click','right')">Clic droit</button></div>
-  <input class="inp" id="typebox" placeholder="Écris ici pour taper sur le PC…" style="margin-top:12px">
-  <div class="keys" style="margin-top:4px"><button class="btn" onclick="sendKey('Enter')">Entrée</button><button class="btn" onclick="sendKey('Backspace')">Effacer</button><button class="btn" onclick="sendKey('Escape')">Échap</button></div>
-</section>
-
-<!-- MUSIQUE -->
-<section class="scr" id="s-music">
-  <div class="row" style="margin-bottom:16px"><button class="btn" style="width:46px;padding:10px" onclick="go('home')">‹</button><h1 style="margin:0;font-size:22px">Musique</h1></div>
-  <div class="card"><div class="np"><div class="cov" id="np-cov"></div><div><b id="np-t">Rien en lecture</b><small id="np-a">—</small></div></div>
-  <div class="scrub"><i id="np-bar"></i></div><div class="tsml"><span id="np-c">0:00</span><span id="np-d">0:00</span></div>
-  <div class="ctr"><button onclick="cmd('music','prev')"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8zM5 19V5"/></svg></button><button class="play" onclick="cmd('music','toggle')"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><button onclick="cmd('music','next')"><svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></svg></button></div></div>
-</section>
-
-<!-- SON -->
 <section class="scr" id="s-son">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('home')">‹</button><h1 style="margin:0;font-size:22px">Son</h1></div>
-  <div class="card"><div class="slider"><div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg></div><div class="meta"><b>Volume général</b><input type="range" min="0" max="100" value="60" oninput="cmd('vol',{t:'master',v:this.value})"></div></div></div>
-  <div class="hd">Applis & jeux</div><div class="card" id="sonApps"><p class="sub" style="margin:0">PC hors ligne — les applis apparaîtront ici.</p></div>
-  <div class="hd">En vocal Discord</div><div class="card" id="sonVoice"><p class="sub" style="margin:0">Personne en vocal.</p></div>
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Son</h2></div>
+  <div class="card"><div class="slider"><div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg></div><div class="meta"><b>Volume général</b><input type="range" min="0" max="100" value="60" oninput="cmd('vol',{t:'master',v:this.value});this.parentElement.nextElementSibling.textContent=this.value"></div><span class="val">60</span></div></div>
+  <div class="hd">Applications & jeux</div><div class="card" id="sonApps"></div>
+  <div class="hd">En vocal Discord</div><div class="card" id="sonPeople"></div>
+  <div class="hd">Micro</div><div class="card"><div class="slider"><div class="ic">🎤</div><div class="meta"><b>Microphone</b><input type="range" min="0" max="100" value="80" oninput="this.parentElement.nextElementSibling.textContent=this.value"></div><span class="val">80</span></div></div>
 </section>
 
-<!-- LANCER -->
+<section class="scr" id="s-file">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Fichiers</h2></div>
+  <div class="card list" id="fileList"></div>
+</section>
+
 <section class="scr" id="s-launch">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('home')">‹</button><h1 style="margin:0;font-size:22px">Lancer</h1></div>
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Lancer</h2></div>
   <input class="inp" id="appq" placeholder="Rechercher un jeu, une appli…" oninput="drawApps()">
-  <div class="card list" id="appList"><p class="sub" style="margin:0">PC hors ligne.</p></div>
+  <div class="card list" id="appList"></div>
 </section>
 
-<!-- BIBLIOTHÈQUE -->
-<section class="scr" id="s-library">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('home')">‹</button><h1 style="margin:0;font-size:22px">Bibliothèque</h1></div>
+<section class="scr" id="s-lib">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Bibliothèque</h2></div>
   <div class="shelf" id="shelf"></div>
-  <p class="sub">Synchronisée avec ton PC. Touche un livre pour le lire.</p>
+  <p class="sub" style="margin-top:10px">Synchronisée avec ton PC.</p>
 </section>
 
-<!-- FICHIERS -->
-<section class="scr" id="s-files">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('home')">‹</button><h1 style="margin:0;font-size:22px">Fichiers</h1></div>
-  <div class="card list" id="fileList"><p class="sub" style="margin:0">PC hors ligne.</p></div>
+<section class="scr" id="s-mail">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Mail</h2><button class="btn sm acc" style="margin-left:auto" onclick="toast('Rédaction — à relier avec ton PC')">Écrire</button></div>
+  <div class="card list" id="mailList"></div>
 </section>
 
-<!-- PLUS -->
-<section class="scr" id="s-more">
-  <h1>Plus</h1><p class="sub">Tout Rubby Mobile</p>
-  <div class="grid">
-    <div class="tile" onclick="go('library')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM10 4h6v16h-6z"/></svg></div><div><b>Bibliothèque</b></div></div>
-    <div class="tile" onclick="go('launch')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div><b>Lancer</b></div></div>
-    <div class="tile" onclick="go('files')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><b>Fichiers</b></div></div>
-    <div class="tile" onclick="go('notifs')"><div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><b>Notifications</b></div></div>
-    <div class="tile" onclick="go('pad')"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/></svg></div><div><b>Souris & clavier</b></div></div>
-    <div class="tile" onclick="location.href='support/'"><div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0"/></svg></div><div><b>Support</b><small>besoin d'aide</small></div></div>
-    <div class="tile" onclick="go('settings')"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 2h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.4h4l.4-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/></svg></div><div><b>Réglages & thème</b></div></div>
+<section class="scr" id="s-ticket">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Support & tickets</h2></div>
+  <div class="card"><p class="sub" style="margin:0 0 12px">Un souci, une question ? L'assistant Rubby te guide et crée un ticket. Le staff te répond par chat.</p>
+  <button class="btn acc" onclick="location.href='support/'">Ouvrir le Support</button></div>
+  <div class="hd">Comment ça marche</div>
+  <div class="card list">
+    <div class="it" style="cursor:default"><div class="ic">💬</div><div><b>L'assistant te guide</b><small>il comprend ton souci et crée le ticket</small></div></div>
+    <div class="it" style="cursor:default"><div class="ic">🎫</div><div><b>Tu suis par chat</b><small>texte, photos, vidéos</small></div></div>
+    <div class="it" style="cursor:default"><div class="ic">🔔</div><div><b>Tu es prévenu</b><small>à chaque réponse</small></div></div>
   </div>
 </section>
 
-<!-- NOTIFICATIONS -->
-<section class="scr" id="s-notifs">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('more')">‹</button><h1 style="margin:0;font-size:22px">Notifications</h1></div>
-  <div class="card list" id="notifList"><p class="sub" style="margin:0">Pas encore de notification du PC.</p></div>
-</section>
-
-<!-- RÉGLAGES -->
-<section class="scr" id="s-settings">
-  <div class="row" style="margin-bottom:12px"><button class="btn" style="width:46px;padding:10px" onclick="go('more')">‹</button><h1 style="margin:0;font-size:22px">Réglages</h1></div>
-  <div class="hd">Thème</div>
-  <div class="themes" id="themes">
-    <div class="th" data-skin="rubby" onclick="setSkin('rubby')"><div class="pv" style="background:linear-gradient(135deg,#ff3d7f,#ff8a5b)"></div><b>Rubby</b></div>
-    <div class="th" data-skin="systeme" onclick="setSkin('systeme')"><div class="pv" style="background:linear-gradient(135deg,#4fd3ff,#073b66)"></div><b>Système</b></div>
-    <div class="th" data-skin="iphone" onclick="setSkin('iphone')"><div class="pv" style="background:linear-gradient(135deg,#0a84ff,#111)"></div><b>iPhone</b></div>
-    <div class="th" data-skin="android" onclick="setSkin('android')"><div class="pv" style="background:linear-gradient(135deg,#b69bff,#8ad6a0)"></div><b>Android</b></div>
-  </div>
-  <div class="hd">Couleur</div>
+<section class="scr" id="s-set">
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Paramètres</h2></div>
+  <div class="hd">Thème (comme sur ton PC)</div>
+  <div class="themes" id="themes"></div>
+  <div class="hd">Couleur d'accent</div>
   <div class="card"><div class="sw" id="sw"></div></div>
+  <div class="hd">Apparence</div>
+  <div class="card" id="apSet"></div>
+  <div class="hd">Notifications & sons</div>
+  <div class="card" id="nSet"></div>
+  <div class="hd">Écran à distance</div>
+  <div class="card" id="rSet"></div>
+  <div class="hd">Ton compte</div>
+  <div class="card">
+    <div class="set"><div class="m"><b>Ton nom</b></div></div>
+    <input class="inp" id="myName" placeholder="Ton prénom" style="margin:0 0 10px"><button class="btn sm acc" onclick="saveName()">Enregistrer</button>
+  </div>
   <div class="hd">Ton PC</div>
   <div class="card list">
     <div class="it" onclick="go('setup')"><div class="ic">🔗</div><div><b>Relier / changer de PC</b><small id="pcSt2">Non relié</small></div><span class="chev">›</span></div>
-    <div class="it" onclick="unpair()"><div class="ic">⎋</div><div><b>Oublier ce PC</b><small>supprime le lien</small></div><span class="chev">›</span></div>
+    <div class="it" onclick="unpair()"><div class="ic">⎋</div><div><b>Oublier ce PC</b></div><span class="chev">›</span></div>
   </div>
-  <p class="sub" style="text-align:center;margin-top:18px">Rubby Mobile — version 1.0</p>
+  <p class="sub" style="text-align:center;margin-top:16px" id="verLbl">Rubby Mobile</p>
 </section>
-
-<!-- NAV -->
-<nav class="nav" id="nav">
-  <button class="on" data-g="home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Accueil</button>
-  <button data-g="screen" onclick="go('screen')"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>Écran</button>
-  <button data-g="music" onclick="go('music')"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Musique</button>
-  <button data-g="son" onclick="go('son')"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>Son</button>
-  <button data-g="more" onclick="go('more')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Plus</button>
-</nav>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $=s=>document.querySelector(s), APP=document.getElementById('app');
-let CFG=null, pc={online:false}, locked=true, PREF={skin:'rubby',acc:'#ff3d7f'};
-try{CFG=JSON.parse(localStorage.getItem('rubby.rc')||'null');}catch(e){}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2400);}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const THEMES={
+ rubby:{n:'Rubby',mode:'dark',bg:'#140a14',bg2:'#1b111c',acc:'#ff3d6e',acc2:'#7c3aed',radius:18,skin:'rubby'},
+ minuit:{n:'Minuit',mode:'dark',bg:'#070a16',bg2:'#0d1226',acc:'#7c9cff',acc2:'#3a2a7e',radius:16,skin:'rubby'},
+ systeme:{n:'Système',mode:'dark',bg:'#03101f',bg2:'#061428',acc:'#38bdf8',acc2:'#a78bfa',radius:4,skin:'systeme',font:"'Chakra Petch','Segoe UI',sans-serif"},
+ windows:{n:'Windows',mode:'dark',bg:'#1c1c1c',bg2:'#202020',acc:'#4cc2ff',acc2:'#4cc2ff',radius:8,skin:'win'},
+ mac:{n:'macOS',mode:'dark',bg:'#1e1e22',bg2:'#28282d',acc:'#0a84ff',acc2:'#64b5ff',radius:14,skin:'mac'},
+ linux:{n:'Linux',mode:'dark',bg:'#1d1d20',bg2:'#2a2a2e',acc:'#e95420',acc2:'#e95420',radius:14,skin:'linux'},
+ rose:{n:'Rubby clair',mode:'light',bg:'#fff5f8',bg2:'#ffffff',acc:'#e11d48',acc2:'#7c3aed',radius:18,skin:'rubby'}
+};
+let PREF={theme:'rubby',acc:null,faceid:false,notif:true,sons:true,vibrate:true,quality:'auto',bigtext:false};
 try{PREF=Object.assign(PREF,JSON.parse(localStorage.getItem('rubby.pref')||'{}'));}catch(e){}
-const ACCS=['#ff3d7f','#ff5b3d','#ffb020','#28c76f','#19b9ff','#8a5bff','#ff5bc0','#ffffff'];
-const SKINACC={rubby:'#ff3d7f',systeme:'#4fd3ff',iphone:'#0a84ff',android:'#b69bff'};
-
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400);}
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');}
-function go(id){ const nav=['home','screen','music','son','more']; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.g===id));
-  show(id); $('#nav').style.display=(id==='setup'||id==='lock')?'none':'flex'; window.scrollTo(0,0);
-  if(id==='launch')loadApps(); if(id==='files')loadFiles(); if(id==='library')drawShelf(); if(id==='settings')drawSettings(); }
-
-/* ---- thème ---- */
-function applyPref(){ APP.dataset.skin=PREF.skin; APP.style.setProperty('--acc',PREF.acc);
-  // accent2 dérivé clair
-  APP.style.setProperty('--acc2','color-mix(in srgb,'+PREF.acc+' 55%,#fff)');
-  $('#h-title').textContent = PREF.skin==='systeme'?'SYSTÈME':'Rubby'; }
-function setSkin(s){ PREF.skin=s; PREF.acc=SKINACC[s]||PREF.acc; savePref(); applyPref(); drawSettings(); }
-function setAcc(c){ PREF.acc=c; savePref(); applyPref(); drawSettings(); }
-function savePref(){ localStorage.setItem('rubby.pref',JSON.stringify(PREF)); }
-function drawSettings(){ document.querySelectorAll('#themes .th').forEach(t=>t.classList.toggle('sel',t.dataset.skin===PREF.skin));
-  $('#sw').innerHTML=ACCS.map(c=>`<button style="background:${c}" class="${c===PREF.acc?'sel':''}" onclick="setAcc('${c}')"></button>`).join('');
-  $('#pcSt2').textContent=CFG?(pc.online?'En ligne':'Relié (hors ligne)'):'Non relié'; }
-
-/* ---- Face ID ---- */
-async function doUnlock(){ try{ if(window.PublicKeyCredential) await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),userVerification:'required',timeout:60000}}); }catch(e){} unlock(); }
-function unlock(){ locked=false; $('#nav').style.display='flex'; go('home'); }
-
-/* ---- appairage ---- */
-function pair(){
-  const url=$('#su-url').value.trim().replace(/^(https?:\/\/[^/]+).*$/i,'$1'), key=$('#su-key').value.trim(), code=$('#su-code').value.trim();
-  if(!/^https:\/\/.+/.test(url))return toast('Adresse incorrecte');
-  if(key.length<20)return toast('Clé incorrecte');
-  if(!/^\d{6}$/.test(code))return toast('Le code fait 6 chiffres');
-  CFG={url,key,code,device:'iphone-'+Math.random().toString(36).slice(2,8)};
-  localStorage.setItem('rubby.rc',JSON.stringify(CFG));
-  toast('Relié ! Vérification du PC…'); $('#nav').style.display='flex'; go('home'); startPoll();
+const ACCS=['#ff3d6e','#7c9cff','#38bdf8','#0a84ff','#e95420','#23c56a','#ffb020','#a855f7','#ec4899','#ffffff'];
+function savePref(){localStorage.setItem('rubby.pref',JSON.stringify(PREF));}
+function applyTheme(){
+  const t=THEMES[PREF.theme]||THEMES.rubby, acc=PREF.acc||t.acc, s=APP.style;
+  APP.dataset.mode=t.mode; APP.dataset.skin=t.skin;
+  s.setProperty('--bg',t.bg); s.setProperty('--bg2',t.bg2);
+  s.setProperty('--acc',acc); s.setProperty('--acc2',t.acc2);
+  s.setProperty('--radius',t.radius+'px');
+  s.setProperty('--font',t.font||"-apple-system,'Segoe UI',system-ui,sans-serif");
+  s.setProperty('--txt',t.mode==='light'?'#15131a':'#fff');
+  try{document.querySelector('meta[name=theme-color]').setAttribute('content',t.bg);}catch(e){}
+  $('#hello').textContent=PREF.theme==='systeme'?'SYSTÈME':(t.n==='Rubby'?'Rubby':'Rubby · '+t.n);
 }
-function unpair(){ if(!confirm('Oublier ce PC ?'))return; localStorage.removeItem('rubby.rc'); CFG=null; setOnline(false); toast('PC oublié'); go('setup'); }
 
-/* ---- commandes ---- */
-async function sb(path,opts={}){ if(!CFG)throw new Error('pas relié');
-  const r=await fetch(CFG.url+'/rest/v1/'+path,{...opts,headers:{apikey:CFG.key,authorization:'Bearer '+CFG.key,'content-type':'application/json',prefer:'return=representation',...(opts.headers||{})}});
-  if(!r.ok)throw new Error('http '+r.status); return r.status===204?null:r.json(); }
-async function cmd(type,payload){ if(!pc.online){toast('PC hors ligne');return;}
-  try{ await sb('rc_cmd',{method:'POST',body:JSON.stringify({device:CFG.device,type,payload:payload??null})}); }catch(e){ toast('Envoi impossible'); } }
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');window.scrollTo(0,0);}
+function go(id){show(id); if(id==='launch')loadApps(); if(id==='file')loadFiles(); if(id==='lib')drawShelf(); if(id==='son')drawSon(); if(id==='mail')drawMail(); if(id==='set')drawSet();}
+function home(){show('home');}
+const APPS_MENU=[
+ ['con','Connexion','i-con','<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'],
+ ['son','Son','i-son','<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>'],
+ ['file','Fichiers','i-file','<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'],
+ ['launch','Lancer','i-launch','<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'],
+ ['lib','Bibliothèque','i-lib','<svg viewBox="0 0 24 24"><path d="M4 4h6v16H4zM10 4h6v16h-6z"/></svg>'],
+ ['mail','Mail','i-mail','<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>'],
+ ['ticket','Ticket','i-ticket','<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4z"/></svg>'],
+ ['set','Paramètres','i-set','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8 2 2 0 1 1-2.8 2.8 1.6 1.6 0 0 0-2.7 1.1 2 2 0 1 1-4 0 1.6 1.6 0 0 0-2.7-1.1 2 2 0 1 1-2.8-2.8A1.6 1.6 0 0 0 3 13.4a2 2 0 1 1 0-4 1.6 1.6 0 0 0 1.4-2.6 2 2 0 1 1 2.8-2.8A1.6 1.6 0 0 0 10 3.6a2 2 0 1 1 4 0 1.6 1.6 0 0 0 2.7 1.1 2 2 0 1 1 2.8 2.8A1.6 1.6 0 0 0 20.4 10a2 2 0 1 1 0 4 1.6 1.6 0 0 0-1 1z"/></svg>']
+];
+function drawLauncher(){ $('#launcher').innerHTML=APPS_MENU.map(a=>`<button class="lap ${a[2]}" onclick="go('${a[0]}')"><span class="ic">${a[3]}<span class="bdg" data-bdg="${a[0]}">0</span></span><b>${a[1]}</b></button>`).join(''); }
+
+let CFG=null; try{CFG=JSON.parse(localStorage.getItem('rubby.rc')||'null');}catch(e){}
+let pc={online:false};
+async function sb(path,opts={}){if(!CFG)throw new Error('x');const r=await fetch(CFG.url+'/rest/v1/'+path,{...opts,headers:{apikey:CFG.key,authorization:'Bearer '+CFG.key,'content-type':'application/json',prefer:'return=representation',...(opts.headers||{})}});if(!r.ok)throw new Error('http');return r.status===204?null:r.json();}
+async function cmd(type,payload){if(!pc.online){toast('PC hors ligne');return;}try{await sb('rc_cmd',{method:'POST',body:JSON.stringify({device:CFG.device,type,payload:payload??null})});if(type==='takeover')toast('Tu as la main sur le PC');}catch(e){toast('Envoi impossible');}}
 function sendKey(k){cmd('key',k);}
-window.addEventListener('load',()=>{ const tb=$('#typebox'); if(tb)tb.addEventListener('input',e=>{if(e.target.value){cmd('type',e.target.value);e.target.value='';}}); });
+function togglePower(){const b=$('#powerBtn');if(pc.online){toast('PC déjà allumé');return;}if(!CFG){toast("Relie ton PC d'abord (ce soir)");return;}b.classList.add('loading');$('#powerLabel').textContent='Réveil du PC…';cmd('wake');setTimeout(()=>{b.classList.remove('loading');if(!pc.online)$('#powerLabel').textContent='Pas de réponse — réglage à finir sur le PC';},9000);}
+function power(a){if(!pc.online){toast('PC hors ligne');return;}if((a==='shutdown'||a==='restart')&&!confirm(a==='shutdown'?'Éteindre le PC ?':'Redémarrer le PC ?'))return;cmd('power',a);toast({lock:'PC verrouillé',sleep:'Mise en veille…',restart:'Redémarrage…',shutdown:'Extinction…'}[a]);}
+function setOnline(on,info){pc.online=on;info=info||{};on?APP.setAttribute('data-on',''):APP.removeAttribute('data-on');$('#pcdot').classList.toggle('on',on);$('#pcstate').textContent=on?'En ligne':'Hors ligne';if(info.name)$('#pcname').textContent=info.name;$('#pcping').textContent=on&&info.ping?info.ping+' ms':'';const pb=$('#powerBtn');pb.classList.toggle('off',!on);pb.classList.remove('loading');$('#powerLabel').textContent=on?'PC allumé — tout est prêt':'Appuie au centre pour allumer le PC';}
+let pollT=null;function startPoll(){clearInterval(pollT);poll();pollT=setInterval(poll,4000);}
+async function poll(){if(!CFG)return;try{const r=await sb('rc_status?device=eq.'+CFG.device+'&select=*&order=at.desc&limit=1');if(r&&r[0]&&Date.now()-new Date(r[0].at).getTime()<15000)setOnline(true,r[0].info||{});else setOnline(false);}catch(e){setOnline(false);}}
 
-function togglePower(){ const b=$('#powerBtn'); if(pc.online){toast('PC déjà allumé');return;} if(!CFG){toast("Relie d'abord ton PC (ce soir)");return;}
-  b.classList.add('loading');$('#powerLabel').textContent='Réveil du PC…'; cmd('wake');
-  setTimeout(()=>{b.classList.remove('loading');if(!pc.online)$('#powerLabel').textContent='Pas de réponse — réglage à finir sur le PC';},9000); }
-function power(a){ if(a==='shutdown'||a==='restart'){if(!confirm(a==='shutdown'?'Éteindre le PC ?':'Redémarrer le PC ?'))return;}
-  cmd('power',a); toast({lock:'PC verrouillé',sleep:'Mise en veille…',restart:'Redémarrage…',shutdown:'Extinction…'}[a]); }
+function pair(){const url=$('#su-url').value.trim().replace(/^(https?:\/\/[^/]+).*$/i,'$1'),key=$('#su-key').value.trim(),code=$('#su-code').value.trim();if(!/^https:\/\//.test(url))return toast('Adresse incorrecte');if(key.length<20)return toast('Clé incorrecte');if(!/^\d{6}$/.test(code))return toast('Code à 6 chiffres');CFG={url,key,code,device:'iphone-'+Math.random().toString(36).slice(2,8)};localStorage.setItem('rubby.rc',JSON.stringify(CFG));toast('Relié ! Vérification…');home();startPoll();}
+function skipPair(){home();}
+function unpair(){if(!confirm('Oublier ce PC ?'))return;localStorage.removeItem('rubby.rc');CFG=null;setOnline(false);toast('PC oublié');home();}
 
-function setOnline(on,info){ pc.online=on; info=info||{};
-  $('#pcdot').classList.toggle('on',on); $('#pcstate').textContent=on?'En ligne':'Hors ligne';
-  if(info.name)$('#pcname').textContent=info.name; $('#pcping').textContent=on&&info.ping?info.ping+' ms':'';
-  const pb=$('#powerBtn'); pb.classList.toggle('off',!on); pb.classList.remove('loading');
-  $('#powerLabel').textContent=on?'PC allumé — tout est prêt':'Appuie pour allumer le PC';
-  if(on&&info.music)setNP(info.music); }
-function setNP(m){ if(!m||!m.title){$('#npmini').textContent='—';return;} $('#npmini').textContent=m.title.slice(0,16);$('#np-t').textContent=m.title;$('#np-a').textContent=m.artist||'';if(m.art)$('#np-cov').style.backgroundImage=`url(${m.art})`; }
+function drawSon(){
+  const apps=[['VALORANT',85,'🎯'],['Discord',60,'🎮'],['Deezer',45,'🎵'],['Opera GX',70,'🌐']];
+  $('#sonApps').innerHTML=apps.map(a=>`<div class="slider"><div class="ic"><span style="font-size:19px">${a[2]}</span></div><div class="meta"><b>${a[0]}</b><input type="range" min="0" max="100" value="${a[1]}" oninput="this.parentElement.nextElementSibling.textContent=this.value"></div><span class="val">${a[1]}</span></div>`).join('');
+  const ppl=[['Lucas',100],['Sarah',80]];
+  $('#sonPeople').innerHTML=ppl.map(p=>`<div class="slider"><div class="ic av"><span>${p[0][0]}</span></div><div class="meta"><b>${p[0]}</b><input type="range" min="0" max="200" value="${p[1]}" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%'"></div><span class="val">${p[1]}%</span></div>`).join('');
+  if(!pc.online)$('#sonApps').insertAdjacentHTML('afterend','');
+}
+function loadFiles(){$('#fileList').innerHTML=pc.online?'<p class="sub" style="margin:0">Chargement…</p>':'<p class="sub" style="margin:0">PC hors ligne — tes fichiers apparaîtront ici une fois le PC relié.</p>';}
+async function loadApps(){const el=$('#appList');if(!pc.online){el.innerHTML='<p class="sub" style="margin:0">PC hors ligne — tes jeux et applis apparaîtront ici.</p>';return;}try{const r=await sb('rc_apps?device=eq.'+CFG.device+'&select=*&order=at.desc&limit=1');window.APPS=(r&&r[0]&&r[0].list)||[];drawApps();}catch(e){el.innerHTML='<p class="sub" style="margin:0">Liste indisponible.</p>';}}
+function drawApps(){const el=$('#appList');if(!window.APPS){return;}const q=($('#appq').value||'').toLowerCase();const l=window.APPS.filter(a=>!q||a.name.toLowerCase().includes(q)).slice(0,60);el.innerHTML=l.map(a=>`<div class="it" onclick="cmd('launch','${a.id}');toast('Lancement…')"><div class="ic">${a.icon?`<img src="${a.icon}">`:'▸'}</div><div><b>${esc(a.name)}</b></div><span class="chev">▸</span></div>`).join('')||'<p class="sub" style="margin:0">Rien trouvé.</p>';}
+function drawShelf(){const cols=['#8a2b4d','#2b5a8a','#2b8a52','#8a6a2b','#5a2b8a','#8a3b2b','#2b7a8a'];const demo=['Captive','1984',"L'Étranger",'Dune','Le Hobbit','Sapiens','Germinal','Harry Potter'];$('#shelf').innerHTML=demo.map((t,i)=>`<div class="spine" style="background:linear-gradient(90deg,${cols[i%cols.length]},#0006)" onclick="toast('${t.replace(/'/g,'')}')">${t}</div>`).join('');}
+function drawMail(){const demo=[['Discord','Ton récap de la semaine','2 h'],['GitHub','Pages build passed','hier'],['Steam',"Soldes d'hiver",'lun.']];$('#mailList').innerHTML=demo.map(m=>`<div class="it"><div class="ic">✉️</div><div><b>${m[0]}</b><small>${m[1]}</small></div><span class="chev" style="font-size:11px">${m[2]}</span></div>`).join('')+'<p class="sub" style="margin:10px 0 0">Aperçu — relie ton compte mail sur le PC pour voir tes vrais emails.</p>';}
 
-let pollT=null;
-function startPoll(){ clearInterval(pollT); poll(); pollT=setInterval(poll,4000); }
-async function poll(){ if(!CFG)return;
-  try{ const r=await sb('rc_status?device=eq.'+CFG.device+'&select=*&order=at.desc&limit=1');
-    if(r&&r[0]&&Date.now()-new Date(r[0].at).getTime()<15000) setOnline(true,r[0].info||{}); else setOnline(false);
-  }catch(e){ setOnline(false); } }
-async function loadApps(){ const el=$('#appList'); if(!pc.online){el.innerHTML='<p class="sub" style="margin:0">PC hors ligne.</p>';return;}
-  try{const r=await sb('rc_apps?device=eq.'+CFG.device+'&select=*&order=at.desc&limit=1');window.APPS=(r&&r[0]&&r[0].list)||[];drawApps();}catch(e){el.innerHTML='<p class="sub" style="margin:0">Liste indisponible.</p>';} }
-function drawApps(){ const el=$('#appList'); if(!window.APPS)return; const q=($('#appq').value||'').toLowerCase();
-  const l=window.APPS.filter(a=>!q||a.name.toLowerCase().includes(q)).slice(0,60);
-  el.innerHTML=l.map(a=>`<div class="it" onclick="cmd('launch','${a.id}');toast('Lancement…')"><div class="ic">${a.icon?`<img src="${a.icon}">`:'▸'}</div><div><b>${a.name}</b></div><span class="chev">▸</span></div>`).join('')||'<p class="sub" style="margin:0">Rien trouvé.</p>'; }
-async function loadFiles(){ $('#fileList').innerHTML=pc.online?'<p class="sub" style="margin:0">Chargement…</p>':'<p class="sub" style="margin:0">PC hors ligne.</p>'; }
-function drawShelf(){ const el=$('#shelf'); const cols=['#8a2b4d','#2b5a8a','#2b8a52','#8a6a2b','#5a2b8a','#8a3b2b','#2b7a8a'];
-  const demo=['Captive','Le Rouge et le Noir','1984','L\'Étranger','Harry Potter','Dune','Le Hobbit','Germinal','Sapiens'];
-  el.innerHTML=demo.map((t,i)=>`<div class="spine" style="background:linear-gradient(90deg,${cols[i%cols.length]},color-mix(in srgb,${cols[i%cols.length]} 70%,#000))" onclick="toast('${t.replace(/'/g,'')}')">${t}</div>`).join(''); }
+function drawSet(){
+  $('#themes').innerHTML=Object.entries(THEMES).map(([id,t])=>`<div class="th ${PREF.theme===id?'sel':''}" onclick="setTheme('${id}')"><div class="pv" style="background:linear-gradient(140deg,${t.bg},${t.acc2} 170%)"></div><div class="dotc" style="background:${t.acc}"></div><b>${t.n}</b></div>`).join('');
+  $('#sw').innerHTML=ACCS.map(c=>`<button style="background:${c}" class="${(PREF.acc||THEMES[PREF.theme].acc)===c?'sel':''}" onclick="setAcc('${c}')"></button>`).join('');
+  $('#apSet').innerHTML=tog('bigtext','Texte plus grand',"Agrandit l'écriture dans l'app");
+  $('#nSet').innerHTML=tog('notif','Notifications','Messages, appels, tickets')+tog('sons','Sons',"Effets sonores de l'app")+tog('vibrate','Vibrations','Retour haptique');
+  $('#rSet').innerHTML=`<div class="set"><div class="m"><b>Qualité de l'image</b><small>plus haut = plus net, plus lent</small></div></div><select class="inp" onchange="PREF.quality=this.value;savePref()" style="margin:0"><option value="auto"${PREF.quality==='auto'?' selected':''}>Automatique</option><option value="high"${PREF.quality==='high'?' selected':''}>Haute</option><option value="low"${PREF.quality==='low'?' selected':''}>Basse (fluide)</option></select>`+tog('faceid','Face ID à l’ouverture','Demande ton visage au lancement');
+  $('#myName').value=localStorage.getItem('rubby.name')||'';
+  $('#pcSt2').textContent=CFG?(pc.online?'En ligne':'Relié (hors ligne)'):'Non relié';
+  $('#verLbl').textContent='Rubby Mobile · version '+APP_VERSION;
+}
+function tog(key,title,desc){return `<div class="set"><div class="m"><b>${title}</b><small>${desc}</small></div><div class="tg ${PREF[key]?'on':''}" onclick="PREF['${key}']=!PREF['${key}'];savePref();this.classList.toggle('on');${key==='bigtext'?'applyBig();':''}"></div></div>`;}
+function setTheme(id){PREF.theme=id;PREF.acc=null;savePref();applyTheme();drawSet();}
+function setAcc(c){PREF.acc=c;savePref();applyTheme();drawSet();}
+function applyBig(){document.documentElement.style.fontSize=PREF.bigtext?'18px':'16px';}
+function saveName(){const v=$('#myName').value.trim();if(v){localStorage.setItem('rubby.name',v);toast('Nom enregistré');}}
 
-/* touchpad */
-window.addEventListener('load',()=>{ const p=$('#pad'); if(!p)return; let last=null,moved=false,t0=0;
+function initPad(){const p=$('#pad');if(!p)return;let last=null,moved=false,t0=0;
   p.addEventListener('pointerdown',e=>{last={x:e.clientX,y:e.clientY};moved=false;t0=Date.now();});
   p.addEventListener('pointermove',e=>{if(!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>2){moved=true;cmd('move',{dx:Math.round(dx*1.6),dy:Math.round(dy*1.6)});last={x:e.clientX,y:e.clientY};}});
-  p.addEventListener('pointerup',()=>{if(!moved&&Date.now()-t0<250)cmd('click','left');last=null;}); });
+  p.addEventListener('pointerup',()=>{if(!moved&&Date.now()-t0<250)cmd('click','left');last=null;});}
 
-/* démarrage + mise à jour automatique */
-const APP_VERSION='1.2.1';
-applyPref();
+const APP_VERSION='1.3.0';
+applyTheme(); applyBig(); drawLauncher();
 checkUpdate();
-async function checkUpdate(){
-  let d=null; try{ d=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){}
-  window.__ver=d;
-  if(d&&d.version&&d.version!==APP_VERSION){ return showUpdate(d); }
-  boot();
-}
-function showUpdate(d){
-  const b=document.getElementById('boot'); if(b)b.remove();
-  const notes=(d.notes||[]).map(n=>`<div>${esc2(n)}</div>`).join('');
-  const o=document.createElement('div'); o.id='upd';
-  o.innerHTML=`<svg class="gem2" viewBox="0 0 120 120"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#ug)"/><path d="M8 48h104M30 22l14 26 16 58 16-58 14-26" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/></svg>
-    <div><h2>Mise à jour de Rubby</h2><div class="v">version ${esc2(d.version)}</div></div>
-    ${notes?`<div class="notes"><h3>Nouveautés</h3>${notes}</div>`:''}
-    <div class="pbar"><i id="pb"></i></div><div class="st" id="ust">Téléchargement…</div>`;
-  document.body.appendChild(o);
-  let pct=0; const steps=['Téléchargement…','Installation…','Presque fini…'];
-  const t=setInterval(()=>{ pct=Math.min(100,pct+Math.random()*22+8); document.getElementById('pb').style.width=pct+'%'; document.getElementById('ust').textContent=steps[Math.min(steps.length-1,Math.floor(pct/40))]; if(pct>=100){clearInterval(t); try{localStorage.setItem('rubby.ver',APP_VERSION+'');}catch(e){} setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(d.version)),500);} },320);
-}
-function esc2(x){return String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+async function checkUpdate(){let d=null;try{d=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();}catch(e){}window.__ver=d;if(d&&d.version&&d.version!==APP_VERSION)return showUpdate(d);boot();}
 function boot(){
-  setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('gone');},2650);
-  if(!CFG){ locked=false; $('#nav').style.display='none'; show('setup'); }
-  else { $('#nav').style.display='none'; show('lock'); startPoll(); }
+  setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('gone');},2600);
+  const tb=$('#typebox');if(tb)tb.addEventListener('input',e=>{if(e.target.value){cmd('type',e.target.value);e.target.value='';}});
+  initPad();
+  if(!CFG)show('setup');else{show('home');startPoll();}
   maybeWhatsNew();
 }
-function maybeWhatsNew(){
-  let last=null; try{last=localStorage.getItem('rubby.verseen');}catch(e){}
-  try{localStorage.setItem('rubby.verseen',APP_VERSION);}catch(e){}
-  const d=window.__ver;
-  if(last&&last!==APP_VERSION&&d&&d.notes&&d.notes.length){
-    setTimeout(()=>{
-      const o=document.createElement('div'); o.id='whatsnew';
-      o.innerHTML=`<div class="box"><h2>Rubby a été mis à jour 🎉</h2><div class="v">version ${esc2(APP_VERSION)}</div><div class="notes">${d.notes.map(n=>`<div>${esc2(n)}</div>`).join('')}</div><button class="btn acc" onclick="document.getElementById('whatsnew').remove()">Super !</button></div>`;
-      document.body.appendChild(o);
-    },2800);
-  }
-}
+function showUpdate(d){const b=document.getElementById('boot');if(b)b.remove();const notes=(d.notes||[]).map(n=>`<div>${esc(n)}</div>`).join('');const o=document.createElement('div');o.id='upd';o.innerHTML=`<svg class="g2" viewBox="0 0 120 120"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset="1" stop-color="#ff3d6e"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#ug)"/></svg><div><h2>Mise à jour de Rubby</h2><div class="v">version ${esc(d.version)}</div></div>${notes?`<div class="notes"><h3>Nouveautés</h3>${notes}</div>`:''}<div class="pbar"><i id="pb"></i></div><div class="st" id="ust">Téléchargement…</div>`;document.body.appendChild(o);let pct=0;const steps=['Téléchargement…','Installation…','Presque fini…'];const t=setInterval(()=>{pct=Math.min(100,pct+Math.random()*22+9);$('#pb').style.width=pct+'%';$('#ust').textContent=steps[Math.min(2,Math.floor(pct/40))];if(pct>=100){clearInterval(t);setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(d.version)),500);}},320);}
+function maybeWhatsNew(){let last=null;try{last=localStorage.getItem('rubby.verseen');}catch(e){}try{localStorage.setItem('rubby.verseen',APP_VERSION);}catch(e){}const d=window.__ver;if(last&&last!==APP_VERSION&&d&&d.notes&&d.notes.length){setTimeout(()=>{const o=document.createElement('div');o.id='whatsnew';o.innerHTML=`<div class="box"><h2>Rubby a été mis à jour 🎉</h2><div class="v">version ${esc(APP_VERSION)}</div><div class="notes">${d.notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div><button class="btn acc" style="margin-top:16px" onclick="document.getElementById('whatsnew').remove()">Super !</button></div>`;document.body.appendChild(o);},2700);}}
 </script>
 </body></html>
