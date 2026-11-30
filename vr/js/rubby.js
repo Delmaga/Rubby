@@ -83,13 +83,14 @@ export class Rubby {
       const gltf = await new GLTFLoader().loadAsync('assets/rubby.glb');
       const m = gltf.scene; const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
       const s = 1.5 / (size.y || 1); m.scale.setScalar(s);
-      const box2 = new THREE.Box3().setFromObject(m); m.position.y -= box2.min.y;
+      const box2 = new THREE.Box3().setFromObject(m); m.position.y -= box2.min.y; this.modelY0 = m.position.y;
       const c = box2.getCenter(new THREE.Vector3()); m.position.x -= c.x; m.position.z -= c.z;
       m.traverse(o => { if (o.isMesh) { o.userData.rubby = this; this.hitMeshes.push(o); } });
       this.model = m; this.body.add(m);
       this.spirit.visible = false; this.headY = 1.42;
       this.mixer = gltf.animations && gltf.animations.length ? new THREE.AnimationMixer(m) : null;
-      if (this.mixer) this.mixer.clipAction(gltf.animations[0]).play();
+      this.actions = {};
+      if (this.mixer) { for (const c of gltf.animations) this.actions[c.name] = this.mixer.clipAction(c); this.play('Idle', 0); }
     } catch (e) { console.warn('Modèle de Rubby non chargé', e); }
   }
 
@@ -120,13 +121,19 @@ export class Rubby {
     return [{ label: 'Parler', primary: true, onClick: () => this.talk() }, { label: 'Fermer', onClick: () => { this.panel.mesh.visible = false; } }];
   }
   setMood(m) { this.mood = m; this.moodT = 0; }
+  // animations du vrai modèle (squelette Meshy) : Idle, Walking_Woman, Wave_One_Hand, Happy_Sway_Standing, sleep
+  play(name, fade = 0.35) {
+    if (!this.actions) return; const a = this.actions[name] || this.actions.Idle; if (!a || this.cur === a) return;
+    a.reset().setEffectiveWeight(1).fadeIn(fade).play(); if (this.cur) this.cur.fadeOut(fade); this.cur = a; this.curName = name;
+  }
+  wave(sec = 2.6) { this.waveT = sec; }
 
   /* ---------- interactions ---------- */
   talk() {
     this.idle = 0;
     if (this.mood === 'pout') return this.say(LINES.pout);
     if (this.mood === 'sleep') return this.wake();
-    this.setMood('happy'); this.say(pick(LINES.talk));
+    this.setMood('happy'); this.wave(2); this.say(pick(LINES.talk));
   }
   flick() {
     if (this.mood === 'sleep') { this.wake(); }
@@ -161,14 +168,32 @@ export class Rubby {
     if (this.urgent > 0) { this.urgent -= dt; const f = new THREE.Vector3(0, 0, -1.1).applyQuaternion(player.quat); f.y = 0; f.setLength(1.1); goal = player.pos.clone().add(f); goal.y = 0; }
     else if (this.arAnchor) { goal = this.arAnchor.clone(); }
     else { const r = this.scheduleRoom(); if (r !== this.room) { this.room = r; } const s = ROOMS[r].rubby; goal = new THREE.Vector3(s[0], 0, s[1]); }
+    if (this.model && this.mood === 'sleep' && !(this.urgent > 0) && !this.arAnchor) goal = new THREE.Vector3(-4.0, 0, 5.2); // elle dort sur la banquette de la bibliothèque
     this.target.lerp(goal, 1 - Math.exp(-dt * 1.2));
-    this.root.position.lerp(this.target, 1 - Math.exp(-dt * 1.5));
+    const prev = this.root.position.clone();
+    if (this.model) { const step = this.target.clone().sub(this.root.position); step.y = 0; const L = step.length(), vmax = 1.1 * dt; if (L > vmax) step.setLength(vmax); this.root.position.add(step); }
+    else this.root.position.lerp(this.target, 1 - Math.exp(-dt * 1.5));
+    const mv = this.root.position.clone().sub(prev); mv.y = 0; this.speed = dt > 0 ? mv.length() / dt : 0;
     // tournée vers le joueur s'il est proche
     const toP = player.pos.clone().sub(this.root.position); toP.y = 0; const dist = toP.length();
-    const yaw = Math.atan2(toP.x, toP.z) + (this.mood === 'pout' ? Math.PI * 0.85 : 0);
+    let yaw = Math.atan2(toP.x, toP.z) + (this.mood === 'pout' ? Math.PI * 0.85 : 0);
+    if (this.model && this.speed > 0.2) yaw = Math.atan2(mv.x, mv.z);
+    if (this.model && this.mood === 'sleep' && this.speed < 0.2) yaw = Math.PI / 2;
     let d = yaw - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.root.rotation.y += d * (1 - Math.exp(-dt * 3));
+    if (this.model && this.actions) {
+      this.waveT = Math.max(0, (this.waveT || 0) - dt); this.swayT = (this.swayT || 0) - dt;
+      let anim = 'Idle';
+      if (this.speed > 0.2) anim = 'Walking_Woman';
+      else if (this.mood === 'sleep') anim = 'sleep';
+      else if (this.waveT > 0) anim = 'Wave_One_Hand';
+      else if (this.mood === 'happy' && this.swayT > 0) anim = 'Happy_Sway_Standing';
+      else if (this.mood === 'happy' && this.swayT < -20 && Math.random() < dt * 0.05) this.swayT = 8;
+      this.play(anim);
+      if (this.cur && this.curName === 'Walking_Woman') this.cur.timeScale = Math.min(1.4, Math.max(0.6, this.speed / 0.9));
+      this.model.position.y = this.modelY0 + (this.curName === 'sleep' && this.speed < 0.2 ? 0.42 : 0);
+    }
     // salut quand on entre dans sa pièce
-    if (dist < 2.6 && !this.greeted[this.room] && this.mood !== 'sleep') { this.greeted[this.room] = true; this.say(Object.keys(this.greeted).length === 1 ? pick(LINES.hello) : LINES.room[this.room]); }
+    if (dist < 2.6 && !this.greeted[this.room] && this.mood !== 'sleep') { this.greeted[this.room] = true; this.wave(); this.say(Object.keys(this.greeted).length === 1 ? pick(LINES.hello) : LINES.room[this.room]); }
     // humeurs automatiques
     if (this.mood === 'fear' && this.moodT > 2.2) this.setMood('happy');
     if (this.mood === 'cry' && this.moodT > 4) { this.setMood('pout'); this.say(LINES.pout); }
@@ -203,8 +228,7 @@ export class Rubby {
       const toMe = player.pos.clone().sub(this.root.position); toMe.y = 0; const dm = toMe.length(); toMe.normalize();
       this.panel.mesh.position.set(0, headY + 0.5, 0); const back = dm < 1.6 ? -(1.6 - dm) * 0.6 : 0.15;
       const local = this.root.worldToLocal(this.root.position.clone().addScaledVector(toMe, back)); this.panel.mesh.position.x = local.x; this.panel.mesh.position.z = local.z;
-      this.panel.mesh.lookAt(player.pos); }
-    this.panel.mesh.rotation.z = 0;
+      const wp = new THREE.Vector3(); this.panel.mesh.getWorldPosition(wp); const yawP = Math.atan2(player.pos.x - wp.x, player.pos.z - wp.z); this.panel.mesh.rotation.set(0, yawP - this.root.rotation.y, 0); }
   }
   moodLabel() { return { happy: 'contente', fear: 'apeurée', cry: 'en larmes', pout: 'elle boude', sleep: 'elle dort', tired: 'fatiguée', alert: 'en alerte', angry: 'fâchée' }[this.mood] || this.mood; }
   roomLabel() { return this.urgent > 0 ? 'près de toi' : (ROOMS[this.room] ? ROOMS[this.room].name : '…'); }
