@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0710">
+<title>Rubby VR</title>
+<link rel="icon" href="../icon-180.png">
+<link rel="stylesheet" href="css/vr.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- interface en mode navigateur (cachée dans le casque) -->
+<div id="hud">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 48 48"><path d="M12 7h24l9 11-21 25L3 18z" fill="#ff3d6e"/><path d="M12 7h24l9 11H3z" fill="#ff8aa0"/></svg><b>Rubby VR</b><span id="ver"></span></div>
+    <div class="actions">
+      <button id="btnLink" class="pill">Link Start</button>
+      <button id="btnAR" class="pill ghost" hidden>Réalité mixte</button>
+      <button id="btnVR" class="pill acc" hidden>Entrer en VR</button>
+    </div>
+  </div>
+  <div id="cross"></div>
+  <div id="help">
+    <b>Navigateur</b> : glisse pour regarder · ZQSD/WASD ou flèches pour marcher · clic pour interagir · clic sur le sol pour te téléporter · clic droit sur Rubby = pichenette · molette = agrandir un objet tenu · M = montre
+  </div>
+  <div id="watchHud">
+    <button id="watchFace" aria-label="Montre Rubby"><canvas id="watchCanvas" width="256" height="256"></canvas></button>
+    <div id="watchPanel" hidden></div>
+  </div>
+  <div id="toast"></div>
+</div>
+<div id="boot"><div class="gem"></div><b>Rubby VR</b><small id="bootMsg">Chargement…</small></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
