@@ -33,7 +33,6 @@
 <link rel="stylesheet" href="css/son.css">
 <link rel="stylesheet" href="css/mobilepc.css">
 <link rel="stylesheet" href="css/screens.css">
-<link rel="stylesheet" href="css/rubby-mobile.css">
 </head>
 <body>
 <div id="osx" class="osx" aria-label="Rubby OS"></div>
@@ -78,11 +77,29 @@
 <script src="js/rb-vip.js"></script>
 <script src="js/rb-splash.js"></script>
 <script src="js/native.js"></script>
-<script src="js/rubby-mobile.js"></script>
 <script>
-/* le service worker est en « réseau d'abord » : la dernière version est toujours servie.
-   L'écran de mise à jour (avec les notes) est géré par Rubby Mobile au lancement. */
+/* Service worker « réseau d'abord » : la dernière version est toujours servie. */
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+/* Mise à jour : écran Rubby + patch notes quand la version change (sans boucle de rechargement). */
+(async function(){try{
+  var d=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();
+  var latest=d&&d.version; if(!latest)return;
+  var seen=null; try{seen=localStorage.getItem('rubby.seenver');}catch(e){}
+  if(seen===latest)return;                 // déjà à jour
+  try{localStorage.setItem('rubby.seenver',latest);}catch(e){}
+  if(!seen)return;                          // première installation : pas de pop-up
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:rgba(5,3,8,.9);backdrop-filter:blur(8px);font-family:Manrope,system-ui,sans-serif;padding:24px';
+  o.innerHTML='<div style="background:linear-gradient(160deg,#1a0f1e,#120a16);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:26px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);color:#fff">'
+    +'<svg viewBox="0 0 48 48" width="54" height="54"><path d="M12 7h24l9 11-21 25L3 18z" fill="#e11d48"/><path d="M12 7h24l9 11H3z" fill="#ff6f93"/></svg>'
+    +'<h2 style="margin:8px 0 2px;font-family:Chakra Petch,sans-serif">Rubby est à jour</h2>'
+    +'<div style="color:#ff6f93;font-weight:800;margin-bottom:14px">version '+latest+'</div>'
+    +'<ul style="list-style:none;margin:0 0 18px;padding:0;text-align:left;display:flex;flex-direction:column;gap:7px">'
+    +(d.notes||[]).map(function(n){return '<li style="background:rgba(255,255,255,.05);border-radius:12px;padding:9px 13px;font-size:14px"><span style="color:#ff6f93">✦</span> '+n+'</li>';}).join('')
+    +'</ul><button id="rbUpOk" style="background:linear-gradient(90deg,#ff3d6e,#ff7aa0);border:0;color:#fff;font:800 15px Manrope,sans-serif;width:100%;padding:13px;border-radius:16px;cursor:pointer">Continuer</button></div>';
+  document.body.appendChild(o);
+  o.querySelector('#rbUpOk').onclick=function(){o.remove();};
+}catch(e){}})();
 </script>
 </body>
 </html>
