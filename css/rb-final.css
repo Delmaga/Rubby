@@ -1,0 +1,100 @@
+/* ==========================================================================
+   RUBBY OS — passe de finition
+   1. macOS : feux tricolores sans symboles, effet « génie » vers le Dock,
+      fermeture façon Mac
+   2. SYSTÈME v4 : fenêtres hologrammes néon (cadre lumineux, barres épaisses
+      haut/bas qui dépassent, fond bleu translucide, texte qui brille)
+   3. Finitions générales
+   ========================================================================== */
+
+/* ---------- 1. macOS ---------- */
+#nvScreen[data-skin="mac"] .nv-tt{padding-left:14px!important}
+#nvScreen[data-skin="mac"] .nv-tt button{width:12px!important;height:12px!important;min-width:0!important;margin:0 4px 0 0!important;border-radius:50%!important;border:.5px solid #0000002e!important;box-shadow:inset 0 0 0 .5px #ffffff22;transition:filter .15s}
+#nvScreen[data-skin="mac"] .nv-tt button svg,#nvScreen[data-skin="mac"] .nv-tt:hover button svg{display:none!important}
+#nvScreen[data-skin="mac"] .nv-tt button:hover{filter:brightness(.88)}
+#nvScreen[data-skin="mac"] .nv-tt button:active{filter:brightness(.7)}
+#nvScreen[data-skin="mac"] .nv-win.nv-blur .nv-tt button{background:#8a8a8a55!important;border-color:#0000001a!important}
+/* réduire : effet génie, la fenêtre s'aspire vers son icône du Dock */
+#nvScreen[data-skin="mac"] .nv-win.nv-genie{animation:rbMacGenie .5s cubic-bezier(.55,.05,.65,.45) forwards!important;pointer-events:none}
+@keyframes rbMacGenie{
+  0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none;opacity:1}
+  45%{clip-path:polygon(0 0,100% 0,calc(50% + var(--gx) + 36px) 100%,calc(50% + var(--gx) - 36px) 100%);transform:translateY(4%);opacity:1}
+  100%{clip-path:polygon(calc(50% + var(--gx) - 24px) 0,calc(50% + var(--gx) + 24px) 0,calc(50% + var(--gx) + 20px) 100%,calc(50% + var(--gx) - 20px) 100%);transform:translateY(var(--gy)) scaleY(.04);opacity:.2}}
+#nvScreen[data-skin="mac"] .nv-win.nv-ungenie{animation:rbMacUngenie .45s cubic-bezier(.3,.6,.35,1)!important}
+@keyframes rbMacUngenie{
+  0%{clip-path:polygon(calc(50% + var(--gx) - 24px) 0,calc(50% + var(--gx) + 24px) 0,calc(50% + var(--gx) + 20px) 100%,calc(50% + var(--gx) - 20px) 100%);transform:translateY(var(--gy)) scaleY(.04);opacity:.2}
+  55%{clip-path:polygon(0 0,100% 0,calc(50% + var(--gx) + 36px) 100%,calc(50% + var(--gx) - 36px) 100%);transform:translateY(4%);opacity:1}
+  100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:none}}
+/* fermer : la fenêtre disparaît en douceur en se rétractant légèrement */
+#nvScreen[data-skin="mac"] .nv-win.nv-closing{animation:rbMacClose .2s cubic-bezier(.4,0,1,1) forwards!important}
+@keyframes rbMacClose{to{opacity:0;transform:scale(.93)}}
+
+/* ---------- 2. SYSTÈME v4 ---------- */
+#nvScreen[data-skin="systeme"]{--holo:#9fefff;--holo2:#4fd3ff;--hologlow:0 0 6px rgba(127,227,255,.9),0 0 18px rgba(56,189,248,.55),0 0 42px rgba(56,189,248,.25)}
+#nvScreen[data-skin="systeme"] .nv-win,#nvScreen[data-skin="systeme"] .nv-start:not(.full),#nvScreen[data-skin="systeme"] .nv-pop,#nvScreen[data-skin="systeme"] .nv-dlg,.rb-sysw .rb-syswin{
+  background:radial-gradient(70% 55% at 50% 45%,rgba(56,160,230,.22),transparent 70%),linear-gradient(180deg,rgba(14,46,88,.78),rgba(7,26,56,.84))!important;
+  backdrop-filter:blur(14px) saturate(1.4)!important;box-shadow:0 0 70px rgba(30,140,220,.22),0 40px 80px #000a!important}
+/* cadre lumineux principal */
+.rb-holo .h-in{inset:0;border:1.5px solid var(--holo,#9fefff)!important;box-shadow:var(--hologlow,0 0 8px #4fd3ff),inset 0 0 22px rgba(79,211,255,.28)!important;animation:rbHoloPulse 4s ease-in-out infinite}
+.rb-holo .h-in::after{inset:6px!important;border:1px solid rgba(159,239,255,.28)!important}
+@keyframes rbHoloPulse{50%{box-shadow:0 0 9px rgba(127,227,255,1),0 0 26px rgba(56,189,248,.7),0 0 60px rgba(56,189,248,.3),inset 0 0 26px rgba(79,211,255,.34)}}
+/* barres épaisses haut / bas qui dépassent, aux bouts biseautés (signature de la série) */
+.rb-holo .h-rt,.rb-holo .h-rb{left:-34px!important;right:-34px!important;height:7px!important;
+  background:linear-gradient(180deg,#ffffff,#c9f6ff 45%,#6fd9ff)!important;
+  clip-path:polygon(0 50%,14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%);
+  filter:drop-shadow(0 0 6px #7fe3ff) drop-shadow(0 0 16px rgba(56,189,248,.8));box-shadow:none!important}
+.rb-holo .h-rt{top:-11px!important}.rb-holo .h-rb{bottom:-11px!important}
+.rb-holo .h-rt::after,.rb-holo .h-rb::after{content:"";position:absolute;left:30%;right:30%;top:2px;height:3px;background:#0a2a4e;opacity:.55}
+/* fines lignes parallèles sous / sur les barres */
+.rb-holo .h-rl,.rb-holo .h-rr{top:22%!important;bottom:22%!important;width:3px!important;background:linear-gradient(180deg,transparent,#c9f6ff 15%,#c9f6ff 85%,transparent)!important;box-shadow:0 0 8px #4fd3ff,0 0 18px rgba(56,189,248,.6)!important}
+.rb-holo .h-rl{left:-9px!important}.rb-holo .h-rr{right:-9px!important}
+.rb-holo .h-c{width:26px!important;height:26px!important;border-width:2.5px!important;border-color:#ffffff!important;filter:drop-shadow(0 0 5px #7fe3ff) drop-shadow(0 0 12px rgba(56,189,248,.8))!important}
+.rb-holo .c1{left:-16px!important;top:-16px!important}.rb-holo .c2{right:-16px!important;top:-16px!important}.rb-holo .c3{left:-16px!important;bottom:-16px!important}.rb-holo .c4{right:-16px!important;bottom:-16px!important}
+.rb-holo .h-n{display:none}
+/* balayage lumineux qui parcourt le panneau */
+.rb-holo .h-tx{opacity:.7!important}
+.rb-holo .h-tx::after{content:"";position:absolute;left:0;right:0;height:38%;top:-40%;background:linear-gradient(180deg,transparent,rgba(127,227,255,.07),transparent);animation:rbHoloScan 6s linear infinite}
+@keyframes rbHoloScan{to{top:110%}}
+/* barre de titre */
+#nvScreen[data-skin="systeme"] .nv-tt{height:58px!important;border-bottom:0!important}
+#nvScreen[data-skin="systeme"] .nv-tt .nv-ai{width:34px!important;height:34px!important;border:2px solid #fff!important;box-shadow:var(--hologlow)!important;font-weight:800}
+#nvScreen[data-skin="systeme"] .nv-ttl{padding:6px 24px!important;border:1.5px solid #e8fbff!important;font-size:14px!important;font-weight:700!important;letter-spacing:.28em!important;text-transform:uppercase;box-shadow:var(--hologlow),inset 0 0 14px rgba(79,211,255,.25)!important;text-shadow:0 0 8px #7fe3ff}
+#nvScreen[data-skin="systeme"] .nv-tt button{border:1px solid rgba(159,239,255,.6)!important;background:rgba(79,211,255,.06)!important;color:#dff8ff!important;border-radius:0!important;transition:.15s}
+#nvScreen[data-skin="systeme"] .nv-tt button:hover{background:rgba(79,211,255,.22)!important;box-shadow:0 0 10px #4fd3ff;color:#fff!important}
+#nvScreen[data-skin="systeme"] .nv-tt button[data-w="close"]:hover{border-color:#ff6b8a!important;background:rgba(255,80,120,.22)!important;box-shadow:0 0 12px #ff5f86}
+/* contenu : texte lumineux, titres espacés */
+#nvScreen[data-skin="systeme"] .nv-win .nv-body,#nvScreen[data-skin="systeme"] .nv-dlg{color:#e6f9ff}
+#nvScreen[data-skin="systeme"] .nv-win h1,#nvScreen[data-skin="systeme"] .nv-win h2,#nvScreen[data-skin="systeme"] .nv-win h3{text-transform:uppercase;letter-spacing:.16em;text-shadow:0 0 10px rgba(127,227,255,.7);color:#fff}
+#nvScreen[data-skin="systeme"] .nv-side{background:transparent!important;border-right:1px solid rgba(159,239,255,.22)!important}
+#nvScreen[data-skin="systeme"] .nv-side button{border-radius:0!important;transition:.15s}
+#nvScreen[data-skin="systeme"] .nv-side button:hover{background:rgba(79,211,255,.1)!important}
+#nvScreen[data-skin="systeme"] .nv-side button[aria-current="true"]{background:linear-gradient(90deg,rgba(79,211,255,.3),rgba(79,211,255,.04))!important;box-shadow:inset 3px 0 0 #fff,inset 0 0 0 1px rgba(159,239,255,.35)!important;color:#fff!important;text-shadow:0 0 8px #7fe3ff}
+#nvScreen[data-skin="systeme"] .nv-card{border-radius:0!important;border:1px solid rgba(159,239,255,.3)!important;background:rgba(10,40,80,.35)!important;box-shadow:inset 0 0 18px rgba(79,211,255,.08)}
+#nvScreen[data-skin="systeme"] .nv-btn{border-radius:0!important;border:1.5px solid #c9f6ff!important;background:rgba(79,211,255,.08)!important;color:#fff!important;letter-spacing:.08em;text-shadow:0 0 6px #4fd3ff;transition:.15s}
+#nvScreen[data-skin="systeme"] .nv-btn:hover{background:rgba(79,211,255,.22)!important;box-shadow:0 0 14px rgba(79,211,255,.7)!important}
+#nvScreen[data-skin="systeme"] .nv-btn.pri{background:rgba(127,227,255,.22)!important;box-shadow:0 0 12px rgba(79,211,255,.55)!important}
+#nvScreen[data-skin="systeme"] input:not([type=checkbox]):not([type=range]):not([type=radio]),#nvScreen[data-skin="systeme"] select,#nvScreen[data-skin="systeme"] textarea{border-radius:0!important;background:rgba(5,22,46,.65)!important;border:1px solid rgba(159,239,255,.4)!important;color:#eaffff!important}
+#nvScreen[data-skin="systeme"] input:focus,#nvScreen[data-skin="systeme"] select:focus,#nvScreen[data-skin="systeme"] textarea:focus{outline:0!important;box-shadow:0 0 0 1px #c9f6ff,0 0 14px rgba(79,211,255,.6)!important}
+#nvScreen[data-skin="systeme"] ::-webkit-scrollbar-thumb{background:rgba(159,239,255,.35)!important;border-radius:0!important}
+/* barre des tâches en panneau holo */
+#nvScreen[data-skin="systeme"] .nv-bar{border:1.5px solid var(--holo)!important;border-radius:0!important;box-shadow:var(--hologlow)!important;background:linear-gradient(180deg,rgba(14,46,88,.82),rgba(7,26,56,.88))!important}
+/* icônes du bureau : plus de mots coupés en deux */
+#nvScreen[data-skin="systeme"] .nv-di span,#nvScreen[data-skin="systeme"] .nv-di b{word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;letter-spacing:.08em!important;font-size:10.5px!important}
+/* notification : texte plus grand et lumineux */
+.rb-sysw .rb-syswin header b{font-size:22px!important;letter-spacing:.3em!important;text-shadow:0 0 10px #7fe3ff;box-shadow:0 0 8px rgba(127,227,255,.9),0 0 22px rgba(56,189,248,.5),inset 0 0 14px rgba(79,211,255,.3)!important}
+.rb-sysw .rb-syswin header i{box-shadow:0 0 8px rgba(127,227,255,.9),0 0 22px rgba(56,189,248,.5)!important}
+.rb-sysw .rb-sysbody{font-size:17px!important;text-shadow:0 0 10px rgba(127,227,255,.65)!important}
+.rb-sysw .rb-sysok{border-color:#fff!important;box-shadow:0 0 10px rgba(79,211,255,.6);letter-spacing:.3em;transition:.15s}
+.rb-sysw .rb-sysok:hover{background:rgba(79,211,255,.25)!important;box-shadow:0 0 18px rgba(79,211,255,.9)}
+
+/* ---------- 3. finitions générales ---------- */
+#nvScreen .nv-win{transition:box-shadow .2s}
+#nvScreen :focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 80%,#fff);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.rb-holo .h-in,.rb-holo .h-tx::after{animation:none!important}}
+/* notifications (toasts) du thème Système : même cadre holo */
+#nvScreen[data-skin="systeme"] .nv-toast{overflow:visible!important;border:0!important;border-radius:0!important;clip-path:none!important;background:linear-gradient(180deg,rgba(14,46,88,.86),rgba(7,26,56,.9))!important;backdrop-filter:blur(12px)!important}
+#nvScreen[data-skin="systeme"] .nv-toast::before,#nvScreen[data-skin="systeme"] .nv-toast::after{content:none!important}
+#nvScreen[data-skin="systeme"] .nv-toast>*:not(.rb-holo){position:relative;z-index:1}
+#nvScreen[data-skin="systeme"] .nv-toast .rb-holo .h-rt,#nvScreen[data-skin="systeme"] .nv-toast .rb-holo .h-rb{left:-18px!important;right:-18px!important;height:5px!important}
+#nvScreen[data-skin="systeme"] .nv-toast .rb-holo .h-rl,#nvScreen[data-skin="systeme"] .nv-toast .rb-holo .h-rr{display:none}
+#nvScreen[data-skin="systeme"] .nv-toast .rb-holo .h-c{width:16px!important;height:16px!important}

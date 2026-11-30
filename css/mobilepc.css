@@ -1,0 +1,34 @@
+/* ===== App Mon PC (mobile) ===== */
+.mpc{display:flex;flex-direction:column;height:100%;color:var(--nv-tx,#fff);background:var(--nv-bg,#120b12);padding:0}
+.mpc-top{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--nv-line,rgba(255,255,255,.08))}
+.mpc-st{display:flex;align-items:center;gap:10px;flex:1}
+.mpc-dot{width:11px;height:11px;border-radius:50%;background:#8a8a93;flex:none}
+.mpc-dot.on{background:#23c56a;box-shadow:0 0 10px #23c56a}
+.mpc-st b{font-size:16px}.mpc-st small{display:block;color:var(--nv-mut,rgba(255,255,255,.55));font-size:12px}
+.mpc-power{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 18px}
+.mpc-big{width:132px;height:132px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--nv-acc,#ff3d6e) 32%,#241421),#160d16 72%);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--nv-acc,#ff3d6e) 45%,transparent),0 14px 40px rgba(0,0,0,.5)}
+.mpc-big.off{color:#8a8a93;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 14px 40px rgba(0,0,0,.5)}
+.mpc-big svg{width:42px;height:42px}
+.mpc-pbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}
+.mpc-pbtns .nv-btn.danger{background:#e23a4a;color:#fff;border-color:transparent}
+.mpc-hint{color:var(--nv-mut,rgba(255,255,255,.55));font-size:13px;margin:0}
+.mpc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px 20px}
+.mpc-tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--nv-line,rgba(255,255,255,.08));background:var(--nv-card,rgba(255,255,255,.05));color:var(--nv-tx,#fff);cursor:pointer}
+.mpc-tile span{font-size:24px}.mpc-tile b{font-size:15px}.mpc-tile small{color:var(--nv-mut,rgba(255,255,255,.55));font-size:12px}
+.mpc-setup{align-items:center;justify-content:center;padding:24px}
+.mpc-card{width:min(440px,92%);background:var(--nv-card,rgba(255,255,255,.05));border:1px solid var(--nv-line,rgba(255,255,255,.08));border-radius:18px;padding:22px}
+.mpc-card h2{margin:0 0 6px}.mpc-card .nv-in{width:100%;margin:7px 0}
+.mpc-card .nv-btn.pri{width:100%;margin-top:10px}
+/* prise en main */
+.mpc-remote{display:flex;flex-direction:column;height:100%;background:#000}
+.mpc-rtop{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--nv-bg,#120b12)}
+.mpc-rtop b{flex:1;text-align:center}
+.mpc-view{flex:1;position:relative;background:#000;touch-action:none;overflow:hidden;display:grid;place-items:center}
+.mpc-view img{width:100%;height:100%;object-fit:contain}
+.mpc-off{color:#8a8a93;font-size:14px}
+.mpc-cur{position:absolute;width:16px;height:16px;border:2px solid var(--nv-acc,#ff3d6e);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none;box-shadow:0 0 10px var(--nv-acc,#ff3d6e)}
+.mpc-rip{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--nv-acc,#ff3d6e);transform:translate(-50%,-50%);pointer-events:none;animation:mpcrip .5s ease-out forwards}
+@keyframes mpcrip{from{opacity:.85;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(6)}}
+.mpc-help{text-align:center;padding:10px;margin:0;font-size:12px;background:var(--nv-bg,#120b12)}

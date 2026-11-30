@@ -1,0 +1,215 @@
+/* ==========================================================================
+   RUBBY OS — VIP : écran de lancement, animations fidèles à chaque style,
+   thème Système refait (HUD holographique complet)
+   ========================================================================== */
+
+/* ---------- écran de lancement des applications ---------- */
+.rb-hold{visibility:hidden!important;animation:none!important}
+.rb-splashscr{position:absolute;inset:0;z-index:9740;display:grid;place-items:center;overflow:hidden;pointer-events:none;
+  background:radial-gradient(700px 520px at 50% 46%,color-mix(in srgb,var(--sc) 55%,transparent),transparent 70%),radial-gradient(1200px 900px at 50% 50%,#12060f,#050307 75%);animation:rbSpIn .28s ease-out both}
+.rb-splashscr::before{content:"";position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;translate:-50% -50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--sc) 30%,transparent),transparent 30%,transparent 50%,color-mix(in srgb,var(--sc) 22%,transparent),transparent 80%);animation:rbSpRot 2.4s linear infinite;opacity:.55}
+.rb-splashscr::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 0 120px,#000a 70%)}
+.rb-sp{position:relative;z-index:1;display:grid;justify-items:center;gap:18px;text-align:center;color:#fff}
+.rb-sp .ic{position:relative;animation:rbSpIcon .7s cubic-bezier(.2,1.5,.35,1) both;filter:drop-shadow(0 0 34px var(--sc)) drop-shadow(0 18px 30px #000a)}
+.rb-sp .ic .nv-ai{width:118px!important;height:118px!important;border-radius:30px;box-shadow:inset 0 2px 0 #ffffff60,inset 0 -6px 14px #0004!important;background-image:linear-gradient(160deg,#ffffff45,transparent 50%,#0003)!important}
+.rb-sp .ic::after{content:"";position:absolute;inset:-14px;border-radius:40px;border:2px solid color-mix(in srgb,var(--sc) 70%,#fff);opacity:0;animation:rbSpRing 1s ease-out .25s infinite}
+.rb-sp h1{margin:0;font:800 clamp(30px,5vw,52px)/1 'Manrope',sans-serif;letter-spacing:-.02em}
+.rb-sp h1 span{display:inline-block;animation:rbLetter .55s cubic-bezier(.2,1.3,.4,1) both}
+.rb-sp small{opacity:.6;letter-spacing:.3em;font-size:11px;text-transform:uppercase;animation:rbFade .4s .3s both}
+.rb-sp .bar{width:200px;height:3px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.rb-sp .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--sc),#fff);transform-origin:0 50%;animation:rbProg var(--d,.9s) cubic-bezier(.4,0,.2,1) both}
+.rb-splashscr.out{animation:rbSpOut .34s cubic-bezier(.4,0,1,1) forwards}
+@keyframes rbSpIn{from{opacity:0}}
+@keyframes rbSpOut{to{opacity:0;transform:scale(1.12);filter:blur(6px)}}
+@keyframes rbSpRot{to{transform:rotate(360deg)}}
+@keyframes rbSpIcon{0%{opacity:0;transform:scale(.3) rotate(-14deg)}100%{opacity:1;transform:none}}
+@keyframes rbSpRing{0%{opacity:.8;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
+.nv-win.rb-reveal{animation:rbReveal .5s cubic-bezier(.2,1.2,.35,1) both!important}
+@keyframes rbReveal{0%{opacity:0;transform:scale(1.18);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
+
+/* ---------- lancement : icône de la barre ---------- */
+.rb-bounce{animation:rbBounce 1.05s cubic-bezier(.3,0,.4,1)}
+@keyframes rbBounce{0%,100%{translate:0 0}15%{translate:0 -22px}30%{translate:0 0}45%{translate:0 -16px}60%{translate:0 0}75%{translate:0 -8px}88%{translate:0 0}}
+.rb-jump .nv-ai{animation:rbJump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rbJump{0%{transform:none}35%{transform:translateY(-8px) scale(1.06)}70%{transform:translateY(1px) scale(.97)}100%{transform:none}}
+.rb-pulse::before{content:"";position:absolute;inset:4px;border-radius:12px;background:#ffffff40;animation:rbPulse .9s ease-out 2}
+@keyframes rbPulse{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.25)}}
+
+/* ---------- style Windows : animations ---------- */
+[data-skin="win"] .nv-win.nv-open{animation:rbWOpen .2s cubic-bezier(.1,.9,.2,1)}
+@keyframes rbWOpen{from{opacity:0;transform:scale(.9) translateY(10px)}}
+[data-skin="win"] .nv-win.nv-closing{animation:rbWClose .14s cubic-bezier(.7,0,1,.5) forwards}
+@keyframes rbWClose{to{opacity:0;transform:scale(.93)}}
+[data-skin="win"] .nv-win.nv-genie{animation:rbWMin .22s cubic-bezier(.6,0,.9,.4) forwards}
+@keyframes rbWMin{to{opacity:0;transform:translate(calc(var(--gx)*.35),var(--gy)) scale(.55)}}
+[data-skin="win"] .nv-win.nv-ungenie{animation:rbWRes .24s cubic-bezier(.1,.9,.2,1)}
+@keyframes rbWRes{from{opacity:0;transform:translate(calc(var(--gx)*.35),var(--gy)) scale(.55)}}
+[data-skin="win"] .nv-start.on{animation:rbWStart .26s cubic-bezier(0,0,0,1)}
+@keyframes rbWStart{from{opacity:0;transform:translateY(60px)}}
+[data-skin="win"] .nv-pop.on{animation:rbWStart .22s cubic-bezier(0,0,0,1)}
+[data-skin="win"] .nv-toast{animation:rbWToast .3s cubic-bezier(0,0,0,1)}
+@keyframes rbWToast{from{opacity:0;transform:translateX(110%)}}
+[data-skin="win"] .nv-ctx{animation:rbWCtx .14s cubic-bezier(0,0,0,1)}
+@keyframes rbWCtx{from{opacity:0;transform:translateY(-6px)}}
+.rb-snap{position:absolute;z-index:30;top:36px;right:40px;display:grid;grid-template-columns:repeat(4,auto);gap:8px;padding:10px;border-radius:10px;background:var(--solid);border:1px solid var(--line);box-shadow:0 12px 30px #0009;animation:rbWCtx .14s}
+.rb-snap button{display:grid;gap:2px;width:64px;height:42px;padding:3px;border:0;border-radius:6px;background:none;cursor:pointer}
+.rb-snap button:hover{background:var(--hov)}
+.rb-snap button div{display:grid;gap:2px;height:100%}.rb-snap i{display:block;border-radius:3px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.rb-snap button:hover i:hover{background:var(--acc)}
+
+/* ---------- style macOS : animations ---------- */
+[data-skin="mac"] .nv-win.nv-open{animation:rbMOpen .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes rbMOpen{from{opacity:0;transform:scale(.8)}}
+[data-skin="mac"] .nv-win.nv-closing{animation:rbMClose .18s ease-in forwards}
+@keyframes rbMClose{to{opacity:0;transform:scale(.88)}}
+[data-skin="mac"] .nv-start.full.on{animation:rbLaunchpad .35s cubic-bezier(.2,.9,.25,1)}
+@keyframes rbLaunchpad{from{opacity:0;transform:scale(1.15)!important}}
+[data-skin="mac"] .nv-start.full .nv-sg button{animation:rbMIcon .4s cubic-bezier(.2,1.2,.35,1) backwards}
+@keyframes rbMIcon{from{opacity:0;transform:scale(1.4)}}
+[data-skin="mac"] .nv-ctx{animation:rbFade .12s}
+[data-skin="mac"] .nv-toast{animation:rbMToast .45s cubic-bezier(.2,1.3,.35,1)}
+@keyframes rbMToast{from{opacity:0;transform:translateX(120%)}}
+
+/* ---------- style Linux (GNOME / Ubuntu) : animations ---------- */
+[data-skin="linux"] .nv-win.nv-open{animation:rbLOpen .25s cubic-bezier(.25,.46,.45,.94)}
+@keyframes rbLOpen{from{opacity:0;transform:scale(.88)}}
+[data-skin="linux"] .nv-win.nv-closing{animation:rbLClose .2s ease-in forwards}
+@keyframes rbLClose{to{opacity:0;transform:scale(.9)}}
+[data-skin="linux"] .nv-win.nv-genie{animation:rbLMin .28s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes rbLMin{to{opacity:0;transform:translate(var(--gx),var(--gy)) scale(.12)}}
+[data-skin="linux"] .nv-win.nv-ungenie{animation:rbLRes .28s cubic-bezier(.25,.46,.45,.94)}
+@keyframes rbLRes{from{opacity:0;transform:translate(var(--gx),var(--gy)) scale(.12)}}
+[data-skin="linux"] .nv-start.full.on{animation:rbLAct .3s cubic-bezier(.25,.46,.45,.94)}
+@keyframes rbLAct{from{opacity:0;transform:scale(.94)}}
+[data-skin="linux"] .nv-toast{animation:rbLToast .3s cubic-bezier(.25,.46,.45,.94)}
+@keyframes rbLToast{from{opacity:0;transform:translateY(-30px)}}
+
+/* ==========================================================================
+   THÈME SYSTÈME — HUD holographique complet
+   ========================================================================== */
+[data-skin="systeme"]{--ink:#e3f6ff!important;--mut:#80b9d8!important;--line:rgba(110,215,255,.24)!important;--hov:rgba(56,189,248,.16)!important;--field:rgba(56,189,248,.07)!important;--panel:rgba(3,12,28,.88)!important;--win:rgba(4,14,32,.93)!important;--solid:#041226!important;--acc:#4fd3ff!important;--onacc:#00121f!important;--sc:#4fd3ff;--r:3px!important;letter-spacing:.01em}
+[data-skin="systeme"] .nv-wall::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#0ea5e93a,transparent 55%),radial-gradient(ellipse at 50% -20%,#1d4ed82e,transparent 55%),radial-gradient(circle at 50% 50%,transparent 40%,#000a 100%);pointer-events:none}
+[data-skin="systeme"] .nv-win{border-radius:2px!important;background:linear-gradient(180deg,rgba(8,30,60,.95),rgba(3,10,24,.96))!important;border:1px solid rgba(110,215,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(110,215,255,.1),inset 0 0 40px rgba(14,165,233,.12),0 0 24px rgba(56,189,248,.35),0 24px 70px #000d!important}
+[data-skin="systeme"] .nv-win.nv-blur{border-color:rgba(110,215,255,.28)!important;box-shadow:0 0 10px rgba(56,189,248,.15),0 20px 50px #000c!important}
+[data-skin="systeme"] .nv-tt{height:42px;background:linear-gradient(90deg,rgba(56,189,248,.24),rgba(56,189,248,.04) 55%,transparent)!important;border-bottom:1px solid rgba(110,215,255,.4)!important;position:relative}
+[data-skin="systeme"] .nv-tt::after{content:"";position:absolute;left:0;bottom:-1px;width:140px;height:2px;background:linear-gradient(90deg,#7de3ff,transparent);box-shadow:0 0 10px #4fd3ff}
+[data-skin="systeme"] .nv-ttl{font-weight:700;letter-spacing:.2em;font-size:12.5px;color:#d8f4ff;text-shadow:0 0 10px #38bdf8}
+[data-skin="systeme"] .nv-tt button{width:32px;height:26px;border:1px solid rgba(110,215,255,.35);border-radius:0;margin-left:4px;color:#bfeaff}
+[data-skin="systeme"] .nv-tt button:hover{background:rgba(56,189,248,.25)!important;box-shadow:0 0 10px #38bdf8}
+[data-skin="systeme"] .nv-tt button.cl:hover{background:rgba(239,68,68,.35)!important;border-color:#f87171;box-shadow:0 0 10px #ef4444}
+[data-skin="systeme"] .nv-tt .nv-ai{border-radius:0!important}
+[data-skin="systeme"] .nv-side,[data-skin="systeme"] .tm nav,[data-skin="systeme"] .rl2-nav{background:linear-gradient(180deg,rgba(56,189,248,.08),rgba(56,189,248,.02))!important;border-right:1px solid rgba(110,215,255,.25)!important}
+[data-skin="systeme"] .nv-side button,[data-skin="systeme"] .tm nav button,[data-skin="systeme"] .rl2-nav button{border-radius:0!important;letter-spacing:.04em}
+[data-skin="systeme"] .nv-side button[aria-current="true"],[data-skin="systeme"] .tm nav button[aria-current="true"],[data-skin="systeme"] .rl2-nav button[aria-current="true"]{background:linear-gradient(90deg,rgba(56,189,248,.32),transparent)!important;box-shadow:inset 3px 0 0 #7de3ff!important;color:#fff!important;text-shadow:0 0 8px #38bdf8}
+[data-skin="systeme"] .nv-side h6,[data-skin="systeme"] .rl2-nav h6{color:#7de3ff;letter-spacing:.24em}
+[data-skin="systeme"] .nv-card,[data-skin="systeme"] .rl2-card,[data-skin="systeme"] .rl2-kpi,[data-skin="systeme"] .rl2-task,[data-skin="systeme"] .rl2-col,[data-skin="systeme"] .rl2-quick{position:relative;border-radius:0!important;background:linear-gradient(180deg,rgba(56,189,248,.08),rgba(56,189,248,.03))!important;border:1px solid rgba(110,215,255,.28)!important}
+[data-skin="systeme"] .nv-card::before,[data-skin="systeme"] .rl2-card::before,[data-skin="systeme"] .rl2-kpi::before{content:"";position:absolute;left:-1px;top:-1px;width:10px;height:10px;border-left:2px solid #7de3ff;border-top:2px solid #7de3ff;filter:drop-shadow(0 0 4px #38bdf8)}
+[data-skin="systeme"] .nv-card::after,[data-skin="systeme"] .rl2-card::after,[data-skin="systeme"] .rl2-kpi::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-right:2px solid #7de3ff;border-bottom:2px solid #7de3ff;filter:drop-shadow(0 0 4px #38bdf8)}
+[data-skin="systeme"] .nv-card h4,[data-skin="systeme"] .rl2-card h4,[data-skin="systeme"] .nv-set h3,[data-skin="systeme"] .rl2-top h2{text-transform:uppercase;letter-spacing:.16em;color:#d8f4ff;text-shadow:0 0 10px #38bdf899}
+[data-skin="systeme"] .rl2-hero{border-radius:0;background:linear-gradient(120deg,rgba(14,165,233,.35),rgba(30,64,175,.35));border:1px solid #7de3ff;box-shadow:0 0 30px #38bdf855,inset 0 0 40px #0ea5e933}
+[data-skin="systeme"] .rl2-nav button[aria-current="true"],[data-skin="systeme"] .rl2-actions .nv-btn.pri,[data-skin="systeme"] .rl2-quick .nv-btn.pri{background:rgba(56,189,248,.25)!important;color:#fff!important;box-shadow:0 0 12px #38bdf866!important}
+[data-skin="systeme"] .nv-in,[data-skin="systeme"] input:not([type=checkbox]):not([type=range]):not([type=color]),[data-skin="systeme"] select,[data-skin="systeme"] textarea{border-radius:0!important;background:rgba(2,10,24,.85)!important;border:1px solid rgba(110,215,255,.35)!important;color:#e3f6ff!important}
+[data-skin="systeme"] .nv-in:focus,[data-skin="systeme"] input:focus,[data-skin="systeme"] select:focus{outline:0;border-color:#7de3ff!important;box-shadow:0 0 0 1px #7de3ff,0 0 14px #38bdf888}
+[data-skin="systeme"] .nv-btn{border-radius:0!important;background:rgba(56,189,248,.08);border:1px solid rgba(110,215,255,.45);color:#d8f4ff;text-transform:uppercase;letter-spacing:.1em;font-size:12px;transition:all .15s}
+[data-skin="systeme"] .nv-btn:hover{background:rgba(56,189,248,.22);box-shadow:0 0 14px #38bdf888;color:#fff}
+[data-skin="systeme"] .nv-btn.pri{background:linear-gradient(180deg,rgba(56,189,248,.45),rgba(14,116,190,.45))!important;border-color:#7de3ff!important;color:#fff!important;box-shadow:0 0 16px #38bdf899,inset 0 0 12px #7de3ff55!important}
+[data-skin="systeme"] .nv-seg{border-radius:0;border:1px solid rgba(110,215,255,.35)}[data-skin="systeme"] .nv-seg button{border-radius:0!important}
+[data-skin="systeme"] .nv-seg button[aria-pressed="true"]{background:rgba(56,189,248,.35)!important;color:#fff!important;box-shadow:inset 0 0 10px #7de3ff66}
+[data-skin="systeme"] .nv-tg input:checked+span::before,[data-skin="systeme"] .nv-tg input:checked{accent-color:#4fd3ff}
+[data-skin="systeme"] .nv-bar{border-radius:0!important;background:linear-gradient(180deg,rgba(8,30,60,.92),rgba(3,10,24,.95))!important;border:1px solid rgba(110,215,255,.6)!important;box-shadow:0 0 22px rgba(56,189,248,.45),inset 0 0 20px rgba(14,165,233,.15)!important}
+[data-skin="systeme"] .nv-bar.flottant{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);padding:0 22px}
+[data-skin="systeme"] .nv-bar .nv-tb .nv-ai{border-radius:0!important;background:rgba(56,189,248,.14)!important;border:1px solid rgba(110,215,255,.5);box-shadow:0 0 8px #38bdf866!important;color:#bfeaff}
+[data-skin="systeme"] .nv-bar .nv-tb:hover .nv-ai{background:rgba(56,189,248,.35)!important;box-shadow:0 0 16px #38bdf8!important}
+[data-skin="systeme"] .nv-app.run::after{background:#7de3ff!important;box-shadow:0 0 8px #38bdf8;height:2px!important;border-radius:0!important}
+[data-skin="systeme"] .nv-di .nv-ai,[data-skin="systeme"] .nv-di .nv-fi{border-radius:0!important;background:rgba(3,14,32,.75)!important;border:1px solid rgba(110,215,255,.55);box-shadow:0 0 12px #38bdf855!important;color:#9fe3ff}
+[data-skin="systeme"] .nv-di span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#d8f4ff}
+[data-skin="systeme"] .nv-di.sel,[data-skin="systeme"] .nv-di:hover{background:rgba(56,189,248,.14)!important;outline:1px solid rgba(110,215,255,.45);border-radius:0}
+[data-skin="systeme"] .nv-start{border-radius:0!important;background:linear-gradient(180deg,rgba(8,30,60,.96),rgba(3,10,24,.97))!important}
+[data-skin="systeme"] .nv-start .nv-sg button{border:1px solid rgba(110,215,255,.18);border-radius:0;background:rgba(56,189,248,.04)}
+[data-skin="systeme"] .nv-start .nv-sg button:hover{border-color:#7de3ff;background:rgba(56,189,248,.18);box-shadow:0 0 14px #38bdf866}
+[data-skin="systeme"] .nv-start .nv-sg .nv-ai{border-radius:0!important}
+[data-skin="systeme"] .nv-start h6{letter-spacing:.24em;text-transform:uppercase;color:#7de3ff}
+[data-skin="systeme"] .nv-ctx{border-radius:0!important}
+[data-skin="systeme"] .nv-ctx button{border-radius:0!important;letter-spacing:.03em}
+[data-skin="systeme"] .nv-ctx button:hover:not([disabled]){background:linear-gradient(90deg,rgba(56,189,248,.45),rgba(56,189,248,.05))!important;color:#fff!important}
+[data-skin="systeme"] .nv-pop,[data-skin="systeme"] .nv-dlg{border-radius:0!important;background:linear-gradient(180deg,rgba(8,30,60,.96),rgba(3,10,24,.97))!important}
+[data-skin="systeme"] .nv-dlg h4{letter-spacing:.2em;text-transform:uppercase;text-align:center;color:#d8f4ff;text-shadow:0 0 10px #38bdf8;border-bottom:1px solid rgba(110,215,255,.35);padding-bottom:10px}
+[data-skin="systeme"] .nv-win.nv-open{animation:rbSysWin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes rbSysWin{0%{opacity:0;clip-path:inset(49.5% -40px 49.5% -40px);filter:brightness(3)}35%{opacity:1;clip-path:inset(49.5% -40px 49.5% -40px)}75%{clip-path:inset(-60px);filter:brightness(1.6)}100%{filter:none}}
+[data-skin="systeme"] .nv-win.nv-closing{animation:rbSysClose .28s ease-in forwards}
+@keyframes rbSysClose{0%{clip-path:inset(-60px)}60%{clip-path:inset(49.5% -40px 49.5% -40px);opacity:1;filter:brightness(2)}100%{clip-path:inset(49.5% 50% 49.5% 50%);opacity:0}}
+[data-skin="systeme"] .nv-start.on{animation:rbSysWin .45s cubic-bezier(.2,.8,.2,1)}
+[data-skin="systeme"] ::-webkit-scrollbar{width:8px;height:8px}[data-skin="systeme"] ::-webkit-scrollbar-thumb{background:rgba(110,215,255,.45);box-shadow:0 0 6px #38bdf8}[data-skin="systeme"] ::-webkit-scrollbar-track{background:rgba(2,10,24,.6)}
+[data-skin="systeme"] .nv-term{background:rgba(1,8,20,.96)!important;color:#bff0ff!important;text-shadow:0 0 6px rgba(56,189,248,.45)}
+[data-skin="systeme"] .rb-splashscr{--sc:#38bdf8!important;background:radial-gradient(700px 520px at 50% 46%,#0ea5e955,transparent 70%),#020815}
+[data-skin="systeme"] .rb-sp h1{font-family:'Chakra Petch',sans-serif;letter-spacing:.3em;text-transform:uppercase;text-shadow:0 0 18px #38bdf8}
+/* fenêtre « Système » — popups plus riches */
+.rb-syswin{background:linear-gradient(180deg,rgba(8,32,64,.97),rgba(2,10,24,.98))!important}
+.rb-syswin::before,.rb-syswin::after{width:28px!important;height:28px!important}
+.rb-syswin header b{font-size:20px!important}
+.rb-sysw{background:radial-gradient(circle at 50% 50%,#0006,#000b)!important;backdrop-filter:blur(2px)}
+.rb-sysw .rb-syswin{animation:rbSysPop .6s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes rbSysPop{0%{opacity:0;clip-path:inset(49% -40px 49% -40px);transform:scaleX(.2)}40%{opacity:1;clip-path:inset(49% -40px 49% -40px);transform:none}100%{clip-path:inset(-60px)}}
+
+/* ---------- Système v2 : ouverture « trait puis verticale » + notification fidèle ---------- */
+@keyframes rbSysLineOpen{0%{opacity:1;clip-path:inset(calc(50% - 1px) 50% calc(50% - 1px) 50%)}38%{clip-path:inset(calc(50% - 1px) -40px calc(50% - 1px) -40px)}48%{clip-path:inset(calc(50% - 1px) -40px calc(50% - 1px) -40px)}100%{clip-path:inset(-60px)}}
+@keyframes rbSysLineGlow{0%{transform:scaleX(0);opacity:1}38%{transform:scaleX(1);opacity:1}55%{opacity:1}100%{transform:scaleX(1);opacity:0}}
+[data-skin="systeme"] .nv-win.nv-open{animation:rbSysLineOpen .8s cubic-bezier(.3,.7,.2,1) both!important}
+[data-skin="systeme"] .nv-start.on,[data-skin="systeme"] .nv-pop.on,[data-skin="systeme"] .nv-dlg{animation:rbSysLineOpen .6s cubic-bezier(.3,.7,.2,1) both!important}
+[data-skin="systeme"] .nv-win.nv-closing{animation:rbSysLineClose .4s ease-in forwards!important}
+@keyframes rbSysLineClose{0%{clip-path:inset(-60px)}55%{clip-path:inset(calc(50% - 1px) -40px calc(50% - 1px) -40px)}100%{clip-path:inset(calc(50% - 1px) 50% calc(50% - 1px) 50%);opacity:.6}}
+.rb-sysline{position:absolute;left:0;right:0;top:calc(50% - 1.5px);height:3px;z-index:20;pointer-events:none;background:linear-gradient(90deg,transparent,#bff3ff 15%,#fff 50%,#bff3ff 85%,transparent);box-shadow:0 0 12px #4fd3ff,0 0 26px #38bdf8;transform-origin:center;animation:rbSysLineGlow .8s cubic-bezier(.3,.7,.2,1) forwards}
+/* notification façon fenêtre de jeu */
+.rb-sysw .rb-syswin{width:min(560px,calc(100% - 32px))!important;padding:26px 34px 24px!important;border:1.5px solid #6fdcff!important;border-radius:0!important;
+  background:linear-gradient(180deg,rgba(10,34,70,.94),rgba(4,14,34,.96)),repeating-linear-gradient(135deg,rgba(111,220,255,.06) 0 2px,transparent 2px 10px)!important;background-blend-mode:normal;
+  box-shadow:0 0 0 4px rgba(4,14,34,.9),0 0 0 5.5px rgba(111,220,255,.55),0 0 30px rgba(56,189,248,.65),inset 0 0 40px rgba(56,189,248,.18)!important;
+  clip-path:polygon(0 14px,14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px));animation:rbSysLineOpen .85s cubic-bezier(.3,.7,.2,1) both!important}
+.rb-sysw .rb-syswin::before,.rb-sysw .rb-syswin::after{width:46px!important;height:46px!important;border-width:3px!important;border-color:#bff3ff!important;left:6px!important;top:6px!important}
+.rb-sysw .rb-syswin::after{left:auto!important;top:auto!important;right:6px!important;bottom:6px!important}
+.rb-sysw .rb-syswin header{justify-content:center;gap:14px;border-bottom:0!important;margin-bottom:18px!important;padding-bottom:0!important}
+.rb-sysw .rb-syswin header i{width:34px!important;height:34px!important;border:2px solid #e8fbff!important;font-size:18px;box-shadow:0 0 12px #4fd3ff;color:#fff}
+.rb-sysw .rb-syswin header b{padding:6px 22px;border:1.5px solid #bff3ff;letter-spacing:.22em!important;font-size:19px!important;color:#fff;box-shadow:0 0 14px rgba(79,211,255,.55),inset 0 0 12px rgba(79,211,255,.25);background:rgba(79,211,255,.06)}
+.rb-sysw .rb-sysbody{font-size:16px!important;line-height:1.9;color:#eaf9ff;text-shadow:0 0 8px rgba(79,211,255,.5)}
+.rb-sysw .rb-sysok{margin-top:20px!important}
+
+/* ==========================================================================
+   SYSTÈME v3 — panneaux holographiques fidèles à la référence :
+   fond bleu nuit texturé, rails lumineux qui dépassent en haut et en bas,
+   équerres, encoches, titre encadré au centre avec l'icône dans un cercle.
+   ========================================================================== */
+#nvScreen[data-skin="systeme"] .nv-win,#nvScreen[data-skin="systeme"] .nv-start:not(.full),#nvScreen[data-skin="systeme"] .nv-pop,#nvScreen[data-skin="systeme"] .nv-dlg{overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:0 30px 70px #000c!important;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(40,110,170,.32),transparent 60%),linear-gradient(180deg,rgba(9,30,60,.9),rgba(5,18,40,.92))!important;backdrop-filter:blur(10px) saturate(1.3)!important}
+#nvScreen[data-skin="systeme"] .nv-win::before,#nvScreen[data-skin="systeme"] .nv-win::after,#nvScreen[data-skin="systeme"] .nv-start::before{content:none!important}
+#nvScreen[data-skin="systeme"] .nv-win>*:not(.rb-holo),#nvScreen[data-skin="systeme"] .nv-start>*:not(.rb-holo),#nvScreen[data-skin="systeme"] .nv-pop>*:not(.rb-holo),#nvScreen[data-skin="systeme"] .nv-dlg>*:not(.rb-holo){position:relative;z-index:1}
+#nvScreen[data-skin="systeme"] .nv-win>.nv-wb{background:none!important}
+.rb-holo{position:absolute;inset:0;pointer-events:none;z-index:0}
+.rb-holo i{position:absolute;display:block}
+.rb-holo .h-in{inset:0;border:1px solid rgba(170,236,255,.85);box-shadow:0 0 10px rgba(79,211,255,.55),inset 0 0 18px rgba(79,211,255,.18)}
+.rb-holo .h-in::after{content:"";position:absolute;inset:5px;border:1px solid rgba(170,236,255,.18)}
+.rb-holo .h-rt,.rb-holo .h-rb{left:-22px;right:-22px;height:3px;background:linear-gradient(90deg,transparent 0,#d8f7ff 22px,#d8f7ff 86px,rgba(216,247,255,.35) 86px,rgba(216,247,255,.35) calc(100% - 86px),#d8f7ff calc(100% - 86px),#d8f7ff calc(100% - 22px),transparent 100%);box-shadow:0 0 10px #4fd3ff,0 0 20px rgba(56,189,248,.6)}
+.rb-holo .h-rt{top:-7px}.rb-holo .h-rb{bottom:-7px}
+.rb-holo .h-rl,.rb-holo .h-rr{top:18%;bottom:18%;width:2px;background:linear-gradient(180deg,transparent,#bff3ff 12%,#bff3ff 30%,transparent 30%,transparent 70%,#bff3ff 70%,#bff3ff 88%,transparent);box-shadow:0 0 8px #4fd3ff}
+.rb-holo .h-rl{left:-8px}.rb-holo .h-rr{right:-8px}
+.rb-holo .h-c{width:22px;height:22px;border:2.5px solid #e6fbff;filter:drop-shadow(0 0 5px #4fd3ff)}
+.rb-holo .c1{left:-12px;top:-12px;border-right:0;border-bottom:0}.rb-holo .c2{right:-12px;top:-12px;border-left:0;border-bottom:0}.rb-holo .c3{left:-12px;bottom:-12px;border-right:0;border-top:0}.rb-holo .c4{right:-12px;bottom:-12px;border-left:0;border-top:0}
+.rb-holo .h-n{top:-2px;width:26px;height:4px;background:#bff3ff;box-shadow:0 0 8px #4fd3ff;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.rb-holo .n1{left:30%}.rb-holo .n2{left:calc(50% - 13px)}.rb-holo .n3{right:30%}
+.rb-holo .h-tx{inset:1px;opacity:.55;mix-blend-mode:screen;background:repeating-linear-gradient(0deg,rgba(120,210,255,.05) 0 1px,transparent 1px 3px),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .75  0 0 0 0 1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* barre de titre : icône dans un cercle + titre encadré au centre */
+#nvScreen[data-skin="systeme"] .nv-tt{justify-content:center!important;gap:12px!important;height:52px!important;background:none!important;border-bottom:1px solid rgba(170,236,255,.25)!important}
+#nvScreen[data-skin="systeme"] .nv-tt::after{content:none!important}
+#nvScreen[data-skin="systeme"] .nv-tt .nv-ai{width:30px!important;height:30px!important;clip-path:none!important;border-radius:50%!important;background:transparent!important;border:2px solid #e6fbff;box-shadow:0 0 10px #4fd3ff!important;color:#fff!important;filter:none!important}
+#nvScreen[data-skin="systeme"] .nv-tt .nv-ai svg{width:60%;height:60%}
+#nvScreen[data-skin="systeme"] .nv-ttl{flex:0 1 auto!important;max-width:60%;padding:4px 18px;border:1.5px solid #d8f7ff;background:rgba(79,211,255,.07);box-shadow:0 0 12px rgba(79,211,255,.5),inset 0 0 10px rgba(79,211,255,.2);letter-spacing:.2em!important;font-size:13px!important;color:#fff!important}
+#nvScreen[data-skin="systeme"] .nv-ttl::before{content:none!important}
+#nvScreen[data-skin="systeme"] .nv-tt button{position:absolute;top:12px;width:28px!important;height:24px!important}
+#nvScreen[data-skin="systeme"] .nv-tt button[data-w="min"]{right:76px}#nvScreen[data-skin="systeme"] .nv-tt button[data-w="max"]{right:44px}#nvScreen[data-skin="systeme"] .nv-tt button[data-w="close"]{right:12px}
+#nvScreen[data-skin="systeme"] .nv-card{background:rgba(79,211,255,.05)!important;border-color:rgba(170,236,255,.22)!important}
+#nvScreen[data-skin="systeme"] .nv-side{background:rgba(79,211,255,.04)!important}
+#nvScreen[data-skin="systeme"] .nv-win.nv-max .rb-holo .h-rt,#nvScreen[data-skin="systeme"] .nv-win.nv-max .rb-holo .h-rb,#nvScreen[data-skin="systeme"] .nv-win.nv-max .rb-holo .h-c{display:none}
+#nvScreen[data-skin="systeme"] .nv-start .nv-sq{margin-top:6px}
+/* notification : même cadre */
+.rb-sysw .rb-syswin{clip-path:none!important;box-shadow:0 30px 70px #000c!important;border:0!important;background:radial-gradient(120% 90% at 50% 0%,rgba(40,110,170,.35),transparent 60%),linear-gradient(180deg,rgba(9,30,60,.93),rgba(5,18,40,.95))!important}
+.rb-sysw .rb-syswin::before,.rb-sysw .rb-syswin::after{content:none!important}
+.rb-sysw .rb-syswin>*:not(.rb-holo){position:relative;z-index:1}
+.rb-sysw .rb-sysok{background:transparent;border:1.5px solid #d8f7ff;padding:6px 26px;font-size:13px}
