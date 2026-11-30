@@ -86,11 +86,15 @@ export class Rubby {
       const box2 = new THREE.Box3().setFromObject(m); m.position.y -= box2.min.y; this.modelY0 = m.position.y;
       const c = box2.getCenter(new THREE.Vector3()); m.position.x -= c.x; m.position.z -= c.z;
       m.traverse(o => { if (o.isMesh) { o.userData.rubby = this; this.hitMeshes.push(o); } });
+      m.traverse(o => { if (o.isSkinnedMesh) fixSkirt(o); });
       this.model = m; this.body.add(m);
       this.spirit.visible = false; this.headY = 1.42;
       this.mixer = gltf.animations && gltf.animations.length ? new THREE.AnimationMixer(m) : null;
       this.actions = {};
-      if (this.mixer) { for (const c of gltf.animations) this.actions[c.name] = this.mixer.clipAction(c); this.play('Idle', 0); }
+      if (this.mixer) { for (const c of gltf.animations) { // on garde la marche « sur place » : c'est le code qui la déplace
+          for (const tr of c.tracks) if (/Hips\.position$/.test(tr.name)) { const v = tr.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
+          this.actions[c.name] = this.mixer.clipAction(c); }
+        this.play('Idle', 0); }
     } catch (e) { console.warn('Modèle de Rubby non chargé', e); }
   }
 
@@ -233,4 +237,38 @@ export class Rubby {
   moodLabel() { return { happy: 'contente', fear: 'apeurée', cry: 'en larmes', pout: 'elle boude', sleep: 'elle dort', tired: 'fatiguée', alert: 'en alerte', angry: 'fâchée' }[this.mood] || this.mood; }
   roomLabel() { return this.urgent > 0 ? 'près de toi' : (ROOMS[this.room] ? ROOMS[this.room].name : '…'); }
   headWorld(out = new THREE.Vector3()) { return out.set(this.root.position.x, this.model ? this.headY : this.spirit.position.y, this.root.position.z); }
+}
+
+
+// Le squelette automatique accroche le bas du kimono et les pans aux jambes : en marchant, le tissu s'étire.
+// On reporte sur les hanches le poids des sommets qui sont loin de l'os de la jambe : les jambes bougent,
+// le kimono suit le bassin comme une vraie jupe.
+function fixSkirt(mesh) {
+  const geo = mesh.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, pos = geo.attributes.position;
+  if (!si || !sw) return;
+  const bones = mesh.skeleton.bones, byName = n => bones.findIndex(b => b.name.replace(/^mixamorig:?/, '') === n);
+  const hips = byName('Hips'); if (hips < 0) return;
+  const bp = mesh.skeleton.boneInverses.map(m => new THREE.Vector3().setFromMatrixPosition(m.clone().invert()));
+  const chain = side => ['UpLeg', 'Leg', 'Foot', 'ToeBase', 'Toe_End'].map(n => byName(side + n)).filter(i => i >= 0);
+  const legs = { L: chain('Left'), R: chain('Right') };
+  const legSet = new Set([...legs.L, ...legs.R]);
+  const seg = (p, a, b) => { const ab = b.clone().sub(a), t = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return p.distanceTo(a.clone().addScaledVector(ab, t)); };
+  const v = new THREE.Vector3(); let changed = 0;
+  for (let k = 0; k < pos.count; k++) {
+    let legW = 0, wL = 0, wR = 0;
+    for (let c = 0; c < 4; c++) { const b = si.getComponent(k, c), w = sw.getComponent(k, c); if (legSet.has(b)) { legW += w; if (legs.L.includes(b)) wL += w; else wR += w; } }
+    if (legW < 1e-3) continue;
+    v.fromBufferAttribute(pos, k).applyMatrix4(mesh.bindMatrix);
+    const ch = wL >= wR ? legs.L : legs.R; let best = 1e9, which = 0;
+    for (let i = 0; i < ch.length - 1; i++) { const d = seg(v, bp[ch[i]], bp[ch[i + 1]]); if (d < best) { best = d; which = i; } }
+    const r0 = which === 0 ? 0.08 : 0.06, r1 = r0 + 0.04;
+    const f = Math.max(0, Math.min(1, (best - r0) / (r1 - r0)));
+    if (f <= 0) continue;
+    let moved = 0, hipSlot = -1, freeSlot = -1;
+    for (let c = 0; c < 4; c++) { const b = si.getComponent(k, c), w = sw.getComponent(k, c); if (b === hips) hipSlot = c; if (legSet.has(b)) { moved += w * f; sw.setComponent(k, c, w * (1 - f)); if (f >= 0.999 && freeSlot < 0) freeSlot = c; } else if (w === 0 && freeSlot < 0) freeSlot = c; }
+    if (hipSlot < 0) { if (freeSlot < 0) { let mn = 2; for (let c = 0; c < 4; c++) { const w = sw.getComponent(k, c); if (w < mn) { mn = w; freeSlot = c; } } moved += sw.getComponent(k, freeSlot); } hipSlot = freeSlot; si.setComponent(k, hipSlot, hips); sw.setComponent(k, hipSlot, 0); }
+    sw.setComponent(k, hipSlot, sw.getComponent(k, hipSlot) + moved); changed++;
+  }
+  si.needsUpdate = sw.needsUpdate = true;
+  console.log('kimono corrigé sur', changed, 'sommets');
 }

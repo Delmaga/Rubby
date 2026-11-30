@@ -6,9 +6,10 @@ import { Rubby } from './rubby.js';
 import { Watch } from './watch.js';
 import { Atelier } from './atelier.js';
 import { LinkStart } from './linkstart.js';
+import { Play } from './play.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
@@ -34,6 +35,7 @@ app.rubby = new Rubby(scene);
 app.watch = new Watch(app);
 app.atelier = new Atelier(app);
 app.link = new LinkStart(app);
+app.play = new Play(app);
 const I = app.input, W = app.world, R = app.rubby;
 
 /* ---------- position de départ ---------- */
@@ -72,6 +74,7 @@ function targets() {
   const t = [W.floor, ...R.hitMeshes, ...app.atelier.parts, R.panel.mesh, app.watch.panel.mesh, app.atelier.panel.mesh];
   app.atelier.minis.forEach(g => g.traverse(o => { if (o.userData.mini && o.isMesh) t.push(o); }));
   if (app.watch.obj.visible) t.push(app.watch.face);
+  t.push(...app.play.hitMeshes());
   return t.filter(o => o.visible !== false && isShown(o));
 }
 function isShown(o) { while (o) { if (o.visible === false) return false; o = o.parent; } return true; }
@@ -84,6 +87,9 @@ function classify(hit) {
   if (!hit) return null; const o = hit.object, u = o.userData;
   if (u.panel) return { type: 'panel', panel: u.panel, hit };
   if (u.rubby) return { type: 'rubby', hit };
+  if (u.readerClose || u.reader) return { type: 'reader', hit };
+  if (u.book) return { type: 'book', id: u.book, hit };
+  if (u.grab) return { type: 'grab', item: u.grab, hit };
   if (u.part) return { type: 'part', mesh: o, hit };
   if (u.mini) return { type: 'mini', id: u.mini, hit };
   if (u.watch) return { type: 'watch', hit };
@@ -94,14 +100,18 @@ I.on('pressstart', p => {
   if (app.inLink) return; startAudio();
   const c = classify(pick(p)); p.pressInfo = c; p.grabbed = false;
   if (c && c.type === 'part' && !app.atelier.explodeGoal) { p.grabbed = app.atelier.grabStart(p, c.hit.point); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = p.grabbed; }
+  if (c && c.type === 'grab') { p.held = app.play.grab(p, c.item); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = p.held; }
 });
-I.on('pressend', p => { if (p.grabbed) { app.atelier.grabEnd(p); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } });
+I.on('pressend', p => { if (p.grabbed) { app.atelier.grabEnd(p); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } if (p.held) { app.play.release(p); p.held = false; p.justThrew = true; if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } });
 I.on('select', p => {
   if (app.inLink) return; startAudio(); hideHelp();
   if (p.grabbed) { p.grabbed = false; return; }
+  if (p.justThrew) { p.justThrew = false; return; }
   const c = classify(pick(p)); if (!c) return;
   if (c.type === 'panel') { const i = c.panel.hit(c.hit.uv); if (i >= 0) { c.panel.press(i); sfx('tick'); I.pulse(p, 0.4, 40); } return; }
   if (c.type === 'rubby') { R.talk(); R.idle = 0; return; }
+  if (c.type === 'book') { app.play.openBook(c.id); return; }
+  if (c.type === 'reader') { app.play.readerClick(c.hit); sfx('tick'); return; }
   if (c.type === 'part') { if (app.atelier.explodeGoal) app.atelier.select(c.mesh); return; }
   if (c.type === 'mini') { app.atelier.takeOut(c.id); return; }
   if (c.type === 'watch') { app.watch.pickFace(c.hit.uv); return; }
@@ -223,7 +233,7 @@ function setAR(on) {
     R.root.position.copy(h).addScaledVector(dir, 1.3).setY(0); R.target.copy(R.root.position); R.urgent = 0; R.arAnchor = R.root.position.clone();
     app.atelier.home.copy(h).addScaledVector(dir, 0.7).add(new THREE.Vector3(0.4, -0.35, 0)); app.atelier.obj.position.copy(app.atelier.home);
     app.atelier.panel.mesh.position.copy(app.atelier.home).add(new THREE.Vector3(0, 0.4, 0)); app.atelier.panel.mesh.lookAt(h);
-  } else { W.refresh(); R.arAnchor = null; app.atelier.home.copy(W.benchTop).add(new THREE.Vector3(0, 0.38, 0)); app.atelier.panel.mesh.position.copy(W.benchTop).add(new THREE.Vector3(0, 0.95, 0.15)); app.atelier.panel.mesh.rotation.set(0, Math.PI, 0); if (!app.atelier.onWrist) app.atelier.obj.position.copy(app.atelier.home); }
+  } else { W.refresh(); R.arAnchor = null; app.atelier.home.copy(W.benchTop).add(new THREE.Vector3(0, 0.38, 0)); app.atelier.panel.mesh.position.copy(W.benchTop).add(new THREE.Vector3(0, 0.95, -0.2)); app.atelier.panel.mesh.rotation.set(0, 0, 0); if (!app.atelier.onWrist) app.atelier.obj.position.copy(app.atelier.home); }
 }
 if (navigator.xr) {
   navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) { $('#btnVR').hidden = false; $('#btnVR').onclick = () => enterXR('immersive-vr'); } }).catch(() => {});
@@ -244,7 +254,7 @@ renderer.setAnimationLoop(() => {
   const pos = headWorld(), quat = camera.getWorldQuaternion(new THREE.Quaternion());
   W.update(dt, t);
   R.update(dt, t, { pos, quat });
-  app.watch.update(dt, t); app.atelier.update(dt, t); app.link.update(dt);
+  app.watch.update(dt, t); app.atelier.update(dt, t); app.link.update(dt); app.play.update(dt, t);
   flickCheck(dt); hovers();
   if (alertT > 0) { alertT -= dt; vignette.material.opacity = (0.45 + Math.sin(t * 10) * 0.35) * Math.min(1, alertT); } else vignette.material.opacity = 0;
   renderer.render(scene, camera);

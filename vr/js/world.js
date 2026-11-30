@@ -35,7 +35,7 @@ export class World {
   constructor(scene, renderer) {
     this.scene = scene; this.renderer = renderer; this.root = new THREE.Group(); scene.add(this.root);
     this.anim = []; this.seasonal = new THREE.Group(); this.root.add(this.seasonal);
-    this.floorMeshes = []; this.screens = {}; this.ledMats = [];
+    this.floorMeshes = []; this.screens = {}; this.ledMats = []; this.surfaces = [];
     this.city = null; this.tower = null; this.backdrop = null;
     this._env(); this._materials(); this._lights(); this._shell(); this._partitions(); this._outside();
     this._principale(); this._bureau(); this._atelier(); this._biblio(); this._salon(); this._jeu();
@@ -82,6 +82,7 @@ export class World {
     this.box(w, h, d, this.mat.marble, 0, y, 0, g);
     this.box(w + 0.01, 0.02, d + 0.01, this.mat.gold, 0, y + h / 2 - 0.02, 0, g);
     if (led) this.box(w - 0.1, 0.015, d - 0.1, this.mat.ledGold, 0, y - h / 2 - 0.008, 0, g);
+    if (parent === this.root) this.surfaces.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y: y + h / 2 });
     return g;
   }
 
@@ -247,7 +248,7 @@ export class World {
     const shade = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), this.mat.gold); shade.position.set(ax + 0.95, 1.62, az); this.root.add(shade);
     const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), this.mat.ledSoft); bulb.rotation.x = Math.PI / 2; bulb.position.set(ax + 0.95, 1.61, az); this.root.add(bulb);
     // table ronde en marbre + tapis
-    this.cyl(0.55, 0.55, 0.06, this.mat.marble, -5.4, 0.42, 3.4); this.cyl(0.4, 0.4, 0.36, this.mat.marble, -5.4, 0.2, 3.4); this.cyl(0.56, 0.56, 0.02, this.mat.gold, -5.4, 0.45, 3.4);
+    this.cyl(0.55, 0.55, 0.06, this.mat.marble, -5.4, 0.42, 3.4); this.surfaces.push({ x0: -5.85, x1: -4.95, z0: 2.95, z1: 3.85, y: 0.45 }); this.cyl(0.4, 0.4, 0.36, this.mat.marble, -5.4, 0.2, 3.4); this.cyl(0.56, 0.56, 0.02, this.mat.gold, -5.4, 0.45, 3.4);
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.8), this.mat.rug); rug.rotation.x = -Math.PI / 2; rug.position.set(-5.8, 0.006, 3.4); this.root.add(rug);
   }
 
