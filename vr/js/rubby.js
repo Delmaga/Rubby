@@ -92,7 +92,7 @@ export class Rubby {
       this.mixer = gltf.animations && gltf.animations.length ? new THREE.AnimationMixer(m) : null;
       this.actions = {};
       if (this.mixer) { for (const c of gltf.animations) { // on garde la marche « sur place » : c'est le code qui la déplace
-          for (const tr of c.tracks) if (/Hips\.position$/.test(tr.name)) { const v = tr.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
+          for (const tr of c.tracks) if (/Hips\.position$/.test(tr.name)) { const bn = m.getObjectByName(tr.name.replace(/\.position$/, '')); const v = tr.values, x0 = bn ? bn.position.x : v[0], z0 = bn ? bn.position.z : v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } }
           this.actions[c.name] = this.mixer.clipAction(c); }
         this.play('Idle', 0); }
     } catch (e) { console.warn('Modèle de Rubby non chargé', e); }
@@ -261,13 +261,47 @@ function fixSkirt(mesh) {
     v.fromBufferAttribute(pos, k).applyMatrix4(mesh.bindMatrix);
     const ch = wL >= wR ? legs.L : legs.R; let best = 1e9, which = 0;
     for (let i = 0; i < ch.length - 1; i++) { const d = seg(v, bp[ch[i]], bp[ch[i + 1]]); if (d < best) { best = d; which = i; } }
-    const r0 = which === 0 ? 0.08 : 0.06, r1 = r0 + 0.04;
+    const footY = bp[ch[2]].y;
+    if (which >= 2) {   // pied et sandale (semelle, talon) : ils suivent le pied ; le bas du kimono, non
+      const flat = (a) => new THREE.Vector3(a.x, 0, a.z); const hd = seg(flat(v), flat(bp[ch[2]]), flat(bp[ch[ch.length - 1]]));
+      if (best < 0.055 || v.y < footY + 0.03 || hd < 0.05) continue;
+    }
+    if (which === 1 && best < 0.055) { const ab = bp[ch[2]].clone().sub(bp[ch[1]]), t = v.clone().sub(bp[ch[1]]).dot(ab) / ab.lengthSq(); if (t > 0.8) continue; } // cheville
+    const r0 = which === 0 ? 0.08 : which === 1 ? 0.05 : 0.065, r1 = r0 + 0.025;
     const f = Math.max(0, Math.min(1, (best - r0) / (r1 - r0)));
     if (f <= 0) continue;
     let moved = 0, hipSlot = -1, freeSlot = -1;
     for (let c = 0; c < 4; c++) { const b = si.getComponent(k, c), w = sw.getComponent(k, c); if (b === hips) hipSlot = c; if (legSet.has(b)) { moved += w * f; sw.setComponent(k, c, w * (1 - f)); if (f >= 0.999 && freeSlot < 0) freeSlot = c; } else if (w === 0 && freeSlot < 0) freeSlot = c; }
     if (hipSlot < 0) { if (freeSlot < 0) { let mn = 2; for (let c = 0; c < 4; c++) { const w = sw.getComponent(k, c); if (w < mn) { mn = w; freeSlot = c; } } moved += sw.getComponent(k, freeSlot); } hipSlot = freeSlot; si.setComponent(k, hipSlot, hips); sw.setComponent(k, hipSlot, 0); }
     sw.setComponent(k, hipSlot, sw.getComponent(k, hipSlot) + moved); changed++;
+  }
+  // sandales à plateforme : rigides, les orteils ne plient pas (sinon la semelle s'étire en pointe)
+  for (const side of ['Left', 'Right']) {
+    const foot = byName(side + 'Foot'), toes = [byName(side + 'ToeBase'), byName(side + 'Toe_End')].filter(i => i >= 0); if (foot < 0) continue;
+    for (let k = 0; k < pos.count; k++) {
+      let moved = 0, fs = -1;
+      for (let c = 0; c < 4; c++) { const b = si.getComponent(k, c); if (toes.includes(b)) { moved += sw.getComponent(k, c); sw.setComponent(k, c, 0); } if (b === foot) fs = c; }
+      if (moved <= 0) continue;
+      if (fs < 0) { for (let c = 0; c < 4; c++) if (toes.includes(si.getComponent(k, c))) { fs = c; break; } si.setComponent(k, fs, foot); }
+      sw.setComponent(k, fs, sw.getComponent(k, fs) + moved); changed++;
+    }
+  }
+  // manches : les grandes manches pendent du bras, pas de la main (sinon elles deviennent une planche en saluant)
+  for (const side of ['Left', 'Right']) {
+    const hand = byName(side + 'Hand'), fore = byName(side + 'ForeArm'); if (hand < 0 || fore < 0) continue;
+    const kids = new Set(bones.map((b, i) => i).filter(i => { let o = bones[i]; while (o) { if (o === bones[hand]) return true; o = o.parent; } return false; }));
+    for (let k = 0; k < pos.count; k++) {
+      let hw = 0; for (let c = 0; c < 4; c++) if (kids.has(si.getComponent(k, c))) hw += sw.getComponent(k, c);
+      if (hw < 1e-3) continue;
+      v.fromBufferAttribute(pos, k).applyMatrix4(mesh.bindMatrix);
+      const d = seg(v, bp[fore], bp[hand]); const dh = v.distanceTo(bp[hand]);
+      if (dh < 0.1 && d < 0.05) continue;                     // la main elle-même
+      const f = Math.max(0, Math.min(1, (Math.min(d, dh) - 0.04) / 0.05)); if (f <= 0) continue;
+      let moved = 0, fs = -1;
+      for (let c = 0; c < 4; c++) { const b = si.getComponent(k, c), w = sw.getComponent(k, c); if (kids.has(b)) { moved += w * f; sw.setComponent(k, c, w * (1 - f)); } if (b === fore) fs = c; }
+      if (fs < 0) { let mn = 2; for (let c = 0; c < 4; c++) { const w = sw.getComponent(k, c); if (w < mn) { mn = w; fs = c; } } moved += sw.getComponent(k, fs); si.setComponent(k, fs, fore); sw.setComponent(k, fs, 0); }
+      sw.setComponent(k, fs, sw.getComponent(k, fs) + moved); changed++;
+    }
   }
   si.needsUpdate = sw.needsUpdate = true;
   console.log('kimono corrigé sur', changed, 'sommets');
