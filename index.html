@@ -140,6 +140,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #app[data-skin="systeme"] h1{text-shadow:0 0 10px color-mix(in srgb,var(--acc) 70%,transparent)}
 #app[data-skin="systeme"] .nav{box-shadow:0 -1px 0 var(--acc),0 0 18px color-mix(in srgb,var(--acc) 25%,transparent)}
 #app[data-skin="systeme"] .power{box-shadow:inset 0 0 0 2px var(--acc),0 0 30px color-mix(in srgb,var(--acc) 40%,transparent)}
+
+/* ===== Mise à jour au lancement ===== */
+#upd{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px;background:var(--bg);text-align:center;animation:updin .3s ease}
+@keyframes updin{from{opacity:0}}
+#upd .gem2{width:84px;height:84px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--acc) 55%,transparent));animation:updpulse 1.6s ease-in-out infinite}
+@keyframes updpulse{50%{transform:scale(1.06)}}
+#upd h2{margin:0;font-size:22px;font-weight:800}
+#upd .v{color:var(--acc);font-weight:700;font-size:14px}
+#upd .notes{width:100%;max-width:340px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-height:40vh;overflow:auto}
+#upd .notes h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#upd .notes div{font-size:14px;padding:5px 0;display:flex;gap:8px}#upd .notes div::before{content:"✦";color:var(--acc)}
+#upd .pbar{width:200px;height:5px;border-radius:5px;background:var(--card2);overflow:hidden}
+#upd .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:5px;transition:width .3s linear}
+#upd .st{color:var(--mut);font-size:13px}
+/* Quoi de neuf (après mise à jour) */
+#whatsnew{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:rgba(5,3,8,.6);backdrop-filter:blur(6px);animation:updin .3s ease}
+#whatsnew .box{width:min(380px,90vw);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+#whatsnew h2{margin:0 0 4px;font-size:20px;font-weight:800}#whatsnew .v{color:var(--acc);font-size:13px;font-weight:700;margin-bottom:14px}
+#whatsnew .notes div{font-size:14px;padding:6px 0;display:flex;gap:9px;border-bottom:1px solid var(--line)}#whatsnew .notes div:last-child{border:0}#whatsnew .notes div::before{content:"✦";color:var(--acc)}
+#whatsnew button{margin-top:16px;width:100%}
 </style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="glow"></div><div class="bc">
@@ -384,10 +404,46 @@ window.addEventListener('load',()=>{ const p=$('#pad'); if(!p)return; let last=n
   p.addEventListener('pointermove',e=>{if(!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>2){moved=true;cmd('move',{dx:Math.round(dx*1.6),dy:Math.round(dy*1.6)});last={x:e.clientX,y:e.clientY};}});
   p.addEventListener('pointerup',()=>{if(!moved&&Date.now()-t0<250)cmd('click','left');last=null;}); });
 
-/* démarrage */
+/* démarrage + mise à jour automatique */
+const APP_VERSION='1.2.0';
 applyPref();
-setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('gone');},2650);
-if(!CFG){ locked=false; $('#nav').style.display='none'; show('setup'); }
-else { $('#nav').style.display='none'; show('lock'); startPoll(); }
+checkUpdate();
+async function checkUpdate(){
+  let d=null; try{ d=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){}
+  window.__ver=d;
+  if(d&&d.version&&d.version!==APP_VERSION){ return showUpdate(d); }
+  boot();
+}
+function showUpdate(d){
+  const b=document.getElementById('boot'); if(b)b.remove();
+  const notes=(d.notes||[]).map(n=>`<div>${esc2(n)}</div>`).join('');
+  const o=document.createElement('div'); o.id='upd';
+  o.innerHTML=`<svg class="gem2" viewBox="0 0 120 120"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient></defs><path d="M30 22h60l22 26-52 58L8 48z" fill="url(#ug)"/><path d="M8 48h104M30 22l14 26 16 58 16-58 14-26" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/></svg>
+    <div><h2>Mise à jour de Rubby</h2><div class="v">version ${esc2(d.version)}</div></div>
+    ${notes?`<div class="notes"><h3>Nouveautés</h3>${notes}</div>`:''}
+    <div class="pbar"><i id="pb"></i></div><div class="st" id="ust">Téléchargement…</div>`;
+  document.body.appendChild(o);
+  let pct=0; const steps=['Téléchargement…','Installation…','Presque fini…'];
+  const t=setInterval(()=>{ pct=Math.min(100,pct+Math.random()*22+8); document.getElementById('pb').style.width=pct+'%'; document.getElementById('ust').textContent=steps[Math.min(steps.length-1,Math.floor(pct/40))]; if(pct>=100){clearInterval(t); try{localStorage.setItem('rubby.ver',APP_VERSION+'');}catch(e){} setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(d.version)),500);} },320);
+}
+function esc2(x){return String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function boot(){
+  setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('gone');},2650);
+  if(!CFG){ locked=false; $('#nav').style.display='none'; show('setup'); }
+  else { $('#nav').style.display='none'; show('lock'); startPoll(); }
+  maybeWhatsNew();
+}
+function maybeWhatsNew(){
+  let last=null; try{last=localStorage.getItem('rubby.verseen');}catch(e){}
+  try{localStorage.setItem('rubby.verseen',APP_VERSION);}catch(e){}
+  const d=window.__ver;
+  if(last&&last!==APP_VERSION&&d&&d.notes&&d.notes.length){
+    setTimeout(()=>{
+      const o=document.createElement('div'); o.id='whatsnew';
+      o.innerHTML=`<div class="box"><h2>Rubby a été mis à jour 🎉</h2><div class="v">version ${esc2(APP_VERSION)}</div><div class="notes">${d.notes.map(n=>`<div>${esc2(n)}</div>`).join('')}</div><button class="btn acc" onclick="document.getElementById('whatsnew').remove()">Super !</button></div>`;
+      document.body.appendChild(o);
+    },2800);
+  }
+}
 </script>
 </body></html>
