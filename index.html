@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="css/son.css">
 <link rel="stylesheet" href="css/mobilepc.css">
 <link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/rubby-mobile.css">
 </head>
 <body>
 <div id="osx" class="osx" aria-label="Rubby OS"></div>
@@ -77,9 +78,11 @@
 <script src="js/rb-vip.js"></script>
 <script src="js/rb-splash.js"></script>
 <script src="js/native.js"></script>
+<script src="js/rubby-mobile.js"></script>
 <script>
+/* le service worker est en « réseau d'abord » : la dernière version est toujours servie.
+   L'écran de mise à jour (avec les notes) est géré par Rubby Mobile au lancement. */
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
-(async function(){try{const d=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();const V='2.0.1';if(d&&d.version&&d.version!==V){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0a0810;color:#fff;font-family:system-ui;text-align:center;padding:30px';o.innerHTML='<div style="font-size:46px">💎</div><h2 style="margin:0">Mise à jour de Rubby</h2><div style="color:#ff3d6e;font-weight:700">version '+d.version+'</div><div style="max-width:320px;text-align:left;background:#ffffff10;border-radius:14px;padding:12px 16px">'+(d.notes||[]).map(n=>'<div style=\"padding:4px 0\">✦ '+n+'</div>').join('')+'</div><div style="color:#888">Installation…</div>';document.body.appendChild(o);setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(d.version)),1800);}}catch(e){}})();
 </script>
 </body>
 </html>
