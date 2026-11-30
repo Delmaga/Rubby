@@ -80,4 +80,11 @@
       startPoll(); render();
     }
   });
+  /* premier lancement : épingler Mon PC et ouvrir l'écran de connexion */
+  N.on('booted', () => {
+    try {
+      if (!N.storage.get('mpc.pinned', false)) { N.storage.set('mpc.pinned', true); const a = N.settings.get('apps.pinned') || []; if (!a.includes('mobilepc')) N.settings.set('apps.pinned', ['mobilepc'].concat(a).slice(0, 10)); }
+      if (!cfg()) setTimeout(() => { try { N.launch('mobilepc'); } catch (e) {} }, 700);
+    } catch (e) {}
+  });
 })();
