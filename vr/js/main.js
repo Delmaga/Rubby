@@ -8,7 +8,7 @@ import { Atelier } from './atelier.js';
 import { LinkStart } from './linkstart.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
@@ -29,7 +29,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 const app = { renderer, scene, camera, rig, ROOMS, inLink: false, fps: 60, battery: null, pc: { paired: false, online: false }, audio: { voice: store.get('vVoice', 0.9), ambience: store.get('vAmb', 0.35), muted: false } };
 voiceCfg.volume = app.audio.voice;
 app.input = new Input({ renderer, camera, rig, dom: canvas });
-app.world = new World(scene);
+app.world = new World(scene, renderer);
 app.rubby = new Rubby(scene);
 app.watch = new Watch(app);
 app.atelier = new Atelier(app);

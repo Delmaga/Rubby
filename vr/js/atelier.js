@@ -65,7 +65,7 @@ export class Atelier {
   /* ---------- panneau de commande ---------- */
   _panel() {
     this.panel = new Panel({ w: 0.9, h: 0.42, px: 900, title: 'Atelier' });
-    this.panel.mesh.position.copy(this.app.world.benchTop).add(new THREE.Vector3(0, 0.95, 0.15)); this.panel.mesh.rotation.y = Math.PI;
+    this.panel.mesh.position.copy(this.app.world.benchTop).add(new THREE.Vector3(0, 0.95, -0.2)); this.panel.mesh.rotation.y = 0;
     this.app.scene.add(this.panel.mesh); this.refreshPanel();
   }
   refreshPanel() {
