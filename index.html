@@ -328,7 +328,7 @@ const SKINACC={rubby:'#ff3d7f',systeme:'#4fd3ff',iphone:'#0a84ff',android:'#b69b
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400);}
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$('#s-'+id).classList.add('on');}
 function go(id){ const nav=['home','screen','music','son','more']; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.g===id));
-  show(id); window.scrollTo(0,0);
+  show(id); $('#nav').style.display=(id==='setup'||id==='lock')?'none':'flex'; window.scrollTo(0,0);
   if(id==='launch')loadApps(); if(id==='files')loadFiles(); if(id==='library')drawShelf(); if(id==='settings')drawSettings(); }
 
 /* ---- thème ---- */
@@ -405,7 +405,7 @@ window.addEventListener('load',()=>{ const p=$('#pad'); if(!p)return; let last=n
   p.addEventListener('pointerup',()=>{if(!moved&&Date.now()-t0<250)cmd('click','left');last=null;}); });
 
 /* démarrage + mise à jour automatique */
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.2.1';
 applyPref();
 checkUpdate();
 async function checkUpdate(){
