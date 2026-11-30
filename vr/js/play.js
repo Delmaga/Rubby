@@ -61,7 +61,7 @@ export class Play {
 
   /* ---------- panier de basket (salle de jeu, mur de droite) ---------- */
   _hoop() {
-    const W = this.app.world, g = new THREE.Group(); g.position.set(8.92, 0, 4.5); g.rotation.y = -Math.PI / 2; W.root.add(g); this.hoopG = g;
+    const W = this.app.world, g = new THREE.Group(); g.position.set(12.92, 0, 5.2); g.rotation.y = -Math.PI / 2; W.root.add(g); this.hoopG = g;
     const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .25, roughness: .05 });
     const board = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.03), glass); board.position.set(0, 2.45, 0.05); g.add(board);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.64, 0.02), W.mat.gold); frame.position.set(0, 2.45, 0.025); frame.scale.set(1, 1, 0.5); g.add(frame);
@@ -91,7 +91,7 @@ export class Play {
     });
     this.ballR = 0.11;
     const ball = new THREE.Mesh(new THREE.SphereGeometry(this.ballR, 28, 18), new THREE.MeshStandardMaterial({ map: tex, roughness: .7 }));
-    ball.position.set(7.4, this.ballR, 3.2); this.app.world.root.add(ball);
+    ball.position.set(10.5, this.ballR, 4.6); this.app.world.root.add(ball);
     this.ball = this.add(ball, { kind: 'ball', bounce: 0.78 }); this.ball.radius = this.ballR; this.ball.bottom = this.ballR; this.ball.center.set(0, 0, 0);
   }
 
@@ -101,7 +101,7 @@ export class Play {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.2, 24), new THREE.MeshStandardMaterial({ color: 0xf2ece2, metalness: .3, roughness: .35 })); body.position.y = 0.1; g.add(body);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.04, 20), W.mat.gold); cap.position.y = 0.22; g.add(cap);
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0375, 0.0375, 0.02, 24), W.mat.gold); band.position.y = 0.06; g.add(band);
-    const pos = store.get('bottlePos', [-6.6, 0.8, -4.45]); g.position.fromArray(pos); W.root.add(g);
+    const pos = store.get('bottlePos2', [-9.0, 0.77, -7.5]); g.position.fromArray(pos); W.root.add(g);
     this.bottle = this.add(g, { kind: 'bottle', bounce: 0.15 }); this.sips = store.get('sips', { day: new Date().toDateString(), n: 0 });
     this.drinkT = 0;
   }
@@ -111,7 +111,7 @@ export class Play {
     if (!p) { toast('Mets le casque pour caler la gourde'); return; }
     const hp = this.holdPoint(p); hp.y = Math.max(0, hp.y - 0.1);
     this.bottle.obj.position.copy(hp); this.bottle.sleep = true; this.bottle.vel.set(0, 0, 0);
-    store.set('bottlePos', hp.toArray()); toast('Gourde calée sur la vraie');
+    store.set('bottlePos2', hp.toArray()); toast('Gourde calée sur la vraie');
   }
   _drinkCheck(dt) {
     const it = this.bottle; if (!it.held) { this.drinkT = 0; return; }
@@ -131,7 +131,7 @@ export class Play {
     const W = this.app.world;
     const cover = canvasTex(256, 340, (g, w, h) => { g.fillStyle = '#8a1424'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffc455'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#ffc455'; g.font = '800 30px Manrope,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Le carnet', w / 2, 140); g.fillText('de Rubby', w / 2, 180); g.font = '500 18px Manrope,system-ui,sans-serif'; g.fillText('Lire', w / 2, 260); });
     const book = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 0.23), [new THREE.MeshStandardMaterial({ color: 0xf4ecd8 }), new THREE.MeshStandardMaterial({ color: 0xf4ecd8 }), new THREE.MeshStandardMaterial({ map: cover }), new THREE.MeshStandardMaterial({ color: 0x8a1424 }), new THREE.MeshStandardMaterial({ color: 0xf4ecd8 }), new THREE.MeshStandardMaterial({ color: 0x8a1424 })]);
-    book.position.set(-5.65, 0.47, 3.55); book.rotation.y = 0.4; W.root.add(book); book.userData.book = 'carnet'; this.bookMesh = book; this.meshes.push(book);
+    book.position.set(-9.15, 0.47, 4.55); book.rotation.y = 0.4; W.root.add(book); book.userData.book = 'carnet'; this.bookMesh = book; this.meshes.push(book);
     // le lecteur : un grand livre ouvert qui flotte devant toi
     this.reader = new THREE.Group(); this.reader.visible = false; this.app.scene.add(this.reader);
     const PW = 0.36, PH = 0.48; this.pageW = PW;
@@ -207,10 +207,10 @@ export class Play {
       if (o.position.y - it.bottom < floorY) {
         o.position.y = floorY + it.bottom;
         if (it.vel.y < 0) { const v = -it.vel.y; it.vel.y = v * it.bounce; it.vel.x *= 0.9; it.vel.z *= 0.9; if (it.kind === 'ball' && v > 1.2) this.app.sfx && this.app.sfx('tick'); }
-        if (Math.abs(it.vel.y) < 0.25 && it.vel.lengthSq() < 0.05) { it.vel.set(0, 0, 0); it.sleep = true; if (it.kind === 'bottle') store.set('bottlePos', o.position.toArray()); }
+        if (Math.abs(it.vel.y) < 0.25 && it.vel.lengthSq() < 0.05) { it.vel.set(0, 0, 0); it.sleep = true; if (it.kind === 'bottle') store.set('bottlePos2', o.position.toArray()); }
       }
       // murs
-      for (const [ax, lim] of [['x', 8.85], ['z', 5.85]]) { if (Math.abs(o.position[ax]) > lim - it.radius * 0.5) { o.position[ax] = Math.sign(o.position[ax]) * (lim - it.radius * 0.5); it.vel[ax] *= -0.5; } }
+      for (const [ax, lim] of [['x', 12.85], ['z', 8.85]]) { if (Math.abs(o.position[ax]) > lim - it.radius * 0.5) { o.position[ax] = Math.sign(o.position[ax]) * (lim - it.radius * 0.5); it.vel[ax] *= -0.5; } }
       if (o.position.y > 3.1) { o.position.y = 3.1; it.vel.y = -Math.abs(it.vel.y) * 0.3; }
       if (it.kind === 'ball') this._ballHoop(it, dt);
     }

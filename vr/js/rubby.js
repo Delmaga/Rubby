@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Panel, glowSprite, say, rand, now, dayPhase, textSprite } from './util.js';
-import { ROOMS } from './world.js';
+import { ROOMS, SLEEP } from './world.js';
 
 const LINES = {
   hello: ['Bonjour, maître. Je vous attendais.', 'Ah, vous voilà ! Bienvenue à la maison.', 'Maître ! Vous m’avez manqué.'],
@@ -172,7 +172,7 @@ export class Rubby {
     if (this.urgent > 0) { this.urgent -= dt; const f = new THREE.Vector3(0, 0, -1.1).applyQuaternion(player.quat); f.y = 0; f.setLength(1.1); goal = player.pos.clone().add(f); goal.y = 0; }
     else if (this.arAnchor) { goal = this.arAnchor.clone(); }
     else { const r = this.scheduleRoom(); if (r !== this.room) { this.room = r; } const s = ROOMS[r].rubby; goal = new THREE.Vector3(s[0], 0, s[1]); }
-    if (this.model && this.mood === 'sleep' && !(this.urgent > 0) && !this.arAnchor) goal = new THREE.Vector3(-4.0, 0, 5.2); // elle dort sur la banquette de la bibliothèque
+    if (this.model && this.mood === 'sleep' && !(this.urgent > 0) && !this.arAnchor) goal = new THREE.Vector3(SLEEP.pos[0], 0, SLEEP.pos[1]); // elle dort sur la banquette de la bibliothèque
     this.target.lerp(goal, 1 - Math.exp(-dt * 1.2));
     const prev = this.root.position.clone();
     if (this.model) { const step = this.target.clone().sub(this.root.position); step.y = 0; const L = step.length(), vmax = 1.1 * dt; if (L > vmax) step.setLength(vmax); this.root.position.add(step); }
@@ -182,7 +182,7 @@ export class Rubby {
     const toP = player.pos.clone().sub(this.root.position); toP.y = 0; const dist = toP.length();
     let yaw = Math.atan2(toP.x, toP.z) + (this.mood === 'pout' ? Math.PI * 0.85 : 0);
     if (this.model && this.speed > 0.2) yaw = Math.atan2(mv.x, mv.z);
-    if (this.model && this.mood === 'sleep' && this.speed < 0.2) yaw = Math.PI / 2;
+    if (this.model && this.mood === 'sleep' && this.speed < 0.2) yaw = SLEEP.yaw;
     let d = yaw - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.root.rotation.y += d * (1 - Math.exp(-dt * 3));
     if (this.model && this.actions) {
       this.waveT = Math.max(0, (this.waveT || 0) - dt); this.swayT = (this.swayT || 0) - dt;
@@ -194,7 +194,7 @@ export class Rubby {
       else if (this.mood === 'happy' && this.swayT < -20 && Math.random() < dt * 0.05) this.swayT = 8;
       this.play(anim);
       if (this.cur && this.curName === 'Walking_Woman') this.cur.timeScale = Math.min(1.4, Math.max(0.6, this.speed / 0.9));
-      this.model.position.y = this.modelY0 + (this.curName === 'sleep' && this.speed < 0.2 ? 0.42 : 0);
+      this.model.position.y = this.modelY0 + (this.curName === 'sleep' && this.speed < 0.2 ? SLEEP.y : 0);
     }
     // salut quand on entre dans sa pièce
     if (dist < 2.6 && !this.greeted[this.room] && this.mood !== 'sleep') { this.greeted[this.room] = true; this.wave(); this.say(Object.keys(this.greeted).length === 1 ? pick(LINES.hello) : LINES.room[this.room]); }

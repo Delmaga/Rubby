@@ -9,7 +9,7 @@ import { LinkStart } from './linkstart.js';
 import { Play } from './play.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '1.3.0';
+const VERSION = '2.0.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
@@ -41,7 +41,7 @@ const I = app.input, W = app.world, R = app.rubby;
 /* ---------- position de départ ---------- */
 const look = I.look;
 function placeAt(key) { const s = ROOMS[key]; rig.position.set(s.spot[0], 0, s.spot[1]); look.yaw = s.look; look.pitch = 0; rig.rotation.y = look.yaw; }
-placeAt('the');
+placeAt('salon');
 
 /* ---------- déplacement ---------- */
 const headWorld = (out = new THREE.Vector3()) => camera.getWorldPosition(out);
@@ -49,7 +49,7 @@ function teleportTo(x, z) {
   const h = headWorld(); const dx = x - h.x, dz = z - h.z;
   rig.position.x += dx; rig.position.z += dz; clampRig(); sfx('tick');
 }
-function clampRig() { const h = headWorld(); const cx = clamp(h.x, -8.6, 8.6), cz = clamp(h.z, -5.6, 5.6); rig.position.x += cx - h.x; rig.position.z += cz - h.z; }
+function clampRig() { const h = headWorld(); const B = W.bounds, cx = clamp(h.x, B.x0, B.x1), cz = clamp(h.z, B.z0, B.z1); rig.position.x += cx - h.x; rig.position.z += cz - h.z; }
 app.goRoom = key => { const s = ROOMS[key]; if (renderer.xr.isPresenting) { teleportTo(s.spot[0], s.spot[1]); } else placeAt(key); toast(s.name); };
 let snapCool = 0;
 function move(dt) {
@@ -71,7 +71,8 @@ function move(dt) {
 /* ---------- interactions (rayon) ---------- */
 const ray = new THREE.Raycaster(); ray.far = 30;
 function targets() {
-  const t = [W.floor, ...R.hitMeshes, ...app.atelier.parts, R.panel.mesh, app.watch.panel.mesh, app.atelier.panel.mesh];
+  const arch = []; if (W.arch) W.arch.traverse(o => { if (o.isMesh) arch.push(o); });
+  const t = [...arch, ...R.hitMeshes, ...app.atelier.parts, R.panel.mesh, app.watch.panel.mesh, app.atelier.panel.mesh];
   app.atelier.minis.forEach(g => g.traverse(o => { if (o.userData.mini && o.isMesh) t.push(o); }));
   if (app.watch.obj.visible) t.push(app.watch.face);
   t.push(...app.play.hitMeshes());
