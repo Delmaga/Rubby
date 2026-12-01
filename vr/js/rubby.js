@@ -185,7 +185,7 @@ export class Rubby {
     // chemin par les portes (A*), recalculé quand le but bouge
     const P = this.root.position; this.repath = (this.repath || 0) - dt;
     if (!this.route || !this.goalKey || Math.hypot(goal.x - this.goalKey[0], goal.z - this.goalKey[1]) > 0.5 || this.repath < 0) {
-      this.route = this.nav ? this.nav.path(P.x, P.z, goal.x, goal.z) : [[goal.x, goal.z]];
+      this.route = this.nav && Math.hypot(goal.x - P.x, goal.z - P.z) > 1.2 ? this.nav.path(P.x, P.z, goal.x, goal.z) : [[goal.x, goal.z]];   // tout près : droit au but (ex. se coucher sur le lit)
       this.goalKey = [goal.x, goal.z]; this.repath = this.urgent > 0 ? 0.6 : 4;
     }
     while (this.route.length > 1 && Math.hypot(this.route[0][0] - P.x, this.route[0][1] - P.z) < 0.4) this.route.shift();
@@ -199,24 +199,28 @@ export class Rubby {
     this.target.set(last[0], 0, last[1]);
     const prev = P.clone();
     P.addScaledVector(this.vel, dt);
+    if (this.mood === 'sleep' && this.model && Math.hypot(goal.x - P.x, goal.z - P.z) < 0.35) { P.lerp(new THREE.Vector3(goal.x, 0, goal.z), 1 - Math.exp(-dt * 4)); this.vel.set(0, 0, 0); }   // couchée : elle se cale sur le lit
     const mv = this.root.position.clone().sub(prev); mv.y = 0; this.speed = dt > 0 ? mv.length() / dt : 0;
     // tournée vers le joueur s'il est proche
     const toP = player.pos.clone().sub(this.root.position); toP.y = 0; const dist = toP.length();
     let yaw = Math.atan2(toP.x, toP.z) + (this.mood === 'pout' ? Math.PI * 0.85 : 0);
     if (this.model && this.speed > 0.2) yaw = Math.atan2(mv.x, mv.z);
     if (this.model && this.mood === 'sleep' && this.speed < 0.2) yaw = SLEEP.yaw;
-    let d = yaw - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.root.rotation.y += d * (1 - Math.exp(-dt * 3));
+    let d = yaw - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.root.rotation.y += this._lying ? d : d * (1 - Math.exp(-dt * 3));
     if (this.model && this.actions) {
       this.waveT = Math.max(0, (this.waveT || 0) - dt); this.swayT = (this.swayT || 0) - dt;
       let anim = 'Idle';
       if (this.speed > 0.2) anim = 'Walking_Woman';
-      else if (this.mood === 'sleep') anim = 'sleep';
+      else if (this.mood === 'sleep') anim = SLEEP.lie ? 'Idle' : 'sleep';
       else if (this.waveT > 0) anim = 'Wave_One_Hand';
       else if (this.mood === 'happy' && this.swayT > 0) anim = 'Happy_Sway_Standing';
       else if (this.mood === 'happy' && this.swayT < -20 && Math.random() < dt * 0.05) this.swayT = 8;
       this.play(anim);
       if (this.cur && this.curName === 'Walking_Woman') this.cur.timeScale = Math.min(1.4, Math.max(0.6, this.speed / 0.9));
-      this.model.position.y = this.modelY0 + (this.curName === 'sleep' && this.speed < 0.2 ? SLEEP.y : 0);
+      const lying = this.mood === 'sleep' && this.speed < 0.2 && Math.hypot(this.root.position.x - SLEEP.pos[0], this.root.position.z - SLEEP.pos[1]) < 0.4;
+      this._lying = lying && SLEEP.lie;
+      if (SLEEP.lie) { this.model.rotation.x = lying ? -Math.PI / 2 : 0; this.model.position.y = this.modelY0 + (lying ? SLEEP.y : 0); }   // allongée sur le dos, la tête sur l'oreiller
+      else this.model.position.y = this.modelY0 + (this.curName === 'sleep' && this.speed < 0.2 ? SLEEP.y : 0);
     }
     // salut quand on entre dans sa pièce
     if (dist < 2.6 && !this.greeted[this.room] && this.mood !== 'sleep') { this.greeted[this.room] = true; this.wave(); this.say(Object.keys(this.greeted).length === 1 ? pick(LINES.hello) : LINES.room[this.room]); }
@@ -247,7 +251,7 @@ export class Rubby {
     if (this.mood === 'cry') this.tears.forEach((tr, i) => { tr.life += dt; if (tr.life > 0 && !tr.d.visible) { tr.d.visible = true; tr.d.position.set(this.root.position.x + (i % 2 ? .08 : -.08), headY + 0.05, this.root.position.z); tr.v.set((i % 2 ? .3 : -.3), 0.6, rand(-.1, .1)); } if (tr.d.visible) { tr.v.y -= 3 * dt; tr.d.position.addScaledVector(tr.v, dt); if (tr.d.position.y < 0) tr.life = -0.2, tr.d.visible = false; } });
     else this.tears.forEach(tr => tr.d.visible = false);
     // Zzz
-    this.zzz.forEach((z, i) => { z.visible = this.mood === 'sleep'; if (z.visible) { const k = (t * 0.4 + i / 3) % 1; z.position.set(0.15 + k * 0.25, headY + 0.2 + k * 0.5, 0); z.material.opacity = 1 - k; } });
+    this.zzz.forEach((z, i) => { z.visible = this.mood === 'sleep'; if (z.visible) { const k = (t * 0.4 + i / 3) % 1; if (this._lying) z.position.set(0.1 + k * 0.2, SLEEP.y + 0.35 + k * 0.5, -1.35); else z.position.set(0.15 + k * 0.25, headY + 0.2 + k * 0.5, 0); z.material.opacity = 1 - k; } });
     this.anger.visible = this.mood === 'pout'; if (this.anger.visible) this.anger.position.set(0.2, headY + 0.35 + Math.sin(t * 6) * 0.02, 0);
     // bulle : toujours face au joueur
     if (this.panel.mesh.visible) { this.bubbleT -= dt; if (this.bubbleT < 0 && this.mood !== 'pout' && this.urgent <= 0) this.panel.mesh.visible = false; // bulle au-dessus d'elle, un peu décalée vers toi ; jamais collée au visage

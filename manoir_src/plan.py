@@ -501,7 +501,7 @@ ROOMS = {
     'jeu':      dict(name='Salle de jeu', spot=[11.0, 4.4], look=PI, rubby=[12.8, 6.6]),
     'sdb':      dict(name='Salle de bain', spot=[17.0, 3.4], look=PI, rubby=[17.2, 5.6]),
 }
-SLEEP = dict(pos=[BEDX + 0.3, BEDZ + 0.1], yaw=PI / 2, y=0.64)
+SLEEP = dict(pos=[BEDX + 0.25, -2.15], yaw=PI, y=0.7, lie=True)
 ART = [
     ['fuji', -19.86, 2.3, -3.6, PI / 2, 1.5, 1.0],
     ['vague', 0.75, 2.0, ZK - 0.155, PI, 2.4, 1.2],
