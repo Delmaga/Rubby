@@ -9,6 +9,7 @@ import { LinkStart } from './linkstart.js';
 import { Play } from './play.js';
 import { Nav } from './nav.js';
 import { Ambience } from './ambience.js';
+import { Deco } from './deco.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
 const VERSION = '3.0.0';
@@ -40,6 +41,7 @@ app.link = new LinkStart(app);
 app.play = new Play(app);
 app.nav = new Nav(); app.rubby.nav = app.nav;
 app.ambience = new Ambience(app);
+app.deco = new Deco(app);
 const I = app.input, W = app.world, R = app.rubby;
 
 /* ---------- position de départ ---------- */
@@ -72,7 +74,7 @@ function move(dt) {
     const L = I.leftXR, Rr = I.rightXR;
     if (L && L.kind === 'controller') { const [ax, ay] = I.gamepadAxes(L); if (Math.abs(ax) > 0.15 || Math.abs(ay) > 0.15) { const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; dir.normalize(); const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)); const v = dir.multiplyScalar(-ay * 2 * dt).addScaledVector(right, ax * 2 * dt); walk(v.x, v.z); } }
     snapCool -= dt;
-    if (Rr && Rr.kind === 'controller') { const [ax] = I.gamepadAxes(Rr); if (Math.abs(ax) > 0.6 && snapCool <= 0) { snapCool = 0.35; const h = headWorld(); rig.position.sub(h); rig.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -Math.sign(ax) * Math.PI / 6); rig.position.add(h); rig.rotation.y -= Math.sign(ax) * Math.PI / 6; } }
+    if (Rr && Rr.kind === 'controller' && !app.deco.consumesStick()) { const [ax] = I.gamepadAxes(Rr); if (Math.abs(ax) > 0.6 && snapCool <= 0) { snapCool = 0.35; const h = headWorld(); rig.position.sub(h); rig.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -Math.sign(ax) * Math.PI / 6); rig.position.add(h); rig.rotation.y -= Math.sign(ax) * Math.PI / 6; } }
   }
 }
 
@@ -83,7 +85,7 @@ function targets() {
   const t = [...arch, ...R.hitMeshes, ...app.atelier.parts, R.panel.mesh, app.watch.panel.mesh, app.atelier.panel.mesh];
   app.atelier.minis.forEach(g => g.traverse(o => { if (o.userData.mini && o.isMesh) t.push(o); }));
   if (app.watch.obj.visible) t.push(app.watch.face);
-  t.push(...app.play.hitMeshes()); if (W.doorMeshes) t.push(...W.doorMeshes);
+  t.push(...app.play.hitMeshes()); if (W.doorMeshes) t.push(...W.doorMeshes); t.push(...app.deco.panelMeshes());
   return t.filter(o => o.visible !== false && isShown(o));
 }
 function isShown(o) { while (o) { if (o.visible === false) return false; o = o.parent; } return true; }
@@ -95,6 +97,7 @@ function pick(p) {
 function classify(hit) {
   if (!hit) return null; const o = hit.object, u = o.userData;
   if (u.panel) return { type: 'panel', panel: u.panel, hit };
+  if (u.catalog) return { type: 'catalog', cat: u.catalog, hit };
   if (u.rubby) return { type: 'rubby', hit };
   if (u.readerClose || u.reader) return { type: 'reader', hit };
   if (u.book) return { type: 'book', id: u.book, hit };
@@ -109,15 +112,19 @@ function classify(hit) {
 I.on('pressstart', p => {
   if (app.inLink) return; startAudio();
   const c = classify(pick(p)); p.pressInfo = c; p.grabbed = false;
+  if (app.deco.active && !(c && (c.type === 'panel' || c.type === 'catalog' || c.type === 'watch'))) { p.decoPress = app.deco.pressStart(p); if (p.decoPress) return; }
   if (c && c.type === 'part' && !app.atelier.explodeGoal) { p.grabbed = app.atelier.grabStart(p, c.hit.point); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = p.grabbed; }
   if (c && c.type === 'grab') { p.held = app.play.grab(p, c.item); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = p.held; }
 });
-I.on('pressend', p => { if (p.grabbed) { app.atelier.grabEnd(p); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } if (p.held) { app.play.release(p); p.held = false; p.justThrew = true; if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } });
+I.on('pressend', p => { if (p.decoPress) { app.deco.pressEnd(p); p.decoPress = false; p.justDeco = true; return; } if (p.grabbed) { app.atelier.grabEnd(p); if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } if (p.held) { app.play.release(p); p.held = false; p.justThrew = true; if (p.kind === 'mouse' || p.kind === 'touch') I.grabbing = false; } });
 I.on('select', p => {
   if (app.inLink) return; startAudio(); hideHelp();
   if (p.grabbed) { p.grabbed = false; return; }
+  if (p.justDeco) { p.justDeco = false; return; }
   if (p.justThrew) { p.justThrew = false; return; }
   const c = classify(pick(p)); if (!c) return;
+  if (c.type === 'catalog') { if (c.cat.click(c.hit.uv)) { sfx('tick'); I.pulse(p, 0.3, 30); } return; }
+  if (app.deco.active && c.type === 'floor') { app.deco.deselect(); return; }
   if (c.type === 'panel') { const i = c.panel.hit(c.hit.uv); if (i >= 0) { c.panel.press(i); sfx('tick'); I.pulse(p, 0.4, 40); } return; }
   if (c.type === 'rubby') { R.talk(); R.idle = 0; return; }
   if (c.type === 'book') { app.play.openBook(c.id); return; }
@@ -128,8 +135,9 @@ I.on('select', p => {
   if (c.type === 'door') { W.toggleDoor(c.id); sfx('tick'); return; }
   if (c.type === 'floor') { teleportTo(c.hit.point.x, c.hit.point.z); return; }
 });
+I.on('drag', p => { if (app.deco.active) app.deco.dragMove(p); });
 I.on('altselect', p => { const c = classify(pick(p)); if (c && c.type === 'rubby') { R.flick(); } });
-I.on('wheel', (p, dy) => { const c = classify(pick(p)); if (c && c.type === 'part' || I.grabbing) app.atelier.wheel(dy); });
+I.on('wheel', (p, dy) => { if (app.deco.active && app.deco.sel) { app.deco.wheel(dy); return; } const c = classify(pick(p)); if (c && c.type === 'part' || I.grabbing) app.atelier.wheel(dy); });
 I.on('key', (p, code) => {
   if (code === 'KeyM' || code === 'Semicolon') app.watch.openHud(!app.watch.hudOpen);
   if (code === 'KeyL') app.linkStart();
@@ -267,7 +275,7 @@ renderer.setAnimationLoop(() => {
   const pos = headWorld(), quat = camera.getWorldQuaternion(new THREE.Quaternion());
   W.update(dt, t); app.ambience.update(pos); if ((lampAcc += dt) > 0.5) { lampAcc = 0; W.followPlayer(pos); }
   R.update(dt, t, { pos, quat });
-  app.watch.update(dt, t); app.atelier.update(dt, t); app.link.update(dt); app.play.update(dt, t);
+  app.watch.update(dt, t); app.atelier.update(dt, t); app.deco.update(dt); app.link.update(dt); app.play.update(dt, t);
   flickCheck(dt); hovers();
   if (alertT > 0) { alertT -= dt; vignette.material.opacity = (0.45 + Math.sin(t * 10) * 0.35) * Math.min(1, alertT); } else vignette.material.opacity = 0;
   renderer.render(scene, camera);

@@ -6,13 +6,17 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { canvasTex, gradientTex, glowSprite, rand, season, dayPhase, now, textSprite } from './util.js';
-import { ROOMS as R0, PROPS, SIZE, SLEEP as S0, ART, LAMPS, PROBES, SURF, GLASS, WATER, ANCH, NOEL, RBOX } from './layout.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { canvasTex, gradientTex, glowSprite, rand, season, dayPhase, now, textSprite, store } from './util.js';
+import { ROOMS as R0, PROPS, SIZE, SLEEP as S0, ART, LAMPS, PROBES, SURF, GLASS, WATER, ANCH, NOEL, RBOX, LOCAL_MODELS } from './layout.js';
 
 export const ROOMS = R0;
 export const SLEEP = S0;
-const TEX = 'assets/tex/', LM_SCALE = 8.0, GOLD = 0xffc455;
+const TEX = 'assets/tex/', LM_SCALE = 8.0, GOLD = 0xffc455, DEG2 = Math.PI / 180;
 const ZONES = ['ouest', 'centre', 'est', 'ext'];
+const px = (r, g, b, srgb) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+const PH = { map: px(255, 255, 255, true), roughnessMap: px(255, 255, 255), metalnessMap: px(0, 0, 0), normalMap: px(128, 128, 255), lightMap: px(60, 50, 40, true) };
+PH.lightMap.channel = 1;
 // objets qu'on peut prendre en main (s'ils sont posés à portée, sous 1 m)
 export const GRAB = new Set(['09_coussin_rouge', '13_tasse_the', '14_pot_crayons', '11_sphere_doree', '23_manette', '24_casque_audio', '21_service_the', 'ph_food_apple_01', 'ph_food_pears_asian_01', 'ph_food_pomegranate_01', 'ph_croissant', 'ph_gamepad', 'ph_brass_goblets', 'ph_ceramic_vase_01', 'ph_ceramic_vase_02', 'ph_antique_katana_01', 'ph_book_encyclopedia_set_01', 'ph_alarm_clock_01', 'ph_lambis_shell', 'ph_office_notepads']);
 
@@ -46,6 +50,8 @@ export class World {
     this.bounds = { x0: SIZE.x0 + 0.4, x1: SIZE.x1 - 0.4, z0: SIZE.z0 + 0.4, z1: SIZE.z1 - 0.4 };
     this.city = null; this.tower = null; this.backdrop = null; this.moon = null;
     this.loader = new THREE.TextureLoader();
+    // textures compressées KTX2 (Basis) : 4 à 8 fois moins de mémoire graphique, indispensable sur Quest
+    this.ktx = new KTX2Loader().setTranscoderPath('lib/addons/libs/basis/').detectSupport(renderer);
     this.mat = { gold: new THREE.MeshStandardMaterial({ color: 0xe3c38a, roughness: .28, metalness: 1 }), white: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: .35 }),
       glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, transparent: true, opacity: .1, depthWrite: false }),
       holo: new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
@@ -71,19 +77,22 @@ export class World {
   }
 
   /* ---------- textures PBR ---------- */
+  // texture KTX2 (repli JPG si besoin) -> promesse ; les matières reçoivent leurs cartes dès qu'elles arrivent
   _tex(name, kind, tile, srgb) {
     const key = name + kind + tile; this._tc = this._tc || {};
     if (this._tc[key]) return this._tc[key];
-    const t = this.loader.load(`${TEX}${name}_${kind}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / tile, 1 / tile); t.anisotropy = 8;
-    if (srgb) t.colorSpace = THREE.SRGBColorSpace; return (this._tc[key] = t);
+    const prep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / tile, 1 / tile); t.anisotropy = 4; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
+    return (this._tc[key] = new Promise(res => this.ktx.load(`${TEX}${name}_${kind}.ktx2`, t => res(prep(t)), undefined,
+      () => this.loader.load(`${TEX}${name}_${kind}.jpg`, t => res(prep(t))))));
   }
-  _pbr(name, tile, { color = 0xffffff, rough = 1, metal = 0, normal = true, nScale = 1, roughMap = true, metalMap = false, physical = false, sheen = 0 } = {}) {
-    const C = physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
-    const m = new C({ color, roughness: rough, metalness: metal, map: this._tex(name, 'Color', tile, true) });
-    if (roughMap) m.roughnessMap = this._tex(name, 'Roughness', tile, false);
-    if (metalMap) m.metalnessMap = this._tex(name, 'Metalness', tile, false);
-    if (normal) { m.normalMap = this._tex(name, 'NormalGL', tile, false); m.normalScale.set(nScale, nScale); }
-    if (physical && sheen) { m.sheen = sheen; m.sheenRoughness = 0.7; m.sheenColor = new THREE.Color(color).multiplyScalar(0.8); }
+  _pbr(name, tile, { color = 0xffffff, rough = 1, metal = 0, normal = true, nScale = 1, roughMap = true, metalMap = false } = {}) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+    // cartes provisoires 1×1 : le shader est compilé une seule fois, les vraies textures se glissent dessous en arrivant
+    const put = (slot, p) => { m[slot] = PH[slot] || PH.map; p.then(t => { m[slot] = t; }); };
+    put('map', this._tex(name, 'Color', tile, true));
+    if (roughMap) put('roughnessMap', this._tex(name, 'Roughness', tile, false));
+    if (metalMap) put('metalnessMap', this._tex(name, 'Metalness', tile, false));
+    if (normal) { m.normalScale.set(nScale, nScale); put('normalMap', this._tex(name, 'NormalGL', tile, false)); }
     return m;
   }
   _shojiTex(emissive) {
@@ -107,7 +116,10 @@ export class World {
   /* ---------- architecture (Blender) : une lightmap jour + nuit par zone ---------- */
   async _arch() {
     const lm = {};
-    for (const z of ZONES) for (const k of ['jour', 'soir', 'nuit']) { const t = this.loader.load(`assets/manoir/lm_${z}_${k}.jpg`, undefined, undefined, () => { if (k === 'soir') { this.noSoir = true; this.refresh(); } }); t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; lm[z + k] = t; }
+    for (const z of ZONES) for (const k of ['jour', 'soir', 'nuit']) {
+      const done = t => { t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; lm[z + k] = t; clearTimeout(this._lmT); this._lmT = setTimeout(() => this.refresh(), 50); };
+      this.ktx.load(`assets/manoir/lm_${z}_${k}.ktx2`, done, undefined, () => this.loader.load(`assets/manoir/lm_${z}_${k}.jpg`, t => { t.flipY = false; done(t); }, undefined, () => { if (k === 'soir') { this.noSoir = true; this.refresh(); } }));
+    }
     this.lm = lm;
     const shojiMat = new THREE.MeshStandardMaterial({ map: this._shojiTex(false), emissiveMap: this._shojiTex(true), emissive: 0xffd9a8, emissiveIntensity: 0.8, roughness: 0.9 });
     const B = {
@@ -125,10 +137,10 @@ export class World {
       gold: () => this._pbr('Metal009', 0.5, { color: 0xe3c38a, metal: 1, rough: 0.3, roughMap: false, nScale: 0.3 }),
       bronze: () => this._pbr('Metal009', 1, { color: 0x3a2e24, metal: 1, rough: 0.45, roughMap: false }),
       steel: () => this._pbr('Metal009', 0.5, { color: 0xd8dadc, metal: 1, rough: 0.25, roughMap: false }),
-      fabric_white: () => this._pbr('Fabric082A', 0.5, { color: 0xf6f1e8, physical: true, sheen: 0.5, nScale: 0.6 }),
+      fabric_white: () => this._pbr('Fabric082A', 0.5, { color: 0xfbf7f0, nScale: 0.7 }),
       fabric_light: () => this._pbr('Fabric082A', 0.5, { color: 0xf0ebe2, nScale: 0.6 }),
       fabric: () => this._pbr('Fabric082A', 0.5, { color: 0xd8d2c8, nScale: 0.6 }),
-      fabric_red: () => this._pbr('Fabric082A', 0.5, { color: 0x9a1420, physical: true, sheen: 0.7, nScale: 0.6 }),
+      fabric_red: () => this._pbr('Fabric082A', 0.5, { color: 0xa0141e, nScale: 0.7 }),
       towel: () => this._pbr('Carpet016', 0.3, { color: 0xffffff, nScale: 1.2 }),
       rug_shag: () => this._pbr('Carpet016', 0.6, { color: 0xfbf7f0, nScale: 2.0 }),
       rug_runner: () => this._pbr('Carpet016', 0.8, { color: 0xe8dcc4, nScale: 1.2 }),
@@ -163,7 +175,7 @@ export class World {
       if (base === 'led') return (cache[key] = this.ledMat);
       const mk = B[base] || B.wall_plaster; const m = mk();
       if (m === shojiMat) return (cache[key] = m);
-      m.lightMap = lm[zone + 'nuit']; m.lightMapIntensity = LM_SCALE * Math.PI;
+      m.lightMap = PH.lightMap; m.lightMapIntensity = LM_SCALE * Math.PI;
       if (['floor_marble', 'marble', 'wall_marble', 'floor_noir', 'noir'].includes(base)) { m.roughness = 1.0; m.metalness = base.includes('noir') ? 0 : 1.0; }   // les cartes donnent les vraies valeurs
       m.userData.base = base; m.userData.room = room || null; m.userData.zone = zone;
       this.archMats.push(m); return (cache[key] = m);
@@ -518,26 +530,85 @@ export class World {
 
   /* ---------- meubles et objets 3D (Meshy + Poly Haven CC0), mêmes positions que pour la cuisson ---------- */
   _props() {
-    // objets à portée de main = objets séparés (on peut les prendre) ; décor répété = instancié (1 appel de dessin par modèle)
+    // registre de la déco : chaque objet est éditable (mode Déco). Le décor répété reste instancié (léger pour le Quest)
+    // tant qu'on ne le touche pas ; dès qu'on le prend, il devient un objet séparé.
     this.props = new THREE.Group(); this.root.add(this.props);
-    const loader = new GLTFLoader(), byName = {};
-    for (const P of PROPS) (byName[P[0]] = byName[P[0]] || []).push(P);
-    const tune = sc => sc.traverse(o => { if (o.isMesh && o.material) { o.material.envMapIntensity = 0.6; if (o.material.map) o.material.map.anisotropy = 4; } });
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-    this.propsReady = Promise.all(Object.entries(byName).map(async ([name, list]) => {
-      let g; try { g = await loader.loadAsync(`assets/models/${name}.glb`); } catch (e) { console.warn('modèle manquant', name); return; }
-      const sc = g.scene; tune(sc); sc.updateMatrixWorld(true);
-      const solo = list.filter(P => GRAB.has(name) && P[2] < 1.05), many = list.filter(P => !solo.includes(P));
-      for (const [, x, y, z, ry = 0, s = 1] of solo.concat(many.length < 2 ? many : [])) {
-        const o = sc.clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); o.userData.prop = name; o.updateMatrixWorld(true); o.matrixAutoUpdate = false; this.props.add(o);
-      }
-      if (many.length >= 2) sc.traverse(m => {
-        if (!m.isMesh) return;
-        const inst = new THREE.InstancedMesh(m.geometry, m.material, many.length);
-        many.forEach(([, x, y, z, ry = 0, s = 1], i) => { M.compose(V.set(x, y, z), Q.setFromAxisAngle(Y, ry), S.setScalar(s)); inst.setMatrixAt(i, M.multiply(m.matrixWorld)); });
-        inst.computeBoundingSphere(); inst.userData.propInst = name; this.props.add(inst);
-      });
+    const saved = store.get('deco1', null);
+    const items = saved && saved.items ? saved.items : PROPS.map(([name, x, y, z, ry = 0, sc = 1], i) => ({ id: 'p' + i, src: name, p: [x, y, z], r: [0, ry / DEG2, 0], s: sc }))   // rotations en degrés;
+    this.deco = { items: [], byId: {}, seq: saved ? saved.seq || 1 : 1 };
+    const bySrc = {}; for (const it of items) { this.deco.items.push(it); this.deco.byId[it.id] = it; (bySrc[it.src] = bySrc[it.src] || []).push(it); }
+    this.propsReady = Promise.all(Object.entries(bySrc).map(async ([src, list]) => {
+      let sc; try { sc = await this.model(src); } catch (e) { console.warn('modèle manquant', src); return; }
+      const solo = list.filter(it => it.solo || (GRAB.has(src) && it.p[1] < 1.05)), many = list.filter(it => !solo.includes(it));
+      for (const it of solo.concat(many.length < 2 ? many : [])) this._spawn(it, sc);
+      if (many.length >= 2) this._instance(src, many, sc);
     }));
+  }
+  // charge un modèle : local (assets/models) ou en direct depuis Poly Haven (CC0)
+  model(src) {
+    this._models = this._models || {};
+    if (this._models[src]) return this._models[src];
+    const local = src.startsWith('ph:') && LOCAL_MODELS.includes('ph_' + src.slice(3)) ? 'ph_' + src.slice(3) : src;
+    let p;
+    if (!local.startsWith('ph:')) p = new GLTFLoader().loadAsync(`assets/models/${local}.glb`);
+    else p = fetch('https://api.polyhaven.com/files/' + local.slice(3)).then(r => r.json()).then(f => {
+      const g = f.gltf['1k'] || f.gltf['2k']; const gl = g.gltf; const map = {}; for (const k in gl.include) map[k] = gl.include[k].url;
+      const mgr = new THREE.LoadingManager(); mgr.setURLModifier(u => { for (const k in map) if (u.endsWith(k)) return map[k]; return u; });
+      return new GLTFLoader(mgr).loadAsync(gl.url);
+    });
+    return (this._models[src] = p.then(g => { const sc = g.scene; sc.traverse(o => { if (o.isMesh && o.material) { o.material.envMapIntensity = 0.6; if (o.material.map) o.material.map.anisotropy = 4; o.castShadow = false; } }); sc.updateMatrixWorld(true); return sc; }));
+  }
+  _apply(it, o) {
+    o.position.fromArray(it.p); o.rotation.set(it.r[0] * DEG2, it.r[1] * DEG2, it.r[2] * DEG2, 'YXZ'); o.scale.setScalar(it.s || 1);
+    o.updateMatrixWorld(true); if (it.moved) this._blob(it);
+    o.traverse(m => { if (!m.isMesh) return; if (it.tint != null) { if (!m.userData.origMat) { m.userData.origMat = m.material; m.material = m.material.clone(); } m.material.color.setHex(it.tint); } else if (m.userData.origMat) { m.material = m.userData.origMat; delete m.userData.origMat; } });
+  }
+  _blob(it) {
+    if (!it.obj || !it.moved) { if (it.shadow) it.shadow.visible = false; return; }
+    if (!this._blobMat) this._blobMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.55, map: canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(30,20,10,.85)'); r.addColorStop(.55, 'rgba(30,20,10,.35)'); r.addColorStop(1, 'rgba(30,20,10,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }) });
+    if (!it.shadow) { it.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this._blobMat); it.shadow.rotation.x = -Math.PI / 2; it.shadow.renderOrder = 1; it.shadow.userData.noReflect = true; this.root.add(it.shadow); }
+    const b = new THREE.Box3().setFromObject(it.obj), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+    it.shadow.visible = true; it.shadow.position.set(c.x, b.min.y + 0.003, c.z); it.shadow.scale.set(sz.x * 1.35 + 0.05, sz.z * 1.35 + 0.05, 1);
+  }
+  _spawn(it, sc) {
+    const o = sc.clone(true); o.userData.prop = it.src; o.userData.decoId = it.id; this._apply(it, o); o.matrixAutoUpdate = false; this.props.add(o); it.obj = o; it.solo = true; return o;
+  }
+  _instance(src, list, sc) {
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
+    sc.traverse(m => {
+      if (!m.isMesh) return;
+      const inst = new THREE.InstancedMesh(m.geometry, m.material, list.length);
+      list.forEach((it, i) => { M.compose(V.fromArray(it.p), Q.setFromEuler(E.set(it.r[0] * DEG2, it.r[1] * DEG2, it.r[2] * DEG2, 'YXZ')), S.setScalar(it.s || 1)); inst.setMatrixAt(i, M.multiply(m.matrixWorld)); (it.inst = it.inst || []).push([inst, i]); });
+      inst.computeBoundingSphere(); inst.userData.propInst = src; inst.userData.instItems = list; this.props.add(inst);
+    });
+  }
+  // --- API du mode Déco ---
+  decoItemAt(hit) {
+    if (!hit) return null; const o = hit.object;
+    if (o.isInstancedMesh && o.userData.instItems) return o.userData.instItems[hit.instanceId] || null;
+    for (let q = o; q; q = q.parent) if (q.userData && q.userData.decoId) return this.deco.byId[q.userData.decoId];
+    return null;
+  }
+  async makeSolo(it) {
+    if (it.obj) return it.obj;
+    const Z = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (const [inst, i] of it.inst || []) { inst.setMatrixAt(i, Z); inst.instanceMatrix.needsUpdate = true; }
+    it.inst = null; const sc = await this.model(it.src); return this._spawn(it, sc);
+  }
+  updateItem(it) { if (it.obj) this._apply(it, it.obj); this.saveDeco(); }
+  async addItem(src, p, r = [0, 0, 0], s = 1, tint) {
+    const it = { id: 'u' + (this.deco.seq++), src, p: p.slice(), r: r.slice(), s, solo: true, moved: true }; if (tint != null) it.tint = tint;
+    this.deco.items.push(it); this.deco.byId[it.id] = it;
+    const sc = await this.model(src); this._spawn(it, sc); this.saveDeco(); return it;
+  }
+  removeItem(it) {
+    if (it.obj) { this.props.remove(it.obj); it.obj = null; } if (it.shadow) { this.root.remove(it.shadow); it.shadow = null; }
+    const Z = new THREE.Matrix4().makeScale(0, 0, 0); for (const [inst, i] of it.inst || []) { inst.setMatrixAt(i, Z); inst.instanceMatrix.needsUpdate = true; }
+    this.deco.items = this.deco.items.filter(x => x !== it); delete this.deco.byId[it.id]; this.saveDeco();
+  }
+  saveDeco() {
+    clearTimeout(this._saveT);
+    this._saveT = setTimeout(() => store.set('deco1', { seq: this.deco.seq, items: this.deco.items.map(({ id, src, p, r, s, tint, solo, moved }) => ({ id, src, p: p.map(v => +v.toFixed(4)), r: r.map(v => +v.toFixed(3)), s: +(s || 1).toFixed(4), tint, solo, moved })) }), 400);
   }
 
   /* ---------- particules (pétales, neige, feuilles) ---------- */
@@ -568,7 +639,7 @@ export class World {
     this.city.material.map = ct; this.city.material.needsUpdate = true;
     if (this.cityBack) { this.cityBack.material.map = ct; this.cityBack.material.color.setHex(ph === 'nuit' ? 0x9a9aa8 : 0xc8c8c8); this.cityBack.material.needsUpdate = true; }
     if (this.towerMat) { this.towerMat.emissiveIntensity = ph === 'jour' ? 0.0 : ph === 'soir' ? 0.5 : 1.0; this.towerMat.color.setHex(ph === 'jour' ? 0x8a98aa : 0x2a3040); }
-    if (this.lm) { const lp = ph === 'soir' && this.noSoir ? 'nuit' : ph, k = ph === 'soir' && this.noSoir ? 1.15 : 1.0; for (const m of this.archMats) { m.lightMap = this.lm[m.userData.zone + lp]; m.lightMapIntensity = LM_SCALE * k * Math.PI; m.needsUpdate = true; } }
+    if (this.lm) { const lp = ph === 'soir' && this.noSoir ? 'nuit' : ph, k = ph === 'soir' && this.noSoir ? 1.15 : 1.0; for (const m of this.archMats) { m.lightMap = this.lm[m.userData.zone + lp] || this.lm[m.userData.zone + 'nuit'] || PH.lightMap; m.lightMapIntensity = LM_SCALE * k * Math.PI; } }
     this.hemi.intensity = { jour: 0.55, soir: 0.35, nuit: 0.25 }[ph];
     this.sun.intensity = { jour: 0.9, soir: 0.8, nuit: 0.05 }[ph]; this.sun.color.setHex(ph === 'soir' ? 0xffa060 : 0xfff1dd); this.sun.position.set(ph === 'soir' ? -22 : -6, ph === 'soir' ? 3 : 12, ph === 'soir' ? -12 : -14);
     this.lampLights.forEach(l => l.intensity = ph === 'jour' ? 0.15 : 0.9);
