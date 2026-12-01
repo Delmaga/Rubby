@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvasTex, gradientTex, glowSprite, rand, season, dayPhase, now, textSprite, store } from './util.js';
 import { ROOMS as R0, PROPS, SIZE, SLEEP as S0, ART, LAMPS, PROBES, SURF, GLASS, WATER, ANCH, NOEL, RBOX, LOCAL_MODELS } from './layout.js';
 
@@ -341,6 +342,17 @@ export class World {
     this.vitrineSlots = []; for (let k = 0; k < 3; k++) for (let c = 0; c < 4; c++) this.vitrineSlots.push(new THREE.Vector3(-1.1 + c * 0.73, 0.78 + k * 0.7, 0.02));
     const label = textSprite('Réserve', { size: 0.12, glow: '#ffb030' }); label.position.set(0, 2.6, 0); vit.add(label);
   }
+  // fusionne les petits maillages fixes d'un groupe par matière : beaucoup moins d'appels de dessin (Quest)
+  _merge(root) {
+    root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), by = new Map();
+    root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.userData.door == null && !o.userData.keep) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } });
+    for (const [mat, list] of by) {
+      if (list.length < 2) continue;
+      const geos = list.map(o => { let g = o.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; });
+      const merged = mergeGeometries(geos); if (!merged) continue;
+      list.forEach(o => o.parent.remove(o)); const m = new THREE.Mesh(merged, mat); m.renderOrder = list[0].renderOrder; root.add(m);
+    }
+  }
   box(w, h, d, mat, x, y, z, parent = this.root) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; }
 
   /* ---------- livres (instanciés) sur les bibliothèques éclairées ---------- */
@@ -401,7 +413,7 @@ export class World {
   /* ---------- œuvres encadrées (originales, feuille d’or) ---------- */
   _art() {
     this.artMats = [];
-    const frameMat = this.mat.gold, matMat = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: .9 });
+    const frameMat = this.mat.gold, matMat = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: .9 }); const AR = new THREE.Group(); this.root.add(AR);
     for (const [f, x, y, z, ry, w, h] of ART) {
       const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
       const t = this.loader.load(`assets/art/${f}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -413,8 +425,9 @@ export class World {
       for (const [sx, sy, px, py] of [[W, fw, 0, Hh / 2 - fw / 2], [W, fw, 0, -Hh / 2 + fw / 2], [fw, Hh, W / 2 - fw / 2, 0], [fw, Hh, -W / 2 + fw / 2, 0]]) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, d), frameMat); b.position.set(px, py, d / 2); g.add(b);
       }
-      this.root.add(g);
+      AR.add(g);
     }
+    this._merge(AR);
   }
 
   /* ---------- lanternes en papier suspendues, globes des suspensions ---------- */
@@ -422,9 +435,9 @@ export class World {
     const paper = canvasTex(256, 256, (g, w, h) => { const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#ffe9c4'); grd.addColorStop(.5, '#fff8ea'); grd.addColorStop(1, '#ffe2b0'); g.fillStyle = grd; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(170,130,70,.35)'; g.lineWidth = 2; for (let y = 8; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
     this.paperMat = new THREE.MeshStandardMaterial({ map: paper, emissive: 0xffe0b0, emissiveMap: paper, emissiveIntensity: 1.2, roughness: .9, side: THREE.DoubleSide });
     this.emissive.push(this.paperMat);
-    const cord = new THREE.MeshBasicMaterial({ color: 0x8a7050 });
+    const cord = new THREE.MeshBasicMaterial({ color: 0x8a7050 }); const LR = new THREE.Group(); this.root.add(LR);
     for (const [x, y, z, s] of ANCH.paperLanterns || []) {
-      const g = new THREE.Group(); g.position.set(x, y, z); this.root.add(g);
+      const g = new THREE.Group(); g.position.set(x, y, z); LR.add(g);
       const b = new THREE.Mesh(new THREE.SphereGeometry(s / 2, 24, 16), this.paperMat); b.scale.y = 1.12; g.add(b);
       for (const sy of [1, -1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.2, s * 0.22, 0.04, 20), this.mat.gold); c.position.y = sy * s * 0.55; g.add(c); }
       const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.025, 0.25, 8), this.mat.gold); tassel.position.y = -s * 0.55 - 0.15; g.add(tassel);
@@ -434,11 +447,12 @@ export class World {
     this.globeMat = new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: 0xffd8a0, emissiveIntensity: 1.4, roughness: 0.2, transparent: true, opacity: 0.95 });
     this.emissive.push(this.globeMat);
     for (const [x, y, z] of ANCH.pendants || []) {
-      const g = new THREE.Group(); g.position.set(x, y, z); this.root.add(g);
+      const g = new THREE.Group(); g.position.set(x, y, z); LR.add(g);
       g.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), this.globeMat));
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.06, 16), this.mat.gold); cap.position.y = 0.12; g.add(cap);
       const top = 4.2 - y; const c = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, top, 4), this.mat.gold); c.position.y = 0.15 + top / 2; g.add(c);
     }
+    this._merge(LR);
   }
   _arcLamp() {
     const A = ANCH.arcLamp; if (!A) return;
@@ -552,7 +566,7 @@ export class World {
         const paper = new THREE.Mesh(new THREE.PlaneGeometry(pw - 0.06, D.h - 0.06), mat); paper.position.y = D.h / 2; p.add(paper);
         for (const [w, h, x, y] of [[pw, 0.04, 0, 0.02], [pw, 0.04, 0, D.h - 0.02], [0.04, D.h, -pw / 2 + 0.02, D.h / 2], [0.04, D.h, pw / 2 - 0.02, D.h / 2]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), this.mat.gold); b.position.set(x, y, 0); p.add(b); }
         p.position.set(s * pw / 2, 0, s * 0.02); g.add(p); panels.push({ p, s, pw });
-        paper.userData.door = this.doors.length;
+        paper.userData.door = this.doors.length; this._merge(p);
       }
       this.doors.push({ g, panels, open: 1, target: 1, D });
     }
