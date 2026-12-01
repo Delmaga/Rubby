@@ -104,13 +104,32 @@ export class World {
       for (let j = 0; j <= 8; j++) g.fillRect(0, j * h / 8 - 4, w, 8);
     }, { repeat: [1 / 0.6, 1 / 1.2] });
   }
-  _rakedTex() {
-    const t = canvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#ece6da'; g.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 16) { const grd = g.createLinearGradient(0, y, 0, y + 16); grd.addColorStop(0, 'rgba(150,135,110,.35)'); grd.addColorStop(0.5, 'rgba(255,255,250,.25)'); grd.addColorStop(1, 'rgba(150,135,110,.35)'); g.fillStyle = grd; g.fillRect(0, y, w, 16); }
-      for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '90,80,70' : '255,255,255'},${Math.random() * .25})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    }, { repeat: [1 / 0.8, 1 / 0.8] });
-    return t;
+  // gravier ratissé du jardin zen : lignes droites, et cercles concentriques autour de l'île et des rochers (texture + relief)
+  _raked() {
+    const X0 = 1.6, X1 = 7.4, Z0 = 3.6, Z1 = 8.8, W = 1024, H = Math.round(W * (Z1 - Z0) / (X1 - X0));
+    const obs = [{ x: 4.5, z: 6.4, r: 1.25, box: true }, { x: 2.8, z: 8.0, r: 0.55 }, { x: 6.6, z: 4.2, r: 0.35 }, { x: 6.2, z: 8.3, r: 0.4 }, { x: 2.6, z: 4.6, r: 0.35 }];
+    const hgt = new Float32Array(W * H);
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const x = X0 + (c + 0.5) / W * (X1 - X0), z = Z0 + (r + 0.5) / H * (Z1 - Z0);
+      let best = 9;
+      for (const o of obs) { const d = o.box ? Math.max(Math.abs(x - o.x), Math.abs(z - o.z)) - o.r * 0.9 + 0.0 * 0 : Math.hypot(x - o.x, z - o.z) - o.r; if (d < best) best = d; }
+      const ring = best < 0.55 ? best : null, line = z;
+      const ph = ring != null ? ring : line, w = ring != null ? Math.min(1, (0.55 - ring) / 0.12) : 0;
+      const hl = 0.5 + 0.5 * Math.cos(2 * Math.PI * line / 0.055), hr = 0.5 + 0.5 * Math.cos(2 * Math.PI * Math.max(0, ring ?? 0) / 0.055);
+      hgt[r * W + c] = hl * (1 - w) + hr * w + (Math.random() - 0.5) * 0.25;
+    }
+    const col = document.createElement('canvas'); col.width = W; col.height = H; const g = col.getContext('2d'), img = g.createImageData(W, H);
+    const nor = document.createElement('canvas'); nor.width = W; nor.height = H; const gn = nor.getContext('2d'), imn = gn.createImageData(W, H);
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+      const k = r * W + c, h = hgt[k], i4 = k * 4, v = 168 + h * 80;
+      img.data[i4] = v; img.data[i4 + 1] = v - 6; img.data[i4 + 2] = v - 16; img.data[i4 + 3] = 255;
+      const dx = hgt[r * W + Math.min(W - 1, c + 1)] - hgt[r * W + Math.max(0, c - 1)], dy = hgt[Math.min(H - 1, r + 1) * W + c] - hgt[Math.max(0, r - 1) * W + c];
+      const n = new THREE.Vector3(-dx * 1.6, dy * 1.6, 1).normalize();
+      imn.data[i4] = (n.x * 0.5 + 0.5) * 255; imn.data[i4 + 1] = (n.y * 0.5 + 0.5) * 255; imn.data[i4 + 2] = (n.z * 0.5 + 0.5) * 255; imn.data[i4 + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); gn.putImageData(imn, 0, 0);
+    const T = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / (X1 - X0), 1 / (Z1 - Z0)); t.offset.set(-X0 / (X1 - X0), Z1 / (Z1 - Z0)); t.anisotropy = 8; return t; };
+    return new THREE.MeshStandardMaterial({ map: T(col, true), normalMap: T(nor, false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.95 });
   }
 
   /* ---------- architecture (Blender) : une lightmap jour + nuit par zone ---------- */
@@ -161,7 +180,7 @@ export class World {
       mosaic: () => this._pbr('Mosaic', 0.6, {}),
       court: () => this._pbr('Plaster001', 2, { color: 0x3a5a80, rough: 0.7 }),
       gravel: () => this._pbr('Plaster001', 0.4, { color: 0xcfc8bc, nScale: 2 }),
-      raked: () => new THREE.MeshStandardMaterial({ map: this._rakedTex(), roughness: 0.95 }),
+      raked: () => this._raked(),
       soil: () => new THREE.MeshStandardMaterial({ color: 0x2e2218, roughness: 1 }),
       shoji: () => shojiMat,
       led: () => null,
@@ -327,26 +346,24 @@ export class World {
   /* ---------- livres (instanciés) sur les bibliothèques éclairées ---------- */
   _books() {
     const cols = [0xf4f0e8, 0xf4f0e8, 0xe9dcc4, 0xc8102e, 0x8a1c2b, 0xd4b06a, 0x2a2a2a, 0xffffff, 0xb08a5a, 0x5a1a1e];
-    let total = 0; for (const s of ANCH.shelves || []) total += Math.ceil((s.a1 - s.a0) / 0.028) * s.ys.length;
-    const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .7 }), total), m = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion();
-    let i = 0;
+    const geo = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshStandardMaterial({ roughness: .7 }), m = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion();
+    this.books = [];
     for (const s of ANCH.shelves || []) {
+      const total = Math.ceil((s.a1 - s.a0) / 0.028) * s.ys.length, inst = new THREE.InstancedMesh(geo, mat, total); let i = 0;
       for (const y of s.ys) {
         let u = s.a0 + 0.06;
         while (u < s.a1 - 0.06 && i < total) {
-          if (Math.random() < .05) { u += rand(0.15, 0.35); continue; }      // vide, objet déco
-          const bw = rand(0.024, 0.05), bh = Math.min(s.gap - 0.06, rand(0.2, 0.3)), bd = rand(0.17, 0.24);
-          const lean = Math.random() < .03 ? 0.25 : 0;
+          if (Math.random() < .05) { u += rand(0.15, 0.35); continue; }
+          const bw = rand(0.024, 0.05), bh = Math.min(s.gap - 0.06, rand(0.2, 0.3)), bd = rand(0.17, 0.24), lean = Math.random() < .03 ? 0.25 : 0;
           const p = s.vert ? new THREE.Vector3(s.c, y + bh / 2, u + bw / 2) : new THREE.Vector3(u + bw / 2, y + bh / 2, s.c);
           q.setFromAxisAngle(s.vert ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1), lean);
           m.compose(p, q, s.vert ? new THREE.Vector3(bd, bh, bw) : new THREE.Vector3(bw, bh, bd));
           inst.setMatrixAt(i, m); inst.setColorAt(i, col.setHex(cols[Math.floor(Math.random() * cols.length)])); u += bw + 0.002; i++;
         }
       }
+      inst.count = i; inst.computeBoundingSphere(); this.root.add(inst); this.books.push(inst);
     }
-    inst.count = i; this.root.add(inst); this.books = inst;
   }
-
   /* ---------- écrans : TV du salon (paysage), écran incurvé de la salle de jeu, néon manette ---------- */
   _screensTV() {
     const T = ANCH.tv; const tvTex = canvasTex(1024, 576, () => {});
@@ -557,7 +574,8 @@ export class World {
       let sc; try { sc = await this.model(src); } catch (e) { console.warn('modèle manquant', src); return; }
       const solo = list.filter(it => it.solo || (GRAB.has(src) && it.p[1] < 1.05)), many = list.filter(it => !solo.includes(it));
       for (const it of solo.concat(many.length < 2 ? many : [])) this._spawn(it, sc);
-      if (many.length >= 2) this._instance(src, many, sc);
+      const byRoom = {}; for (const it of many) (byRoom[roomAt(it.p[0], it.p[2])] = byRoom[roomAt(it.p[0], it.p[2])] || []).push(it);
+      if (many.length >= 2) for (const grp of Object.values(byRoom)) { if (grp.length >= 2) this._instance(src, grp, sc); else this._spawn(grp[0], sc); }
     }));
   }
   // charge un modèle : local (assets/models) ou en direct depuis Poly Haven (CC0)

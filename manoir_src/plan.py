@@ -141,8 +141,8 @@ for (x, z) in [(-0.6, -7.5), (5.6, -6.2), (-10.3, -1.0)]: prop('ph_potted_plant_
 prop('18_fauteuil_lecture', 3.4, 0, -4.2, -PI / 2 - 0.4, 0.75)
 prop('ph_side_table_tall_01', 2.9, 0, -3.2, 0)
 prop('ph_book_encyclopedia_set_01', 2.9, 0.76, -3.2, 0.3, 0.5)
-DECO_GOLD = ['ph_brass_vase_01', 'ph_brass_vase_02', 'ph_brass_vase_03', 'ph_brass_pot_01', 'ph_ceramic_vase_01', 'ph_ceramic_vase_02', 'ph_ceramic_vase_03', 'ph_ceramic_vase_04', 'ph_antique_ceramic_vase_01', '11_sphere_doree', '05_bonsai', 'ph_lambis_shell', 'ph_carved_wooden_elephant', 'ph_brass_goblets', 'ph_marble_bust_01', 'ph_mantel_clock_01']
-HGT = {'ph_brass_vase_01': 0.69, 'ph_brass_vase_02': 0.53, 'ph_brass_vase_03': 0.2, 'ph_brass_pot_01': 0.29, 'ph_ceramic_vase_01': 0.4, 'ph_ceramic_vase_02': 0.31, 'ph_ceramic_vase_03': 0.41, 'ph_ceramic_vase_04': 0.34, 'ph_antique_ceramic_vase_01': 0.44, '11_sphere_doree': 0.35, '05_bonsai': 0.45, 'ph_lambis_shell': 0.05, 'ph_carved_wooden_elephant': 0.1, 'ph_brass_goblets': 0.27, 'ph_marble_bust_01': 0.52, 'ph_mantel_clock_01': 0.16, 'ph_book_encyclopedia_set_01': 0.24, 'ph_chess_set': 0.11, 'ph_katana_stand_01': 0.18, 'ph_gamepad': 0.02, '23_manette': 0.1, '24_casque_audio': 0.3, 'ph_gaming_console': 0.1}
+DECO_GOLD = ['ph_brass_vase_01', 'ph_brass_vase_02', 'ph_brass_vase_03', 'ph_brass_pot_01', 'ph_ceramic_vase_01', 'ph_ceramic_vase_02', 'ph_ceramic_vase_03', 'ph_ceramic_vase_04', 'ph_antique_ceramic_vase_01', '11_sphere_doree', 'ph_potted_plant_04', 'ph_lambis_shell', 'ph_carved_wooden_elephant', 'ph_brass_goblets', 'ph_marble_bust_01', 'ph_mantel_clock_01']
+HGT = {'ph_brass_vase_01': 0.69, 'ph_brass_vase_02': 0.53, 'ph_brass_vase_03': 0.2, 'ph_brass_pot_01': 0.29, 'ph_ceramic_vase_01': 0.4, 'ph_ceramic_vase_02': 0.31, 'ph_ceramic_vase_03': 0.41, 'ph_ceramic_vase_04': 0.34, 'ph_antique_ceramic_vase_01': 0.44, '11_sphere_doree': 0.35, '05_bonsai': 0.45, 'ph_potted_plant_04': 0.27, 'ph_lambis_shell': 0.05, 'ph_carved_wooden_elephant': 0.1, 'ph_brass_goblets': 0.27, 'ph_marble_bust_01': 0.52, 'ph_mantel_clock_01': 0.16, 'ph_book_encyclopedia_set_01': 0.24, 'ph_chess_set': 0.11, 'ph_katana_stand_01': 0.18, 'ph_gamepad': 0.02, '23_manette': 0.1, '24_casque_audio': 0.3, 'ph_gaming_console': 0.1}
 def deco(slots, pool, fill=0.8, maxs=1.0):
     for s in slots:
         if random.random() > fill: continue
@@ -369,7 +369,16 @@ led('jeu_led_plafond', 11.0, H1 - 0.24, 6.1, 5.0, 0.01, 0.02)
 spots(8, 14, ZK, ZS, H1, 3.0, 40)
 
 # ================================================================ SALLE DE BAIN (spa japonais)
-box('sdb_mur_pierre', 'travertine', 19.86, 2.1, 6.1, 0.03, 4.2, 7.0)
+box('sdb_mur_pierre', 'wall_marble', 19.86, 2.1, 6.1, 0.03, 4.2, 7.0)
+# spa : banc en bois, tabouret de bain, tapis, porte-serviettes doré, niche éclairée de la douche, suspensions
+box('sdb_banc', 'wood_light', 14.45, 0.42, 5.0, 0.42, 0.06, 1.6, 0.01); [box('sdb_banc_pied', 'wood_light', 14.45, 0.2, 5.0 + dz, 0.38, 0.4, 0.06) for dz in (-0.7, 0.7)]
+coll(14.2, 4.2, 14.7, 5.8, 0.45); surf(14.25, 14.65, 4.25, 5.75, 0.45)
+box('sdb_tabouret', 'wood_light', 15.2, 0.2, 7.0, 0.36, 0.06, 0.26, 0.01); box('sdb_tabouret_pied', 'wood_light', 15.2, 0.09, 7.0, 0.3, 0.18, 0.04)
+rug('sdb_tapis', 16.0, 6.9, 1.2, 0.7, 'rug_shag')
+for k in range(3): box('sdb_porte_serviette', 'gold', 18.2 + k * 0.001, 1.2 + k * 0.35, 9.5, 0.9, 0.02, 0.02)
+for k in range(2): box('sdb_serviette_susp', 'towel', 18.2, 1.05 + k * 0.35, 9.48, 0.6, 0.32, 0.03, 0.01)
+box('douche_niche', 'wall_marble', 19.9, 1.3, 8.4, 0.02, 0.5, 0.8); led('douche_niche_led', 19.85, 1.53, 8.4, 0.02, 0.01, 0.76)
+for dz in (-0.6, 0.6): ANCH.setdefault('pendants', []).append([19.2, 2.65, 4.6 + dz]); light('nuit', 'POINT', 19.2, 2.6, 4.6 + dz, 35, (1, 0.8, 0.55), 0.08)
 for (cx, cz, sx, sz) in [(16.0, 7.6, 2.0, 0.12), (16.0, 9.0, 2.0, 0.12), (15.06, 8.3, 0.12, 1.52), (16.94, 8.3, 0.12, 1.52)]:
     box('baignoire_paroi', 'stone_white', cx, 0.3, cz, sx, 0.6, sz, 0.04, seg=3)
 box('baignoire_fond', 'stone_white', 16.0, 0.05, 8.3, 1.9, 0.1, 1.4, 0.02)
@@ -449,7 +458,7 @@ prop('ph_tea_set_01', -1.8, 0.95, 5.4, 0.6, 0.6); prop('ph_jug_01', -2.3, 0.95, 
 prop('ph_potted_plant_01', 0.6, 0.0, 3.2, 0.0, 1.1); prop('13_tasse_the', -3.7, 0.95, 5.3, 0.2); prop('13_tasse_the', -2.7, 0.95, 5.9, 1.4)
 for x in (-4.6, -1.4): candle(x, 0.95, 5.85)
 # salle de bain : plantes, paniers, bougies, galets
-prop('ph_potted_plant_02', 18.9, 0, 3.2, 0.3, 1.0); prop('ph_ceramic_vase_04', 19.6, 0.85, 5.75, 0, 0.6); prop('ph_lambis_shell', 19.55, 0.86, 3.85, 0.4)
+prop('ph_potted_plant_02', 18.9, 0, 3.2, 0.3, 1.0); prop('ph_ceramic_vase_04', 19.6, 0.85, 5.75, 0, 0.6); prop('ph_potted_plant_04', 14.45, 0.45, 4.5, 0.2, 0.9); prop('13_tasse_the', 14.45, 0.45, 5.4, 0.3); prop('ph_lambis_shell', 19.55, 0.86, 3.85, 0.4)
 prop('ph_rock_09', 16.3, 0.6, 9.1, 0.2, 2.0); prop('ph_stone_01', 15.4, 0.6, 9.1, 1.1, 1.6); prop('ph_wicker_basket_02', 17.9, 0, 3.0, 0.8, 0.8)
 for (x, z) in [(15.3, 7.45), (16.7, 7.45), (17.0, 9.15)]: candle(x, 0.6, z, 0.1)
 for (x, z) in [(14.5, 9.1), (19.5, 9.1)]: prop('04_lanterne_doree_sol', x, 0, z, 0.3)
