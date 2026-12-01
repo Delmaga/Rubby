@@ -59,7 +59,7 @@ export class World {
     this._env(); this._lights(); this._outside(); this._skyline(); this._glass();
     this.archReady = this._arch();
     this._bureau(); this._atelier(); this._books(); this._screensTV(); this._art(); this._lanterns(); this._curtains(); this._mirrors();
-    this._water(); this._fountain(); this._court(); this._fire(); this._doors(); this._arcLamp();
+    this._water(); this._fountain(); this._court(); this._fire(); this._doors(); this._arcLamp(); this._candles(); this._seats();
     this._props();
     for (const s of SURF) this.surfaces.push({ x0: s[0], x1: s[1], z0: s[2], z1: s[3], y: s[4] });
     this.refresh();
@@ -85,11 +85,11 @@ export class World {
     return (this._tc[key] = new Promise(res => this.ktx.load(`${TEX}${name}_${kind}.ktx2`, t => res(prep(t)), undefined,
       () => this.loader.load(`${TEX}${name}_${kind}.jpg`, t => res(prep(t))))));
   }
-  _pbr(name, tile, { color = 0xffffff, rough = 1, metal = 0, normal = true, nScale = 1, roughMap = true, metalMap = false } = {}) {
+  _pbr(name, tile, { color = 0xffffff, rough = 1, metal = 0, normal = true, nScale = 1, roughMap = true, metalMap = false, colorMap = true } = {}) {
     const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
     // cartes provisoires 1×1 : le shader est compilé une seule fois, les vraies textures se glissent dessous en arrivant
     const put = (slot, p) => { m[slot] = PH[slot] || PH.map; p.then(t => { m[slot] = t; }); };
-    put('map', this._tex(name, 'Color', tile, true));
+    if (colorMap) put('map', this._tex(name, 'Color', tile, true));
     if (roughMap) put('roughnessMap', this._tex(name, 'Roughness', tile, false));
     if (metalMap) put('metalnessMap', this._tex(name, 'Metalness', tile, false));
     if (normal) { m.normalScale.set(nScale, nScale); put('normalMap', this._tex(name, 'NormalGL', tile, false)); }
@@ -137,10 +137,10 @@ export class World {
       gold: () => this._pbr('Metal009', 0.5, { color: 0xe3c38a, metal: 1, rough: 0.3, roughMap: false, nScale: 0.3 }),
       bronze: () => this._pbr('Metal009', 1, { color: 0x3a2e24, metal: 1, rough: 0.45, roughMap: false }),
       steel: () => this._pbr('Metal009', 0.5, { color: 0xd8dadc, metal: 1, rough: 0.25, roughMap: false }),
-      fabric_white: () => this._pbr('Fabric082A', 0.5, { color: 0xfbf7f0, nScale: 0.7 }),
+      fabric_white: () => this._pbr('Fabric082A', 0.5, { color: 0xf4eee4, nScale: 0.8, colorMap: false, rough: 0.95, roughMap: false }),
       fabric_light: () => this._pbr('Fabric082A', 0.5, { color: 0xf0ebe2, nScale: 0.6 }),
       fabric: () => this._pbr('Fabric082A', 0.5, { color: 0xd8d2c8, nScale: 0.6 }),
-      fabric_red: () => this._pbr('Fabric082A', 0.5, { color: 0xa0141e, nScale: 0.7 }),
+      fabric_red: () => this._pbr('Fabric082A', 0.5, { color: 0x8e0f18, nScale: 0.8, colorMap: false, rough: 0.9, roughMap: false }),
       towel: () => this._pbr('Carpet016', 0.3, { color: 0xffffff, nScale: 1.2 }),
       rug_shag: () => this._pbr('Carpet016', 0.6, { color: 0xfbf7f0, nScale: 2.0 }),
       rug_runner: () => this._pbr('Carpet016', 0.8, { color: 0xe8dcc4, nScale: 1.2 }),
@@ -432,10 +432,26 @@ export class World {
     const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.19, 24), this.globeMat); bulb.rotation.x = Math.PI / 2; bulb.position.set(end.x, end.y - 0.051, end.z); this.root.add(bulb);
   }
 
+  /* ---------- s'asseoir : zones cliquables invisibles sur les canapés, fauteuils, lit, transats ---------- */
+  _seats() {
+    this.ANCH_SEATS = ANCH.seats || []; this.seatMeshes = []; const m = new THREE.MeshBasicMaterial({ visible: false });
+    (ANCH.seats || []).forEach(([x, z, yaw, h, r], i) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.3, 12), m); b.position.set(x, h, z); b.userData.seat = i; this.root.add(b); this.seatMeshes.push(b); });
+  }
+  /* ---------- bougies : cire ivoire + flamme qui vacille (2 appels de dessin pour toutes) ---------- */
+  _candles() {
+    const C = ANCH.candles || []; if (!C.length) return;
+    const wax = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 16), new THREE.MeshStandardMaterial({ color: 0xfbf4e6, roughness: 0.5, emissive: 0xffb060, emissiveIntensity: 0.15 }), C.length);
+    const flame = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }), C.length);
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+    C.forEach(([x, y, z, h], i) => { wax.setMatrixAt(i, M.compose(new THREE.Vector3(x, y + h / 2, z), Q, new THREE.Vector3(1, h, 1))); });
+    this.root.add(wax); this.root.add(flame); this.candleFlame = flame; this.candleWax = wax;
+    const glows = C.map(([x, y, z, h]) => { const g = glowSprite('#ffb050', 0.22); g.position.set(x, y + h + 0.03, z); this.root.add(g); return g; }); this.candleGlows = glows;
+    this.anim.push((dt, t) => { C.forEach(([x, y, z, h], i) => { const f = 1 + 0.18 * Math.sin(t * 11 + i * 3) + 0.1 * Math.sin(t * 27 + i); flame.setMatrixAt(i, M.compose(new THREE.Vector3(x + 0.002 * Math.sin(t * 5 + i), y + h + 0.018, z), Q, new THREE.Vector3(0.007 * f, 0.02 * f, 0.007 * f))); glows[i].material.opacity = (this.phase === 'jour' ? 0.2 : 0.5) * f; }); flame.instanceMatrix.needsUpdate = true; });
+  }
   /* ---------- rideaux de la chambre (voilage + rideaux lourds plissés) ---------- */
   _curtains() {
     const sheer = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 1, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false });
-    const heavy = this._pbr('Fabric082A', 0.5, { color: 0xfff8ec }); heavy.side = THREE.DoubleSide;
+    const heavy = this._pbr('Fabric082A', 0.5, { color: 0xf3ead8, colorMap: false, rough: 0.95, roughMap: false }); heavy.side = THREE.DoubleSide;
     const fold = (w, h, amp, per, mat) => { const g = new THREE.PlaneGeometry(w, h, Math.ceil(w / 0.04), 1); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) / per * Math.PI * 2) * amp); g.computeVertexNormals(); return new THREE.Mesh(g, mat); };
     for (const C of ANCH.curtains || []) {
       const w = C.x1 - C.x0;
@@ -639,11 +655,16 @@ export class World {
     this.city.material.map = ct; this.city.material.needsUpdate = true;
     if (this.cityBack) { this.cityBack.material.map = ct; this.cityBack.material.color.setHex(ph === 'nuit' ? 0x9a9aa8 : 0xc8c8c8); this.cityBack.material.needsUpdate = true; }
     if (this.towerMat) { this.towerMat.emissiveIntensity = ph === 'jour' ? 0.0 : ph === 'soir' ? 0.5 : 1.0; this.towerMat.color.setHex(ph === 'jour' ? 0x8a98aa : 0x2a3040); }
-    if (this.lm) { const lp = ph === 'soir' && this.noSoir ? 'nuit' : ph, k = ph === 'soir' && this.noSoir ? 1.15 : 1.0; for (const m of this.archMats) { m.lightMap = this.lm[m.userData.zone + lp] || this.lm[m.userData.zone + 'nuit'] || PH.lightMap; m.lightMapIntensity = LM_SCALE * k * Math.PI; } }
+    if (this.lm) { const lp = ph === 'soir' && this.noSoir ? 'nuit' : ph, k = ph === 'soir' && this.noSoir ? 1.15 : 1.0; const grade = { jour: [1, 1, 1, 1], soir: [1, 0.93, 0.82, 0.95], nuit: [1, 0.86, 0.66, 0.72] }[ph];   // nuit : plus sombre et dorée, comme les images
+      for (const m of this.archMats) {
+        m.lightMap = this.lm[m.userData.zone + lp] || this.lm[m.userData.zone + 'nuit'] || PH.lightMap; m.lightMapIntensity = LM_SCALE * k * Math.PI * grade[3];
+        if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).multiply(new THREE.Color(grade[0], grade[1], grade[2]));
+      } }
     this.hemi.intensity = { jour: 0.55, soir: 0.35, nuit: 0.25 }[ph];
     this.sun.intensity = { jour: 0.9, soir: 0.8, nuit: 0.05 }[ph]; this.sun.color.setHex(ph === 'soir' ? 0xffa060 : 0xfff1dd); this.sun.position.set(ph === 'soir' ? -22 : -6, ph === 'soir' ? 3 : 12, ph === 'soir' ? -12 : -14);
     this.lampLights.forEach(l => l.intensity = ph === 'jour' ? 0.15 : 0.9);
     this.scene.environmentIntensity = ph === 'jour' ? 0.3 : 0.15;
+    this.renderer.toneMappingExposure = { jour: 1.0, soir: 1.0, nuit: 0.9 }[ph];   // la nuit plus contrastée, plus dorée
     if (this.shojiMat) this.shojiMat.emissiveIntensity = ph === 'jour' ? 0.35 : 1.0;
     if (this.paperMat) this.paperMat.emissiveIntensity = ph === 'jour' ? 0.35 : 1.3;
     if (this.globeMat) this.globeMat.emissiveIntensity = ph === 'jour' ? 0.4 : 1.6;

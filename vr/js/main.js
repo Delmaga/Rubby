@@ -12,7 +12,7 @@ import { Ambience } from './ambience.js';
 import { Deco } from './deco.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
@@ -59,9 +59,17 @@ function teleportTo(x, z) {
 }
 function clampRig() { const h = headWorld(); const B = W.bounds, cx = clamp(h.x, B.x0, B.x1), cz = clamp(h.z, B.z0, B.z1); rig.position.x += cx - h.x; rig.position.z += cz - h.z; }
 app.goRoom = key => { const s = ROOMS[key]; if (renderer.xr.isPresenting) { teleportTo(s.spot[0], s.spot[1]); } else placeAt(key); toast(s.name); };
-let snapCool = 0;
+let snapCool = 0, seated = null;
+// s'asseoir : on se place sur le siège, regard vers la vue ; on se relève en marchant ou en visant le sol
+function sitDown(i) {
+  const [x, z, yaw, h] = W.ANCH_SEATS[i]; seated = i;
+  if (renderer.xr.isPresenting) { teleportTo(x, z); rig.position.y = h + 0.78 - camera.position.y; }
+  else { rig.position.set(x, 0, z); look.yaw = yaw; look.pitch = -0.05; rig.rotation.y = yaw; camera.position.y = h + 0.75; }
+  toast('Assis — avance pour te lever'); sfx('tick');
+}
+function standUp() { if (seated == null) return; seated = null; rig.position.y = 0; camera.position.y = renderer.xr.isPresenting ? camera.position.y : 1.6; }
 // marche avec collisions : on glisse le long des murs et des meubles
-function walk(dx, dz) { const h = headWorld(); const [nx, nz] = app.nav.slide(h.x, h.z, dx, dz); rig.position.x += nx - h.x; rig.position.z += nz - h.z; clampRig(); }
+function walk(dx, dz) { if (seated != null) standUp(); const h = headWorld(); const [nx, nz] = app.nav.slide(h.x, h.z, dx, dz); rig.position.x += nx - h.x; rig.position.z += nz - h.z; clampRig(); }
 function move(dt) {
   if (app.inLink) return;
   const xr = renderer.xr.isPresenting;
@@ -85,7 +93,7 @@ function targets() {
   const t = [...arch, ...R.hitMeshes, ...app.atelier.parts, R.panel.mesh, app.watch.panel.mesh, app.atelier.panel.mesh];
   app.atelier.minis.forEach(g => g.traverse(o => { if (o.userData.mini && o.isMesh) t.push(o); }));
   if (app.watch.obj.visible) t.push(app.watch.face);
-  t.push(...app.play.hitMeshes()); if (W.doorMeshes) t.push(...W.doorMeshes); t.push(...app.deco.panelMeshes());
+  t.push(...app.play.hitMeshes()); if (W.doorMeshes) t.push(...W.doorMeshes); if (W.seatMeshes && !app.deco.active) t.push(...W.seatMeshes); t.push(...app.deco.panelMeshes());
   return t.filter(o => o.visible !== false && isShown(o));
 }
 function isShown(o) { while (o) { if (o.visible === false) return false; o = o.parent; } return true; }
@@ -106,6 +114,7 @@ function classify(hit) {
   if (u.mini) return { type: 'mini', id: u.mini, hit };
   if (u.watch) return { type: 'watch', hit };
   if (u.door != null) return { type: 'door', id: u.door, hit };
+  if (u.seat != null) return { type: 'seat', id: u.seat, hit };
   if (u.floor) return { type: 'floor', hit };
   return null;
 }
@@ -133,6 +142,8 @@ I.on('select', p => {
   if (c.type === 'mini') { app.atelier.takeOut(c.id); return; }
   if (c.type === 'watch') { app.watch.pickFace(c.hit.uv); return; }
   if (c.type === 'door') { W.toggleDoor(c.id); sfx('tick'); return; }
+  if (c.type === 'seat') { sitDown(c.id); return; }
+  if (seated && c.type === 'floor') standUp();
   if (c.type === 'floor') { teleportTo(c.hit.point.x, c.hit.point.z); return; }
 });
 I.on('drag', p => { if (app.deco.active) app.deco.dragMove(p); });

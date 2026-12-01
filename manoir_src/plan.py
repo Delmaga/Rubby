@@ -439,6 +439,45 @@ for x in range(-19, 5, 3):
     box('balise', 'gold', x, 0.3, ZT + 0.5, 0.1, 0.6, 0.1, zone='ext'); box('balise_led', 'led', x, 0.5, ZT + 0.56, 0.08, 0.06, 0.02, zone='ext')
     light('nuit', 'POINT', x, 0.5, ZT + 0.7, 25, WARM, 0.05)
 
+
+# ================================================================ DENSITÉ (objets de vie, sans re-cuisson)
+CANDLES = []
+def candle(x, y, z, h=0.12): CANDLES.append([x, y, z, h])
+# cuisine
+prop('ph_potted_plant_04', -0.4, 0.945, 9.25, 0.3, 0.9); prop('ph_ceramic_vase_03', 0.6, 0.945, 9.3, 0); prop('ph_brass_pot_01', -5.0, 0.945, 9.2, 0.4, 0.7)
+prop('ph_tea_set_01', -1.8, 0.95, 5.4, 0.6, 0.6); prop('ph_jug_01', -2.3, 0.95, 5.85, 1.0, 0.8); prop('ph_wicker_basket_02', -6.5, 0.0, 8.7, 0.2, 0.9)
+prop('ph_potted_plant_01', 0.6, 0.0, 3.2, 0.0, 1.1); prop('13_tasse_the', -3.7, 0.95, 5.3, 0.2); prop('13_tasse_the', -2.7, 0.95, 5.9, 1.4)
+for x in (-4.6, -1.4): candle(x, 0.95, 5.85)
+# salle de bain : plantes, paniers, bougies, galets
+prop('ph_potted_plant_02', 18.9, 0, 3.2, 0.3, 1.0); prop('ph_ceramic_vase_04', 19.6, 0.85, 5.75, 0, 0.6); prop('ph_lambis_shell', 19.55, 0.86, 3.85, 0.4)
+prop('ph_rock_09', 16.3, 0.6, 9.1, 0.2, 2.0); prop('ph_stone_01', 15.4, 0.6, 9.1, 1.1, 1.6); prop('ph_wicker_basket_02', 17.9, 0, 3.0, 0.8, 0.8)
+for (x, z) in [(15.3, 7.45), (16.7, 7.45), (17.0, 9.15)]: candle(x, 0.6, z, 0.1)
+for (x, z) in [(14.5, 9.1), (19.5, 9.1)]: prop('04_lanterne_doree_sol', x, 0, z, 0.3)
+# jardin zen : plantes basses, rochers, bougies dans les lanternes, coussins de méditation
+prop('ph_potted_plant_04', 1.6, 0.13, 6.0, 0.4, 1.2); prop('ph_potted_plant_04', 7.4, 0.13, 6.2, 1.4, 1.2)
+prop('ph_rock_07', 3.2, 0.13, 8.6, 1.9, 2.0); prop('ph_stone_01', 5.9, 0.13, 3.8, 2.2, 2.4)
+prop('09_coussin_rouge', 3.2, 0.13, 3.3, 0.3, 1.0)
+# salle de jeu : consoles, plantes, casque sur le bureau
+prop('ph_gaming_console', 9.4, 0.72, 8.95, 0.1, 1.0); prop('24_casque_audio', 12.4, 0.78, 8.8, 0.4); prop('ph_potted_plant_01', 13.5, 0, 8.8, 0, 1.0)
+prop('ph_side_table_01', 12.7, 0, 3.4, 0, 0.8); prop('ph_food_apple_01', 12.7, 0.44, 3.4, 0)
+# salon : livres et magazines sur la table, bougies, sculptures
+prop('ph_book_encyclopedia_set_01', -2.6, 0.42, -4.3, 1.4, 0.35); prop('ph_marble_bust_01', 6.6, 0.5, -5.6, -1.4, 0.7); prop('ph_chess_set', -6.0, 0.57, -1.95, 0.3, 0.45)
+for (x, z) in [(-1.6, -4.85), (-1.45, -4.75)]: candle(x, 0.42, z, 0.1)
+prop('ph_standing_picture_frame_01', 0.25, 0.57, -1.6, 2.8, 0.8)
+# chambre : livres de chevet, bougies, plantes
+prop('ph_book_encyclopedia_set_01', BEDX - 1.6, 0.55, -0.45, 0.1, 0.3); candle(BEDX + 1.45, 0.55, -0.4, 0.12); prop('ph_potted_plant_02', 19.0, 0, -0.8, 0, 1.0)
+prop('ph_ceramic_vase_01', 7.45, 0.76, -2.75, 0, 0.8)
+# bibliothèque & bureau
+prop('ph_mantel_clock_01', -12.3, 0.85, -5.0, -1.57, 1.0); prop('ph_desk_lamp_arm_01', -17.0, 0.785, -5.9, 0.8, 0.9); candle(-16.15, 0.45, 6.25, 0.1)
+prop('ph_potted_plant_02', -19.4, 0, 8.9, 0, 1.0)
+ANCH['candles'] = CANDLES
+# places où s'asseoir : [x, z, regard (yaw), hauteur d'assise, rayon de la zone cliquable]
+SEATS = [[-3.4, -2.2, 0.0, 0.45, 0.45], [-1.4, -2.2, 0.0, 0.45, 0.45], [-5.3, -4.4, -PI / 2, 0.45, 0.45],      # salon (face à la vue / à l'écran)
+         [-15.5, -4.65, 0.0, 0.5, 0.4], [11.0, 7.85, PI, 0.5, 0.4], [-17.3, 5.4, PI * 0.8, 0.45, 0.45], [9.4, -6.2, -0.4 + PI, 0.45, 0.45],
+         [BEDX, -1.6, 0.0, 0.62, 0.6], [2.4, 3.3, PI, 0.25, 0.35], [-16.5, -17.9, PI, 0.45, 0.6], [-7.5, -11.6, 0.0, 0.4, 0.4], [-4.5, -11.6, 0.0, 0.4, 0.4]]
+ANCH['seats'] = SEATS
+
+
 # ================================================================ PIÈCES, RUBBY, ŒUVRES
 ROOMS = {
     'salon':    dict(name='Salon', spot=[4.6, -1.0], look=1.05, rubby=[0.4, -3.4]),

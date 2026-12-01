@@ -32,4 +32,23 @@ export class Ambience {
     const out = pos.z < -8 ? 1 : Math.max(0, 1 - (pos.z + 8) / 8);
     this.gC.gain.setTargetAtTime(0.06 + 0.25 * out, t, 0.6);
   }
+
+  // musique d'ambiance générée en direct (gammes japonaises, koto + nappes douces) — aucune licence nécessaire
+  setMusic(style) {
+    this.style = style; if (!this.AC) return;
+    if (!this.mus) { this.mus = this.AC.createGain(); this.mus.gain.value = 0.0; const d = this.AC.createDelay(1.5), fb = this.AC.createGain(), lp = this.AC.createBiquadFilter(); d.delayTime.value = 0.42; fb.gain.value = 0.38; lp.type = 'lowpass'; lp.frequency.value = 2600; this.mus.connect(this.AC.destination); this.wet = this.AC.createGain(); this.wet.gain.value = 0.5; this.wet.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(this.mus); }
+    this.mus.gain.setTargetAtTime(style ? 0.22 : 0, this.AC.currentTime, 0.8);
+    clearInterval(this._mi); if (!style) return;
+    const scales = { zen: [293.7, 329.6, 349.2, 440, 466.2, 587.3, 659.3, 698.5], lofi: [261.6, 311.1, 349.2, 392, 466.2, 523.3, 622.3], nuit: [220, 246.9, 261.6, 329.6, 349.2, 440, 493.9] };
+    const S = scales[style] || scales.zen; let step = 0;
+    const pluck = (f, t, v, len) => { const o = this.AC.createOscillator(), g = this.AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(this.mus); g.connect(this.wet); o.start(t); o.stop(t + len + 0.1); };
+    const pad = (f, t) => { for (const k of [1, 1.5, 2]) { const o = this.AC.createOscillator(), g = this.AC.createGain(); o.type = 'sine'; o.frequency.value = f * k / 2; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 / k, t + 2); g.gain.linearRampToValueAtTime(0.0001, t + 7.5); o.connect(g).connect(this.mus); o.start(t); o.stop(t + 8); } };
+    const beat = style === 'lofi' ? 0.42 : 0.6;
+    this._mi = setInterval(() => {
+      const t = this.AC.currentTime + 0.05;
+      if (step % 16 === 0) pad(S[Math.floor(Math.random() * 3)], t);
+      if (Math.random() < (style === 'zen' ? 0.45 : 0.6)) pluck(S[Math.floor(Math.random() * S.length)] * (Math.random() < 0.2 ? 0.5 : 1), t, 0.12, style === 'zen' ? 2.4 : 1.2);
+      step++;
+    }, beat * 1000);
+  }
 }
