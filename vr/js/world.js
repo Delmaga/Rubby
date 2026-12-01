@@ -249,13 +249,13 @@ export class World {
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
     this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.2, sizeAttenuation: false, transparent: true, opacity: .7, fog: false, depthWrite: false })); this.stars.renderOrder = -2; this.scene.add(this.stars);
     const R = 260, hgt = R * 3.3 / (2048 / 880);
-    const geo = new THREE.CylinderGeometry(R, R, hgt, 128, 1, true, Math.PI / 2 - 1.65, 3.3);
+    const geo = new THREE.CylinderGeometry(R, R, hgt, 128, 1, true, Math.PI - 1.65, 3.3);   // centré au nord (la baie)
     this.cityTex = {};
     for (const k of ['nuit', 'soir', 'jour']) { const t = this.loader.load(`assets/city/${k}.jpg`, () => { if (k === 'soir') this._drawScreens && this._drawScreens(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; this.cityTex[k] = t; }
     this.city = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.cityTex.nuit, side: THREE.BackSide, fog: false, depthWrite: false }));
     this.city.position.set(0, -hgt * 0.06, 0); this.city.renderOrder = -1; this.scene.add(this.city);
     // derrière (sud) : la suite de la ville, image miroir plus sombre pour que toutes les fenêtres voient la même métropole
-    const back = new THREE.Mesh(new THREE.CylinderGeometry(R, R, hgt, 128, 1, true, Math.PI / 2 + 1.65, Math.PI * 2 - 3.3), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, color: 0xbbbbbb }));
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(R, R, hgt, 128, 1, true, Math.PI + 1.65, Math.PI * 2 - 3.3), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, color: 0xbbbbbb }));
     back.position.copy(this.city.position); back.renderOrder = -1; this.scene.add(back); this.cityBack = back;
     this.backdrop = this.city;
   }

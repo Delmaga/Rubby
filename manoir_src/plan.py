@@ -483,7 +483,7 @@ ROOMS = {
     'salon':    dict(name='Salon', spot=[4.6, -1.0], look=1.05, rubby=[0.4, -3.4]),
     'terrasse': dict(name='Terrasse & piscine', spot=[-5.0, -9.4], look=0.0, rubby=[-3.0, -12.7]),
     'basket':   dict(name='Terrain de basket', spot=[12.75, -10.4], look=0.0, rubby=[9.0, -13.0]),
-    'bureau':   dict(name='Bureau', spot=[-15.5, -2.6], look=0.0, rubby=[-13.4, -4.6]),
+    'bureau':   dict(name='Bureau', spot=[-15.5, -2.6], look=0.0, rubby=[-13.0, -3.9]),
     'chambre':  dict(name='Chambre', spot=[10.0, -1.2], look=-0.5, rubby=[11.2, -3.4]),
     'cuisine':  dict(name='Cuisine', spot=[-3.0, 3.4], look=PI, rubby=[-1.0, 7.2]),
     'the':      dict(name='Jardin zen', spot=[4.5, 2.2], look=PI, rubby=[2.4, 4.0]),
