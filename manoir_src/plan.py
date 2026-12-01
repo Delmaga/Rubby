@@ -92,14 +92,14 @@ s2 = niche('salon_niche_s', 6.75, -1.65, 6.75, -0.25, 0.5, 3.9, 5, face=-1)
 shoji('salon_shoji_1', -10.86, -7.8, -10.86, -5.0, 0.15, 3.9, face=1, light_e=60)
 s3 = niche('salon_niche_o', -10.88, -4.8, -10.88, -2.6, 0.45, 3.5, 4, face=1)
 def soft_sofa(nm, x0, z0, L, D, rot, back=True, arm_l=True, arm_r=True):
-    lbox(nm + '_base', 'fabric_white', x0, z0, rot, 0, 0.11, 0, L, 0.2, D, 0.06, seg=4)
+    lbox(nm + '_base', 'fabric_white', x0, z0, rot, 0, 0.11, 0, L, 0.2, D, 0.08, seg=5)
     n = max(1, round(L / 0.95)); cw = L / n
     for i in range(n):
-        lbox(nm + '_assise', 'fabric_white', x0, z0, rot, -L / 2 + cw * (i + 0.5), 0.3, 0.1, cw - 0.015, 0.2, D - 0.2, 0.08, seg=5)
-        if back: lbox(nm + '_dossier', 'fabric_white', x0, z0, rot, -L / 2 + cw * (i + 0.5), 0.62, -D / 2 + 0.17, cw - 0.03, 0.48, 0.26, 0.11, seg=5)
+        lbox(nm + '_assise', 'fabric_white', x0, z0, rot, -L / 2 + cw * (i + 0.5), 0.31, 0.1, cw - 0.01, 0.22, D - 0.18, 0.1, seg=6)
+        if back: lbox(nm + '_dossier', 'fabric_white', x0, z0, rot, -L / 2 + cw * (i + 0.5), 0.63, -D / 2 + 0.18, cw - 0.02, 0.5, 0.3, 0.14, seg=6)
     if back: lbox(nm + '_dos', 'fabric_white', x0, z0, rot, 0, 0.36, -D / 2 + 0.06, L, 0.52, 0.12, 0.05, seg=4)
     for s, on in ((-1, arm_l), (1, arm_r)):
-        if on: lbox(nm + '_acc', 'fabric_white', x0, z0, rot, s * (L / 2 - 0.1), 0.38, 0.0, 0.2, 0.56, D, 0.08, seg=5)
+        if on: lbox(nm + '_acc', 'fabric_white', x0, z0, rot, s * (L / 2 - 0.11), 0.38, 0.0, 0.24, 0.56, D, 0.11, seg=6)
     p = R(x0, z0, rot, 0, 0); q = round(rot / (PI / 2)) % 2; sx, sz = (D, L) if q else (L, D)
     coll(p[0] - sx / 2, p[1] - sz / 2, p[0] + sx / 2, p[1] + sz / 2, 0.45); surf(p[0] - sx / 2 + 0.1, p[0] + sx / 2 - 0.1, p[1] - sz / 2 + 0.1, p[1] + sz / 2 - 0.1, 0.41)
 rug('salon_tapis', -2.0, -4.4, 6.2, 4.2, 'rug_shag')

@@ -12,7 +12,7 @@ import { Ambience } from './ambience.js';
 import { Deco } from './deco.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '3.3.0';
+const VERSION = '3.4.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
