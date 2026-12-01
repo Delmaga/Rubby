@@ -12,7 +12,7 @@ import { Ambience } from './ambience.js';
 import { Deco } from './deco.js';
 import { canvasTex, toast, say, voiceCfg, store, setOverride, clamp } from './util.js';
 
-const VERSION = '3.4.0';
+const VERSION = '3.5.0';
 const $ = s => document.querySelector(s);
 $('#ver').textContent = 'v' + VERSION;
 
@@ -40,6 +40,7 @@ app.atelier = new Atelier(app);
 app.link = new LinkStart(app);
 app.play = new Play(app);
 app.nav = new Nav(); app.rubby.nav = app.nav;
+app.world.onFixedChange = it => app.nav.setGroup(it);
 app.ambience = new Ambience(app);
 app.deco = new Deco(app);
 const I = app.input, W = app.world, R = app.rubby;

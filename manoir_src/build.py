@@ -4,7 +4,7 @@ import bpy, bmesh, math, sys, os, time
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import plan as P
-OUT = os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(HERE, os.environ.get('OUTDIR', 'out')); os.makedirs(OUT, exist_ok=True)
 MODELS = '/home/claude/rubby/vr/assets/models'
 SAMPLES = int(sys.argv[1]) if len(sys.argv) > 1 else 64
 LMSIZE = int(sys.argv[2]) if len(sys.argv) > 2 else 2048
@@ -45,15 +45,24 @@ for n, c, r, mt in [('floor_marble', (0.86, 0.84, 0.80), 0.15, 0), ('floor_chevr
 mat('led', (1.0, 0.8, 0.5), 0.5, 0, (1.0, 0.72, 0.42))
 mat('shoji', (0.95, 0.92, 0.85), 0.9, 0, (1.0, 0.85, 0.62))
 
-# ---------- géométrie : un maillage par zone (bmesh, biseaux) ----------
-ZB = {z: dict(bm=bmesh.new(), mats=[]) for z in ['ouest', 'centre', 'est', 'ext']}
+# ---------- géométrie : un maillage fixe par zone + un objet par meuble mobile (bmesh, biseaux) ----------
+ZB = {}
+def getZ(zone, grp):
+    k = (zone, grp)
+    if k not in ZB: ZB[k] = dict(bm=bmesh.new(), mats=[])
+    return ZB[k]
+GZONE = {}
+for b in P.BOXES:
+    if b.get('grp'): GZONE.setdefault(b['grp'], b['zone'])
+for c in P.CYLS:
+    if c.get('grp'): GZONE.setdefault(c['grp'], c['zone'])
 def midx(Z, m):
     if m not in MATS and '@' in m:
         base = MATS[m.split('@')[0]]; c = base.copy(); c.name = m; MATS[m] = c
     if m not in Z['mats']: Z['mats'].append(m)
     return Z['mats'].index(m)
 for b in P.BOXES:
-    Z = ZB[b['zone']]; bm = Z['bm']; (x, y, z), (sx, sy, sz) = b['c'], b['s']
+    g = b.get('grp'); Z = getZ(GZONE[g] if g else b['zone'], g); bm = Z['bm']; (x, y, z), (sx, sy, sz) = b['c'], b['s']
     r = bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(B(x, y, z)) @ Matrix.Diagonal((sx, sz, sy, 1)))
     vs = r['verts']; mi = midx(Z, b['mat'])
     faces = list({f for v in vs for f in v.link_faces})
@@ -64,17 +73,16 @@ for b in P.BOXES:
         nf = bmesh.ops.bevel(bm, geom=edges + vs, offset=bv, segments=b.get('seg', 2), profile=0.5, affect='EDGES', clamp_overlap=True)
         for f in nf.get('faces', []): f.material_index = mi
 for c in P.CYLS:
-    Z = ZB[c['zone']]; bm = Z['bm']; x, y, z = c['c']
+    g = c.get('grp'); Z = getZ(GZONE[g] if g else c['zone'], g); bm = Z['bm']; x, y, z = c['c']
     r = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=c['seg'], radius1=c['r'], radius2=c['r2'], depth=c['h'], matrix=Matrix.Translation(B(x, y, z)))
     mi = midx(Z, c['mat'])
     for f in {f for v in r['verts'] for f in v.link_faces}: f.material_index = mi
 OBJS = {}
-for zn, Z in ZB.items():
-    me = bpy.data.meshes.new('Z_' + zn); Z['bm'].normal_update(); Z['bm'].to_mesh(me); Z['bm'].free()
-    for m in Z['mats']: me.materials.append(MATS[m])
-    o = bpy.data.objects.new('Z_' + zn, me); scene.collection.objects.link(o); OBJS[zn] = o
-    # UV0 « boîte » en mètres
-    bm = bmesh.new(); bm.from_mesh(me); uv0 = bm.loops.layers.uv.new('uv_m')
+for (zn, grp), Z in ZB.items():
+    name = 'Z_' + zn if not grp else 'F_%s__%s' % (zn, grp)
+    me = bpy.data.meshes.new(name); bm = Z['bm']; bm.normal_update()
+    # UV0 « boîte » en mètres, calculée en coordonnées monde (textures continues)
+    uv0 = bm.loops.layers.uv.new('uv_m')
     for f in bm.faces:
         n = f.normal; a = (abs(n.x), abs(n.y), abs(n.z))
         for lp in f.loops:
@@ -82,15 +90,26 @@ for zn, Z in ZB.items():
             if a[2] >= a[0] and a[2] >= a[1]: lp[uv0].uv = (co.x, co.y)
             elif a[0] >= a[1]: lp[uv0].uv = (co.y, co.z)
             else: lp[uv0].uv = (co.x, co.z)
+    org = Vector((0, 0, 0))
+    if grp:   # origine du meuble = centre de sa base (pour le tourner sur place)
+        xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zs = [v.co.z for v in bm.verts]
+        org = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs)))
+        for v in bm.verts: v.co -= org
     bm.to_mesh(me); bm.free()
-    lm = me.uv_layers.new(name='lightmap'); me.uv_layers.active = lm
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    for m in Z['mats']: me.materials.append(MATS[m])
+    o = bpy.data.objects.new(name, me); o.location = org; scene.collection.objects.link(o)
+    me.uv_layers.new(name='lightmap')
+    OBJS.setdefault(zn, []).append(o)
+for zn, objs in OBJS.items():
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs: o.select_set(True); o.data.uv_layers.active = o.data.uv_layers['lightmap']
+    bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, scale_to_bounds=False)
-    bpy.ops.uv.pack_islands(margin=0.002)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.004, scale_to_bounds=False)
+    bpy.ops.uv.pack_islands(margin=0.004)
     bpy.ops.object.mode_set(mode='OBJECT')
-    me.uv_layers['uv_m'].active_render = True
-    print('zone', zn, 'faces', len(me.polygons))
+    for o in objs: o.data.uv_layers['uv_m'].active_render = True
+    print('zone', zn, 'objets', len(objs), 'faces', sum(len(o.data.polygons) for o in objs))
 
 # ---------- meubles Meshy : seulement pour les ombres ----------
 cache = {}
@@ -149,18 +168,30 @@ def setup(phase):
         bg.inputs['Color'].default_value = (0.02, 0.025, 0.06, 1); bg.inputs['Strength'].default_value = 1.0
 
 def bake(phase, zn):
-    o = OBJS[zn]
+    objs = OBJS[zn]
     img = bpy.data.images.new('lm_%s_%s' % (zn, phase), LMSIZE, LMSIZE, float_buffer=True)
-    for m in o.data.materials:
+    for m in {m for o in objs for m in o.data.materials}:
         nt = m.node_tree
         for x in nt.nodes: x.select = False
         n = nt.nodes.get('BAKE') or nt.nodes.new('ShaderNodeTexImage'); n.name = 'BAKE'; n.image = img; n.select = True; nt.nodes.active = n
-    o.data.uv_layers.active = o.data.uv_layers['lightmap']
-    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    for o in objs: o.data.uv_layers.active = o.data.uv_layers['lightmap']
     scene.render.bake.use_pass_color = False; scene.render.bake.use_pass_direct = True; scene.render.bake.use_pass_indirect = True
     scene.render.bake.margin = 4
     t = time.time()
+    scene.render.bake.margin = 3
+    # on cuit une copie fusionnée de la zone (mêmes UV), puis on la supprime : rapide et sans excès de mémoire
+    bpy.ops.object.select_all(action='DESELECT')
+    dups = []
+    for o in objs:
+        d = o.copy(); d.data = o.data.copy(); scene.collection.objects.link(d); dups.append(d)
+    for o in objs: o.hide_render = True
+    for d in dups: d.select_set(True)
+    bpy.context.view_layer.objects.active = dups[0]; bpy.ops.object.join(); J = bpy.context.view_layer.objects.active
+    J.data.uv_layers.active = J.data.uv_layers['lightmap']
+    bpy.ops.object.select_all(action='DESELECT'); J.select_set(True); bpy.context.view_layer.objects.active = J
     bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
+    me = J.data; bpy.data.objects.remove(J); bpy.data.meshes.remove(me)
+    for o in objs: o.hide_render = False
     print('cuisson', zn, phase, round(time.time() - t), 's', flush=True)
     img.filepath_raw = os.path.join(OUT, 'lm_%s_%s.exr' % (zn, phase)); img.file_format = 'OPEN_EXR'; img.save()
 
@@ -169,12 +200,13 @@ for ph in (['jour', 'soir', 'nuit'] if WHICH == 'tout' else WHICH.split(',')):
     for zn in ZONES: bake(ph, zn)
 
 # ---------- export (architecture seule, 4 zones) ----------
-for o in OBJS.values():
+ALL = [o for objs in OBJS.values() for o in objs]
+for o in ALL:
     for m in o.data.materials:
         n = m.node_tree.nodes.get('BAKE')
         if n: m.node_tree.nodes.remove(n)
     o.data.uv_layers.active = o.data.uv_layers['uv_m']
 bpy.ops.object.select_all(action='DESELECT')
-for o in OBJS.values(): o.select_set(True)
+for o in ALL: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'manoir.glb'), use_selection=True, export_texcoords=True, export_normals=True, export_materials='EXPORT', export_yup=True)
 print('export ok', flush=True)

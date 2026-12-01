@@ -7,8 +7,24 @@ export class Nav {
   constructor() {
     this.x0 = SIZE.x0 - 1; this.z0 = SIZE.z0 - 1;
     this.nx = Math.ceil((SIZE.x1 - SIZE.x0 + 2) / CELL); this.nz = Math.ceil((SIZE.z1 - SIZE.z0 + 2) / CELL);
+    this.coll = COLL.map(c => c.slice()); this.build();
+  }
+  build() {
     this.player = this._grid(0.18, c => c[5] === 'wall' || c[5] === 'water' || c[4] > 0.6);   // le joueur enjambe les objets bas
     this.rubby = this._grid(0.32, () => true);
+  }
+  // un meuble a été déplacé / tourné / rangé en mode Déco : ses obstacles suivent
+  setGroup(it) {
+    const grp = it.src.slice(6), th = (it.r[1] || 0) * Math.PI / 180, c0 = Math.cos(th), s0 = Math.sin(th);
+    const [bx, , bz] = it.base, dx = it.p[0] - bx, dz = it.p[2] - bz;
+    COLL.forEach((c, i) => {
+      if (c[6] !== grp) return;
+      if (it.hidden) { this.coll[i] = [0, 0, 0, 0, 0, 'none']; return; }
+      const xs = [], zs = [];
+      for (const [x, z] of [[c[0], c[1]], [c[2], c[1]], [c[0], c[3]], [c[2], c[3]]]) { const lx = x - bx, lz = z - bz; xs.push(bx + lx * c0 + lz * s0 + dx); zs.push(bz - lx * s0 + lz * c0 + dz); }
+      this.coll[i] = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), c[4], c[5], c[6]];
+    });
+    clearTimeout(this._bt); this._bt = setTimeout(() => this.build(), 150);
   }
   _grid(r, keep) {
     const g = new Uint8Array(this.nx * this.nz).fill(0);
@@ -16,8 +32,8 @@ export class Nav {
       const x = this.x0 + (i + 0.5) * CELL, z = this.z0 + (j + 0.5) * CELL;
       if (x < SIZE.x0 + r || x > SIZE.x1 - r || z < SIZE.z0 + r || z > SIZE.z1 - r) { g[i + j * this.nx] = 1; continue; }
     }
-    for (const c of COLL) {
-      if (!keep(c)) continue;
+    for (const c of this.coll || COLL) {
+      if (c[5] === 'none' || !keep(c)) continue;
       const i0 = Math.max(0, Math.floor((c[0] - r - this.x0) / CELL)), i1 = Math.min(this.nx - 1, Math.floor((c[2] + r - this.x0) / CELL));
       const j0 = Math.max(0, Math.floor((c[1] - r - this.z0) / CELL)), j1 = Math.min(this.nz - 1, Math.floor((c[3] + r - this.z0) / CELL));
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) g[i + j * this.nx] = 1;

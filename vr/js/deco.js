@@ -34,6 +34,14 @@ export class Deco {
   async catalog() {
     if (this._cat) return this._cat;
     const list = LOCAL_MODELS.filter(n => !n.startsWith('ph_')).map(n => ({ src: n, name: NAMES[n] || n, cats: ['Rubby'], thumb: `assets/thumbs/${n}.jpg` }));
+    // meubles de l'appartement (canapés, tables, lit…) : on peut les dupliquer depuis la réserve
+    const FN = { canape: 'Canapé', table: 'Table', appoint: "Table d'appoint", tapis: 'Tapis', lit: 'Lit', banc: 'Banc', chevet: 'Chevet', ilot: 'Îlot en marbre', bureau: 'Bureau', meuble: 'Meuble en marbre', rangement: 'Rangement', console: 'Console', coiffeuse: 'Coiffeuse', transat: 'Transat', parasol: 'Parasol', jardiniere: 'Jardinière', tabouret: 'Tabouret', banquette: 'Banquette', desk: 'Bureau' };
+    const seen = new Set();
+    for (const grp of Object.keys(this.app.world.fixedNodes || {})) {
+      const base = grp.replace(/_\d+$/, ''); if (seen.has(base)) continue; seen.add(base);
+      const key = Object.keys(FN).find(k => base.includes(k)); const room = base.split('_')[0];
+      list.push({ src: 'fixed:' + grp, name: (key ? FN[key] : base) + ' (' + room + ')', cats: ['Meubles', 'Rubby'], thumb: 'assets/thumbs/meuble.jpg' });
+    }
     try {
       const ph = await fetch('https://api.polyhaven.com/assets?t=models').then(r => r.json());
       for (const [id, a] of Object.entries(ph)) {
@@ -65,7 +73,7 @@ export class Deco {
   openCatalogVR() { this.cat.mesh.visible = true; this._inFront(this.cat.mesh, 0.9, -0.1, -0.35); this.cat.draw(); }
 
   /* ---------- sélection ---------- */
-  targets() { const W = this.app.world; return W.props.children; }
+  targets() { const W = this.app.world; return W.props.children.concat(W.deco.items.filter(it => it.fixed && it.obj && it.obj.visible).map(it => it.obj)); }
   pick(p) {
     const I = this.app.input; if (p.kind === 'mouse' || p.kind === 'touch') I.updateMouseRay();
     const rc = new THREE.Raycaster(); rc.ray.copy(p.ray); rc.far = 25;
@@ -107,7 +115,7 @@ export class Deco {
     await this.select(it); this.drop(); toast((this._cat.find(e => e.src === src) || {}).name || 'Objet ajouté');
   }
   _surfaces(except) {
-    const W = this.app.world, out = []; if (W.arch) out.push(W.arch);
+    const W = this.app.world, out = []; if (W.arch) for (const c of W.arch.children) if (c !== except) out.push(c);
     for (const c of W.props.children) if (c !== except) out.push(c);
     return out;
   }

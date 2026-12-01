@@ -203,13 +203,26 @@ export class World {
     const g = await new GLTFLoader().loadAsync('assets/manoir/manoir.glb');
     g.scene.traverse(o => {
       if (!o.isMesh) return;
-      let zone = 'centre'; for (let p = o; p; p = p.parent) { const n = (p.name || '').replace(/[._]\d+$/, ''); const m = n.match(/^Z_(\w+)$/); if (m) { zone = m[1]; break; } }
+      let zone = 'centre'; for (let p = o; p; p = p.parent) { const n = p.name || ''; const m = n.match(/^Z_([a-z]+)/) || n.match(/^F_([a-z]+)__/); if (m) { zone = m[1]; break; } }
       const name = (o.material && o.material.name) || 'wall_plaster';
       o.material = matFor(name.replace(/\.\d+$/, ''), zone);
       const base = name.split('@')[0];
       if (base.startsWith('floor') || base.startsWith('rug') || ['carpet', 'deck', 'court', 'raked', 'travertine_floor', 'mosaic'].includes(base)) { o.userData.floor = true; this.floorMeshes.push(o); }
     });
     this.arch = g.scene; this.root.add(g.scene);
+    // meubles mobiles (canapés, tables, lit, bureau…) : objets séparés dans la scène Blender, éditables en mode Déco
+    const furn = []; g.scene.traverse(o => { const m = (o.name || '').match(/^F_[a-z]+__(.+)$/); if (m && o.parent === g.scene) furn.push([m[1], o]); });
+    const saved = this.deco.pendingFixed || {};
+    for (const [grp, node] of furn) {
+      const id = 'f:' + grp, sv = saved[id];
+      const it = sv || { id, src: 'fixed:' + grp, p: node.position.toArray(), r: [0, 0, 0], s: 1 };
+      it.base = node.position.toArray(); it.obj = node; it.solo = true; it.fixed = true; node.userData.decoId = id;
+      node.traverse(c => { c.userData.decoId = id; });
+      if (!this.deco.byId[id]) { this.deco.items.push(it); this.deco.byId[id] = it; }
+      this._apply(it, node); if (it.hidden) node.visible = false; if (sv && this.onFixedChange) this.onFixedChange(it);
+      this.fixedNodes = this.fixedNodes || {}; this.fixedNodes[grp] = node;
+    }
+    for (const sv of Object.values(saved)) if (!sv.id.startsWith('f:')) { const src = this.fixedNodes && this.fixedNodes[sv.src.slice(6)]; if (src) this._cloneFixed(sv, src); }
     this.refresh();
     if (this.propsReady) this.propsReady.then(() => setTimeout(() => this.captureReflections(), 300));
   }
@@ -583,7 +596,8 @@ export class World {
     const saved = store.get('deco1', null);
     const items = saved && saved.items ? saved.items : PROPS.map(([name, x, y, z, ry = 0, sc = 1], i) => ({ id: 'p' + i, src: name, p: [x, y, z], r: [0, ry / DEG2, 0], s: sc }))   // rotations en degrés;
     this.deco = { items: [], byId: {}, seq: saved ? saved.seq || 1 : 1 };
-    const bySrc = {}; for (const it of items) { this.deco.items.push(it); this.deco.byId[it.id] = it; (bySrc[it.src] = bySrc[it.src] || []).push(it); }
+    const bySrc = {}; this.deco.pendingFixed = {};
+    for (const it of items) { if (it.src.startsWith('fixed:')) { this.deco.pendingFixed[it.id] = it; continue; } this.deco.items.push(it); this.deco.byId[it.id] = it; (bySrc[it.src] = bySrc[it.src] || []).push(it); }
     this.propsReady = Promise.all(Object.entries(bySrc).map(async ([src, list]) => {
       let sc; try { sc = await this.model(src); } catch (e) { console.warn('modèle manquant', src); return; }
       const solo = list.filter(it => it.solo || (GRAB.has(src) && it.p[1] < 1.05)), many = list.filter(it => !solo.includes(it));
@@ -608,7 +622,7 @@ export class World {
   }
   _apply(it, o) {
     o.position.fromArray(it.p); o.rotation.set(it.r[0] * DEG2, it.r[1] * DEG2, it.r[2] * DEG2, 'YXZ'); o.scale.setScalar(it.s || 1);
-    o.updateMatrixWorld(true); if (it.moved) this._blob(it);
+    o.updateMatrixWorld(true); if (it.moved && !it.fixed) this._blob(it);
     o.traverse(m => { if (!m.isMesh) return; if (it.tint != null) { if (!m.userData.origMat) { m.userData.origMat = m.material; m.material = m.material.clone(); } m.material.color.setHex(it.tint); } else if (m.userData.origMat) { m.material = m.userData.origMat; delete m.userData.origMat; } });
   }
   _blob(it) {
@@ -630,6 +644,11 @@ export class World {
       inst.computeBoundingSphere(); inst.userData.propInst = src; inst.userData.instItems = list; this.props.add(inst);
     });
   }
+  _cloneFixed(it, src) {
+    const o = src.clone(true); o.visible = true; o.traverse(c => { c.userData.decoId = it.id; }); o.userData.decoId = it.id; this.arch.add(o);
+    it.obj = o; it.solo = true; it.fixed = true; it.base = src.userData.base0 || src.position.toArray(); if (!this.deco.byId[it.id]) { this.deco.items.push(it); this.deco.byId[it.id] = it; }
+    this._apply(it, o); return o;
+  }
   // --- API du mode Déco ---
   decoItemAt(hit) {
     if (!hit) return null; const o = hit.object;
@@ -643,20 +662,23 @@ export class World {
     for (const [inst, i] of it.inst || []) { inst.setMatrixAt(i, Z); inst.instanceMatrix.needsUpdate = true; }
     it.inst = null; const sc = await this.model(it.src); return this._spawn(it, sc);
   }
-  updateItem(it) { if (it.obj) this._apply(it, it.obj); this.saveDeco(); }
+  updateItem(it) { if (it.obj) this._apply(it, it.obj); if (it.fixed && this.onFixedChange) this.onFixedChange(it); this.saveDeco(); }
   async addItem(src, p, r = [0, 0, 0], s = 1, tint) {
     const it = { id: 'u' + (this.deco.seq++), src, p: p.slice(), r: r.slice(), s, solo: true, moved: true }; if (tint != null) it.tint = tint;
+    if (src.startsWith('fixed:')) { const n = this.fixedNodes && this.fixedNodes[src.slice(6)]; if (!n) return null; this._cloneFixed(it, n); this.saveDeco(); return it; }
     this.deco.items.push(it); this.deco.byId[it.id] = it;
     const sc = await this.model(src); this._spawn(it, sc); this.saveDeco(); return it;
   }
   removeItem(it) {
+    if (it.fixed && it.id.startsWith('f:')) { it.hidden = true; if (it.obj) it.obj.visible = false; if (this.onFixedChange) this.onFixedChange(it); this.saveDeco(); return; }
+    if (it.fixed && it.obj) { this.arch.remove(it.obj); it.obj = null; }
     if (it.obj) { this.props.remove(it.obj); it.obj = null; } if (it.shadow) { this.root.remove(it.shadow); it.shadow = null; }
     const Z = new THREE.Matrix4().makeScale(0, 0, 0); for (const [inst, i] of it.inst || []) { inst.setMatrixAt(i, Z); inst.instanceMatrix.needsUpdate = true; }
     this.deco.items = this.deco.items.filter(x => x !== it); delete this.deco.byId[it.id]; this.saveDeco();
   }
   saveDeco() {
     clearTimeout(this._saveT);
-    this._saveT = setTimeout(() => store.set('deco1', { seq: this.deco.seq, items: this.deco.items.map(({ id, src, p, r, s, tint, solo, moved }) => ({ id, src, p: p.map(v => +v.toFixed(4)), r: r.map(v => +v.toFixed(3)), s: +(s || 1).toFixed(4), tint, solo, moved })) }), 400);
+    this._saveT = setTimeout(() => store.set('deco1', { seq: this.deco.seq, items: this.deco.items.filter(it => !it.fixed || it.moved || it.hidden || !it.id.startsWith('f:')).map(({ id, src, p, r, s, tint, solo, moved, hidden }) => ({ id, src, p: p.map(v => +v.toFixed(4)), r: r.map(v => +v.toFixed(3)), s: +(s || 1).toFixed(4), tint, solo, moved, hidden })) }), 400);
   }
 
   /* ---------- particules (pétales, neige, feuilles) ---------- */
