@@ -678,7 +678,7 @@ export class World {
         m.lightMap = this.lm[m.userData.zone + lp] || this.lm[m.userData.zone + 'nuit'] || PH.lightMap; m.lightMapIntensity = LM_SCALE * k * Math.PI * grade[3];
         if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).multiply(new THREE.Color(grade[0], grade[1], grade[2]));
       } }
-    this.hemi.intensity = { jour: 0.55, soir: 0.35, nuit: 0.25 }[ph];
+    this.hemi.intensity = { jour: 0.6, soir: 0.5, nuit: 0.5 }[ph]; this.hemi.color.setHex(ph === 'jour' ? 0xfff6ea : 0xffd2a0); this.hemi.groundColor.setHex(ph === 'jour' ? 0x8a7a68 : 0x7a5a38);   // les objets 3D reçoivent la même lumière dorée que la pièce
     this.sun.intensity = { jour: 0.9, soir: 0.8, nuit: 0.05 }[ph]; this.sun.color.setHex(ph === 'soir' ? 0xffa060 : 0xfff1dd); this.sun.position.set(ph === 'soir' ? -22 : -6, ph === 'soir' ? 3 : 12, ph === 'soir' ? -12 : -14);
     this.lampLights.forEach(l => l.intensity = ph === 'jour' ? 0.15 : 0.9);
     this.scene.environmentIntensity = ph === 'jour' ? 0.3 : 0.15;
