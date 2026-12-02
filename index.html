@@ -359,6 +359,7 @@ button[hidden],.btn[hidden]{display:none!important}
 .pr-row button{border:0;border-radius:10px;background:rgba(255,80,80,.16);color:#ff8a8a;padding:6px 9px;font-size:12px;font-weight:700}.pr-row button[disabled]{opacity:.25}
 .tvpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tvpad button{border:0;border-radius:14px;background:var(--card);color:inherit;font-size:22px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tvpad button small{font-size:11px;opacity:.7}.tvpad button.big{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}.tvpad button:active{transform:scale(.96)}
+.pcbar.multi{cursor:pointer}.pcbar.multi #pcname::after{content:" ▾";opacity:.55;font-size:.85em}
 </style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="bwrap"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><i class="bdrop" style="--s:16px;--x:92px;--y:-58px;--d:.85s"></i><i class="bdrop" style="--s:10px;--x:118px;--y:-20px;--d:.95s"></i><i class="bdrop" style="--s:22px;--x:-96px;--y:44px;--d:.9s"></i><i class="bdrop" style="--s:8px;--x:-74px;--y:-64px;--d:1s"></i><i class="bdrop" style="--s:13px;--x:70px;--y:70px;--d:1.05s"></i><i class="bdrop sys"></i></div><div class="wm">RUBBY</div><div class="bbar"><i></i></div></div>
@@ -486,7 +487,8 @@ button[hidden],.btn[hidden]{display:none!important}
   </div>
   <div class="hd">Ton PC</div>
   <div class="card list">
-    <div class="it" onclick="go('setup')"><div class="ic">🔗</div><div><b>Relier / changer de PC</b><small id="pcSt2">Non relié</small></div><span class="chev">›</span></div>
+    <div class="it" onclick="pcSwitch()"><div class="ic">🖥️</div><div><b>Mes PC</b><small>passer d’un PC à l’autre</small></div><span class="chev">›</span></div>
+    <div class="it" onclick="go('setup')"><div class="ic">🔗</div><div><b>Relier un autre PC</b><small id="pcSt2">Non relié</small></div><span class="chev">›</span></div>
     <div class="it" onclick="unpair()"><div class="ic">⎋</div><div><b>Oublier ce PC</b></div><span class="chev">›</span></div>
     <div class="it" onclick="rlHelp()"><div class="ic">?</div><div><b>Aide à la connexion</b><small>hors ligne, réseau bloqué, accès refusé…</small></div><span class="chev">›</span></div>
   </div>
@@ -627,7 +629,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='1.9.10';
+const APP_VERSION='2.0.0';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();

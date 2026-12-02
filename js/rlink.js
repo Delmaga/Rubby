@@ -135,6 +135,8 @@ const RL = (() => {
     });
   }
   function forget() { want = false; cleanup(); cfg = null; localStorage.removeItem(KEY); emit('state', 'idle'); }
+  /* plusieurs PC : bascule vers un autre PC déjà relié */
+  function use(c) { want = false; cleanup(); cfg = c; localStorage.setItem(KEY, JSON.stringify(c)); emit('state', 'idle'); backoff = 1500; connect(); }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !want) return;
     if (!ok) { clearTimeout(retryT); backoff = 1500; connect(); return; }
@@ -143,7 +145,7 @@ const RL = (() => {
   });
   addEventListener('online', () => { if (want && !ok) { clearTimeout(retryT); connect(); } });
   return {
-    on, pair, connect, forget, send, cmd,
+    on, pair, connect, forget, use, send, cmd,
     _pc: () => call && call.peerConnection,
     get cfg() { return cfg; }, get online() { return ok; }, get stream() { return stream; },
     start: (screen, q) => send({ t: 'start', screen: screen | 0, q }), stop: () => send({ t: 'stop' }), quality: q => send({ t: 'quality', q })
@@ -207,11 +209,33 @@ async function pair() {
   if (!/^\d{6}$/.test(code)) return toast('Tape les 6 chiffres affichés sur le PC');
   if (name) localStorage.setItem('rubby.name', name);
   const b = $('#su-go'); b.disabled = true; b.textContent = 'Connexion au PC…';
-  try { const c = await RL.pair(code); CFG = c; toast('Relié à ' + (c.name || 'ton PC') + ' !'); history.replaceState(null, '', location.pathname + location.search); home(); RL.connect(); }
+  try { const c = await RL.pair(code); CFG = c; pcsAdd(c); drawPcSwitch(); toast('Relié à ' + (c.name || 'ton PC') + ' !'); history.replaceState(null, '', location.pathname + location.search); home(); RL.connect(); }
   catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = 'Relier'; }
 }
-function unpair() { if (!confirm('Oublier ce PC ? Il faudra le relier à nouveau avec un code.')) return; RL.forget(); CFG = null; setOnline(false); toast('PC oublié'); show('setup'); }
+function unpair() {
+  if (!confirm('Oublier ce PC ? Il faudra le relier à nouveau avec un code.')) return;
+  const cur = RL.cfg, rest = pcsGet().filter(p => !cur || p.pcId !== cur.pcId); pcsSave(rest);
+  if (rest.length) { RL.use(rest[0]); CFG = rest[0]; toast('PC oublié · bascule sur ' + (rest[0].name || 'ton autre PC')); home(); drawPcSwitch(); return; }
+  RL.forget(); CFG = null; setOnline(false); toast('PC oublié'); show('setup');
+}
+
+/* ---------- plusieurs PC reliés ---------- */
+function pcsGet() { try { return JSON.parse(localStorage.getItem('rubby.pcs') || '[]'); } catch (e) { return []; } }
+function pcsSave(l) { localStorage.setItem('rubby.pcs', JSON.stringify(l)); }
+function pcsAdd(c) { if (!c || !c.pcId) return; const l = pcsGet().filter(p => p.pcId !== c.pcId); l.unshift(c); pcsSave(l.slice(0, 8)); }
+if (RL.cfg && !pcsGet().some(p => p.pcId === RL.cfg.pcId)) pcsAdd(RL.cfg);
+RL.on('info', m => { const c = RL.cfg; if (!c || !m.pcName) return; const l = pcsGet(); const x = l.find(p => p.pcId === c.pcId); if (x && x.name !== m.pcName) { x.name = m.pcName; pcsSave(l); } });
+function drawPcSwitch() { const b = document.getElementById('pcbar'); if (b) b.classList.toggle('multi', pcsGet().length > 1); }
+function pcSwitch() {
+  const l = pcsGet(), cur = RL.cfg && RL.cfg.pcId;
+  sheet(`<b>Mes PC</b><div class="card list" style="margin:0">${l.map(p => `<div class="it" data-a="u:${esc(p.pcId)}"><div class="ic">${p.pcId === cur ? '✅' : '🖥️'}</div><div><b>${esc(p.name || 'PC')}</b><small>${p.pcId === cur ? (RL.online ? 'connecté' : 'sélectionné · hors ligne') : 'touche pour basculer'}</small></div></div>`).join('')}</div>
+    <button class="btn" data-a="add">＋ Relier un autre PC</button><button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => {
+    o.remove(); if (a === 'add') return go('setup');
+    if (a.startsWith('u:')) { const id = a.slice(2); if (id === cur) return; const c = pcsGet().find(p => p.pcId === id); if (!c) return; RC.screens = []; RL.use(c); CFG = c; const n = document.getElementById('pcname'); if (n) n.textContent = c.name || 'Mon PC'; toast('Connexion à ' + (c.name || 'ton PC') + '…'); }
+  });
+}
+setTimeout(() => { const bar = document.querySelector('.pcbar'); if (!bar) return; bar.id = 'pcbar'; bar.addEventListener('click', () => { if (pcsGet().length > 1) pcSwitch(); }); drawPcSwitch(); }, 0);
 
 /* ---------- applis et jeux du PC ---------- */
 const ICONS = {};
