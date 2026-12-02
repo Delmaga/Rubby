@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubby OS pour PC — téléchargement</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 50% at 15% 0%,#ff3d6e33,transparent 60%),radial-gradient(50% 45% at 100% 15%,#7c3aed33,transparent 60%),#0d0810;color:#fff;font:17px/1.55 -apple-system,'Segoe UI',system-ui,sans-serif}
+.c{max-width:560px;padding:40px 28px;text-align:center}
+h1{font-size:40px;margin:16px 0 4px;letter-spacing:-.02em}p{color:#ffffffb0}
+.b{display:inline-block;margin:22px 0 8px;padding:16px 30px;border-radius:16px;background:linear-gradient(135deg,#ff3d6e,#7c3aed);color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+ol{text-align:left;color:#ffffffcc;line-height:1.8}small{color:#ffffff80}
+</style></head><body><div class="c">
+<svg width="84" height="84" viewBox="0 0 48 48"><path d="M12 7h24l9 11-21 25L3 18z" fill="#ff3d6e"/></svg>
+<h1>Rubby OS</h1><p>Le système Rubby pour ton PC Windows, avec la prise en main depuis Rubby Mobile.</p>
+<a class="b" id="dl" href="https://raw.githubusercontent.com/Delmaga/Rubby/downloads/README.md">Télécharger pour Windows</a><br><small id="ver">dernière version</small>
+<ol><li>Lance le fichier téléchargé (aucun droit administrateur nécessaire).</li><li>Dans Rubby, ouvre l’app <b>Téléphone</b> → <b>Relier un téléphone</b>.</li><li>Sur ton téléphone, ouvre Rubby et tape le code à 6 chiffres.</li></ol>
+<small>Les versions suivantes s’installent toutes seules.</small>
+</div><script>
+fetch('https://raw.githubusercontent.com/Delmaga/Rubby/downloads/update.json?t='+Date.now()).then(r=>r.json()).then(j=>{document.getElementById('dl').href=j.url;document.getElementById('ver').textContent='Version '+j.version+' · '+Math.round(j.size/1048576)+' Mo';}).catch(()=>{});
+</script></body></html>
