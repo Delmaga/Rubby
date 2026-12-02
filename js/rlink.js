@@ -178,7 +178,15 @@ RL.on('info', m => { RC.screens = m.screens || []; if (m.pcName) { const n = doc
 const ROUTE = { lan: 'Wi-Fi', net: 'direct', relay: 'relais' };
 RL.on('route', r => { RL.routeNow = r; });
 RL.on('state', s => { if (s !== 'online') RL.routeNow = null; });
-RL.on('ping', ms => { const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms' + (RL.routeNow ? ' · ' + ROUTE[RL.routeNow] : ''); const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms'; });
+RL.on('ping', ms => { const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms' + (RL.routeNow ? ' · ' + ROUTE[RL.routeNow] : ''); const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms' + (RC.vstat ? ' · ' + RC.vstat : ''); });
+/* débit et images/s de la vidéo reçue (affichés à côté du ping) */
+let vPrev = null;
+setInterval(async () => {
+  const pc = RL._pc(); if (!pc || !RC.streaming) { RC.vstat = ''; vPrev = null; return; }
+  try { const st = await pc.getStats(); st.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video') {
+    if (vPrev) { const dt = (r.timestamp - vPrev.timestamp) / 1000; const kb = (r.bytesReceived - vPrev.bytesReceived) * 8 / 1000 / dt; RC.vstat = Math.round(r.framesPerSecond || (r.framesDecoded - vPrev.framesDecoded) / dt) + ' i/s · ' + (kb >= 1000 ? (kb / 1000).toFixed(1) + ' Mb/s' : Math.round(kb) + ' kb/s'); }
+    vPrev = r; } }); } catch (e) {}
+}, 2000);
 RL.on('stream', s => { const v = document.getElementById('rcVid'); if (!v) return; v.srcObject = s || null; v.muted = RC.muted; if (s) v.play().catch(() => {}); RC.streaming = !!s; rcOverlay(); });
 RL.on('error', m => toast('PC : ' + (m.msg || 'erreur')));
 
