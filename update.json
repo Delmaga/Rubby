@@ -1,10 +1,11 @@
 {
- "version": "1.4.5",
- "file": "RubbyOS-Setup-1.4.5.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.5.exe",
- "size": 80406369,
+ "version": "1.4.6",
+ "file": "RubbyOS-Setup-1.4.6.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.6.exe",
+ "size": 80399807,
  "mandatory": true,
  "notes": [
+  "Compte administrateur : identifiant ou mot de passe oublié ? Récupération sur le PC serveur avec le code d'installation",
   "Double authentification : le QR code ne change plus tout seul pendant que tu le scannes (c'est ce qui rendait le code « incorrect »), et un petit décalage d'horloge est toléré",
   "L'écran de connexion ne s'efface plus pendant que tu tapes",
   "Support, comptes et Rubby Staff en ligne : ton PC devient le serveur Rubby (premier démarrage administrateur avec le code d'installation), les autres PC s'y connectent en direct, chiffré",
