@@ -365,10 +365,10 @@ function initRemote() {
         if (!g.drag) { const s0 = norm(g.sx, g.sy); RL.send({ t: 'm', x: s0.x, y: s0.y }); RL.send({ t: 'b', b: 0, d: 1 }); g.drag = true; }
         queueMove({ t: 'm', x: n.x, y: n.y }); rcCursorAt(e);
       } else if (RC.mode === 'pad') {
-        const b = vbox(), sp = 1.6 / RC.zoom;
+        const b = vbox(), sp = 1.6 * (PREF.padSpeed || 1) / RC.zoom;
         RC.cx = Math.min(1, Math.max(0, RC.cx + dx / b.w * sp)); RC.cy = Math.min(1, Math.max(0, RC.cy + dy / b.h * sp));
         queueMove({ t: 'm', x: +RC.cx.toFixed(4), y: +RC.cy.toFixed(4) }); rcDrawCursor();
-      } else queueMove({ t: 'r', dx: Math.round(dx * 2.2), dy: Math.round(dy * 2.2) });
+      } else { const k = 2.2 * (PREF.gameSpeed || 1); queueMove({ t: 'r', dx: Math.round(dx * k), dy: Math.round(dy * k * (PREF.invertY ? -1 : 1)) }); }
     } else if (g.kind === 'two' && P.size >= 2) {
       const t = two(), dd = t.d - g.d0;
       if (!g.pinch && Math.abs(dd) > 28) g.pinch = true;
@@ -422,6 +422,9 @@ drawSet = function () {
   _drawSet();
   $('#rSet').innerHTML = `<div class="set"><div class="m"><b>Qualité de l'image</b><small>Éco = moins de données (4G) · HD = plus net · Jeu = 60 images/s</small></div></div>
     <div class="seg" style="margin-top:8px">${Object.entries(QLBL).map(([k, l]) => `<button class="${PREF.quality === k ? 'on' : ''}" onclick="PREF.quality='${k}';savePref();RL.quality('${k}');drawSet()">${l}</button>`).join('')}</div>`;
+  const spd = (k, l, d) => `<div class="vrow"><span class="vn">${l}</span><input type="range" min="40" max="300" step="10" value="${Math.round((PREF[k] || 1) * 100)}" oninput="PREF.${k}=this.value/100;this.nextElementSibling.textContent=this.value+' %'" onchange="savePref()"><span class="vp" style="width:48px">${Math.round((PREF[k] || 1) * 100)} %</span></div>`;
+  $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Vitesse de la souris</b><small>Mode Souris (pavé tactile) et mode Jeu (caméra)</small></div></div>${spd('padSpeed', 'Souris')}${spd('gameSpeed', 'Jeu')}
+    <label class="vrow" style="cursor:pointer"><span class="vn" style="flex:1">Inverser haut/bas en mode Jeu</span><input type="checkbox" ${PREF.invertY ? 'checked' : ''} onchange="PREF.invertY=this.checked;savePref()"></label>`;
   $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Mes raccourcis</b><small>Ajoutés à la barre de touches de l’écran à distance (ex. couper le micro Discord : Ctrl+Maj+M)</small></div></div>
     <div id="ckList">${ckGet().map((c, i) => `<div class="vrow"><span class="vn" style="flex:1">${esc(c.label)}</span><small class="sub" style="margin:0">${esc(ckShow(c.spec))}</small><button class="vm" onclick="ckDel(${i})">✕</button></div>`).join('')}</div>
     <button class="btn sm" style="margin-top:8px" onclick="ckAdd()">＋ Ajouter un raccourci</button>`;
