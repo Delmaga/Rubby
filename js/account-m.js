@@ -22,7 +22,8 @@
     const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'Serveur indisponible'); return j;
   };
   const M = window.RubbyAccount = { profile: null, aal: 'aal1' };
-  const isStaff = () => M.profile && ['staff', 'admin'].includes(M.profile.role);
+  const isStaff = () => M.profile && ['moderator', 'staff', 'admin'].includes(M.profile.role);
+  const isTeam = () => M.profile && ['helper', 'moderator', 'staff', 'admin'].includes(M.profile.role);
 
   /* ---------- espaces séparés : on range les données du compte actif et on sort celles du suivant ---------- */
   function switchTo(uid) {
@@ -120,18 +121,18 @@
     catch (e) { offline = true; p = J('rubby.m.prof.' + uid, null); }
     if (!offline && (!p || !p.active)) { await sb.auth.signOut().catch(() => {}); return drawLogin('Ce compte est désactivé.'); }
     M.profile = p; try { const { data: l } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); M.aal = l.currentLevel; } catch (e) { M.aal = offline ? 'aal2' : 'aal1'; }
-    if (isStaff() && M.aal !== 'aal2' && !offline) return drawMfa();
+    if (isTeam() && M.aal !== 'aal2' && !offline) return drawMfa();
     close(); chip(); listen();
   }
   function chip() {
     const home = document.getElementById('s-home'); if (!home || document.getElementById('rbAccChip')) return;
     const b = document.createElement('button'); b.id = 'rbAccChip'; const n = M.profile ? M.profile.display_name : '';
-    b.innerHTML = `<i>${esc((n || '?')[0].toUpperCase())}</i>${esc(n)}${isStaff() ? ' · Staff' : ''}`; b.onclick = menu; home.appendChild(b);
+    b.innerHTML = `<i>${esc((n || '?')[0].toUpperCase())}</i>${esc(n)}${isTeam() ? ' · Équipe' : ''}`; b.onclick = menu; home.appendChild(b);
   }
   function menu() {
     const o = overlay(), others = saved().filter(a => a.uid !== active());
-    o.innerHTML = `<div class="bx"><div class="lg">${esc((M.profile.display_name || '?')[0].toUpperCase())}</div><h1>${esc(M.profile.display_name)}</h1><p>${esc(M.profile.login)} · ${{ user: 'Utilisateur', staff: 'Staff', admin: 'Administrateur' }[M.profile.role] || ''}</p>
-      ${isStaff() ? '<button class="pri" data-a="staff">Rubby Staff</button>' : ''}
+    o.innerHTML = `<div class="bx"><div class="lg">${esc((M.profile.display_name || '?')[0].toUpperCase())}</div><h1>${esc(M.profile.display_name)}</h1><p>${esc(M.profile.login)} · ${{ user: 'Utilisateur', helper: 'Helpeur', moderator: 'Modérateur', staff: 'Modérateur', admin: 'Administrateur' }[M.profile.role] || ''}</p>
+      ${isTeam() ? '<button class="pri" data-a="staff">' + (isStaff() ? 'Rubby Staff' : 'Support (équipe)') + '</button>' : ''}
       ${others.map(a => `<button class="acc" data-u="${esc(a.uid)}"><i>${esc((a.name || '?')[0].toUpperCase())}</i><span>Passer sur ${esc(a.name || a.login)}<small>${esc(a.login)}</small></span></button>`).join('')}
       <button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
     o.onclick = e => { const u = e.target.closest('[data-u]'); if (u) return switchTo(u.dataset.u); const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
@@ -153,12 +154,12 @@
 
   /* ---------- RUBBY STAFF (téléphone) ---------- */
   const APPS = [['*', 'Toutes'], ['pcapps', 'Applis du PC'], ['files', 'Fichiers'], ['browser', 'Navigateur'], ['store', 'Boutique'], ['settings', 'Paramètres'], ['mail', 'Mail'], ['library', 'Bibliothèque'], ['rubbylite', 'Rubby Lite'], ['rubbylink', 'Téléphone'], ['messages', 'Messages'], ['notes', 'Bloc-notes'], ['terminal', 'Terminal'], ['games', 'Jeux']];
-  const ROLE = { guest: 'Invité', user: 'Utilisateur', staff: 'Staff', admin: 'Admin' }, ST = { open: 'Nouveau', answered: 'Répondu', waiting: 'En attente', closed: 'Fermé' };
+  const ROLE = { guest: 'Invité', user: 'Utilisateur', helper: 'Helpeur', moderator: 'Modérateur', staff: 'Modérateur', admin: 'Admin' }, ST = { open: 'Nouveau', answered: 'Répondu', waiting: 'En attente', closed: 'Fermé' };
   const when = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const isAdmin = () => M.profile && M.profile.role === 'admin';
   function staff(tab) {
     let el = document.getElementById('rbStaff'); if (!el) { el = document.createElement('div'); el.id = 'rbStaff'; document.body.appendChild(el); }
-    const T = [['tk', 'Tickets'], ['us', 'Comptes'], ['dv', 'En ligne'], ['nt', 'Notifier']]; tab = tab || 'tk';
+    const T = isStaff() ? [['tk', 'Tickets'], ['us', 'Comptes'], ['dv', 'En ligne'], ['nt', 'Notifier']] : [['tk', 'Tickets']]; tab = tab || 'tk';
     el.innerHTML = `<header><b>Rubby Staff</b><button data-x="close">Fermer</button></header><nav>${T.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</nav><main><p style="opacity:.6">Chargement…</p></main>`;
     const main = el.querySelector('main');
     el.onclick = e => { const t = e.target.closest('[data-t]'); if (t) return staff(t.dataset.t); if (e.target.closest('[data-x="close"]')) el.remove(); };
@@ -190,16 +191,16 @@
     async us(m, create) {
       if (create) {
         m.innerHTML = `<h3>${create.fromGuest ? 'Créer le compte de cette personne' : 'Nouveau compte'}</h3><input id="n" placeholder="Nom affiché" value="${esc(create.name || '')}"><input id="l" placeholder="Identifiant (ex. lucas.m)" autocapitalize="off"><input id="p" placeholder="Mot de passe (vide = généré)">
-          <select id="r"><option value="user">Utilisateur</option>${isAdmin() ? '<option value="staff">Staff</option><option value="admin">Administrateur</option>' : ''}</select>${pickApps(['files', 'browser', 'settings', 'pcapps'])}<div class="row"><button class="pri" data-k="go">Créer</button><button data-k="back">Annuler</button></div>`;
+          <select id="r"><option value="user">Utilisateur</option><option value="helper">Helpeur</option><option value="moderator">Modérateur</option><option value="admin">Administrateur</option></select><div class="apps spec">${[['rh', 'RH'], ['compta', 'Compta'], ['info', 'Informatique'], ['cvc', 'CVC / SAV']].map(([k, l]) => `<label><input type="checkbox" value="${k}">${l}</label>`).join('')}</div>${pickApps(['files', 'browser', 'settings', 'pcapps'])}<div class="row"><button class="pri" data-k="go">Créer</button><button data-k="back">Annuler</button></div>`;
         m.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'back') return V.us(m);
-          try { b.disabled = true; const r = await fn(create.fromGuest ? 'convert' : 'create', { id: create.fromGuest, display_name: m.querySelector('#n').value, login: m.querySelector('#l').value, password: m.querySelector('#p').value || undefined, role: m.querySelector('#r').value, apps: picked(m) });
+          try { b.disabled = true; const r = await fn(create.fromGuest ? 'convert' : 'create', { id: create.fromGuest, display_name: m.querySelector('#n').value, login: m.querySelector('#l').value, password: m.querySelector('#p').value || undefined, role: m.querySelector('#r').value, apps: [...m.querySelectorAll('.apps:not(.spec) input:checked')].map(i => i.value), specials: [...m.querySelectorAll('.apps.spec input:checked')].map(i => i.value) });
             m.innerHTML = `<h3>Compte créé</h3><p>Donne ces informations à la personne (affichées une seule fois) :</p><div class="it"><b style="user-select:all">${esc(r.login)}</b><small>identifiant</small></div><div class="it"><b style="user-select:all">${esc(r.password)}</b><small>mot de passe</small></div><button class="bt pri" data-k="back">OK</button>`;
           } catch (x) { b.disabled = false; alert(x.message || x); } };
         return;
       }
       const { data } = await sb.from('accounts').select('*').order('created_at', { ascending: false });
-      m.innerHTML = `<button class="bt pri" data-k="new" style="margin-bottom:10px">＋ Nouveau compte</button>` + (data || []).filter(p => p.role !== 'guest').map(p => `<div class="it" data-id="${p.id}"><b>${esc(p.display_name)}</b><small>${esc(p.login)} · ${ROLE[p.role]} · ${p.active ? '<span class="ok">actif</span>' : '<span class="no">désactivé</span>'}</small>
-        <div class="row"><button data-k="apps">Applis</button><button data-k="pw">Mot de passe</button><button data-k="act">${p.active ? 'Désactiver' : 'Activer'}</button></div></div>`).join('');
+      m.innerHTML = (isAdmin() ? `<button class="bt pri" data-k="new" style="margin-bottom:10px">＋ Nouveau compte</button>` : '') + (data || []).filter(p => p.role !== 'guest').map(p => `<div class="it" data-id="${p.id}"><b>${esc(p.display_name)}</b><small>${esc(p.login)} · ${ROLE[p.role]} · ${p.active ? '<span class="ok">actif</span>' : '<span class="no">désactivé</span>'}</small>
+        ${isAdmin() ? `<div class="row"><button data-k="apps">Applis</button><button data-k="pw">Mot de passe</button><button data-k="act">${p.active ? 'Désactiver' : 'Activer'}</button></div>` : ''}</div>`).join('');
       m.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (k === 'new') return V.us(m, {}); const p = data.find(x => x.id === b.closest('[data-id]').dataset.id);
         try {
           if (k === 'pw') { if (!confirm('Générer un nouveau mot de passe pour ' + p.display_name + ' ?')) return; const r = await fn('reset_password', { id: p.id }); prompt('Nouveau mot de passe de ' + p.login + ' :', r.password); }
@@ -211,13 +212,15 @@
     async dv(m) {
       const [{ data: d }, { data: ps }, { data: rq }] = await Promise.all([sb.from('devices').select('*').order('last_seen', { ascending: false }), sb.from('accounts').select('id,display_name,login'), sb.from('remote_requests').select('*').order('created_at', { ascending: false }).limit(40)]);
       const who = id => (ps || []).find(p => p.id === id) || {}, on = x => Date.now() - new Date(x.last_seen).getTime() < 150000;
-      m.innerHTML = (d || []).map(x => { const r = (rq || []).find(q => q.device_id === x.id && ['pending', 'accepted'].includes(q.status));
+      m.innerHTML = (d || []).map(x => { const r = (rq || []).find(q => q.device_id === x.id && ['approval', 'pending', 'accepted'].includes(q.status));
         return `<div class="it" data-d="${x.id}"><b>${esc(who(x.user_id).display_name || '?')} — ${esc(x.pc_name)}</b><small>${on(x) ? '<span class="ok">En ligne</span>' : 'Hors ligne · ' + when(x.last_seen)} · ${esc(x.rubby_version || '')}</small>
-        <div class="row">${r && r.status === 'accepted' ? `<button class="pri" data-k="join" data-r="${r.id}">Prendre la main</button><button data-k="end" data-r="${r.id}">Terminer</button>` : r ? '<small>En attente de son accord…</small>' : `<button data-k="ask" ${on(x) && x.link_pc_id ? '' : 'disabled'}>Demander la prise en main</button>`}<button data-k="msg">Notifier</button></div></div>`; }).join('') || '<p style="opacity:.6">Aucun PC.</p>';
+        <div class="row">${r && r.status === 'accepted' ? `<button class="pri" data-k="join" data-r="${r.id}">Prendre la main</button><button data-k="end" data-r="${r.id}">Terminer</button>` : r && r.status === 'approval' ? (isAdmin() ? `<button class="pri" data-k="appr" data-r="${r.id}">Approuver</button>` : r.staff_id === M.profile.id ? `<button class="pri" data-k="unl" data-r="${r.id}">Entrer le code</button>` : '<small>Attend un admin…</small>') : r ? '<small>En attente de son accord…</small>' : `<button data-k="ask" ${on(x) && x.link_pc_id ? '' : 'disabled'}>Demander la prise en main</button>`}<button data-k="msg">Notifier</button></div></div>`; }).join('') || '<p style="opacity:.6">Aucun PC.</p>';
       m.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; const dev = d.find(x => x.id === b.closest('[data-d]').dataset.d), k = b.dataset.k;
         try {
-          if (k === 'ask') { const { error } = await sb.from('remote_requests').insert({ device_id: dev.id, user_id: dev.user_id, staff_name: M.profile.display_name }); if (error) throw error; alert('Demande envoyée : la personne doit accepter sur son PC.'); }
+          if (k === 'ask') { const { error } = await sb.from('remote_requests').insert({ device_id: dev.id, user_id: dev.user_id, staff_name: M.profile.display_name, status: isAdmin() ? 'pending' : 'approval' }); if (error) throw error; alert(isAdmin() ? 'Demande envoyée : la personne doit accepter sur son PC.' : 'Demande envoyée à un administrateur : il te donnera un code.'); }
           if (k === 'join') { const r = rq.find(q => q.id === b.dataset.r); const j = btoa(unescape(encodeURIComponent(JSON.stringify({ pcId: r.pc_id, token: r.token, name: dev.pc_name + ' (assistance)', exp: Date.now() + 2 * 3600e3 })))); location.hash = 'join=' + encodeURIComponent(j); location.reload(); return; }
+          if (k === 'appr') { const { data: c, error } = await sb.rpc('remote_approve', { req: b.dataset.r }); if (error) throw error; alert('Code à donner au modérateur : ' + c); }
+          if (k === 'unl') { const c = prompt('Code à 6 chiffres donné par l’admin :'); if (!c) return; const { data: ok, error } = await sb.rpc('remote_unlock', { req: b.dataset.r, code: c.trim() }); if (error) throw error; alert(ok ? 'Code accepté : la personne doit accepter sur son PC.' : 'Code incorrect.'); }
           if (k === 'end') await sb.from('remote_requests').update({ status: 'ended' }).eq('id', b.dataset.r);
           if (k === 'msg') { const t = prompt('Titre de la notification :'); if (!t) return; const bd = prompt('Message :') || ''; const { error } = await sb.from('notices').insert({ to_user: dev.user_id, title: t, body: bd }); if (error) throw error; alert('Envoyée.'); }
           V.dv(m);
