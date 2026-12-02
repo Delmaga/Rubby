@@ -715,7 +715,7 @@ async function rcProcs() {
   let first = null; try { first = await RL.cmd({ t: 'procs' }); } catch (e) { return toast(e.message); }
   if (!Array.isArray(first)) return toast('Mets à jour Rubby OS sur le PC (1.2.7) pour le gestionnaire des tâches');
   let L = first, iv = null;
-  const o = sheet(`<b>Ce qui tourne sur le PC</b><small class="sub" style="margin:0">Trié par processeur puis mémoire · mis à jour toutes les 3 s</small><div id="prList" style="max-height:58vh;overflow:auto"></div><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+  const o = sheet(`<b>Ce qui tourne sur le PC</b><small class="sub" style="margin:0">Trié par processeur puis mémoire · mis à jour toutes les 3 s</small><input class="inp" id="prQ" type="search" placeholder="Filtrer (ex. chrome)" autocomplete="off" style="margin:0"><div id="prList" style="max-height:58vh;overflow:auto"></div><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
     if (a === 'x') { clearInterval(iv); return o.remove(); }
     if (a.startsWith('k:')) {
       const name = a.slice(2); if (!confirm('Forcer la fermeture de « ' + name + ' » sur le PC ? Ce qui n’est pas enregistré sera perdu.')) return;
@@ -723,8 +723,9 @@ async function rcProcs() {
       setTimeout(refresh, 600);
     }
   });
-  const draw = () => { const el = o.querySelector('#prList'); if (el) el.innerHTML = L.map(p => `<div class="pr-row"><div class="pn"><b>${p.win ? '🗔 ' : ''}${esc(p.name)}</b><small>${fmtSize(p.mem)}${p.n > 1 ? ' · ' + p.n + ' processus' : ''}</small></div><span class="pc${p.cpu >= 25 ? ' hot' : ''}">${p.cpu == null ? '…' : p.cpu + ' %'}</span><button data-a="k:${esc(p.name)}" ${p.locked ? 'disabled title="Protégé"' : ''}>Fermer</button></div>`).join(''); };
+  const draw = () => { const el = o.querySelector('#prList'), q = (o.querySelector('#prQ') || {}).value || ''; if (el) el.innerHTML = L.filter(p => !q || p.name.toLowerCase().includes(q.toLowerCase())).map(p => `<div class="pr-row"><div class="pn"><b>${p.win ? '🗔 ' : ''}${esc(p.name)}</b><small>${fmtSize(p.mem)}${p.n > 1 ? ' · ' + p.n + ' processus' : ''}</small></div><span class="pc${p.cpu >= 25 ? ' hot' : ''}">${p.cpu == null ? '…' : p.cpu + ' %'}</span><button data-a="k:${esc(p.name)}" ${p.locked ? 'disabled title="Protégé"' : ''}>Fermer</button></div>`).join(''); };
   const refresh = async () => { if (!o.isConnected) return clearInterval(iv); try { const r = await RL.cmd({ t: 'procs' }); if (Array.isArray(r)) { L = r; draw(); } } catch (e) {} };
+  o.querySelector('#prQ').oninput = draw;
   draw(); setTimeout(refresh, 900); iv = setInterval(refresh, 3000);
   o.addEventListener('click', e => { if (e.target === o) clearInterval(iv); });
 }
