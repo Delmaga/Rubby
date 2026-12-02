@@ -73,7 +73,6 @@ N.app({ id: 'messages', name: 'Messages', icon: 'chat', color: '#16a34a', cat: '
       body.innerHTML = `<div class="msg-setup"><div class="msg-logo">${N.ic('chat', 34)}</div><h2>Configurer Messages</h2>
         <p class="nv-mut">Messages a besoin d’un serveur pour faire passer les messages entre vous. Colle ici les deux codes de ton projet <b>Supabase</b> (Project Settings → API).</p>
         ${err ? `<p class="msg-err">${esc(err)}</p>` : ''}
-        <p class="nv-mut" style="font-size:12.5px">${mode === 'login' ? 'Déjà inscrit : ton numéro + le mot de passe que tu as choisi.' : 'Première fois : choisis un mot de passe pour ton compte Messages (pas celui de ton téléphone ni d’un autre site).'}</p>
         <label class="nv-lbl">Project URL<input class="nv-in" data-sburl placeholder="https://xxxxxxxx.supabase.co" value="${esc(c.url || '')}"></label>
         <label class="nv-lbl">Clé « anon public »<input class="nv-in" data-sbkey placeholder="eyJhbGciOi..." value="${esc(c.key || '')}"></label>
         <button class="nv-btn pri" data-save>Continuer</button></div>`;
@@ -88,6 +87,7 @@ N.app({ id: 'messages', name: 'Messages', icon: 'chat', color: '#16a34a', cat: '
       body.innerHTML = `<div class="msg-setup"><div class="msg-logo">${N.ic('chat', 34)}</div><h2>${mode === 'login' ? 'Connexion' : 'Créer mon compte'}</h2>
         <div class="msg-tabs"><button class="${mode === 'login' ? 'on' : ''}" data-m="login">J’ai un compte</button><button class="${mode === 'signup' ? 'on' : ''}" data-m="signup">Nouveau</button></div>
         ${err ? `<p class="msg-err">${esc(err)}</p>` : ''}
+        <p class="nv-mut" style="font-size:12.5px">${mode === 'login' ? 'Déjà inscrit : ton numéro + le mot de passe que tu as choisi.' : 'Première fois : choisis un mot de passe pour ton compte Messages (pas celui de ton téléphone ni d’un autre site).'}</p>
         <label class="nv-lbl">Numéro de téléphone<input class="nv-in" data-ph inputmode="tel" placeholder="06 12 34 56 78"></label>
         ${mode === 'signup' ? '<label class="nv-lbl">Ton prénom (ce que tes amis verront)<input class="nv-in" data-nm maxlength="40"></label>' : ''}
         <label class="nv-lbl">Mot de passe<input class="nv-in" data-pw type="password" placeholder="6 caractères minimum"></label>
