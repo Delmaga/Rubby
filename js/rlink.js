@@ -1,0 +1,327 @@
+/* ==========================================================================
+   RUBBY LINK — côté téléphone (Rubby Mobile)
+   Connexion directe et chiffrée (WebRTC) avec Rubby OS sur le PC.
+   Appairage : code à 6 chiffres affiché dans Rubby sur le PC (app « Téléphone »).
+   Ensuite : reconnexion automatique, écran en direct, souris/clavier, applis.
+   Ce fichier remplace l'ancienne liaison (adresse de serveur + clé).
+   ========================================================================== */
+const RL = (() => {
+  const ICE = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    { urls: 'stun:global.stun.twilio.com:3478' },
+    { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+  ];
+  const KEY = 'rubby.link';
+  let cfg = null; try { cfg = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  let peer = null, conn = null, call = null, ok = false, want = false, backoff = 1500, pingT = null, lastPong = 0, seq = 0, stream = null, retryT = null;
+  const L = {}, pend = new Map();
+  const on = (ev, f) => { (L[ev] = L[ev] || []).push(f); };
+  const emit = (ev, d) => (L[ev] || []).forEach(f => { try { f(d); } catch (e) { console.error(e); } });
+  function opts() {
+    const o = { debug: 0, config: { iceServers: ICE } };
+    const sig = new URLSearchParams(location.search).get('signal');   // tests : ?signal=hote:port
+    if (sig) { const [h, p] = sig.split(':'); Object.assign(o, { host: h, port: +p || 9000, path: '/', secure: false }); }
+    return o;
+  }
+  const phoneName = () => localStorage.getItem('rubby.name') || (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Téléphone');
+  const quiet = x => { try { x && x.removeAllListeners && x.removeAllListeners(); } catch (e) {} };
+
+  function pair(code) {
+    return new Promise((res, rej) => {
+      const p = new Peer(opts());
+      let done = false;
+      const fail = m => { if (done) return; done = true; clearTimeout(to); quiet(p); try { p.destroy(); } catch (e) {} rej(new Error(m)); };
+      const to = setTimeout(() => fail('Le PC ne répond pas. Vérifie que le code est bien affiché dans Rubby (app Téléphone) sur le PC.'), 25000);
+      p.on('error', e => fail(e.type === 'peer-unavailable' ? 'Code introuvable ou expiré : vérifie le code affiché sur le PC.' : 'Connexion impossible (' + e.type + '). Vérifie ta connexion Internet.'));
+      p.on('open', () => {
+        const c = p.connect('rubbypair-' + code, { reliable: true });
+        c.on('open', () => c.send({ t: 'pair', name: phoneName() }));
+        c.on('data', m => {
+          if (m && m.t === 'paired') {
+            done = true; clearTimeout(to);
+            cfg = { pcId: m.pcId, token: m.token, name: m.pcName || 'Mon PC', device: 'link', at: Date.now() };
+            localStorage.setItem(KEY, JSON.stringify(cfg));
+            setTimeout(() => { quiet(p); try { p.destroy(); } catch (e) {} }, 400);
+            res(cfg);
+          } else if (m && m.t === 'denied') fail('Code refusé ou expiré : relance « Relier un téléphone » sur le PC.');
+        });
+      });
+    });
+  }
+
+  function cleanup() {
+    ok = false; clearInterval(pingT); clearTimeout(retryT);
+    if (call) { quiet(call); try { call.close(); } catch (e) {} call = null; }
+    if (stream) { stream = null; emit('stream', null); }
+    if (conn) { quiet(conn); try { conn.close(); } catch (e) {} conn = null; }
+    if (peer) { quiet(peer); try { peer.destroy(); } catch (e) {} peer = null; }
+    pend.forEach(p => p.rej(new Error('déconnecté'))); pend.clear();
+  }
+  function drop(reason) {
+    const was = ok; cleanup();
+    if (!want) { emit('state', 'idle'); return; }
+    emit('state', reason === 'offline' || !was ? 'offline' : 'reconnecting');
+    retryT = setTimeout(connect, backoff); backoff = Math.min(backoff * 1.6, 15000);
+  }
+  function connect() {
+    if (!cfg) return; want = true;
+    if (peer && conn && conn.open && ok) return;
+    cleanup(); emit('state', 'connecting');
+    peer = new Peer(opts());
+    peer.on('open', () => {
+      conn = peer.connect(cfg.pcId, { reliable: true });
+      const t = setTimeout(() => { if (!ok) drop('offline'); }, 15000);
+      conn.on('open', () => conn.send({ t: 'hello', token: cfg.token, name: phoneName(), peer: peer.id }));
+      conn.on('data', m => { if (m && m.t === 'ok') clearTimeout(t); onData(m); });
+      conn.on('close', () => drop()); conn.on('error', () => drop());
+    });
+    peer.on('call', c => {
+      if (call) { quiet(call); try { call.close(); } catch (e) {} }
+      call = c; c.answer();
+      c.on('stream', s => { stream = s; emit('stream', s); });
+      c.on('close', () => { if (call === c) { call = null; stream = null; emit('stream', null); } });
+      c.on('error', () => {});
+    });
+    peer.on('error', e => drop(e.type === 'peer-unavailable' ? 'offline' : ''));
+    peer.on('disconnected', () => { if (!ok) drop(); else { try { peer.reconnect(); } catch (e) {} } });
+  }
+  function onData(m) {
+    if (!m) return;
+    switch (m.t) {
+      case 'ok': ok = true; backoff = 1500; emit('state', 'online'); emit('info', m); startPing(); break;
+      case 'denied': want = false; cleanup(); emit('state', 'denied'); break;
+      case 'kicked': want = false; cleanup(); emit('state', 'kicked'); break;
+      case 'pong': lastPong = Date.now(); emit('ping', Date.now() - m.ts); break;
+      case 'res': { const p = pend.get(m.id); if (p) { pend.delete(m.id); m.err ? p.rej(new Error(m.err)) : p.res(m.res); } break; }
+      case 'err': emit('error', m); break;
+    }
+  }
+  function startPing() {
+    clearInterval(pingT); lastPong = Date.now();
+    pingT = setInterval(() => { if (!conn || !conn.open) return; send({ t: 'ping', ts: Date.now() }); if (Date.now() - lastPong > 12000) drop(); }, 3000);
+  }
+  function send(m) { if (conn && conn.open && ok) try { conn.send(m); } catch (e) {} }
+  function cmd(q) {
+    return new Promise((res, rej) => {
+      if (!ok) return rej(new Error('PC hors ligne'));
+      const id = ++seq; pend.set(id, { res, rej }); send({ t: 'cmd', id, q });
+      setTimeout(() => { if (pend.has(id)) { pend.delete(id); rej(new Error('Le PC ne répond pas')); } }, 30000);
+    });
+  }
+  function forget() { want = false; cleanup(); cfg = null; localStorage.removeItem(KEY); emit('state', 'idle'); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && want && !ok) { clearTimeout(retryT); backoff = 1500; connect(); } });
+  addEventListener('online', () => { if (want && !ok) { clearTimeout(retryT); connect(); } });
+  return {
+    on, pair, connect, forget, send, cmd,
+    get cfg() { return cfg; }, get online() { return ok; }, get stream() { return stream; },
+    start: (screen, q) => send({ t: 'start', screen: screen | 0, q }), stop: () => send({ t: 'stop' }), quality: q => send({ t: 'quality', q })
+  };
+})();
+
+/* ==========================================================================
+   Interface : remplace les fonctions de l'ancienne liaison
+   ========================================================================== */
+CFG = RL.cfg;
+localStorage.removeItem('rubby.rc');
+const RC = { mode: localStorage.getItem('rubby.rcmode') || 'touch', screen: 0, screens: [], muted: true, zoom: 1, panX: 0, panY: 0, cx: 0.5, cy: 0.5, streaming: false };
+const QLBL = { eco: 'Éco', auto: 'Auto', hd: 'HD', jeu: 'Jeu' };
+if (!QLBL[PREF.quality]) PREF.quality = 'auto';
+
+RL.on('state', s => {
+  const lbl = { connecting: 'Connexion…', online: 'En ligne', reconnecting: 'Reconnexion…', offline: 'Hors ligne', denied: 'Accès refusé', kicked: 'Coupé depuis le PC', idle: 'Hors ligne' }[s] || s;
+  setOnline(s === 'online', { name: (RL.cfg && RL.cfg.name) || 'Mon PC' });
+  const st = document.getElementById('pcstate'); if (st && s !== 'online') st.textContent = lbl;
+  const pl = document.getElementById('powerLabel'); if (pl) pl.textContent = s === 'online' ? 'PC allumé — touche pour prendre la main' : !RL.cfg ? 'Touche pour relier ton PC' : s === 'connecting' || s === 'reconnecting' ? 'Connexion au PC…' : 'PC hors ligne — allume-le sur place, Rubby se reconnecte seul';
+  if (s === 'denied') { toast('Ce téléphone n’est plus autorisé : relie-le à nouveau'); }
+  if (s === 'kicked') toast('Prise en main coupée depuis le PC');
+  rcOverlay();
+  if (s === 'online' && document.getElementById('s-con').classList.contains('on')) rcStart();
+});
+RL.on('info', m => { RC.screens = m.screens || []; if (m.pcName) { const n = document.getElementById('pcname'); if (n) n.textContent = m.pcName; } drawScreens(); });
+RL.on('ping', ms => { const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms'; const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms'; });
+RL.on('stream', s => { const v = document.getElementById('rcVid'); if (!v) return; v.srcObject = s || null; v.muted = RC.muted; if (s) v.play().catch(() => {}); RC.streaming = !!s; rcOverlay(); });
+RL.on('error', m => toast('PC : ' + (m.msg || 'erreur')));
+
+function startPoll() { if (RL.cfg) RL.connect(); }
+function poll() {}
+async function cmd(type, payload) {
+  if (!RL.online) { toast('PC hors ligne'); return; }
+  if (type === 'power') return RL.cmd({ t: 'power', a: payload }).catch(e => toast(e.message));
+  if (type === 'launch') return RL.cmd({ t: 'launch', id: payload }).then(() => toast('Lancé sur le PC')).catch(e => toast(e.message));
+  if (type === 'key') return RL.send({ t: 'k', k: payload });
+  if (type === 'type') return RL.send({ t: 'txt', s: payload });
+  if (type === 'takeover') { go('con'); return; }
+}
+function power(a) {
+  if (!RL.online) { toast('PC hors ligne'); return; }
+  const q = { lock: 'Verrouiller le PC ? Tu ne pourras plus le déverrouiller depuis le téléphone (l’écran de connexion Windows est protégé).', sleep: 'Mettre le PC en veille ? Il ne sera plus joignable tant qu’on ne le réveille pas sur place.', restart: 'Redémarrer le PC ? Il revient en ligne tout seul si Rubby démarre avec Windows.', shutdown: 'Éteindre le PC ? Il faudra le rallumer sur place.' }[a];
+  if (q && !confirm(q)) return;
+  RL.cmd({ t: 'power', a }).then(() => toast({ lock: 'PC verrouillé', sleep: 'Mise en veille…', restart: 'Redémarrage…', shutdown: 'Extinction…' }[a])).catch(e => toast(e.message));
+}
+function togglePower() {
+  if (!RL.cfg) { go('setup'); return; }
+  if (RL.online) { go('con'); return; }
+  toast('Le PC ne répond pas : il est éteint, en veille ou sans Internet. Allume-le sur place (Rubby se reconnecte tout seul).');
+  RL.connect();
+}
+async function pair() {
+  const code = ($('#su-code').value || '').replace(/\D/g, ''), name = ($('#su-name').value || '').trim();
+  if (!/^\d{6}$/.test(code)) return toast('Tape les 6 chiffres affichés sur le PC');
+  if (name) localStorage.setItem('rubby.name', name);
+  const b = $('#su-go'); b.disabled = true; b.textContent = 'Connexion au PC…';
+  try { const c = await RL.pair(code); CFG = c; toast('Relié à ' + (c.name || 'ton PC') + ' !'); history.replaceState(null, '', location.pathname + location.search); home(); RL.connect(); }
+  catch (e) { toast(e.message); }
+  finally { b.disabled = false; b.textContent = 'Relier'; }
+}
+function unpair() { if (!confirm('Oublier ce PC ? Il faudra le relier à nouveau avec un code.')) return; RL.forget(); CFG = null; setOnline(false); toast('PC oublié'); show('setup'); }
+
+/* ---------- applis et jeux du PC ---------- */
+const ICONS = {};
+async function loadApps() {
+  const el = $('#appList');
+  if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne — tes jeux et applis apparaîtront ici.</p>'; return; }
+  if (!window.APPS) el.innerHTML = '<p class="sub" style="margin:0">Chargement de tes jeux et applis…</p>';
+  try { window.APPS = await RL.cmd({ t: 'apps' }); drawApps(); } catch (e) { el.innerHTML = `<p class="sub" style="margin:0">${esc(e.message)}</p>`; }
+}
+function drawApps() {
+  const el = $('#appList'); if (!window.APPS) return;
+  const q = ($('#appq') && $('#appq').value || '').toLowerCase();
+  const l = window.APPS.filter(a => !q || a.name.toLowerCase().includes(q)).slice(0, 80);
+  el.innerHTML = l.length ? l.map(a => `<div class="it" data-app="${esc(a.id)}"><div class="ic">${ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : (a.kind === 'game' ? '🎮' : '▶️')}</div><div><b>${esc(a.name)}</b><small>${a.kind === 'game' ? 'Jeu' : 'Appli'}${a.src ? ' · ' + esc(a.src) : ''}</small></div><span class="chev">›</span></div>`).join('') : '<p class="sub" style="margin:0">Rien trouvé.</p>';
+  el.querySelectorAll('[data-app]').forEach(it => it.onclick = () => { cmd('launch', it.dataset.app); });
+  (async () => { for (const a of l) { if (ICONS[a.id] !== undefined || !RL.online) continue; ICONS[a.id] = null; try { const d = await RL.cmd({ t: 'icon', id: a.id }); if (d) { ICONS[a.id] = d; const i = el.querySelector(`[data-app="${CSS.escape(a.id)}"] .ic`); if (i) i.innerHTML = `<img src="${d}" alt="">`; } } catch (e) { break; } } })();
+}
+
+/* ---------- écran à distance ---------- */
+const _go = go;
+go = function (id) { if (id !== 'con') rcStop(); _go(id); if (id === 'con') rcStart(); };
+const _home = home;
+home = function () { rcStop(); _home(); };
+function rcStart() { if (!RL.online) { rcOverlay(); return; } RL.start(RC.screen, PREF.quality); rcOverlay('Ouverture de l’écran du PC…'); }
+function rcStop() { if (RC.streaming || RL.stream) RL.stop(); }
+function rcOverlay(msg) {
+  const o = document.getElementById('rcOff'); if (!o) return;
+  if (RL.online && RC.streaming) { o.hidden = true; return; }
+  o.hidden = false;
+  o.innerHTML = !RL.cfg ? '<b>PC non relié</b><span>Relie ton PC avec le code affiché dans Rubby</span>'
+    : RL.online ? `<b>${msg || 'Connexion à l’écran…'}</b><span>Ça prend quelques secondes</span>`
+      : '<b>PC hors ligne</b><span>Allume le PC : Rubby se reconnecte tout seul</span>';
+}
+function drawScreens() { const b = document.getElementById('rcScr'); if (b) b.hidden = (RC.screens || []).length < 2; }
+function rcScreen() { const n = (RC.screens || []).length || 1; RC.screen = (RC.screen + 1) % n; toast('Écran ' + (RC.screen + 1) + ' / ' + n); rcStart(); }
+function rcSound() { RC.muted = !RC.muted; const v = $('#rcVid'); if (v) { v.muted = RC.muted; v.play().catch(() => {}); } $('#rcSnd').textContent = RC.muted ? '🔇 Son' : '🔊 Son'; }
+function rcQuality(q) { PREF.quality = q; savePref(); RL.quality(q); document.querySelectorAll('#rcQ button').forEach(b => b.classList.toggle('on', b.dataset.q === q)); if (q === 'jeu' || q === 'hd') rcStart(); }
+function rcSetMode(m) { RC.mode = m; localStorage.setItem('rubby.rcmode', m); document.querySelectorAll('#rcMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); $('#rcHelp').textContent = { touch: 'Tape = clic à l’endroit touché · appui long = clic droit · glisse = sélectionner/déplacer · 2 doigts = défiler · pincer = zoomer.', pad: 'Comme un pavé tactile : glisse pour bouger la flèche · tape = clic · 2 doigts tape = clic droit · 2 doigts glisse = défiler · double-tape-glisse = déplacer.', game: 'Mode jeu : le doigt bouge la souris comme une vraie souris (caméra des jeux) · tape = tir/clic · 2 doigts = clic droit.' }[m]; const c = $('#rcCur'); if (c) c.style.display = m === 'pad' ? 'block' : 'none'; rcDrawCursor(); }
+function rcFull() {
+  const s = $('#s-con'), on = !s.classList.contains('full'); s.classList.toggle('full', on);
+  try { if (on) { (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {})); screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } else { document.fullscreenElement && document.exitFullscreen(); } } catch (e) {}
+  rcResetZoom();
+}
+function rcKbd() { const k = $('#rkbd'); k.value = ''; k.focus(); }
+function rcKey(spec) {
+  if (!RL.online) return toast('PC hors ligne');
+  const parts = spec.split('+');
+  if (parts.length > 1) RL.send({ t: 'combo', keys: parts }); else RL.send({ t: 'k', k: spec });
+  navigator.vibrate && PREF.vibrate && navigator.vibrate(8);
+}
+async function rcClip() { const t = prompt('Texte à coller dans le presse-papiers du PC :'); if (t) { RL.send({ t: 'clip', s: t }); toast('Copié sur le PC — fais Ctrl+V'); } }
+
+/* repère : zone réellement occupée par l'image du PC dans la vidéo */
+function vbox() {
+  const v = $('#rcVid'), r = v.getBoundingClientRect(), vw = v.videoWidth || 16, vh = v.videoHeight || 9;
+  const k = Math.min(r.width / vw, r.height / vh), w = vw * k, h = vh * k;
+  return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w, h };
+}
+function norm(x, y) { const b = vbox(); return { x: +Math.min(1, Math.max(0, (x - b.l) / b.w)).toFixed(4), y: +Math.min(1, Math.max(0, (y - b.t) / b.h)).toFixed(4) }; }
+function rcApplyZoom() { const v = $('#rcVid'); v.style.transform = `translate(${RC.panX}px,${RC.panY}px) scale(${RC.zoom})`; rcDrawCursor(); }
+function rcResetZoom() { RC.zoom = 1; RC.panX = RC.panY = 0; rcApplyZoom(); }
+function rcDrawCursor() { const c = $('#rcCur'); if (!c || RC.mode !== 'pad') return; const b = vbox(), vr = $('#rview').getBoundingClientRect(); c.style.left = (b.l - vr.left + RC.cx * b.w) + 'px'; c.style.top = (b.t - vr.top + RC.cy * b.h) + 'px'; }
+
+function initRemote() {
+  const v = $('#rview'); if (!v || v.dataset.ok) return; v.dataset.ok = 1;
+  const P = new Map(); let g = null, lastTap = 0, raf = 0, pendMove = null;
+  const flushMove = () => { raf = 0; if (pendMove) { RL.send(pendMove); pendMove = null; } };
+  const queueMove = m => { if (m.t === 'r' && pendMove && pendMove.t === 'r') { pendMove.dx += m.dx; pendMove.dy += m.dy; } else pendMove = m; if (!raf) raf = requestAnimationFrame(flushMove); };
+  const vib = ms => { if (PREF.vibrate && navigator.vibrate) navigator.vibrate(ms); };
+  const two = () => { const [a, b] = [...P.values()]; return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  v.addEventListener('pointerdown', e => {
+    if (!RL.online) return; e.preventDefault(); try { v.setPointerCapture(e.pointerId); } catch (x) {}
+    P.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+    if (P.size === 1) {
+      const now = Date.now(), dbl = now - lastTap < 320;
+      g = { kind: 'one', t0: now, moved: false, drag: false, dblDrag: RC.mode === 'pad' && dbl, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, long: null };
+      if (RC.mode === 'touch') g.long = setTimeout(() => { if (g && !g.moved) { const p = norm(e.clientX, e.clientY); RL.send({ t: 'c', b: 1, x: p.x, y: p.y }); rcRipple(e); vib(18); g.done = true; } }, 550);
+      if (g.dblDrag) { RL.send({ t: 'b', b: 0, d: 1 }); g.drag = true; }
+    } else if (P.size === 2 && g) {
+      clearTimeout(g.long); const t = two();
+      g = { kind: 'two', t0: Date.now(), moved: false, d0: t.d, z0: RC.zoom, cx: t.cx, cy: t.cy, px0: RC.panX, py0: RC.panY, pinch: false, acc: 0 };
+    }
+  });
+  v.addEventListener('pointermove', e => {
+    const p = P.get(e.pointerId); if (!p || !g) return; e.preventDefault();
+    p.x = e.clientX; p.y = e.clientY;
+    if (g.kind === 'one') {
+      const dx = e.clientX - g.lx, dy = e.clientY - g.ly; g.lx = e.clientX; g.ly = e.clientY;
+      if (!g.moved && Math.abs(e.clientX - g.sx) + Math.abs(e.clientY - g.sy) > 8) { g.moved = true; clearTimeout(g.long); }
+      if (!g.moved) return;
+      if (RC.mode === 'touch') {
+        const n = norm(e.clientX, e.clientY);
+        if (!g.drag) { const s0 = norm(g.sx, g.sy); RL.send({ t: 'm', x: s0.x, y: s0.y }); RL.send({ t: 'b', b: 0, d: 1 }); g.drag = true; }
+        queueMove({ t: 'm', x: n.x, y: n.y }); rcCursorAt(e);
+      } else if (RC.mode === 'pad') {
+        const b = vbox(), sp = 1.6 / RC.zoom;
+        RC.cx = Math.min(1, Math.max(0, RC.cx + dx / b.w * sp)); RC.cy = Math.min(1, Math.max(0, RC.cy + dy / b.h * sp));
+        queueMove({ t: 'm', x: +RC.cx.toFixed(4), y: +RC.cy.toFixed(4) }); rcDrawCursor();
+      } else queueMove({ t: 'r', dx: Math.round(dx * 2.2), dy: Math.round(dy * 2.2) });
+    } else if (g.kind === 'two' && P.size >= 2) {
+      const t = two(), dd = t.d - g.d0;
+      if (!g.pinch && Math.abs(dd) > 28) g.pinch = true;
+      if (g.pinch) { RC.zoom = Math.min(4, Math.max(1, g.z0 * t.d / g.d0)); RC.panX = g.px0 + (t.cx - g.cx); RC.panY = g.py0 + (t.cy - g.cy); if (RC.zoom === 1) { RC.panX = RC.panY = 0; } rcApplyZoom(); g.moved = true; return; }
+      const dy = t.cy - g.cy, dx = t.cx - g.cx; if (Math.abs(dy) + Math.abs(dx) > 4) g.moved = true;
+      g.acc += dy; const steps = Math.trunc(g.acc / 14); if (steps) { RL.send({ t: 'w', dy: -steps * 120 }); g.acc -= steps * 14; }
+      g.cx = t.cx; g.cy = t.cy;
+    }
+  });
+  const up = e => {
+    const had = P.delete(e.pointerId); if (!had || !g) return;
+    if (g.kind === 'one' && P.size === 0) {
+      clearTimeout(g.long);
+      if (g.drag) { if (RC.mode === 'touch' && pendMove) flushMove(); RL.send({ t: 'b', b: 0, d: 0 }); }
+      else if (!g.moved && !g.done && Date.now() - g.t0 < 400) {
+        if (RC.mode === 'touch') { const n = norm(e.clientX, e.clientY); RL.send({ t: 'c', b: 0, x: n.x, y: n.y }); rcCursorAt(e); }
+        else RL.send({ t: 'c', b: 0 });
+        rcRipple(e); vib(6); lastTap = Date.now();
+      }
+      g = null;
+    } else if (g.kind === 'two' && P.size < 2) {
+      if (!g.moved && Date.now() - g.t0 < 350) { if (RC.mode === 'touch') { const n = norm(g.cx, g.cy); RL.send({ t: 'c', b: 1, x: n.x, y: n.y }); } else RL.send({ t: 'c', b: 1 }); vib(14); }
+      g = P.size ? { kind: 'idle' } : null;
+    }
+    if (!P.size) g = null;
+  };
+  v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+  v.addEventListener('wheel', e => { e.preventDefault(); RL.send({ t: 'w', dy: Math.round(e.deltaY) }); }, { passive: false });
+  v.addEventListener('dblclick', e => { e.preventDefault(); });
+  v.addEventListener('contextmenu', e => e.preventDefault());
+  const k = $('#rkbd');
+  k.addEventListener('input', e => { const s = e.target.value; if (s) { RL.send({ t: 'txt', s }); e.target.value = ''; } });
+  k.addEventListener('keydown', e => { if (['Enter', 'Backspace', 'Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(e.key)) { RL.send({ t: 'k', k: e.key }); e.preventDefault(); } });
+  document.querySelectorAll('#rcMode button').forEach(b => b.onclick = () => rcSetMode(b.dataset.m));
+  document.querySelectorAll('#rcQ button').forEach(b => b.onclick = () => rcQuality(b.dataset.q));
+  document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => rcKey(b.dataset.key));
+  rcSetMode(RC.mode); rcQuality(PREF.quality);
+  window.addEventListener('resize', () => rcDrawCursor());
+}
+function rcCursorAt(e) { const c = $('#rcCur'), vr = $('#rview').getBoundingClientRect(); if (!c || RC.mode === 'pad') return; c.style.display = 'block'; c.style.left = (e.clientX - vr.left) + 'px'; c.style.top = (e.clientY - vr.top) + 'px'; clearTimeout(rcCursorAt.t); rcCursorAt.t = setTimeout(() => { if (RC.mode !== 'pad') c.style.display = 'none'; }, 900); }
+
+/* lien direct depuis le QR du PC : …/#code=123456 */
+(function () { const m = location.hash.match(/code=(\d{6})/); if (m) { const run = () => { show('setup'); const i = $('#su-code'); if (i) i.value = m[1]; }; if (document.readyState === 'complete') setTimeout(run, 2800); else addEventListener('load', () => setTimeout(run, 2800)); } })();
+
+/* réglages : qualité de l'image (nouvelles valeurs) */
+const _drawSet = drawSet;
+drawSet = function () {
+  _drawSet();
+  $('#rSet').innerHTML = `<div class="set"><div class="m"><b>Qualité de l'image</b><small>Éco = moins de données (4G) · HD = plus net · Jeu = 60 images/s</small></div></div>
+    <div class="seg" style="margin-top:8px">${Object.entries(QLBL).map(([k, l]) => `<button class="${PREF.quality === k ? 'on' : ''}" onclick="PREF.quality='${k}';savePref();RL.quality('${k}');drawSet()">${l}</button>`).join('')}</div>`;
+  $('#pcSt2').textContent = RL.cfg ? (RL.online ? 'En ligne · ' + (RL.cfg.name || 'Mon PC') : 'Relié (hors ligne) · ' + (RL.cfg.name || 'Mon PC')) : 'Non relié';
+};
