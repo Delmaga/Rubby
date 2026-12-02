@@ -387,3 +387,63 @@ async function fetchFile(p, name, size) {
     toast('Fichier récupéré');
   } catch (e) { toast('Échec : ' + e.message); }
 }
+
+/* ---------- touches de modification maintenues (Ctrl, Alt, Maj, Win) ---------- */
+RC.mods = new Set();
+function rcModsUI() { document.querySelectorAll('[data-mod]').forEach(b => b.classList.toggle('on', RC.mods.has(b.dataset.mod))); }
+const _rcKey = rcKey;
+rcKey = function (spec) {
+  if (RC.mods.size) { const keys = [...RC.mods, ...spec.split('+')]; RC.mods.clear(); rcModsUI(); if (!RL.online) return toast('PC hors ligne'); RL.send({ t: 'combo', keys }); return; }
+  _rcKey(spec);
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-mod]'); if (!b) return; const m = b.dataset.mod; RC.mods.has(m) ? RC.mods.delete(m) : RC.mods.add(m); rcModsUI(); });
+/* le clavier du téléphone respecte les touches maintenues : Ctrl + c, etc. */
+(function () {
+  const k = document.getElementById('rkbd'); if (!k) return;
+  k.addEventListener('beforeinput', e => {
+    if (!RC.mods.size || !e.data || e.data.length !== 1) return;
+    e.preventDefault(); const keys = [...RC.mods, e.data.toLowerCase()]; RC.mods.clear(); rcModsUI(); RL.send({ t: 'combo', keys });
+  });
+})();
+
+/* ---------- presse-papiers dans les deux sens ---------- */
+function sheet(html, onClick) {
+  const o = document.createElement('div'); o.className = 'fm-sheet'; o.innerHTML = `<div class="fm-box">${html}</div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click', e => { if (e.target === o) { o.remove(); return; } const a = e.target.closest('[data-a]'); if (a) onClick(a.dataset.a, o, a); });
+  return o;
+}
+rcClip = function () {
+  if (!RL.online) return toast('PC hors ligne');
+  sheet(`<b>Presse-papiers</b><textarea class="inp" id="clipTxt" rows="4" placeholder="Texte à envoyer au PC…" style="resize:vertical"></textarea>
+    <button class="btn acc" data-a="send">Envoyer au PC (puis Ctrl+V)</button><button class="btn" data-a="get">Récupérer celui du PC</button><button class="btn ghost" data-a="x">Fermer</button>`,
+    async (a, o) => {
+      const ta = o.querySelector('#clipTxt');
+      if (a === 'x') o.remove();
+      if (a === 'send') { if (!ta.value) return toast('Écris ou colle un texte'); RL.send({ t: 'clip', s: ta.value }); toast('Copié sur le PC'); o.remove(); }
+      if (a === 'get') { try { const t = await RL.cmd({ t: 'clipget' }); ta.value = t || ''; ta.select(); try { await navigator.clipboard.writeText(t || ''); toast('Copié sur ton téléphone'); } catch (e) { toast('Texte affiché : sélectionne-le pour le copier'); } } catch (e) { toast(e.message); } }
+    });
+};
+
+/* ---------- fenêtres ouvertes sur le PC ---------- */
+async function rcWins() {
+  if (!RL.online) return toast('PC hors ligne');
+  let l = []; try { l = await RL.cmd({ t: 'windows' }); } catch (e) { return toast(e.message); }
+  const o = sheet(`<b>Fenêtres ouvertes</b><div class="card list" style="max-height:55vh;overflow:auto;margin:0">${l.length ? l.map(w => `<div class="it" data-a="f:${w.h}"><div class="ic" data-ico="${esc(w.exe || '')}">🗔</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.title)}</b><small>${w.fg ? 'au premier plan' : w.min ? 'réduite' : ''}</small></div><button class="btn sm ghost" data-a="m:${w.h}">—</button><button class="btn sm ghost" data-a="c:${w.h}">✕</button></div>`).join('') : '<p class="sub">Aucune fenêtre.</p>'}</div><button class="btn ghost" data-a="x">Fermer</button>`,
+    async (a, o) => {
+      if (a === 'x') return o.remove();
+      const [k, h] = a.split(':'), hw = +h;
+      if (k === 'f') { await RL.cmd({ t: 'winfocus', h: hw }).catch(() => {}); o.remove(); toast('Fenêtre au premier plan'); if (!document.getElementById('s-con').classList.contains('on')) go('con'); }
+      if (k === 'm') { await RL.cmd({ t: 'winmin', h: hw }).catch(() => {}); toast('Fenêtre réduite'); }
+      if (k === 'c') { if (!confirm('Fermer cette fenêtre sur le PC ?')) return; await RL.cmd({ t: 'winclose', h: hw }).catch(() => {}); o.remove(); toast('Fenêtre fermée'); }
+    });
+  for (const el of o.querySelectorAll('[data-ico]')) { const exe = el.dataset.ico; if (!exe) continue; try { const d = await RL.cmd({ t: 'winicon', exe }); if (d) el.innerHTML = `<img src="${d}" alt="">`; } catch (e) { break; } }
+}
+
+/* ---------- état du PC sur l'accueil ---------- */
+setInterval(async () => {
+  const el = document.getElementById('pcStats'); if (!el) return;
+  if (!RL.online || !document.getElementById('s-home').classList.contains('on') || document.hidden) { if (!RL.online) el.textContent = ''; return; }
+  try { const s = await RL.cmd({ t: 'stats' }); el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
+}, 5000);
+window.RL_READY = true;

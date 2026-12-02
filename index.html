@@ -295,6 +295,8 @@ button[hidden],.btn[hidden]{display:none!important}
 .fm-sheet{position:fixed;inset:0;z-index:600;background:#0008;display:flex;align-items:flex-end;justify-content:center;animation:in .2s}
 .fm-box{background:var(--bg2);border-top-left-radius:22px;border-top-right-radius:22px;width:100%;max-width:540px;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
 .fm-box b{font-size:17px;word-break:break-all}
+.rc-keys button[data-mod].on{background:var(--acc);color:#fff;border-color:transparent}
+.pc-stats{font-size:12px;color:var(--mut);margin:-4px 2px 10px}
 #rview video{width:100%;height:100%;object-fit:contain;transform-origin:center center;background:#000}
 #rview .rc-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #rview .rc-off[hidden]{display:none}
@@ -331,6 +333,7 @@ button[hidden],.btn[hidden]{display:none!important}
 <section class="scr on" id="s-home">
   <h1 id="hello">Rubby</h1><p class="sub">Ton PC, dans ta poche</p>
   <div class="pcbar"><span class="dot" id="pcdot"></span><div><b id="pcname">Mon PC</b><small id="pcstate">Hors ligne</small></div><span class="pg" id="pcping"></span></div>
+  <div class="pc-stats" id="pcStats"></div>
   <div class="radial">
     <button class="sat lock" onclick="power('lock')"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Verrouiller</span></button>
     <button class="sat sleep" onclick="power('sleep')"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>Veille</span></button>
@@ -350,6 +353,7 @@ button[hidden],.btn[hidden]{display:none!important}
     <button class="btn sm" onclick="rcKbd()">⌨︎ Clavier</button>
   </div>
   <div class="rc-keys">
+    <button data-mod="Control">Ctrl</button><button data-mod="Alt">Alt</button><button data-mod="Shift">Maj</button><button data-mod="Win">Win</button>
     <button data-key="Escape">Échap</button><button data-key="Tab">Tab</button><button data-key="Win">⊞ Win</button><button data-key="Alt+Tab">Alt+Tab</button><button data-key="Enter">Entrée</button><button data-key="Backspace">⌫</button>
     <button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button>
     <button data-key="Control+c">Copier</button><button data-key="Control+v">Coller</button><button data-key="Control+z">Annuler</button><button data-key="Win+d">Bureau</button><button data-key="Alt+F4">Fermer</button>
@@ -357,7 +361,7 @@ button[hidden],.btn[hidden]{display:none!important}
     <button data-key="VolumeDown">🔉</button><button data-key="VolumeUp">🔊</button><button data-key="VolumeMute">Muet</button><button data-key="MediaPlayPause">⏯</button>
   </div>
   <div class="rc-bar"><div class="seg" id="rcQ"><button data-q="eco">Éco</button><button data-q="auto">Auto</button><button data-q="hd">HD</button><button data-q="jeu">Jeu</button></div>
-    <button class="btn sm" id="rcSnd" onclick="rcSound()">🔇 Son</button><button class="btn sm" id="rcScr" onclick="rcScreen()" hidden>🖥 Écran</button><button class="btn sm" onclick="rcClip()">📋</button></div>
+    <button class="btn sm" id="rcSnd" onclick="rcSound()">🔇 Son</button><button class="btn sm" id="rcScr" onclick="rcScreen()" hidden>🖥 Écran</button><button class="btn sm" onclick="rcClip()">📋</button><button class="btn sm" onclick="rcWins()">🗔 Fenêtres</button></div>
   <p class="sub" id="rcHelp" style="margin-top:10px"></p>
   <input id="rkbd" autocapitalize="off" autocorrect="off" autocomplete="off" aria-hidden="true">
   <div class="rc-float"><button onclick="rcKbd()">⌨︎</button><button onclick="rcSetMode(RC.mode==='touch'?'pad':RC.mode==='pad'?'game':'touch')">🖱</button><button onclick="rcResetZoom()">1:1</button><button onclick="rcFull()">✕</button></div>
@@ -570,6 +574,7 @@ if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}c
 checkUpdate();
 async function checkUpdate(){let d=null;try{d=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();}catch(e){}window.__ver=d;if(d&&d.version&&d.version!==APP_VERSION)return showUpdate(d);let last=null;try{last=localStorage.getItem('rubby.verseen');}catch(e){}try{localStorage.setItem('rubby.verseen',APP_VERSION);}catch(e){}if(last&&last!==APP_VERSION)return showUpdate(d||{version:APP_VERSION,notes:[]},true);boot();}
 function boot(){
+  if(!window.RL_READY&&(boot.n=(boot.n||0)+1)<120){setTimeout(boot,50);return;}
   setTimeout(()=>{const b=document.getElementById('boot');if(b)b.classList.add('gone');},2600);
   initRemote();
   if(!CFG)show('setup');else{show('home');startPoll();}
