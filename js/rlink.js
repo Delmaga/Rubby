@@ -60,7 +60,7 @@ const RL = (() => {
   function drop(reason) {
     const was = ok; cleanup();
     if (!want) { emit('state', 'idle'); return; }
-    emit('state', reason === 'offline' || !was ? 'offline' : 'reconnecting');
+    emit('state', reason === 'blocked' ? 'blocked' : reason === 'offline' || !was ? 'offline' : 'reconnecting');
     retryT = setTimeout(connect, backoff); backoff = Math.min(backoff * 1.6, 15000);
   }
   function connect() {
@@ -70,7 +70,7 @@ const RL = (() => {
     peer = new Peer(opts());
     peer.on('open', () => {
       conn = peer.connect(cfg.pcId, { reliable: true });
-      const t = setTimeout(() => { if (!ok) drop('offline'); }, 15000);
+      const t = setTimeout(() => { if (!ok) drop(conn && conn.open ? 'offline' : 'blocked'); }, 15000);
       conn.on('open', () => conn.send({ t: 'hello', token: cfg.token, name: phoneName(), peer: peer.id }));
       conn.on('data', m => { if (m && m.t === 'ok') clearTimeout(t); onData(m); });
       conn.on('close', () => drop()); conn.on('error', () => drop());
@@ -128,12 +128,13 @@ const QLBL = { eco: 'Éco', auto: 'Auto', hd: 'HD', jeu: 'Jeu' };
 if (!QLBL[PREF.quality]) PREF.quality = 'auto';
 
 RL.on('state', s => {
-  const lbl = { connecting: 'Connexion…', online: 'En ligne', reconnecting: 'Reconnexion…', offline: 'Hors ligne', denied: 'Accès refusé', kicked: 'Coupé depuis le PC', idle: 'Hors ligne' }[s] || s;
+  const lbl = { connecting: 'Connexion…', online: 'En ligne', reconnecting: 'Reconnexion…', offline: 'Hors ligne', denied: 'Accès refusé', kicked: 'Coupé depuis le PC', idle: 'Hors ligne', blocked: 'Réseau bloqué' }[s] || s;
   setOnline(s === 'online', { name: (RL.cfg && RL.cfg.name) || 'Mon PC' });
   const st = document.getElementById('pcstate'); if (st && s !== 'online') st.textContent = lbl;
   const pl = document.getElementById('powerLabel'); if (pl) pl.textContent = s === 'online' ? 'PC allumé — touche pour prendre la main' : !RL.cfg ? 'Touche pour relier ton PC' : s === 'connecting' || s === 'reconnecting' ? 'Connexion au PC…' : 'PC hors ligne — allume-le sur place, Rubby se reconnecte seul';
   if (s === 'denied') { toast('Ce téléphone n’est plus autorisé : relie-le à nouveau'); }
   if (s === 'kicked') toast('Prise en main coupée depuis le PC');
+  if (s === 'blocked' && !rcOverlay.warned) { rcOverlay.warned = true; toast('Le PC est allumé mais ce réseau bloque la connexion directe. Essaie en Wi-Fi, ou réessaie dans un instant.'); }
   rcOverlay();
   if (s === 'online' && document.getElementById('s-con').classList.contains('on')) rcStart();
 });
