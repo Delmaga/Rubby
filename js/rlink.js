@@ -608,4 +608,30 @@ window.RL_READY = true;
   const _mode = rcSetMode; rcSetMode = function (m) { _mode(m); sync(); };
   window.rcPadToggle = () => { RC.gpad = RC.gpad === false; sync(); };
 })();
+
+/* ---------- manette Bluetooth (Xbox, PlayStation…) branchée au téléphone -> clavier/souris du PC ---------- */
+(function () {
+  if (!navigator.getGamepads) return;
+  const MAP = { 0: 'Space', 1: 'Control', 2: 'r', 3: 'e', 5: 'f', 8: 'Tab', 9: 'Escape', 12: '1', 13: '2', 14: '3', 15: '4', 10: 'Shift' };
+  const held = {}; let raf = 0, was = false;
+  const vk = k => /^[a-z0-9]$/.test(k) ? k.toUpperCase().charCodeAt(0) : undefined;
+  const key = (k, d) => { if (!!held[k] === d) return; held[k] = d; RL.send({ t: 'k', k, vk: vk(k), d: d ? 1 : 0 }); };
+  const btn = (b, d) => { const k = 'mouse' + b; if (!!held[k] === d) return; held[k] = d; RL.send({ t: 'b', b, d: d ? 1 : 0 }); };
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    const on = RL.online && document.getElementById('s-con').classList.contains('on');
+    const gp = [...navigator.getGamepads()].find(g => g && g.connected);
+    if (!on || !gp) { if (was) { Object.keys(held).forEach(k => { if (held[k]) k.startsWith('mouse') ? btn(+k.slice(5), false) : key(k, false); }); was = false; } return; }
+    if (!was) { was = true; toast('Manette détectée : elle pilote le PC'); if (RC.mode !== 'game') rcSetMode('game'); }
+    const dz = v => Math.abs(v) < 0.22 ? 0 : v;
+    const lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0), rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
+    key('z', ly < -0.3); key('s', ly > 0.3); key('q', lx < -0.3); key('d', lx > 0.3);
+    if (rx || ry) RL.send({ t: 'r', dx: Math.round(rx * Math.abs(rx) * 22), dy: Math.round(ry * Math.abs(ry) * 22) });
+    const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.4));
+    btn(0, B(7)); btn(1, B(6));
+    for (const [i, k] of Object.entries(MAP)) key(k, B(+i));
+  }
+  addEventListener('gamepadconnected', () => { if (!raf) loop(); });
+  addEventListener('gamepaddisconnected', () => {});
+})();
 window.RL_READY = true;
