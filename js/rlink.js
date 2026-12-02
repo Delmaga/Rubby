@@ -134,7 +134,12 @@ const RL = (() => {
     });
   }
   function forget() { want = false; cleanup(); cfg = null; localStorage.removeItem(KEY); emit('state', 'idle'); }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && want && !ok) { clearTimeout(retryT); backoff = 1500; connect(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !want) return;
+    if (!ok) { clearTimeout(retryT); backoff = 1500; connect(); return; }
+    /* retour d'arrière-plan (iPhone) : la liaison est souvent morte sans prévenir -> on vérifie vite */
+    if (Date.now() - lastPong > 5000) { send({ t: 'ping', ts: Date.now() }); const seen = lastPong; setTimeout(() => { if (ok && lastPong === seen) { backoff = 1500; drop(); } }, 2500); }
+  });
   addEventListener('online', () => { if (want && !ok) { clearTimeout(retryT); connect(); } });
   return {
     on, pair, connect, forget, send, cmd,
