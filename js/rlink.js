@@ -656,9 +656,10 @@ async function rcWins() {
   if (!RL.online) return toast('PC hors ligne');
   let l = []; try { l = await RL.cmd({ t: 'windows' }); } catch (e) { return toast(e.message); }
   if (!Array.isArray(l)) return toast('Mets à jour Rubby OS sur le PC pour voir ses fenêtres');
-  const o = sheet(`<b>Fenêtres ouvertes</b><div class="card list" style="max-height:55vh;overflow:auto;margin:0">${l.length ? l.map(w => `<div class="it" data-a="f:${w.h}"><div class="ic" data-ico="${esc(w.exe || '')}">🗔</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.title)}</b><small>${w.fg ? 'au premier plan' : w.min ? 'réduite' : ''}</small></div><button class="btn sm ghost" data-a="m:${w.h}">—</button><button class="btn sm ghost" data-a="c:${w.h}">✕</button></div>`).join('') : '<p class="sub">Aucune fenêtre.</p>'}</div><button class="btn ghost" data-a="x">Fermer</button>`,
+  const o = sheet(`<b>Fenêtres ouvertes</b><div class="card list" style="max-height:55vh;overflow:auto;margin:0">${l.length ? l.map(w => `<div class="it" data-a="f:${w.h}"><div class="ic" data-ico="${esc(w.exe || '')}">🗔</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.title)}</b><small>${w.fg ? 'au premier plan' : w.min ? 'réduite' : ''}</small></div><button class="btn sm ghost" data-a="m:${w.h}">—</button><button class="btn sm ghost" data-a="c:${w.h}">✕</button></div>`).join('') : '<p class="sub">Aucune fenêtre.</p>'}</div><button class="btn" data-a="desk:0">🖥 Tout réduire (afficher le bureau)</button><button class="btn ghost" data-a="x">Fermer</button>`,
     async (a, o) => {
       if (a === 'x') return o.remove();
+      if (a === 'desk:0') { RL.send({ t: 'combo', keys: ['Win', 'd'] }); o.remove(); return toast('Bureau affiché sur le PC'); }
       const [k, h] = a.split(':'), hw = +h;
       if (k === 'f') { await RL.cmd({ t: 'winfocus', h: hw }).catch(() => {}); o.remove(); toast('Fenêtre au premier plan'); if (!document.getElementById('s-con').classList.contains('on')) go('con'); }
       if (k === 'm') { await RL.cmd({ t: 'winmin', h: hw }).catch(() => {}); toast('Fenêtre réduite'); }
