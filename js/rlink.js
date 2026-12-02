@@ -327,7 +327,10 @@ function initRemote() {
 function rcCursorAt(e) { const c = $('#rcCur'), vr = $('#rview').getBoundingClientRect(); if (!c || RC.mode === 'pad') return; c.style.display = 'block'; c.style.left = (e.clientX - vr.left) + 'px'; c.style.top = (e.clientY - vr.top) + 'px'; clearTimeout(rcCursorAt.t); rcCursorAt.t = setTimeout(() => { if (RC.mode !== 'pad') c.style.display = 'none'; }, 900); }
 
 /* lien direct depuis le QR du PC : …/#code=123456 */
-(function () { const m = location.hash.match(/code=(\d{6})/); if (m) { const run = () => { show('setup'); const i = $('#su-code'); if (i) i.value = m[1]; }; if (document.readyState === 'complete') setTimeout(run, 2800); else addEventListener('load', () => setTimeout(run, 2800)); } })();
+(function () { const m = location.hash.match(/code=(\d{6})/); if (m) { const run = () => { show('setup'); const i = $('#su-code'); if (i) i.value = m[1];
+      /* iPhone : Safari et l'app de l'écran d'accueil ne partagent pas leurs données. Si on arrive par le QR dans Safari, on conseille l'app. */
+      if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) sheet(`<b>Tu as l’app Rubby sur ton écran d’accueil ?</b><p class="sub" style="margin:0">Ouvre-la et tape ce code : <b style="font-size:22px;letter-spacing:.12em">${m[1].replace(/(\d{3})(\d{3})/, '$1 $2')}</b><br>Safari et l’app ne partagent pas la liaison : relier ici ne relierait que Safari.</p><button class="btn acc" data-a="x">J’ai compris</button><button class="btn ghost" data-a="here">Relier dans Safari quand même</button>`, (a, o) => { o.remove(); if (a === 'here') pair(); });
+    }; if (document.readyState === 'complete') setTimeout(run, 2800); else addEventListener('load', () => setTimeout(run, 2800)); } })();
 
 /* réglages : qualité de l'image (nouvelles valeurs) */
 const _drawSet = drawSet;
