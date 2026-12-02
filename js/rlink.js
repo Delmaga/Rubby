@@ -261,12 +261,13 @@ function pcsGet() { try { return JSON.parse(localStorage.getItem('rubby.pcs') ||
 function pcsSave(l) { localStorage.setItem('rubby.pcs', JSON.stringify(l)); }
 function pcsAdd(c) { if (!c || !c.pcId) return; const l = pcsGet().filter(p => p.pcId !== c.pcId); l.unshift(c); pcsSave(l.slice(0, 8)); }
 if (RL.cfg && !pcsGet().some(p => p.pcId === RL.cfg.pcId)) pcsAdd(RL.cfg);
-RL.on('info', m => { const c = RL.cfg; if (!c || !m.pcName) return; const l = pcsGet(); const x = l.find(p => p.pcId === c.pcId); if (x && x.name !== m.pcName) { x.name = m.pcName; pcsSave(l); } });
+RL.on('info', m => { const c = RL.cfg; if (!c || !m.pcName) return; const l = pcsGet(); const x = l.find(p => p.pcId === c.pcId); if (x && !x.custom && x.name !== m.pcName) { x.name = m.pcName; pcsSave(l); } if (x && x.custom) { const n = document.getElementById('pcname'); if (n) n.textContent = x.name; } });
 function drawPcSwitch() { const b = document.getElementById('pcbar'); if (b) b.classList.toggle('multi', pcsGet().length > 1); }
 function pcSwitch() {
   const l = pcsGet(), cur = RL.cfg && RL.cfg.pcId;
-  sheet(`<b>Mes PC</b><div class="card list" style="margin:0">${l.map(p => `<div class="it" data-a="u:${esc(p.pcId)}"><div class="ic">${p.pcId === cur ? '✅' : '🖥️'}</div><div><b>${esc(p.name || 'PC')}</b><small>${p.pcId === cur ? (RL.online ? 'connecté' : 'sélectionné · hors ligne') : 'touche pour basculer'}</small></div></div>`).join('')}</div>
+  sheet(`<b>Mes PC</b><div class="card list" style="margin:0">${l.map(p => `<div class="it" data-a="u:${esc(p.pcId)}"><div class="ic">${p.pcId === cur ? '✅' : '🖥️'}</div><div><b>${esc(p.name || 'PC')}</b><small>${p.pcId === cur ? (RL.online ? 'connecté' : 'sélectionné · hors ligne') : 'touche pour basculer'}</small></div><button class="btn sm ghost" data-a="r:${esc(p.pcId)}" style="margin-left:auto;flex:none">✏️</button></div>`).join('')}</div>
     <button class="btn" data-a="add">＋ Relier un autre PC</button><button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => {
+    if (a.startsWith('r:')) { const id = a.slice(2), l2 = pcsGet(), x = l2.find(p => p.pcId === id); if (!x) return; const n = prompt('Nom de ce PC sur ton téléphone :', x.name || ''); if (n == null) return; x.name = n.trim() || x.name; x.custom = !!n.trim(); pcsSave(l2); if (id === cur) { const e = document.getElementById('pcname'); if (e) e.textContent = x.name; } o.remove(); pcSwitch(); return; }
     o.remove(); if (a === 'add') return go('setup');
     if (a.startsWith('u:')) { const id = a.slice(2); if (id === cur) return; const c = pcsGet().find(p => p.pcId === id); if (!c) return; RC.screens = []; RL.use(c); CFG = c; const n = document.getElementById('pcname'); if (n) n.textContent = c.name || 'Mon PC'; toast('Connexion à ' + (c.name || 'ton PC') + '…'); }
   });
