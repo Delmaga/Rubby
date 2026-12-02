@@ -1,21 +1,19 @@
 {
- "version": "1.5.2",
- "file": "RubbyOS-Setup-1.5.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.5.2.exe",
- "size": 80397514,
+ "version": "1.6.0",
+ "file": "RubbyOS-Setup-1.6.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.6.0.exe",
+ "size": 80392199,
  "mandatory": true,
  "notes": [
+  "Rôles : Utilisateur, Helpeur (Support seulement), Modérateur (Rubby Staff partiel, prise en main avec un code d'approbation d'un admin), Administrateur ; rôles spéciaux RH, Compta, Informatique, CVC/SAV",
+  "Comptes staff et admin : rien du PC (ni logiciels, ni fichiers Windows) ; applis Rubby seulement",
+  "Rubby Cloud : ton stockage en ligne + le Dossier Staff partagé de l'équipe",
+  "Tes fichiers et ton bureau Rubby sont sauvegardés en ligne et te suivent sur n'importe quel PC",
+  "Utilisateurs : un dossier créé sur le bureau Rubby est un vrai dossier du bureau Windows (tu peux y glisser des applis)",
+  "Menu Démarrer › Alimentation › « Changer de compte Rubby » (sans quitter Windows)",
+  "Chaque compte reçoit son identifiant mail Rubby (ex. delmaga.39), utilisé par Rubby Mail à la prochaine étape",
   "Connexion : corrige la boucle déconnexion/reconnexion (les deux écrans se disputaient la session) ; la session est gardée par Rubby, chiffrée, et Rubby ne redémarre jamais plus de 3 fois de suite",
   "Double authentification : QR code plus grand et plus simple à scanner, et explication pour ajouter la clé à la main",
-  "Comptes Rubby en ligne : ils ne dépendent plus d'aucun PC (le serveur tourne sur Internet, plus sur le PC de l'admin)",
-  "Chaque compte a son propre espace sur le PC : réglages, mails, Discord, téléphone relié, bureau Rubby… Rien n'est partagé, et sans connexion on ne voit rien",
-  "Le dernier compte connecté se rouvre tout seul ; « Se déconnecter » ramène à l'écran de connexion",
-  "Premier démarrage administrateur et récupération du compte admin avec le code d'installation",
-  "Écran 2 : il se lançait comme un 2e écran principal (écran de connexion, mêmes applis que l'écran 1) ; il est maintenant bien reconnu comme écran 2 et suit ta connexion",
-  "Serveur Rubby : la base des comptes n'est plus lue avant que Windows soit prêt (c'est ce qui faisait disparaître le compte admin) ; récupération possible même si le compte a disparu",
-  "Double authentification : le QR code ne change plus tout seul pendant que tu le scannes (c'est ce qui rendait le code « incorrect »), et un petit décalage d'horloge est toléré",
-  "L'écran de connexion ne s'efface plus pendant que tu tapes",
-  "Sans compte, seul le Support est ouvert ; le staff crée les comptes et choisit les applis autorisées",
-  "Notifications du support et du staff sur le PC et sur le téléphone"
+  "Comptes Rubby en ligne : ils ne dépendent plus d'aucun PC (le serveur tourne sur Internet, plus sur le PC de l'admin)"
  ]
 }
