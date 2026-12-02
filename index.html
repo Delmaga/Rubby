@@ -292,6 +292,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #app[data-skin="linux"] .lap .ic{border-radius:28%;box-shadow:0 2px 4px #0005,inset 0 -9px 0 #00000030}
 
 button[hidden],.btn[hidden]{display:none!important}
+.fm-sheet{position:fixed;inset:0;z-index:600;background:#0008;display:flex;align-items:flex-end;justify-content:center;animation:in .2s}
+.fm-box{background:var(--bg2);border-top-left-radius:22px;border-top-right-radius:22px;width:100%;max-width:540px;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.fm-box b{font-size:17px;word-break:break-all}
 #rview video{width:100%;height:100%;object-fit:contain;transform-origin:center center;background:#000}
 #rview .rc-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #rview .rc-off[hidden]{display:none}
@@ -362,10 +365,10 @@ button[hidden],.btn[hidden]{display:none!important}
 
 <section class="scr" id="s-son">
   <div class="top"><button class="back" onclick="home()">‹</button><h2>Son</h2></div>
-  <div class="card"><div class="slider"><div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg></div><div class="meta"><b>Volume général</b><input type="range" min="0" max="100" value="60" oninput="cmd('vol',{t:'master',v:this.value});this.parentElement.nextElementSibling.textContent=this.value"></div><span class="val">60</span></div></div>
-  <div class="hd">Applications & jeux</div><div class="card" id="sonApps"></div>
-  <div class="hd">En vocal Discord</div><div class="card" id="sonPeople"></div>
-  <div class="hd">Micro</div><div class="card"><div class="slider"><div class="ic">🎤</div><div class="meta"><b>Microphone</b><input type="range" min="0" max="100" value="80" oninput="this.parentElement.nextElementSibling.textContent=this.value"></div><span class="val">80</span></div></div>
+  <div class="card" id="sonNow"></div>
+  <div class="hd">Volume du PC</div>
+  <div class="card"><div class="rowb" style="display:flex;gap:8px"><button class="btn" onclick="rcKey('VolumeDown');rcKey('VolumeDown');rcKey('VolumeDown')">🔉 −</button><button class="btn" onclick="rcKey('VolumeMute')">Muet</button><button class="btn" onclick="rcKey('VolumeUp');rcKey('VolumeUp');rcKey('VolumeUp')">🔊 +</button></div>
+  <p class="sub" style="margin:10px 0 0">Chaque appui change le volume de 6 %. Pour entendre le son du PC sur ton téléphone, active « Son » dans À distance.</p></div>
 </section>
 
 <section class="scr" id="s-file">

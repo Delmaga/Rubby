@@ -325,3 +325,65 @@ drawSet = function () {
     <div class="seg" style="margin-top:8px">${Object.entries(QLBL).map(([k, l]) => `<button class="${PREF.quality === k ? 'on' : ''}" onclick="PREF.quality='${k}';savePref();RL.quality('${k}');drawSet()">${l}</button>`).join('')}</div>`;
   $('#pcSt2').textContent = RL.cfg ? (RL.online ? 'En ligne · ' + (RL.cfg.name || 'Mon PC') : 'Relié (hors ligne) · ' + (RL.cfg.name || 'Mon PC')) : 'Non relié';
 };
+
+/* ---------- Son : musique en cours sur le PC ---------- */
+async function drawSon() {
+  const el = $('#sonNow'); if (!el) return;
+  if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne.</p>'; return; }
+  let m = null; try { m = await RL.cmd({ t: 'musicState' }); } catch (e) {}
+  el.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:22px">♪</div>
+    <div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m ? esc(m.title) : 'Rien en lecture'}</b><small class="sub" style="margin:0">${m ? esc(m.artist || m.app || '') + (/Paused/i.test(m.status) ? ' · en pause' : '') : 'Lance une musique sur le PC'}</small></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="sonCmd('prev')">⏮</button><button class="btn acc" onclick="sonCmd('toggle')">⏯</button><button class="btn" onclick="sonCmd('next')">⏭</button></div>`;
+}
+async function sonCmd(c) { try { await RL.cmd({ t: 'music', c }); setTimeout(drawSon, 700); } catch (e) { toast(e.message); } }
+
+/* ---------- Fichiers du PC ---------- */
+const FS = { dir: null };
+const fmtSize = n => n < 1024 ? n + ' o' : n < 1048576 ? (n / 1024).toFixed(0) + ' Ko' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' Mo' : (n / 1073741824).toFixed(1) + ' Go';
+const fIcon = (n, d) => d ? '📁' : /\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(n) ? '🖼️' : /\.(mp4|mkv|mov|avi|webm)$/i.test(n) ? '🎬' : /\.(mp3|wav|flac|ogg|m4a)$/i.test(n) ? '🎵' : /\.(pdf)$/i.test(n) ? '📕' : /\.(docx?|txt|md|odt|rtf)$/i.test(n) ? '📄' : /\.(xlsx?|csv)$/i.test(n) ? '📊' : /\.(zip|rar|7z)$/i.test(n) ? '🗜️' : /\.(exe|lnk|msi)$/i.test(n) ? '⚙️' : '📎';
+async function loadFiles(dir) {
+  const el = $('#fileList');
+  if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne — tes fichiers apparaîtront ici.</p>'; return; }
+  el.innerHTML = '<p class="sub" style="margin:0">Chargement…</p>';
+  try {
+    if (!dir) {
+      FS.dir = null; const roots = await RL.cmd({ t: 'fsroots' });
+      el.innerHTML = roots.map(r => `<div class="it" data-dir="${esc(r.path)}"><div class="ic">${r.kind === 'drive' ? '💽' : '📁'}</div><div><b>${esc(r.name)}</b><small>${esc(r.path)}</small></div><span class="chev">›</span></div>`).join('');
+    } else {
+      const r = await RL.cmd({ t: 'fslist', p: dir }); FS.dir = r.dir;
+      el.innerHTML = `<div class="it" data-dir="${r.parent ? esc(r.parent) : ''}" data-up="1"><div class="ic">↩︎</div><div><b>Retour</b><small>${esc(r.dir)}</small></div></div>` +
+        (r.items.length ? r.items.map(f => `<div class="it" ${f.dir ? `data-dir="${esc(f.path)}"` : `data-file="${esc(f.path)}" data-size="${f.size}"`}><div class="ic">${fIcon(f.name, f.dir)}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><small>${f.dir ? 'Dossier' : fmtSize(f.size)} · ${new Date(f.mtime).toLocaleDateString('fr-FR')}</small></div><span class="chev">›</span></div>`).join('') : '<p class="sub" style="margin:8px 0 0">Dossier vide.</p>');
+    }
+    el.querySelectorAll('[data-dir]').forEach(it => it.onclick = () => loadFiles(it.dataset.dir || null));
+    el.querySelectorAll('[data-file]').forEach(it => it.onclick = () => fileMenu(it.dataset.file, +it.dataset.size));
+  } catch (e) { el.innerHTML = `<p class="sub" style="margin:0">${esc(e.message)}</p>`; }
+}
+function fileMenu(p, size) {
+  const name = p.split(/[\\/]/).pop();
+  const o = document.createElement('div'); o.className = 'fm-sheet';
+  o.innerHTML = `<div class="fm-box"><b>${esc(name)}</b><small class="sub">${fmtSize(size)}</small>
+    <button class="btn acc" data-a="open">Ouvrir sur le PC</button>
+    <button class="btn" data-a="get" ${size > 60 * 1048576 ? 'disabled' : ''}>Récupérer sur le téléphone${size > 60 * 1048576 ? ' (trop gros)' : ''}</button>
+    <button class="btn ghost" data-a="x">Annuler</button></div>`;
+  document.body.appendChild(o);
+  o.onclick = async e => {
+    const a = e.target.closest('[data-a]'); if (!a && e.target !== o) return; o.remove(); if (!a) return;
+    if (a.dataset.a === 'open') { try { await RL.cmd({ t: 'fsopen', p }); toast('Ouvert sur le PC'); } catch (x) { toast(x.message); } }
+    if (a.dataset.a === 'get') fetchFile(p, name, size);
+  };
+}
+async function fetchFile(p, name, size) {
+  const parts = []; let off = 0;
+  try {
+    while (off < size || (size === 0 && off === 0)) {
+      const r = await RL.cmd({ t: 'fsread', p, off, len: 196608 });
+      const bin = atob(r.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      parts.push(u); off += u.length; toast('Récupération… ' + Math.round(off / Math.max(1, size) * 100) + ' %');
+      if (!u.length) break;
+    }
+    const blob = new Blob(parts), file = new File([blob], name);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }).catch(() => {}); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+    toast('Fichier récupéré');
+  } catch (e) { toast('Échec : ' + e.message); }
+}
