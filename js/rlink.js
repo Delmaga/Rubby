@@ -256,6 +256,61 @@ async function pcUpdate() {
   msg('Rubby OS est à jour sur le PC (version ' + esc(st.current) + ').');
 }
 
+/* ---------- notifications quand l'app est fermée (Web Push envoyé par le PC) ---------- */
+const PUSH_KEY = 'rubby.push';
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+function pushInfo() { try { return JSON.parse(localStorage.getItem(PUSH_KEY) || 'null'); } catch (e) { return null; } }
+function pushSupport() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) return 'Sur iPhone : ajoute d’abord Rubby à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-la depuis l’icône.';
+    return 'Ce téléphone ne permet pas les notifications web (iPhone : iOS 16.4 minimum, depuis l’icône de l’écran d’accueil).';
+  }
+  return null;
+}
+async function pushSync() {
+  const p = pushInfo(); if (!p || !RL.online) return;
+  try {
+    const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+    if (!sub && Notification.permission === 'granted') sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(p.pub) });
+    if (!sub) return;
+    await RL.cmd({ t: 'pushsub', sub: sub.toJSON(), vapid: { pub: p.pub, priv: p.priv } });
+  } catch (e) {}
+}
+async function pushEnable() {
+  const why = pushSupport(); if (why) return toast(why);
+  if (!RL.online) return toast('Connecte d’abord ton PC (il enverra les notifications)');
+  const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('Notifications refusées : autorise-les dans Réglages › Notifications › Rubby');
+  try {
+    let p = pushInfo();
+    if (!p) {
+      const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+      p = { pub: b64u(await crypto.subtle.exportKey('raw', k.publicKey)), priv: (await crypto.subtle.exportKey('jwk', k.privateKey)).d };
+    }
+    const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) !== p.pub) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(p.pub) });
+    localStorage.setItem(PUSH_KEY, JSON.stringify(p));
+    const ok = await RL.cmd({ t: 'pushsub', sub: sub.toJSON(), vapid: { pub: p.pub, priv: p.priv } });
+    if (!ok) return toast('Mets à jour Rubby OS sur le PC (1.3.7) pour les notifications app fermée');
+    const t = await RL.cmd({ t: 'pushtest' }).catch(() => false);
+    toast(t ? 'Activé ! Une notification de test arrive' : 'Activé, mais le test n’est pas passé : réessaie dans un instant');
+    drawSet();
+  } catch (e) { toast('Activation impossible : ' + (e.message || e)); }
+}
+async function pushDisable() {
+  localStorage.removeItem(PUSH_KEY);
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  for (const c of pcsGet()) { if (RL.cfg && c.pcId === RL.cfg.pcId) await RL.cmd({ t: 'pushsub', sub: null }).catch(() => {}); }
+  toast('Notifications app fermée coupées'); drawSet();
+}
+RL.on('state', s => { if (s === 'online') setTimeout(pushSync, 2000); });
+/* app en arrière-plan : le PC passe aux notifications push */
+document.addEventListener('visibilitychange', () => { if (RL.online) RL.cmd({ t: 'away', v: document.hidden }).catch(() => {}); });
+/* ouverture depuis une notification */
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'open') go(e.data.to === 'mail' ? 'mail' : 'notif'); });
+setTimeout(() => { const o = new URLSearchParams(location.search).get('open'); if (o === 'mail' || o === 'notif') go(o); }, 1500);
+
 /* ---------- petit tour après le premier appairage ---------- */
 function tourOnce() {
   if (localStorage.getItem('rubby.tour')) return; localStorage.setItem('rubby.tour', '1');
@@ -467,6 +522,8 @@ drawSet = function () {
   $('#rSet').innerHTML = `<div class="set"><div class="m"><b>Qualité de l'image</b><small>Éco = moins de données (4G) · HD = plus net · Jeu = 60 images/s</small></div></div>
     <div class="seg" style="margin-top:8px">${Object.entries(QLBL).map(([k, l]) => `<button class="${PREF.quality === k ? 'on' : ''}" onclick="PREF.quality='${k}';savePref();RL.quality('${k}');drawSet()">${l}</button>`).join('')}</div>`;
   const spd = (k, l, d) => `<div class="vrow"><span class="vn">${l}</span><input type="range" min="40" max="300" step="10" value="${Math.round((PREF[k] || 1) * 100)}" oninput="PREF.${k}=this.value/100;this.nextElementSibling.textContent=this.value+' %'" onchange="savePref()"><span class="vp" style="width:48px">${Math.round((PREF[k] || 1) * 100)} %</span></div>`;
+  { const ns = document.getElementById('nSet'); if (ns) { const on = !!pushInfo() && 'Notification' in window && Notification.permission === 'granted';
+    ns.insertAdjacentHTML('afterbegin', `<div class="set"><div class="m"><b>Quand Rubby est fermée</b><small>${on ? 'Activé : Discord, mails, messages, tickets arrivent comme des notifications du téléphone' : 'Reçois les notifications du PC même app fermée'}</small></div><button class="btn sm ${on ? 'ghost' : 'acc'}" style="width:auto" onclick="${on ? 'pushDisable()' : 'pushEnable()'}">${on ? 'Couper' : 'Activer'}</button></div>`); } }
   $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Vitesse de la souris</b><small>Mode Souris (pavé tactile) et mode Jeu (caméra)</small></div></div>${spd('padSpeed', 'Souris')}${spd('gameSpeed', 'Jeu')}
     <label class="vrow" style="cursor:pointer"><span class="vn" style="flex:1">Inverser haut/bas en mode Jeu</span><input type="checkbox" ${PREF.invertY ? 'checked' : ''} onchange="PREF.invertY=this.checked;savePref()"></label>`;
   $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Mes raccourcis</b><small>Ajoutés à la barre de touches de l’écran à distance (ex. couper le micro Discord : Ctrl+Maj+M)</small></div></div>
