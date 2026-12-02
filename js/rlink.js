@@ -85,9 +85,17 @@ const RL = (() => {
     peer.on('error', e => drop(e.type === 'peer-unavailable' ? 'offline' : ''));
     peer.on('disconnected', () => { if (!ok) drop(); else { try { peer.reconnect(); } catch (e) {} } });
   }
+  const parts = new Map();
   function onData(m) {
     if (!m) return;
+    if (m.t === 'part') {
+      let p = parts.get(m.id); if (!p) { p = { n: m.n, got: 0, s: [] }; parts.set(m.id, p); }
+      if (p.s[m.i] == null) { p.s[m.i] = m.s; p.got++; }
+      if (p.got === p.n) { parts.delete(m.id); try { onData(JSON.parse(p.s.join(''))); } catch (e) {} }
+      return;
+    }
     switch (m.t) {
+      case 'notif': emit('notif', m); break;
       case 'ok': ok = true; backoff = 1500; emit('state', 'online'); emit('info', m); startPing(); break;
       case 'denied': want = false; cleanup(); emit('state', 'denied'); break;
       case 'kicked': want = false; cleanup(); emit('state', 'kicked'); break;
@@ -366,7 +374,7 @@ function fileMenu(p, size) {
     <button class="btn acc" data-a="open">Ouvrir sur le PC</button>
     <button class="btn" data-a="get" ${size > 60 * 1048576 ? 'disabled' : ''}>Récupérer sur le téléphone${size > 60 * 1048576 ? ' (trop gros)' : ''}</button>
     <button class="btn ghost" data-a="x">Annuler</button></div>`;
-  document.body.appendChild(o);
+  APP.appendChild(o);
   o.onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a && e.target !== o) return; o.remove(); if (!a) return;
     if (a.dataset.a === 'open') { try { await RL.cmd({ t: 'fsopen', p }); toast('Ouvert sur le PC'); } catch (x) { toast(x.message); } }
@@ -377,7 +385,7 @@ async function fetchFile(p, name, size) {
   const parts = []; let off = 0;
   try {
     while (off < size || (size === 0 && off === 0)) {
-      const r = await RL.cmd({ t: 'fsread', p, off, len: 196608 });
+      const r = await RL.cmd({ t: 'fsread', p, off, len: 131072 });
       const bin = atob(r.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
       parts.push(u); off += u.length; toast('Récupération… ' + Math.round(off / Math.max(1, size) * 100) + ' %');
       if (!u.length) break;
@@ -410,7 +418,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mod]
 /* ---------- presse-papiers dans les deux sens ---------- */
 function sheet(html, onClick) {
   const o = document.createElement('div'); o.className = 'fm-sheet'; o.innerHTML = `<div class="fm-box">${html}</div>`;
-  document.body.appendChild(o);
+  APP.appendChild(o);
   o.addEventListener('click', e => { if (e.target === o) { o.remove(); return; } const a = e.target.closest('[data-a]'); if (a) onClick(a.dataset.a, o, a); });
   return o;
 }
@@ -421,7 +429,7 @@ rcClip = function () {
     async (a, o) => {
       const ta = o.querySelector('#clipTxt');
       if (a === 'x') o.remove();
-      if (a === 'send') { if (!ta.value) return toast('Écris ou colle un texte'); RL.send({ t: 'clip', s: ta.value }); toast('Copié sur le PC'); o.remove(); }
+      if (a === 'send') { if (!ta.value) return toast('Écris ou colle un texte'); RL.send({ t: 'clip', s: ta.value.slice(0, 40000) }); toast('Copié sur le PC'); o.remove(); }
       if (a === 'get') { try { const t = await RL.cmd({ t: 'clipget' }); ta.value = t || ''; ta.select(); try { await navigator.clipboard.writeText(t || ''); toast('Copié sur ton téléphone'); } catch (e) { toast('Texte affiché : sélectionne-le pour le copier'); } } catch (e) { toast(e.message); } }
     });
 };
@@ -447,4 +455,101 @@ setInterval(async () => {
   if (!RL.online || !document.getElementById('s-home').classList.contains('on') || document.hidden) { if (!RL.online) el.textContent = ''; return; }
   try { const s = await RL.cmd({ t: 'stats' }); el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
 }, 5000);
+window.RL_READY = true;
+
+/* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */
+const NOTIFS = [];
+RL.on('notif', n => {
+  NOTIFS.unshift(n); NOTIFS.length = Math.min(NOTIFS.length, 50);
+  if (PREF.notif === false) return;
+  const b = document.createElement('div'); b.className = 'pc-notif';
+  b.innerHTML = `<div class="pn-ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div class="pn-tx"><small>${esc(n.app || 'PC')} · sur ton PC</small><b>${esc(n.title)}</b><span>${esc(n.body)}</span></div>`;
+  b.onclick = () => { b.remove(); if (RL.online) go('con'); };
+  APP.appendChild(b); requestAnimationFrame(() => b.classList.add('on'));
+  if (PREF.vibrate && navigator.vibrate) navigator.vibrate([12, 60, 12]);
+  setTimeout(() => { b.classList.remove('on'); setTimeout(() => b.remove(), 400); }, 6000);
+});
+
+/* ---------- Mail (les comptes configurés dans Rubby sur le PC) ---------- */
+const MAIL = { acc: null, folder: 'INBOX', accounts: [] };
+const mailCall = (ch, ...args) => RL.cmd({ t: 'mail', ch, args });
+async function drawMail() {
+  const el = $('#mailList');
+  if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne — tes mails arrivent ici quand le PC est relié.</p>'; return; }
+  el.innerHTML = '<p class="sub" style="margin:0">Chargement…</p>';
+  try {
+    MAIL.accounts = (await mailCall('mail:accounts')) || [];
+    if (!MAIL.accounts.length) { el.innerHTML = '<p class="sub" style="margin:0">Aucun compte mail dans Rubby sur ton PC. Ajoute-le dans l’app Mail du PC : il apparaîtra ici.</p>'; return; }
+    if (!MAIL.acc || !MAIL.accounts.find(a => a.id === MAIL.acc)) MAIL.acc = MAIL.accounts[0].id;
+    const r = await mailCall('mail:list', MAIL.acc, MAIL.folder, 0, '');
+    const tabs = MAIL.accounts.length > 1 ? `<div class="seg" style="margin-bottom:10px">${MAIL.accounts.map(a => `<button class="${a.id === MAIL.acc ? 'on' : ''}" data-acc="${esc(a.id)}">${esc(a.provider || a.email.split('@')[1])}</button>`).join('')}</div>` : '';
+    el.innerHTML = tabs + (r.items.length ? r.items.map(m => `<div class="it" data-uid="${m.uid}"><div class="ic">${m.seen === false || (m.flags && !m.flags.includes('\\Seen')) ? '🔵' : '✉️'}</div><div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.from)}</b><small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.subject)}</small></div><span class="chev" style="font-size:11px">${esc(mailDate(m.date))}</span></div>`).join('') : '<p class="sub" style="margin:0">Boîte vide.</p>');
+    el.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { MAIL.acc = b.dataset.acc; drawMail(); });
+    el.querySelectorAll('[data-uid]').forEach(it => it.onclick = () => openMail(+it.dataset.uid));
+  } catch (e) { el.innerHTML = `<p class="sub" style="margin:0">${esc(e.message)}</p>`; }
+}
+function mailDate(d) { const t = new Date(d), n = new Date(); return t.toDateString() === n.toDateString() ? t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
+async function openMail(uid) {
+  const o = sheet('<p class="sub">Ouverture du message…</p>', () => {});
+  try {
+    const m = await mailCall('mail:get', MAIL.acc, MAIL.folder, uid);
+    const body = m.html ? `<iframe class="mail-frame" sandbox="" referrerpolicy="no-referrer"></iframe>` : `<div class="mail-text">${esc(m.text || '').replace(/\n/g, '<br>')}</div>`;
+    o.querySelector('.fm-box').innerHTML = `<b>${esc(m.subject)}</b><small class="sub" style="margin:0">De ${esc(m.from || '')}<br>${new Date(m.date).toLocaleString('fr-FR')}</small>${body}
+      ${(m.attachments || []).length ? `<small class="sub" style="margin:0">📎 ${m.attachments.map(a => esc(a.name)).join(', ')} (sur le PC)</small>` : ''}
+      <div style="display:flex;gap:8px"><button class="btn acc" data-a="reply">Répondre</button><button class="btn" data-a="trash">Corbeille</button><button class="btn ghost" data-a="x">Fermer</button></div>`;
+    if (m.html) o.querySelector('.mail-frame').srcdoc = '<meta charset="utf-8"><base target="_blank"><style>body{font:15px/1.5 -apple-system,sans-serif;margin:8px;word-wrap:break-word}img{max-width:100%;height:auto}</style>' + m.html;
+    o.onclick = async e => {
+      const a = e.target.closest('[data-a]'); if (e.target === o) return o.remove(); if (!a) return;
+      if (a.dataset.a === 'x') o.remove();
+      if (a.dataset.a === 'reply') { o.remove(); mailCompose({ to: m.fromAddr || '', subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject, inReplyTo: m.messageId, references: m.references }); }
+      if (a.dataset.a === 'trash') { if (!confirm('Mettre ce message à la corbeille ?')) return; try { await mailCall('mail:trash', MAIL.acc, MAIL.folder, uid); toast('À la corbeille'); o.remove(); drawMail(); } catch (x) { toast(x.message); } }
+    };
+  } catch (e) { o.querySelector('.fm-box').innerHTML = `<p class="sub">${esc(e.message)}</p><button class="btn ghost" data-a="x">Fermer</button>`; o.onclick = () => o.remove(); }
+}
+function mailCompose(pre) {
+  pre = pre || {};
+  if (!RL.online) return toast('PC hors ligne');
+  if (!MAIL.accounts.length) return toast('Aucun compte mail sur le PC');
+  sheet(`<b>Nouveau message</b>${MAIL.accounts.length > 1 ? `<select class="inp" id="mcFrom">${MAIL.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === MAIL.acc ? 'selected' : ''}>${esc(a.email)}</option>`).join('')}</select>` : ''}
+    <input class="inp" id="mcTo" placeholder="À" value="${esc(pre.to || '')}" autocapitalize="off" inputmode="email"><input class="inp" id="mcSub" placeholder="Objet" value="${esc(pre.subject || '')}">
+    <textarea class="inp" id="mcTxt" rows="7" placeholder="Message"></textarea>
+    <div style="display:flex;gap:8px"><button class="btn acc" data-a="send">Envoyer</button><button class="btn ghost" data-a="x">Annuler</button></div>`,
+    async (a, o, btn) => {
+      if (a === 'x') return o.remove();
+      const to = o.querySelector('#mcTo').value.trim(); if (!/@/.test(to)) return toast('Adresse du destinataire ?');
+      btn.disabled = true; btn.textContent = 'Envoi…';
+      try { const from = o.querySelector('#mcFrom') ? o.querySelector('#mcFrom').value : MAIL.acc; await mailCall('mail:send', from, { to, subject: o.querySelector('#mcSub').value, text: o.querySelector('#mcTxt').value, inReplyTo: pre.inReplyTo, references: pre.references }); toast('Message envoyé'); o.remove(); }
+      catch (x) { toast(x.message); btn.disabled = false; btn.textContent = 'Envoyer'; }
+    });
+}
+
+/* ---------- Bibliothèque (celle de Rubby sur le PC) ---------- */
+async function drawShelf() {
+  const el = $('#shelf');
+  if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne — ta bibliothèque s’affiche ici quand le PC est relié.</p>'; return; }
+  el.style.cssText = 'display:block;height:auto;background:none;box-shadow:none;padding:0;overflow:visible'; el.innerHTML = '<p class="sub" style="margin:0">Chargement…</p>';
+  try {
+    const items = await RL.cmd({ t: 'library' });
+    if (!items || !items.length) { el.innerHTML = '<p class="sub" style="margin:0">Ta bibliothèque Rubby est vide. Ajoute tes livres, mangas ou jeux dans l’app Bibliothèque du PC.</p>'; return; }
+    const groups = {}; items.forEach(i => { const g = i.shelf || 'Sans rayon'; (groups[g] = groups[g] || []).push(i); });
+    el.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).map(g => `<div class="hd">${esc(g)} · ${groups[g].length}</div><div class="shelf-row">${groups[g].sort((a, b) => (a.series && a.series === b.series ? (a.vol || 0) - (b.vol || 0) : a.name.localeCompare(b.name, 'fr', { numeric: true }))).map(i => `<div class="spine" data-lib="${esc(i.id)}" style="background:linear-gradient(90deg,${esc(i.color || '#8a2b4d')},#0006)"><span>${esc(i.name)}</span></div>`).join('')}</div>`).join('');
+    el.querySelectorAll('[data-lib]').forEach(s => s.onclick = () => { const i = items.find(x => x.id === s.dataset.lib); sheet(`<b>${esc(i.name)}</b><small class="sub" style="margin:0">${i.series ? esc(i.series) + (i.vol != null ? ' · tome ' + i.vol : '') + '<br>' : ''}${esc(i.shelf || '')}${i.price ? ' · ' + (+i.price).toLocaleString('fr-FR') + ' ' + esc(i.cur) : ''}</small><button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => o.remove()); });
+  } catch (e) { el.innerHTML = `<p class="sub" style="margin:0">${esc(e.message)}</p>`; }
+}
+
+/* ---------- Lancer : jaquettes des jeux ---------- */
+const COVERS = {};
+const _drawApps = drawApps;
+drawApps = function () {
+  _drawApps();
+  const el = $('#appList'); if (!window.APPS || !el) return;
+  const q = ($('#appq') && $('#appq').value || '');
+  const games = window.APPS.filter(a => a.cover && a.kind === 'game').slice(0, 14);
+  if (!games.length || q) return;
+  const row = document.createElement('div'); row.className = 'cov-row';
+  row.innerHTML = games.map(g => `<button class="cov" data-cov="${esc(g.id)}"><span class="cov-img">${COVERS[g.id] ? `<img src="${COVERS[g.id]}" alt="">` : '🎮'}</span><b>${esc(g.name)}</b></button>`).join('');
+  el.prepend(row);
+  row.querySelectorAll('[data-cov]').forEach(b => b.onclick = () => cmd('launch', b.dataset.cov));
+  (async () => { for (const g of games) { if (COVERS[g.id] !== undefined) continue; COVERS[g.id] = null; try { const d = await RL.cmd({ t: 'cover', id: g.id }); if (d) { COVERS[g.id] = d; const i = row.querySelector(`[data-cov="${CSS.escape(g.id)}"] .cov-img`); if (i) i.innerHTML = `<img src="${d}" alt="">`; } } catch (e) { break; } } })();
+};
 window.RL_READY = true;

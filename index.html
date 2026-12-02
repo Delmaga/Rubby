@@ -297,6 +297,19 @@ button[hidden],.btn[hidden]{display:none!important}
 .fm-box b{font-size:17px;word-break:break-all}
 .rc-keys button[data-mod].on{background:var(--acc);color:#fff;border-color:transparent}
 .pc-stats{font-size:12px;color:var(--mut);margin:-4px 2px 10px}
+.pc-notif{position:fixed;z-index:700;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--bg2) 92%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 30px #0008;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.pc-notif.on{transform:none}
+.pn-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-size:18px;flex:none;overflow:hidden}.pn-ic img{width:100%;height:100%;object-fit:cover}
+.pn-tx{min-width:0;display:flex;flex-direction:column;gap:1px}.pn-tx small{color:var(--mut);font-size:11.5px}.pn-tx b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn-tx span{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mail-frame{width:100%;height:52vh;border:0;border-radius:12px;background:#fff}
+.mail-text{max-height:52vh;overflow:auto;font-size:15px;line-height:1.5;background:var(--card);border-radius:12px;padding:12px}
+.shelf-row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;padding:12px 12px 14px;border-radius:var(--radius);background:linear-gradient(180deg,#4a2f1c,#2a1810);box-shadow:inset 0 -6px 0 #1c0f07;margin-bottom:6px}
+.shelf-row .spine{width:30px;height:130px;border-radius:3px 3px 1px 1px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset -3px 0 6px #0005}
+.shelf-row .spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;color:#fff;max-height:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
+.cov-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.cov-row::-webkit-scrollbar{display:none}
+.cov{flex:none;width:112px;border:0;background:transparent;color:var(--txt);font:inherit;text-align:left;padding:0;cursor:pointer}
+.cov-img{display:grid;place-items:center;width:112px;height:150px;border-radius:12px;overflow:hidden;background:var(--card2);font-size:30px;box-shadow:0 6px 16px #0006}.cov-img img{width:100%;height:100%;object-fit:cover}
+.cov b{display:block;font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rview video{width:100%;height:100%;object-fit:contain;transform-origin:center center;background:#000}
 #rview .rc-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #rview .rc-off[hidden]{display:none}
@@ -389,11 +402,11 @@ button[hidden],.btn[hidden]{display:none!important}
 <section class="scr" id="s-lib">
   <div class="top"><button class="back" onclick="home()">‹</button><h2>Bibliothèque</h2></div>
   <div class="shelf" id="shelf"></div>
-  <p class="sub" style="margin-top:10px">Synchronisée avec ton PC.</p>
+  <p class="sub" style="margin-top:10px">La bibliothèque de Rubby sur ton PC.</p>
 </section>
 
 <section class="scr" id="s-mail">
-  <div class="top"><button class="back" onclick="home()">‹</button><h2>Mail</h2><button class="btn sm acc" style="margin-left:auto" onclick="toast('Rédaction — à relier avec ton PC')">Écrire</button></div>
+  <div class="top"><button class="back" onclick="home()">‹</button><h2>Mail</h2><button class="btn sm acc" style="margin-left:auto" onclick="mailCompose()">Écrire</button></div>
   <div class="card list" id="mailList"></div>
 </section>
 
