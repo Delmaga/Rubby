@@ -634,4 +634,7 @@ window.RL_READY = true;
   addEventListener('gamepadconnected', () => { if (!raf) loop(); });
   addEventListener('gamepaddisconnected', () => {});
 })();
+
+/* appairage : dès que les 6 chiffres sont tapés, on relie */
+(function () { const i = document.getElementById('su-code'); if (!i) return; i.addEventListener('input', () => { const d = i.value.replace(/\D/g, '').slice(0, 6); if (i.value !== d) i.value = d; if (d.length === 6 && !pair.busy) { pair.busy = true; setTimeout(() => { pair().finally(() => { pair.busy = false; }); }, 250); } }); })();
 window.RL_READY = true;
