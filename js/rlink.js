@@ -218,7 +218,7 @@ async function pair() {
   if (!/^\d{6}$/.test(code)) return toast('Tape les 6 chiffres affichés sur le PC');
   if (name) localStorage.setItem('rubby.name', name);
   const b = $('#su-go'); b.disabled = true; b.textContent = 'Connexion au PC…';
-  try { const c = await RL.pair(code); CFG = c; pcsAdd(c); drawPcSwitch(); toast('Relié à ' + (c.name || 'ton PC') + ' !'); history.replaceState(null, '', location.pathname + location.search); home(); RL.connect(); }
+  try { const c = await RL.pair(code); CFG = c; pcsAdd(c); drawPcSwitch(); setTimeout(tourOnce, 2500); toast('Relié à ' + (c.name || 'ton PC') + ' !'); history.replaceState(null, '', location.pathname + location.search); home(); RL.connect(); }
   catch (e) { toast(e.message); }
   finally { b.disabled = false; b.textContent = 'Relier'; }
 }
@@ -254,6 +254,19 @@ async function pcUpdate() {
   if (st.state === 'ready') { msg('La version <b>' + esc(st.version) + '</b> est prête (installée : ' + esc(st.current) + '). L’installation ferme et relance Rubby sur le PC pendant environ une minute.'); o.querySelector('#upBtns').innerHTML = '<button class="btn acc" data-a="install">Installer maintenant</button>'; return; }
   if (st.state === 'error') return msg('Vérification impossible : ' + esc(st.err || 'erreur inconnue'));
   msg('Rubby OS est à jour sur le PC (version ' + esc(st.current) + ').');
+}
+
+/* ---------- petit tour après le premier appairage ---------- */
+function tourOnce() {
+  if (localStorage.getItem('rubby.tour')) return; localStorage.setItem('rubby.tour', '1');
+  sheet(`<b>Ton PC est relié 🎉</b><div class="card tour" style="margin:0;font-size:13.5px;line-height:1.55">
+    <div>🖥 <b>Connexion</b> : l’écran du PC en direct, souris, clavier, manette.</div>
+    <div>🔊 <b>Son</b> : volume général et par appli, télécommande vidéo.</div>
+    <div>📁 <b>Fichiers</b> : chercher, récupérer, envoyer des photos au PC.</div>
+    <div>📸 ⏲ 🗔 📊 sur l’accueil : capture, éteindre plus tard, fenêtres, tâches.</div>
+    <div>★ dans <b>Lancer</b> : épingle tes jeux sur l’accueil.</div>
+    <div>🩺 <b>Paramètres › Diagnostic</b> si un jour ça ne se connecte pas.</div></div>
+    <button class="btn acc" data-a="x">C’est parti</button>`, (a, o) => o.remove());
 }
 
 /* ---------- plusieurs PC reliés ---------- */
