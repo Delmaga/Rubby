@@ -637,4 +637,30 @@ window.RL_READY = true;
 
 /* appairage : dès que les 6 chiffres sont tapés, on relie */
 (function () { const i = document.getElementById('su-code'); if (!i) return; i.addEventListener('input', () => { const d = i.value.replace(/\D/g, '').slice(0, 6); if (i.value !== d) i.value = d; if (d.length === 6 && !pair.busy) { pair.busy = true; setTimeout(() => { pair().finally(() => { pair.busy = false; }); }, 250); } }); })();
+
+/* ---------- envoyer des fichiers du téléphone vers le PC ---------- */
+async function sendFiles(files) {
+  if (!RL.online) return toast('PC hors ligne');
+  const CH = 45000;
+  for (const f of files) {
+    const id = Math.random().toString(36).slice(2, 9), n = Math.max(1, Math.ceil(f.size / CH));
+    const b64 = async i => { const u = new Uint8Array(await f.slice(i * CH, Math.min(f.size, (i + 1) * CH)).arrayBuffer()); let s = ''; for (let k = 0; k < u.length; k += 8192) s += String.fromCharCode.apply(null, u.subarray(k, k + 8192)); return btoa(s); };
+    const put = async (i, done) => RL.cmd({ t: 'fswrite', id, dir: FS.dir || null, name: f.name, off: i * CH, data: await b64(i), done });
+    try {
+      if (n === 1) { const r = await put(0, true); if (r == null) { toast('Mets à jour Rubby OS sur le PC pour envoyer des fichiers'); return; } toast('Envoyé : ' + f.name); continue; }
+      const r0 = await put(0, false); if (r0 == null) { toast('Mets à jour Rubby OS sur le PC pour envoyer des fichiers'); return; }
+      let next = 1, sent = 1; const worker = async () => { while (next < n - 1) { const i = next++; await put(i, false); sent++; if (sent % 8 === 0) toast(`Envoi de ${f.name}… ${Math.round(sent / n * 100)} %`); } };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      await put(n - 1, true); toast('Envoyé : ' + f.name);
+    } catch (e) { toast('Échec de l’envoi : ' + e.message); return; }
+  }
+  if (document.getElementById('s-file').classList.contains('on') && FS.dir) loadFiles(FS.dir);
+}
+(function () {
+  const sec = document.getElementById('s-file'); if (!sec) return;
+  const box = document.createElement('div'); box.style.cssText = 'margin-top:10px';
+  box.innerHTML = '<label class="btn acc" style="cursor:pointer">⬆︎ Envoyer des fichiers vers le PC<input type="file" multiple hidden id="upFiles"></label><p class="sub" style="margin:8px 2px 0">Ils arrivent dans le dossier ouvert ci-dessus, ou sinon dans Téléchargements › Rubby sur le PC.</p>';
+  sec.appendChild(box);
+  box.querySelector('#upFiles').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) sendFiles(fs); });
+})();
 window.RL_READY = true;
