@@ -1,1 +1,18 @@
-{"version": "1.4.3", "file": "RubbyOS-Setup-1.4.3.exe", "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.3.exe", "size": 80387130, "notes": ["2e écran : si Windows refuse d'étaler Rubby sur les deux écrans, l'écran 2 devient une extension (pas de 2e barre ni de 2e bureau) : glisse une fenêtre Rubby hors du bord pour l'y envoyer, et inversement", "Cliquer sur un endroit vide du bureau ne fait plus passer les applis derrière Rubby", "Quand tu fermes ou réduis une appli, Rubby revient devant (plus le bureau Windows)", "Écrans reliés : Rubby reste étalé sur tous les écrans, même après le plein écran", "Écrans reliés : un seul Rubby sur tous les écrans (une barre, un bureau), les fenêtres glissent librement d'un écran à l'autre et s'agrandissent sur l'écran où elles sont", "Notifications : corrige le blocage quand plusieurs arrivent d'un coup, les premières ne se perdent plus, et les bulles Windows sont rétablies au démarrage", "Rubby Update affiche la vraie version et les vraies mises à jour", "Appli Support sur le bureau", "Écran 2 : Rubby complet (applis, Explorateur, barre) ; glisse une fenêtre hors du bord ou clic droit sur son titre › Envoyer sur l'autre écran", "Bureau : applis Rubby de base + les fichiers et dossiers de ton bureau Windows"], "mandatory": true}
+{
+ "version": "1.4.4",
+ "file": "RubbyOS-Setup-1.4.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.4.exe",
+ "size": 80402465,
+ "mandatory": true,
+ "notes": [
+  "Support, comptes et Rubby Staff en ligne : ton PC devient le serveur Rubby (premier démarrage administrateur avec le code d'installation), les autres PC s'y connectent en direct, chiffré",
+  "Compte administrateur protégé par un code à 6 chiffres qui change toutes les 30 s (app Codes de ton téléphone)",
+  "Sans compte, seul le Support est ouvert ; le staff crée les comptes et choisit les applis autorisées",
+  "Notifications du support et du staff sur le PC et sur le téléphone",
+  "Écran 2 : vrai deuxième Rubby indépendant (sa barre, son bureau) ; envoie une appli Rubby ou une fenêtre du PC dessus (clic droit › Envoyer sur l'autre écran)",
+  "Écran 2 : un clic sur le bureau vide le renvoie derrière les applis du PC posées dessus",
+  "Bureau : glisse une appli, un fichier ou un dossier sur un dossier pour l'y ranger",
+  "Applis détectées : Claude, Discord, Slack, Teams… (raccourcis Squirrel) et toutes les applis du menu Démarrer",
+  "Notifications sur le PC : la bulle s'affiche toujours, même si Windows met du temps à répondre"
+ ]
+}
