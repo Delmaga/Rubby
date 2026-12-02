@@ -381,8 +381,38 @@ drawSet = function () {
   _drawSet();
   $('#rSet').innerHTML = `<div class="set"><div class="m"><b>Qualité de l'image</b><small>Éco = moins de données (4G) · HD = plus net · Jeu = 60 images/s</small></div></div>
     <div class="seg" style="margin-top:8px">${Object.entries(QLBL).map(([k, l]) => `<button class="${PREF.quality === k ? 'on' : ''}" onclick="PREF.quality='${k}';savePref();RL.quality('${k}');drawSet()">${l}</button>`).join('')}</div>`;
+  $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Mes raccourcis</b><small>Ajoutés à la barre de touches de l’écran à distance (ex. couper le micro Discord : Ctrl+Maj+M)</small></div></div>
+    <div id="ckList">${ckGet().map((c, i) => `<div class="vrow"><span class="vn" style="flex:1">${esc(c.label)}</span><small class="sub" style="margin:0">${esc(ckShow(c.spec))}</small><button class="vm" onclick="ckDel(${i})">✕</button></div>`).join('')}</div>
+    <button class="btn sm" style="margin-top:8px" onclick="ckAdd()">＋ Ajouter un raccourci</button>`;
   $('#pcSt2').textContent = RL.cfg ? (RL.online ? 'En ligne · ' + (RL.cfg.name || 'Mon PC') : 'Relié (hors ligne) · ' + (RL.cfg.name || 'Mon PC')) : 'Non relié';
 };
+
+/* ---------- raccourcis clavier perso ---------- */
+const CK_FR = { ctrl: 'Control', control: 'Control', maj: 'Shift', shift: 'Shift', alt: 'Alt', win: 'Win', windows: 'Win', cmd: 'Win', entree: 'Enter', entrer: 'Enter', enter: 'Enter', echap: 'Escape', esc: 'Escape', escape: 'Escape', suppr: 'Delete', del: 'Delete', delete: 'Delete', retour: 'Backspace', backspace: 'Backspace', tab: 'Tab', espace: 'Space', space: 'Space', haut: 'ArrowUp', bas: 'ArrowDown', gauche: 'ArrowLeft', droite: 'ArrowRight', debut: 'Home', fin: 'End', pageup: 'PageUp', pagedown: 'PageDown', impr: 'PrintScreen', imprecran: 'PrintScreen' };
+const CK_SHOW = { Control: 'Ctrl', Shift: 'Maj', Escape: 'Échap', Delete: 'Suppr', Space: 'Espace', Enter: 'Entrée', Backspace: '⌫', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', PrintScreen: 'Impr' };
+function ckParse(txt) {
+  const parts = String(txt).split(/\s*\+\s*/).filter(Boolean).map(p => { const n = p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s.]/g, '');
+    if (CK_FR[n]) return CK_FR[n]; if (/^f([1-9]|1[0-2])$/.test(n)) return n.toUpperCase(); if (/^[a-z0-9]$/.test(n)) return n; return null; });
+  return parts.length && parts.length <= 4 && !parts.includes(null) ? parts.join('+') : null;
+}
+const ckShow = spec => spec.split('+').map(k => CK_SHOW[k] || (k.length === 1 ? k.toUpperCase() : k)).join(' + ');
+function ckGet() { try { return JSON.parse(localStorage.getItem('rubby.keys') || '[]'); } catch (e) { return []; } }
+function ckSave(l) { localStorage.setItem('rubby.keys', JSON.stringify(l)); ckBar(); drawSet(); }
+function ckAdd() {
+  sheet(`<b>Nouveau raccourci</b><input class="inp" id="ckL" placeholder="Nom du bouton (ex. Micro Discord)" maxlength="18"><input class="inp" id="ckS" placeholder="Touches (ex. Ctrl+Maj+M, Alt+F4, F9)" autocapitalize="off"><small class="sub" style="margin:0">Touches possibles : Ctrl, Maj, Alt, Win, lettres, chiffres, F1…F12, Entrée, Échap, Espace, Tab, Suppr, flèches (Haut, Bas, Gauche, Droite).</small><button class="btn acc" data-a="ok">Ajouter</button><button class="btn ghost" data-a="x">Annuler</button>`, (a, o) => {
+    if (a === 'x') return o.remove();
+    const spec = ckParse(o.querySelector('#ckS').value), label = o.querySelector('#ckL').value.trim() || (spec && ckShow(spec));
+    if (!spec) return toast('Touches non reconnues : écris par ex. Ctrl+Maj+M');
+    ckSave([...ckGet(), { label, spec }].slice(-12)); o.remove(); toast('Raccourci ajouté');
+  });
+}
+function ckDel(i) { const l = ckGet(); l.splice(i, 1); ckSave(l); }
+function ckBar() {
+  const bar = document.querySelector('.rc-keys'); if (!bar) return;
+  bar.querySelectorAll('.ck').forEach(b => b.remove());
+  ckGet().forEach(c => { const b = document.createElement('button'); b.className = 'ck'; b.textContent = '★ ' + c.label; b.onclick = () => rcKey(c.spec); bar.prepend(b); });
+}
+setTimeout(ckBar, 0);
 
 const OLDPC = '<p class="sub" style="margin:0">Cette fonction demande la dernière version de Rubby OS sur le PC (elle s’installe toute seule, ou via delmaga.github.io/Rubby/pc.html).</p>';
 /* ---------- Son : musique en cours sur le PC ---------- */
@@ -429,14 +459,41 @@ async function sonCmd(c) { try { await RL.cmd({ t: 'music', c }); setTimeout(dra
 const FS = { dir: null };
 const fmtSize = n => n < 1024 ? n + ' o' : n < 1048576 ? (n / 1024).toFixed(0) + ' Ko' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' Mo' : (n / 1073741824).toFixed(1) + ' Go';
 const fIcon = (n, d) => d ? '📁' : /\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(n) ? '🖼️' : /\.(mp4|mkv|mov|avi|webm)$/i.test(n) ? '🎬' : /\.(mp3|wav|flac|ogg|m4a)$/i.test(n) ? '🎵' : /\.(pdf)$/i.test(n) ? '📕' : /\.(docx?|txt|md|odt|rtf)$/i.test(n) ? '📄' : /\.(xlsx?|csv)$/i.test(n) ? '📊' : /\.(zip|rar|7z)$/i.test(n) ? '🗜️' : /\.(exe|lnk|msi)$/i.test(n) ? '⚙️' : '📎';
+function fileRows(items, showWhere) {
+  return items.map(f => `<div class="it" ${f.dir ? `data-dir="${esc(f.path)}"` : `data-file="${esc(f.path)}" data-size="${f.size}"`}><div class="ic">${fIcon(f.name, f.dir)}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><small>${f.dir ? 'Dossier' : fmtSize(f.size)} · ${new Date(f.mtime).toLocaleDateString('fr-FR')}${showWhere && f.where ? ' · ' + esc(f.where) : ''}</small></div><span class="chev">›</span></div>`).join('');
+}
+function fileBind(el) {
+  el.querySelectorAll('[data-dir]').forEach(it => it.onclick = () => { const q = $('#fileQ'); if (q) q.value = ''; loadFiles(it.dataset.dir || null); });
+  el.querySelectorAll('[data-file]').forEach(it => it.onclick = () => fileMenu(it.dataset.file, +it.dataset.size));
+}
+let fileQT = null, fileQN = 0;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'fileQ') return; clearTimeout(fileQT);
+  const q = e.target.value.trim(), el = $('#fileList');
+  if (q.length < 2) { if (!q) loadFiles(FS.dir); return; }
+  fileQT = setTimeout(async () => {
+    if (!RL.online) return; const n = ++fileQN; el.innerHTML = '<p class="sub" style="margin:0">Recherche sur le PC…</p>'; $('#fileRec').hidden = $('#fileRecHd').hidden = true;
+    let r = null; try { r = await RL.cmd({ t: 'fssearch', q, p: FS.dir || undefined }); } catch (x) {}
+    if (n !== fileQN) return;
+    if (!Array.isArray(r)) { el.innerHTML = OLDPC; return; }
+    el.innerHTML = r.length ? fileRows(r, true) : `<p class="sub" style="margin:0">Rien trouvé pour « ${esc(q)} »${FS.dir ? ' dans ce dossier' : ''}.</p>`; fileBind(el);
+  }, 450);
+});
+async function loadRecent() {
+  const el = $('#fileRec'), hd = $('#fileRecHd'); if (!el) return;
+  let r = null; try { r = await RL.cmd({ t: 'fsrecent' }); } catch (e) {}
+  if (!Array.isArray(r) || !r.length || FS.dir) { el.hidden = hd.hidden = true; return; }
+  el.innerHTML = fileRows(r.slice(0, 12), true); el.hidden = hd.hidden = false; fileBind(el);
+}
 async function loadFiles(dir) {
-  const el = $('#fileList');
+  const el = $('#fileList'); { const r = $('#fileRec'), h = $('#fileRecHd'); if (r) r.hidden = h.hidden = true; }
   if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne — tes fichiers apparaîtront ici.</p>'; return; }
   el.innerHTML = '<p class="sub" style="margin:0">Chargement…</p>';
   try {
     if (!dir) {
       FS.dir = null; const roots = await RL.cmd({ t: 'fsroots' });
       if (!Array.isArray(roots)) { el.innerHTML = OLDPC; return; }
+      loadRecent();
       el.innerHTML = roots.map(r => `<div class="it" data-dir="${esc(r.path)}"><div class="ic">${r.kind === 'drive' ? '💽' : '📁'}</div><div><b>${esc(r.name)}</b><small>${esc(r.path)}</small></div><span class="chev">›</span></div>`).join('');
     } else {
       const r = await RL.cmd({ t: 'fslist', p: dir }); if (!r || !Array.isArray(r.items)) { el.innerHTML = OLDPC; return; } FS.dir = r.dir;
@@ -603,7 +660,7 @@ function pwTimer() {
 setInterval(async () => {
   const el = document.getElementById('pcStats'); if (!el) return;
   if (!RL.online || !document.getElementById('s-home').classList.contains('on') || document.hidden) { if (!RL.online) el.textContent = ''; return; }
-  try { const s = await RL.cmd({ t: 'stats' }); if (!s || s.cpu == null) { el.textContent = ''; return; } if ('timer' in s) { TIMER = s.timer; drawTimer(); } el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
+  try { const s = await RL.cmd({ t: 'stats' }); if (!s || s.cpu == null) { el.textContent = ''; return; } if ('timer' in s) { TIMER = s.timer; drawTimer(); } el.textContent = (s.bat ? `${s.bat.charging ? '⚡' : '🔋'} ${Math.round(s.bat.level * 100)} % · ` : '') + `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
 }, 5000);
 
 /* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */

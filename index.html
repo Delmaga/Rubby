@@ -357,6 +357,8 @@ button[hidden],.btn[hidden]{display:none!important}
 .pr-row .pn{flex:1;min-width:0}.pr-row .pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.pr-row .pn small{opacity:.6;font-size:12px}
 .pr-row .pc{width:46px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700}.pr-row .pc.hot{color:#ff6b6b}
 .pr-row button{border:0;border-radius:10px;background:rgba(255,80,80,.16);color:#ff8a8a;padding:6px 9px;font-size:12px;font-weight:700}.pr-row button[disabled]{opacity:.25}
+.tvpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tvpad button{border:0;border-radius:14px;background:rgba(255,255,255,.07);color:inherit;font-size:22px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tvpad button small{font-size:11px;opacity:.7}.tvpad button.big{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}.tvpad button:active{transform:scale(.96)}
 </style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="bwrap"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><i class="bdrop" style="--s:16px;--x:92px;--y:-58px;--d:.85s"></i><i class="bdrop" style="--s:10px;--x:118px;--y:-20px;--d:.95s"></i><i class="bdrop" style="--s:22px;--x:-96px;--y:44px;--d:.9s"></i><i class="bdrop" style="--s:8px;--x:-74px;--y:-64px;--d:1s"></i><i class="bdrop" style="--s:13px;--x:70px;--y:70px;--d:1.05s"></i><i class="bdrop sys"></i></div><div class="wm">RUBBY</div><div class="bbar"><i></i></div></div>
@@ -417,6 +419,12 @@ button[hidden],.btn[hidden]{display:none!important}
   <div class="card" id="sonNow"></div>
   <div class="hd">Volume du PC</div>
   <div class="card" id="sonVol"></div>
+  <div class="hd">Télécommande vidéo (YouTube, films…)</div>
+  <div class="card"><div class="tvpad">
+    <button onclick="rcKey('ArrowLeft')">⏪<small>−5 s</small></button><button class="big" onclick="rcKey('Space')">⏯<small>Lecture</small></button><button onclick="rcKey('ArrowRight')">⏩<small>+5 s</small></button>
+    <button onclick="rcKey('f')">⛶<small>Plein écran</small></button><button onclick="rcKey('Escape')">⎋<small>Sortir</small></button><button onclick="rcKey('m')">🔇<small>Muet</small></button>
+    <button onclick="rcKey('MediaPrev')">⏮<small>Précédent</small></button><button onclick="rcKey('Shift+n')">⏭<small>Vidéo suiv.</small></button><button onclick="rcKey('c')">💬<small>Sous-titres</small></button>
+  </div><p class="sub" style="margin:10px 0 0">Les touches vont à la fenêtre au premier plan sur le PC.</p></div>
   <div class="hd" id="sonAppsHd" style="display:none">Par appli</div>
   <div class="card" id="sonApps" style="display:none"></div>
   <p class="sub" style="margin:4px 4px 0">Pour entendre le son du PC sur ton téléphone, active « Son » dans À distance.</p>
@@ -424,7 +432,10 @@ button[hidden],.btn[hidden]{display:none!important}
 
 <section class="scr" id="s-file">
   <div class="top"><button class="back" onclick="home()">‹</button><h2>Fichiers</h2></div>
+  <input class="inp" id="fileQ" type="search" placeholder="🔎 Chercher un fichier sur le PC…" autocomplete="off" style="margin:0 0 10px">
   <div class="card list" id="fileList"></div>
+  <div class="hd" id="fileRecHd" hidden>Récemment modifiés</div>
+  <div class="card list" id="fileRec" hidden></div>
 </section>
 
 <section class="scr" id="s-launch">
@@ -616,7 +627,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='1.9.6';
+const APP_VERSION='1.9.7';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();
