@@ -178,7 +178,7 @@ RL.on('info', m => { RC.screens = m.screens || []; if (m.pcName) { const n = doc
 const ROUTE = { lan: 'Wi-Fi', net: 'direct', relay: 'relais' };
 RL.on('route', r => { RL.routeNow = r; });
 RL.on('state', s => { if (s !== 'online') RL.routeNow = null; });
-RL.on('ping', ms => { const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms' + (RL.routeNow ? ' · ' + ROUTE[RL.routeNow] : ''); const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms' + (RC.vstat ? ' · ' + RC.vstat : ''); });
+RL.on('ping', ms => { RL.lastPing = ms; const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms' + (RL.routeNow ? ' · ' + ROUTE[RL.routeNow] : ''); const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms' + (RC.vstat ? ' · ' + RC.vstat : ''); });
 /* débit et images/s de la vidéo reçue (affichés à côté du ping) */
 let vPrev = null;
 setInterval(async () => {
@@ -838,6 +838,21 @@ drawApps = function () {
 window.RL_READY = true;
 
 /* ---------- aide ---------- */
+async function rlDiag() {
+  const ok = (b, t) => `<div class="vrow"><span style="width:22px">${b === 'i' ? 'ℹ️' : b ? '✅' : '❌'}</span><span style="flex:1">${t}</span></div>`;
+  const c = RL.cfg; const lines = [];
+  lines.push(ok(navigator.onLine, 'Internet du téléphone' + (navigator.connection && navigator.connection.effectiveType ? ' (' + navigator.connection.effectiveType + ')' : '')));
+  lines.push(ok(!!c, c ? 'Relié à « ' + esc(c.name || 'PC') + ' »' : 'Aucun PC relié'));
+  lines.push(ok(RL.online, RL.online ? 'PC en ligne' : 'PC injoignable : allumé ? Rubby ouvert ? « Autoriser la prise en main » activé ?'));
+  if (RL.online) {
+    lines.push(ok(true, 'Liaison ' + ({ lan: 'directe sur le même Wi-Fi', net: 'directe par Internet', relay: 'via un relais' }[RL.routeNow] || 'établie') + (RL.lastPing != null ? ' · ' + RL.lastPing + ' ms' : '')));
+    let st = null; try { st = await RL.cmd({ t: 'stats' }); } catch (e) {}
+    lines.push(ok(!!st, st ? 'Le PC répond (processeur ' + st.cpu + ' %, mémoire ' + st.mem + ' %)' : 'Le PC ne répond pas aux commandes'));
+    lines.push(ok(!!(st && 'timer' in st), st && 'timer' in st ? 'Rubby OS à jour (1.2.7 ou plus)' : 'Rubby OS à mettre à jour sur le PC'));
+  }
+  lines.push(ok(c && c.ice && c.ice.length ? true : 'i', c && c.ice && c.ice.length ? 'Relais perso pour la 4G reçu du PC' : 'Pas de relais perso (le relais public est utilisé en 4G)'));
+  sheet(`<b>Diagnostic de la connexion</b><div class="card" style="margin:0">${lines.join('')}</div><button class="btn" data-a="help">Aide à la connexion</button><button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => { o.remove(); if (a === 'help') rlHelp(); });
+}
 function rlHelp() {
   sheet(`<b>Aide — Rubby Link</b><div class="mail-text" style="max-height:60vh">
     <p><b>« PC hors ligne »</b><br>Le PC est éteint, en veille ou sans Internet, ou Rubby n’est pas lancé. Rallume-le sur place : Rubby se reconnecte tout seul. Dans l’app Téléphone du PC, garde « Démarrer Rubby avec Windows » et « Garder le PC disponible ».</p>
