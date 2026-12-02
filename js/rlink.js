@@ -312,7 +312,7 @@ const _go = go;
 go = function (id) { if (id !== 'con') rcStop(); _go(id); if (id === 'con') rcStart(); };
 const _home = home;
 home = function () { rcStop(); _home(); };
-function rcStart() { if (!RL.online) { rcOverlay(); return; } const cell = navigator.connection && navigator.connection.type === 'cellular'; const q = PREF.quality === 'auto' && (RL.routeNow === 'relay' || cell) ? 'eco' : PREF.quality; if (q !== PREF.quality) toast('4G ou relais : image en mode Éco pour économiser tes données'); RL.start(RC.screen, q); rcOverlay('Ouverture de l’écran du PC…'); }
+function rcStart() { if (!RL.online) { rcOverlay(); return; } const cell = navigator.connection && navigator.connection.type === 'cellular'; const q = PREF.quality === 'auto' && (RL.routeNow === 'relay' || cell) ? 'eco' : PREF.quality; if (q !== PREF.quality) toast('4G ou relais : image en mode Éco pour économiser tes données'); RL.start(RC.screen, q); /* réveille l'écran du PC s'il s'était éteint */ RL.send({ t: 'r', dx: 1, dy: 0 }); setTimeout(() => RL.send({ t: 'r', dx: -1, dy: 0 }), 120); rcOverlay('Ouverture de l’écran du PC…'); }
 function rcStop() { if (RC.streaming || RL.stream) RL.stop(); }
 function rcOverlay(msg) {
   const o = document.getElementById('rcOff'); if (!o) return;
