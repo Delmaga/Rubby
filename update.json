@@ -1,10 +1,11 @@
 {
- "version": "1.4.6",
- "file": "RubbyOS-Setup-1.4.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.6.exe",
- "size": 80399807,
+ "version": "1.4.7",
+ "file": "RubbyOS-Setup-1.4.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.7.exe",
+ "size": 80410466,
  "mandatory": true,
  "notes": [
+  "Serveur Rubby : la base des comptes n'est plus lue avant que Windows soit prêt (c'est ce qui faisait disparaître le compte admin) ; récupération possible même si le compte a disparu",
   "Compte administrateur : identifiant ou mot de passe oublié ? Récupération sur le PC serveur avec le code d'installation",
   "Double authentification : le QR code ne change plus tout seul pendant que tu le scannes (c'est ce qui rendait le code « incorrect »), et un petit décalage d'horloge est toléré",
   "L'écran de connexion ne s'efface plus pendant que tu tapes",
