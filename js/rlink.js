@@ -199,10 +199,33 @@ function drawApps() {
   const el = $('#appList'); if (!window.APPS) return;
   const q = ($('#appq') && $('#appq').value || '').toLowerCase();
   const l = window.APPS.filter(a => !q || a.name.toLowerCase().includes(q)).slice(0, 80);
-  el.innerHTML = l.length ? l.map(a => `<div class="it" data-app="${esc(a.id)}"><div class="ic">${ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : (a.kind === 'game' ? '🎮' : '▶️')}</div><div><b>${esc(a.name)}</b><small>${a.kind === 'game' ? 'Jeu' : 'Appli'}${a.src ? ' · ' + esc(a.src) : ''}</small></div><span class="chev">›</span></div>`).join('') : '<p class="sub" style="margin:0">Rien trouvé.</p>';
+  const fv = favGet();
+  el.innerHTML = l.length ? l.map(a => `<div class="it" data-app="${esc(a.id)}"><div class="ic">${ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : (a.kind === 'game' ? '🎮' : '▶️')}</div><div style="flex:1;min-width:0"><b>${esc(a.name)}</b><small>${a.kind === 'game' ? 'Jeu' : 'Appli'}${a.src ? ' · ' + esc(a.src) : ''}</small></div><button class="star${fv.some(f => f.id === a.id) ? ' on' : ''}" data-fav="${esc(a.id)}" aria-label="Favori">★</button></div>`).join('') : '<p class="sub" style="margin:0">Rien trouvé.</p>';
   el.querySelectorAll('[data-app]').forEach(it => it.onclick = () => { cmd('launch', it.dataset.app); });
+  el.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => { e.stopPropagation(); const a = window.APPS.find(x => x.id === b.dataset.fav); if (a) b.classList.toggle('on', favToggle(a)); });
   (async () => { for (const a of l) { if (ICONS[a.id] !== undefined || !RL.online) continue; ICONS[a.id] = null; try { const d = await RL.cmd({ t: 'icon', id: a.id }); if (d) { ICONS[a.id] = d; const i = el.querySelector(`[data-app="${CSS.escape(a.id)}"] .ic`); if (i) i.innerHTML = `<img src="${d}" alt="">`; } } catch (e) { break; } } })();
 }
+
+/* ---------- favoris sur l'accueil ---------- */
+function favGet() { try { return JSON.parse(localStorage.getItem('rubby.favs') || '[]'); } catch (e) { return []; } }
+function favToggle(a) {
+  let f = favGet(); const on = !f.some(x => x.id === a.id);
+  f = on ? [...f, { id: a.id, name: a.name, kind: a.kind }].slice(-12) : f.filter(x => x.id !== a.id);
+  localStorage.setItem('rubby.favs', JSON.stringify(f)); drawFavs(); toast(on ? 'Ajouté à l’accueil' : 'Retiré de l’accueil'); return on;
+}
+function drawFavs() {
+  const el = document.getElementById('favs'); if (!el) return; const f = favGet();
+  if (!f.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="fh">Favoris</div><div class="fl">${f.map(a => `<button class="fv" data-id="${esc(a.id)}"><i>${ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : (a.kind === 'game' ? '🎮' : '▶️')}</i><span>${esc(a.name)}</span></button>`).join('')}</div>`;
+  el.querySelectorAll('.fv').forEach(b => {
+    let t; b.onpointerdown = () => { t = setTimeout(() => { t = null; if (confirm('Retirer « ' + b.querySelector('span').textContent + ' » des favoris ?')) favToggle({ id: b.dataset.id }); }, 650); };
+    b.onpointerup = b.onpointerleave = () => { if (t) clearTimeout(t); };
+    b.onclick = () => { if (t === null) return; if (!RL.online) return toast('PC hors ligne'); cmd('launch', b.dataset.id); };
+  });
+  if (RL.online) (async () => { for (const a of f) { if (ICONS[a.id] !== undefined) continue; ICONS[a.id] = null; try { const d = await RL.cmd({ t: 'icon', id: a.id }); if (d) { ICONS[a.id] = d; const i = el.querySelector(`[data-id="${CSS.escape(a.id)}"] i`); if (i) i.innerHTML = `<img src="${d}" alt="">`; } } catch (e) { break; } } })();
+}
+setTimeout(drawFavs, 0);
+RL.on && RL.on('state', s => { if (s === 'online') setTimeout(drawFavs, 300); });
 
 /* ---------- écran à distance ---------- */
 const _go = go;
@@ -344,6 +367,7 @@ drawSet = function () {
 const OLDPC = '<p class="sub" style="margin:0">Cette fonction demande la dernière version de Rubby OS sur le PC (elle s’installe toute seule, ou via delmaga.github.io/Rubby/pc.html).</p>';
 /* ---------- Son : musique en cours sur le PC ---------- */
 async function drawSon() {
+  drawVol();
   const el = $('#sonNow'); if (!el) return;
   if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne.</p>'; return; }
   let m = null; try { m = await RL.cmd({ t: 'musicState' }); } catch (e) {}
@@ -351,6 +375,33 @@ async function drawSon() {
   el.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:22px">♪</div>
     <div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m ? esc(m.title) : 'Rien en lecture'}</b><small class="sub" style="margin:0">${m ? esc(m.artist || m.app || '') + (/Paused/i.test(m.status) ? ' · en pause' : '') : 'Lance une musique sur le PC'}</small></div></div>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="sonCmd('prev')">⏮</button><button class="btn acc" onclick="sonCmd('toggle')">⏯</button><button class="btn" onclick="sonCmd('next')">⏭</button></div>`;
+}
+/* volume réel (Rubby OS ≥ 1.2.6, Windows) */
+const VOL = { t: {} };
+function volRow(id, name, v, mute) {
+  return `<div class="vrow"><span class="vn">${esc(name)}</span><input type="range" min="0" max="100" value="${Math.round(v * 100)}" data-vid="${id}"><span class="vp">${Math.round(v * 100)}</span><button class="vm${mute ? ' on' : ''}" data-mid="${id}">${mute ? '🔇' : '🔊'}</button></div>`;
+}
+async function drawVol() {
+  const el = $('#sonVol'), ap = $('#sonApps'), hd = $('#sonAppsHd'); if (!el) return;
+  const fallback = msg => { el.innerHTML = `<div style="display:flex;gap:8px"><button class="btn" onclick="rcKey('VolumeDown');rcKey('VolumeDown');rcKey('VolumeDown')">🔉 −</button><button class="btn" onclick="rcKey('VolumeMute')">Muet</button><button class="btn" onclick="rcKey('VolumeUp');rcKey('VolumeUp');rcKey('VolumeUp')">🔊 +</button></div>${msg ? `<p class="sub" style="margin:10px 0 0">${msg}</p>` : ''}`; ap.style.display = hd.style.display = 'none'; };
+  if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne.</p>'; ap.style.display = hd.style.display = 'none'; return; }
+  let r = null; try { r = await RL.cmd({ t: 'vol' }); } catch (e) {}
+  if (!r || typeof r !== 'object' || typeof r.master !== 'number') return fallback('Réglage fin disponible avec Rubby OS 1.2.6 ou plus récent sur Windows.');
+  el.innerHTML = volRow('m', 'Général', r.master, r.mute);
+  const apps = (r.apps || []).filter(a => a && a.pid != null);
+  ap.innerHTML = apps.length ? apps.map(a => volRow(a.pid, a.name || ('Appli ' + a.pid), a.vol, a.mute)).join('') : '<p class="sub" style="margin:0">Aucune appli ne joue de son.</p>';
+  ap.style.display = hd.style.display = '';
+  [el, ap].forEach(c => {
+    c.querySelectorAll('input[data-vid]').forEach(i => i.oninput = () => {
+      const id = i.dataset.vid, v = i.value / 100; i.nextElementSibling.textContent = i.value;
+      clearTimeout(VOL.t[id]); VOL.t[id] = setTimeout(() => RL.cmd(id === 'm' ? { t: 'volset', v } : { t: 'volset', app: +id, v }).catch(() => {}), 80);
+    });
+    c.querySelectorAll('button[data-mid]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.mid, mute = !b.classList.contains('on');
+      b.classList.toggle('on', mute); b.textContent = mute ? '🔇' : '🔊';
+      try { await RL.cmd(id === 'm' ? { t: 'volset', mute } : { t: 'volset', app: +id, mute }); } catch (e) { toast(e.message); }
+    });
+  });
 }
 async function sonCmd(c) { try { await RL.cmd({ t: 'music', c }); setTimeout(drawSon, 700); } catch (e) { toast(e.message); } }
 
