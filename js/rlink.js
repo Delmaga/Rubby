@@ -341,11 +341,13 @@ drawSet = function () {
   $('#pcSt2').textContent = RL.cfg ? (RL.online ? 'En ligne · ' + (RL.cfg.name || 'Mon PC') : 'Relié (hors ligne) · ' + (RL.cfg.name || 'Mon PC')) : 'Non relié';
 };
 
+const OLDPC = '<p class="sub" style="margin:0">Cette fonction demande la dernière version de Rubby OS sur le PC (elle s’installe toute seule, ou via delmaga.github.io/Rubby/pc.html).</p>';
 /* ---------- Son : musique en cours sur le PC ---------- */
 async function drawSon() {
   const el = $('#sonNow'); if (!el) return;
   if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne.</p>'; return; }
   let m = null; try { m = await RL.cmd({ t: 'musicState' }); } catch (e) {}
+  if (!m || typeof m !== 'object' || !m.title) m = null;
   el.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:22px">♪</div>
     <div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m ? esc(m.title) : 'Rien en lecture'}</b><small class="sub" style="margin:0">${m ? esc(m.artist || m.app || '') + (/Paused/i.test(m.status) ? ' · en pause' : '') : 'Lance une musique sur le PC'}</small></div></div>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="sonCmd('prev')">⏮</button><button class="btn acc" onclick="sonCmd('toggle')">⏯</button><button class="btn" onclick="sonCmd('next')">⏭</button></div>`;
@@ -363,9 +365,10 @@ async function loadFiles(dir) {
   try {
     if (!dir) {
       FS.dir = null; const roots = await RL.cmd({ t: 'fsroots' });
+      if (!Array.isArray(roots)) { el.innerHTML = OLDPC; return; }
       el.innerHTML = roots.map(r => `<div class="it" data-dir="${esc(r.path)}"><div class="ic">${r.kind === 'drive' ? '💽' : '📁'}</div><div><b>${esc(r.name)}</b><small>${esc(r.path)}</small></div><span class="chev">›</span></div>`).join('');
     } else {
-      const r = await RL.cmd({ t: 'fslist', p: dir }); FS.dir = r.dir;
+      const r = await RL.cmd({ t: 'fslist', p: dir }); if (!r || !Array.isArray(r.items)) { el.innerHTML = OLDPC; return; } FS.dir = r.dir;
       el.innerHTML = `<div class="it" data-dir="${r.parent ? esc(r.parent) : ''}" data-up="1"><div class="ic">↩︎</div><div><b>Retour</b><small>${esc(r.dir)}</small></div></div>` +
         (r.items.length ? r.items.map(f => `<div class="it" ${f.dir ? `data-dir="${esc(f.path)}"` : `data-file="${esc(f.path)}" data-size="${f.size}"`}><div class="ic">${fIcon(f.name, f.dir)}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><small>${f.dir ? 'Dossier' : fmtSize(f.size)} · ${new Date(f.mtime).toLocaleDateString('fr-FR')}</small></div><span class="chev">›</span></div>`).join('') : '<p class="sub" style="margin:8px 0 0">Dossier vide.</p>');
     }
@@ -444,6 +447,7 @@ rcClip = function () {
 async function rcWins() {
   if (!RL.online) return toast('PC hors ligne');
   let l = []; try { l = await RL.cmd({ t: 'windows' }); } catch (e) { return toast(e.message); }
+  if (!Array.isArray(l)) return toast('Mets à jour Rubby OS sur le PC pour voir ses fenêtres');
   const o = sheet(`<b>Fenêtres ouvertes</b><div class="card list" style="max-height:55vh;overflow:auto;margin:0">${l.length ? l.map(w => `<div class="it" data-a="f:${w.h}"><div class="ic" data-ico="${esc(w.exe || '')}">🗔</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(w.title)}</b><small>${w.fg ? 'au premier plan' : w.min ? 'réduite' : ''}</small></div><button class="btn sm ghost" data-a="m:${w.h}">—</button><button class="btn sm ghost" data-a="c:${w.h}">✕</button></div>`).join('') : '<p class="sub">Aucune fenêtre.</p>'}</div><button class="btn ghost" data-a="x">Fermer</button>`,
     async (a, o) => {
       if (a === 'x') return o.remove();
@@ -459,7 +463,7 @@ async function rcWins() {
 setInterval(async () => {
   const el = document.getElementById('pcStats'); if (!el) return;
   if (!RL.online || !document.getElementById('s-home').classList.contains('on') || document.hidden) { if (!RL.online) el.textContent = ''; return; }
-  try { const s = await RL.cmd({ t: 'stats' }); el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
+  try { const s = await RL.cmd({ t: 'stats' }); if (!s || s.cpu == null) { el.textContent = ''; return; } el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
 }, 5000);
 
 /* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */
@@ -483,7 +487,7 @@ async function drawMail() {
   if (!RL.online) { el.innerHTML = '<p class="sub" style="margin:0">PC hors ligne — tes mails arrivent ici quand le PC est relié.</p>'; return; }
   el.innerHTML = '<p class="sub" style="margin:0">Chargement…</p>';
   try {
-    MAIL.accounts = (await mailCall('mail:accounts')) || [];
+    const accs = await mailCall('mail:accounts'); if (accs == null) { el.innerHTML = OLDPC; return; } MAIL.accounts = accs;
     if (!MAIL.accounts.length) { el.innerHTML = '<p class="sub" style="margin:0">Aucun compte mail dans Rubby sur ton PC. Ajoute-le dans l’app Mail du PC : il apparaîtra ici.</p>'; return; }
     if (!MAIL.acc || !MAIL.accounts.find(a => a.id === MAIL.acc)) MAIL.acc = MAIL.accounts[0].id;
     const r = await mailCall('mail:list', MAIL.acc, MAIL.folder, 0, '');
@@ -535,6 +539,7 @@ async function drawShelf() {
   el.style.cssText = 'display:block;height:auto;background:none;box-shadow:none;padding:0;overflow:visible'; el.innerHTML = '<p class="sub" style="margin:0">Chargement…</p>';
   try {
     const items = await RL.cmd({ t: 'library' });
+    if (items == null) { el.innerHTML = OLDPC; return; }
     if (!items || !items.length) { el.innerHTML = '<p class="sub" style="margin:0">Ta bibliothèque Rubby est vide. Ajoute tes livres, mangas ou jeux dans l’app Bibliothèque du PC.</p>'; return; }
     const groups = {}; items.forEach(i => { const g = i.shelf || 'Sans rayon'; (groups[g] = groups[g] || []).push(i); });
     el.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'fr')).map(g => `<div class="hd">${esc(g)} · ${groups[g].length}</div><div class="shelf-row">${groups[g].sort((a, b) => (a.series && a.series === b.series ? (a.vol || 0) - (b.vol || 0) : a.name.localeCompare(b.name, 'fr', { numeric: true }))).map(i => `<div class="spine" data-lib="${esc(i.id)}" style="background:linear-gradient(90deg,${esc(i.color || '#8a2b4d')},#0006)"><span>${esc(i.name)}</span></div>`).join('')}</div>`).join('');
