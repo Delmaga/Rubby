@@ -734,6 +734,20 @@ setInterval(async () => {
   try { const s = await RL.cmd({ t: 'stats' }); if (!s || s.cpu == null) { el.textContent = ''; return; } if ('timer' in s) { TIMER = s.timer; drawTimer(); } el.textContent = (s.bat ? `${s.bat.charging ? '⚡' : '🔋'} ${Math.round(s.bat.level * 100)} % · ` : '') + `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
 }, 5000);
 
+/* ---------- musique en cours sur l'accueil ---------- */
+async function drawHomeNow() {
+  const el = document.getElementById('homeNow'); if (!el) return;
+  if (!RL.online) { el.hidden = true; return; }
+  let m = null; try { m = await RL.cmd({ t: 'musicState' }); } catch (e) {}
+  if (!m || typeof m !== 'object' || !m.title) { el.hidden = true; return; }
+  const paused = /Paused/i.test(m.status || '');
+  el.innerHTML = `<div class="hn-ic">♪</div><div class="hn-t"><b>${esc(m.title)}</b><small>${esc(m.artist || m.app || '')}${paused ? ' · en pause' : ''}</small></div><button data-c="prev">⏮</button><button data-c="toggle">${paused ? '▶︎' : '⏸'}</button><button data-c="next">⏭</button>`;
+  el.hidden = false;
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { try { await RL.cmd({ t: 'music', c: b.dataset.c }); } catch (e) {} setTimeout(drawHomeNow, 700); });
+}
+setInterval(() => { if (!document.hidden && document.getElementById('s-home').classList.contains('on')) drawHomeNow(); }, 10000);
+RL.on('state', s => { if (s === 'online') setTimeout(drawHomeNow, 1200); else { const el = document.getElementById('homeNow'); if (el) el.hidden = true; } });
+
 /* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */
 const NOTIFS = (() => { try { return JSON.parse(localStorage.getItem('rubby.notifs') || '[]'); } catch (e) { return []; } })();
 function ntSave() { try { localStorage.setItem('rubby.notifs', JSON.stringify(NOTIFS.slice(0, 50).map(n => Object.assign({}, n, { icon: n.icon && n.icon.length < 20000 ? n.icon : null })))); } catch (e) {} }
