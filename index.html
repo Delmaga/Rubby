@@ -444,6 +444,7 @@ button[hidden],.btn[hidden]{display:none!important}
   <div class="card list">
     <div class="it" onclick="go('setup')"><div class="ic">🔗</div><div><b>Relier / changer de PC</b><small id="pcSt2">Non relié</small></div><span class="chev">›</span></div>
     <div class="it" onclick="unpair()"><div class="ic">⎋</div><div><b>Oublier ce PC</b></div><span class="chev">›</span></div>
+    <div class="it" onclick="rlHelp()"><div class="ic">?</div><div><b>Aide à la connexion</b><small>hors ligne, réseau bloqué, accès refusé…</small></div><span class="chev">›</span></div>
   </div>
   <p class="sub" style="text-align:center;margin-top:16px" id="verLbl">Rubby Mobile</p>
 </section>
@@ -582,7 +583,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.9.0';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();

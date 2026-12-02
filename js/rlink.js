@@ -139,7 +139,9 @@ if (!QLBL[PREF.quality]) PREF.quality = 'auto';
 RL.on('state', s => {
   const lbl = { connecting: 'Connexion…', online: 'En ligne', reconnecting: 'Reconnexion…', offline: 'Hors ligne', denied: 'Accès refusé', kicked: 'Coupé depuis le PC', idle: 'Hors ligne', blocked: 'Réseau bloqué' }[s] || s;
   setOnline(s === 'online', { name: (RL.cfg && RL.cfg.name) || 'Mon PC' });
-  const st = document.getElementById('pcstate'); if (st && s !== 'online') st.textContent = lbl;
+  if (s === 'online') localStorage.setItem('rubby.lastOnline', Date.now());
+  const st = document.getElementById('pcstate');
+  if (st && s !== 'online') { const lo = +localStorage.getItem('rubby.lastOnline') || 0, m = lo ? Math.round((Date.now() - lo) / 60000) : -1; st.textContent = lbl + ((s === 'offline' || s === 'idle' || s === 'blocked') && lo ? ' · vu ' + (m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'le ' + new Date(lo).toLocaleDateString('fr-FR')) : ''); }
   const pl = document.getElementById('powerLabel'); if (pl) pl.textContent = s === 'online' ? 'PC allumé — touche pour prendre la main' : !RL.cfg ? 'Touche pour relier ton PC' : s === 'connecting' || s === 'reconnecting' ? 'Connexion au PC…' : 'PC hors ligne — allume-le sur place, Rubby se reconnecte seul';
   if (s === 'denied') { toast('Ce téléphone n’est plus autorisé : relie-le à nouveau'); }
   if (s === 'kicked') toast('Prise en main coupée depuis le PC');
@@ -552,7 +554,6 @@ drawApps = function () {
   row.querySelectorAll('[data-cov]').forEach(b => b.onclick = () => cmd('launch', b.dataset.cov));
   (async () => { for (const g of games) { if (COVERS[g.id] !== undefined) continue; COVERS[g.id] = null; try { const d = await RL.cmd({ t: 'cover', id: g.id }); if (d) { COVERS[g.id] = d; const i = row.querySelector(`[data-cov="${CSS.escape(g.id)}"] .cov-img`); if (i) i.innerHTML = `<img src="${d}" alt="">`; } } catch (e) { break; } } })();
 };
-window.RL_READY = true;
 
 /* téléphone tourné en paysage sur « À distance » : plein écran automatique */
 (function () {
@@ -560,4 +561,17 @@ window.RL_READY = true;
   const apply = () => { const s = document.getElementById('s-con'); if (!s || !s.classList.contains('on')) return; const full = s.classList.contains('full'); if (mq.matches !== full) rcFull(); };
   (mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply));
 })();
+window.RL_READY = true;
+
+/* ---------- aide ---------- */
+function rlHelp() {
+  sheet(`<b>Aide — Rubby Link</b><div class="mail-text" style="max-height:60vh">
+    <p><b>« PC hors ligne »</b><br>Le PC est éteint, en veille ou sans Internet, ou Rubby n’est pas lancé. Rallume-le sur place : Rubby se reconnecte tout seul. Dans l’app Téléphone du PC, garde « Démarrer Rubby avec Windows » et « Garder le PC disponible ».</p>
+    <p><b>« Réseau bloqué »</b><br>Le PC est allumé mais le réseau (souvent la 4G ou un Wi-Fi d’entreprise) bloque la connexion directe. Passe sur un autre Wi-Fi ou réessaie.</p>
+    <p><b>« Accès refusé »</b><br>Ce téléphone a été retiré dans l’app Téléphone du PC. Relie-le à nouveau avec un nouveau code.</p>
+    <p><b>La souris ou le clavier ne marchent pas dans une fenêtre</b><br>Les fenêtres ouvertes en administrateur et certains anti-triche refusent les commandes à distance.</p>
+    <p><b>Image saccadée</b><br>Choisis la qualité « Éco » dans À distance. « Jeu » donne 60 images/s mais demande une bonne connexion.</p>
+    <p><b>Verrouillage</b><br>Si tu verrouilles le PC à distance, tu ne pourras plus le déverrouiller depuis le téléphone.</p></div>
+    <button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => o.remove());
+}
 window.RL_READY = true;
