@@ -656,7 +656,7 @@ async function rcProcs() {
 
 /* ---------- éteindre / mettre en veille plus tard ---------- */
 let TIMER = null;
-function drawTimer() { const b = document.getElementById('tmBtn'); if (!b) return; b.classList.toggle('on', !!TIMER); b.textContent = TIMER ? '⏲ ' + (TIMER.a === 'sleep' ? 'Veille' : 'Arrêt') + ' à ' + new Date(TIMER.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '⏲ Plus tard'; }
+function drawTimer() { const b = document.getElementById('tmBtn'); if (!b) return; b.classList.toggle('on', !!TIMER); b.innerHTML = '<i>⏲</i>' + (TIMER ? (TIMER.a === 'sleep' ? 'Veille ' : 'Arrêt ') + new Date(TIMER.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Plus tard'); }
 function pwTimer() {
   if (!RL.online) return toast('PC hors ligne');
   let act = TIMER ? TIMER.a : 'shutdown';
