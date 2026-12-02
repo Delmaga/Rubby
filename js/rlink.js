@@ -507,6 +507,7 @@ function fileRows(items, showWhere) {
   return items.map(f => `<div class="it" ${f.dir ? `data-dir="${esc(f.path)}"` : `data-file="${esc(f.path)}" data-size="${f.size}"`}><div class="ic">${fIcon(f.name, f.dir)}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><small>${f.dir ? 'Dossier' : fmtSize(f.size)} · ${new Date(f.mtime).toLocaleDateString('fr-FR')}${showWhere && f.where ? ' · ' + esc(f.where) : ''}</small></div><span class="chev">›</span></div>`).join('');
 }
 function fileBind(el) {
+  el.querySelectorAll('[data-open-dir]').forEach(bt => bt.onclick = e => { e.stopPropagation(); RL.cmd({ t: 'fsopen', p: bt.dataset.openDir }).then(() => toast('Dossier ouvert sur le PC')).catch(x => toast(x.message)); });
   el.querySelectorAll('[data-dir]').forEach(it => it.onclick = () => { const q = $('#fileQ'); if (q) q.value = ''; loadFiles(it.dataset.dir || null); });
   el.querySelectorAll('[data-file]').forEach(it => it.onclick = () => fileMenu(it.dataset.file, +it.dataset.size));
 }
@@ -541,10 +542,11 @@ async function loadFiles(dir) {
       el.innerHTML = roots.map(r => `<div class="it" data-dir="${esc(r.path)}"><div class="ic">${r.kind === 'drive' ? '💽' : '📁'}</div><div><b>${esc(r.name)}</b><small>${esc(r.path)}</small></div><span class="chev">›</span></div>`).join('');
     } else {
       const r = await RL.cmd({ t: 'fslist', p: dir }); if (!r || !Array.isArray(r.items)) { el.innerHTML = OLDPC; return; } FS.dir = r.dir;
-      el.innerHTML = `<div class="it" data-dir="${r.parent ? esc(r.parent) : ''}" data-up="1"><div class="ic">↩︎</div><div><b>Retour</b><small>${esc(r.dir)}</small></div></div>` +
+      el.innerHTML = `<div class="it" data-dir="${r.parent ? esc(r.parent) : ''}" data-up="1"><div class="ic">↩︎</div><div style="flex:1;min-width:0"><b>Retour</b><small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.dir)}</small></div><button class="btn sm ghost" data-open-dir="${esc(r.dir)}" style="flex:none">Ouvrir sur le PC</button></div>` +
         (r.items.length ? r.items.map(f => `<div class="it" ${f.dir ? `data-dir="${esc(f.path)}"` : `data-file="${esc(f.path)}" data-size="${f.size}"`}><div class="ic">${fIcon(f.name, f.dir)}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><small>${f.dir ? 'Dossier' : fmtSize(f.size)} · ${new Date(f.mtime).toLocaleDateString('fr-FR')}</small></div><span class="chev">›</span></div>`).join('') : '<p class="sub" style="margin:8px 0 0">Dossier vide.</p>');
     }
     el.querySelectorAll('[data-dir]').forEach(it => it.onclick = () => loadFiles(it.dataset.dir || null));
+    el.querySelectorAll('[data-open-dir]').forEach(bt => bt.onclick = e => { e.stopPropagation(); RL.cmd({ t: 'fsopen', p: bt.dataset.openDir }).then(() => toast('Dossier ouvert sur le PC')).catch(x => toast(x.message)); });
     el.querySelectorAll('[data-file]').forEach(it => it.onclick = () => fileMenu(it.dataset.file, +it.dataset.size));
   } catch (e) { el.innerHTML = `<p class="sub" style="margin:0">${esc(e.message)}</p>`; }
 }
