@@ -1,23 +1,19 @@
 {
- "version": "1.4.8",
- "file": "RubbyOS-Setup-1.4.8.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.4.8.exe",
- "size": 80407688,
+ "version": "1.5.0",
+ "file": "RubbyOS-Setup-1.5.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.5.0.exe",
+ "size": 80391744,
  "mandatory": true,
  "notes": [
+  "Comptes Rubby en ligne : ils ne dépendent plus d'aucun PC (le serveur tourne sur Internet, plus sur le PC de l'admin)",
+  "Chaque compte a son propre espace sur le PC : réglages, mails, Discord, téléphone relié, bureau Rubby… Rien n'est partagé, et sans connexion on ne voit rien",
+  "Le dernier compte connecté se rouvre tout seul ; « Se déconnecter » ramène à l'écran de connexion",
+  "Premier démarrage administrateur et récupération du compte admin avec le code d'installation",
   "Écran 2 : il se lançait comme un 2e écran principal (écran de connexion, mêmes applis que l'écran 1) ; il est maintenant bien reconnu comme écran 2 et suit ta connexion",
   "Serveur Rubby : la base des comptes n'est plus lue avant que Windows soit prêt (c'est ce qui faisait disparaître le compte admin) ; récupération possible même si le compte a disparu",
-  "Compte administrateur : identifiant ou mot de passe oublié ? Récupération sur le PC serveur avec le code d'installation",
   "Double authentification : le QR code ne change plus tout seul pendant que tu le scannes (c'est ce qui rendait le code « incorrect »), et un petit décalage d'horloge est toléré",
   "L'écran de connexion ne s'efface plus pendant que tu tapes",
-  "Support, comptes et Rubby Staff en ligne : ton PC devient le serveur Rubby (premier démarrage administrateur avec le code d'installation), les autres PC s'y connectent en direct, chiffré",
-  "Compte administrateur protégé par un code à 6 chiffres qui change toutes les 30 s (app Codes de ton téléphone)",
   "Sans compte, seul le Support est ouvert ; le staff crée les comptes et choisit les applis autorisées",
-  "Notifications du support et du staff sur le PC et sur le téléphone",
-  "Écran 2 : vrai deuxième Rubby indépendant (sa barre, son bureau) ; envoie une appli Rubby ou une fenêtre du PC dessus (clic droit › Envoyer sur l'autre écran)",
-  "Écran 2 : un clic sur le bureau vide le renvoie derrière les applis du PC posées dessus",
-  "Bureau : glisse une appli, un fichier ou un dossier sur un dossier pour l'y ranger",
-  "Applis détectées : Claude, Discord, Slack, Teams… (raccourcis Squirrel) et toutes les applis du menu Démarrer",
-  "Notifications sur le PC : la bulle s'affiche toujours, même si Windows met du temps à répondre"
+  "Notifications du support et du staff sur le PC et sur le téléphone"
  ]
 }
