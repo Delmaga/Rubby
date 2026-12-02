@@ -726,6 +726,32 @@ async function rcProcs() {
   o.addEventListener('click', e => { if (e.target === o) clearInterval(iv); });
 }
 
+/* ---------- filmer l'écran du PC (enregistré sur le téléphone) ---------- */
+const REC = { r: null, chunks: [], t0: 0, tick: null };
+function rcRec() {
+  const b = document.getElementById('rcRec');
+  if (REC.r) { REC.r.stop(); return; }
+  if (!RL.stream || !window.MediaRecorder) return toast(RL.stream ? 'Ton navigateur ne sait pas filmer' : 'Ouvre d’abord l’écran du PC');
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  try { REC.r = new MediaRecorder(RL.stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : undefined); } catch (e) { return toast('Enregistrement impossible'); }
+  REC.chunks = []; REC.t0 = Date.now();
+  REC.r.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  REC.r.onstop = () => {
+    clearInterval(REC.tick); b.classList.remove('on'); b.textContent = '⏺ Filmer';
+    const mt = (REC.r.mimeType || type || 'video/webm').split(';')[0], blob = new Blob(REC.chunks, { type: mt }); REC.r = null;
+    const name = 'Ecran PC ' + new Date().toLocaleString('fr-FR').replace(/[/:]/g, '-') + (mt.includes('mp4') ? '.mp4' : '.webm'), url = URL.createObjectURL(blob);
+    sheet(`<b>🎬 Vidéo de l’écran du PC</b><small class="sub" style="margin:0">${fmtSize(blob.size)}</small><video class="shot-img" src="${url}" controls playsinline></video><button class="btn acc" data-a="save">Enregistrer / partager</button><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+      if (a === 'x') { o.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
+      try { const f = new File([blob], name, { type: mt }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+      const l = document.createElement('a'); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); toast('Vidéo enregistrée');
+    });
+  };
+  REC.r.start(1000); b.classList.add('on');
+  REC.tick = setInterval(() => { const s = Math.floor((Date.now() - REC.t0) / 1000); b.textContent = '⏹ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 600) REC.r && REC.r.stop(); }, 500);
+  toast('Enregistrement… touche ⏹ pour arrêter (10 min max)');
+}
+RL.on('stream', s => { if (!s && REC.r) REC.r.stop(); });
+
 /* ---------- éteindre / mettre en veille plus tard ---------- */
 let TIMER = null;
 function drawTimer() { const b = document.getElementById('tmBtn'); if (!b) return; b.classList.toggle('on', !!TIMER); b.innerHTML = '<i>⏲</i>' + (TIMER ? (TIMER.a === 'sleep' ? 'Veille ' : 'Arrêt ') + new Date(TIMER.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Plus tard'); }
