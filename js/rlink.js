@@ -18,7 +18,7 @@ const RL = (() => {
   const on = (ev, f) => { (L[ev] = L[ev] || []).push(f); };
   const emit = (ev, d) => (L[ev] || []).forEach(f => { try { f(d); } catch (e) { console.error(e); } });
   function opts() {
-    const o = { debug: 0, config: { iceServers: ICE } };
+    const o = { debug: 0, config: { iceServers: ICE.concat(cfg && Array.isArray(cfg.ice) ? cfg.ice : []) } };
     const sig = new URLSearchParams(location.search).get('signal');   // tests : ?signal=hote:port
     if (sig) { const [h, p] = sig.split(':'); Object.assign(o, { host: h, port: +p || 9000, path: '/', secure: false }); }
     return o;
@@ -96,13 +96,30 @@ const RL = (() => {
     }
     switch (m.t) {
       case 'notif': emit('notif', m); break;
-      case 'ok': ok = true; backoff = 1500; emit('state', 'online'); emit('info', m); startPing(); break;
+      case 'ok': ok = true; backoff = 1500;
+        if (Array.isArray(m.ice) && cfg && JSON.stringify(m.ice) !== JSON.stringify(cfg.ice || [])) { cfg.ice = m.ice; localStorage.setItem(KEY, JSON.stringify(cfg)); }
+        emit('state', 'online'); emit('info', m); startPing(); setTimeout(routeCheck, 1500); break;
       case 'denied': want = false; cleanup(); emit('state', 'denied'); break;
       case 'kicked': want = false; cleanup(); emit('state', 'kicked'); break;
       case 'pong': lastPong = Date.now(); emit('ping', Date.now() - m.ts); break;
       case 'res': { const p = pend.get(m.id); if (p) { pend.delete(m.id); m.err ? p.rej(new Error(m.err)) : p.res(m.res); } break; }
       case 'err': emit('error', m); break;
     }
+  }
+  /* type de connexion : même Wi-Fi, directe par Internet, ou via un relais */
+  let route = null;
+  async function routeCheck() {
+    try {
+      const pc = conn && conn.peerConnection; if (!pc) return;
+      const st = await pc.getStats(); let pair = null; const by = {};
+      st.forEach(r => { by[r.id] = r; });
+      st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = by[r.selectedCandidatePairId]; });
+      if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected) && !pair) pair = r; });
+      if (!pair) return;
+      const lc = by[pair.localCandidateId] || {}, rc = by[pair.remoteCandidateId] || {};
+      route = lc.candidateType === 'relay' || rc.candidateType === 'relay' ? 'relay' : rc.candidateType === 'host' ? 'lan' : 'net';
+      emit('route', route);
+    } catch (e) {}
   }
   function startPing() {
     clearInterval(pingT); lastPong = Date.now();
@@ -150,7 +167,10 @@ RL.on('state', s => {
   if (s === 'online' && document.getElementById('s-con').classList.contains('on')) rcStart();
 });
 RL.on('info', m => { RC.screens = m.screens || []; if (m.pcName) { const n = document.getElementById('pcname'); if (n) n.textContent = m.pcName; } drawScreens(); });
-RL.on('ping', ms => { const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms'; const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms'; });
+const ROUTE = { lan: 'Wi-Fi', net: 'direct', relay: 'relais' };
+RL.on('route', r => { RL.routeNow = r; });
+RL.on('state', s => { if (s !== 'online') RL.routeNow = null; });
+RL.on('ping', ms => { const p = document.getElementById('pcping'); if (p) p.textContent = ms + ' ms' + (RL.routeNow ? ' · ' + ROUTE[RL.routeNow] : ''); const l = document.getElementById('rcLat'); if (l) l.textContent = ms + ' ms'; });
 RL.on('stream', s => { const v = document.getElementById('rcVid'); if (!v) return; v.srcObject = s || null; v.muted = RC.muted; if (s) v.play().catch(() => {}); RC.streaming = !!s; rcOverlay(); });
 RL.on('error', m => toast('PC : ' + (m.msg || 'erreur')));
 
@@ -485,10 +505,11 @@ function sheet(html, onClick) {
 rcClip = function () {
   if (!RL.online) return toast('PC hors ligne');
   sheet(`<b>Presse-papiers</b><textarea class="inp" id="clipTxt" rows="4" placeholder="Texte à envoyer au PC…" style="resize:vertical"></textarea>
-    <button class="btn acc" data-a="send">Envoyer au PC (puis Ctrl+V)</button><button class="btn" data-a="get">Récupérer celui du PC</button><button class="btn ghost" data-a="x">Fermer</button>`,
+    <button class="btn acc" data-a="send">Envoyer au PC (puis Ctrl+V)</button><button class="btn" data-a="url">🌐 Ouvrir ce lien sur le PC</button><button class="btn" data-a="get">Récupérer celui du PC</button><button class="btn ghost" data-a="x">Fermer</button>`,
     async (a, o) => {
       const ta = o.querySelector('#clipTxt');
       if (a === 'x') o.remove();
+      if (a === 'url') { const u = (ta.value.match(/https?:\/\/\S+/) || [])[0]; if (!u) return toast('Colle un lien qui commence par http'); const r = await RL.cmd({ t: 'openurl', u }).catch(() => null); toast(r ? 'Lien ouvert sur le PC' : 'Mets à jour Rubby OS sur le PC (1.2.8)'); if (r) o.remove(); }
       if (a === 'send') { if (!ta.value) return toast('Écris ou colle un texte'); RL.send({ t: 'clip', s: ta.value.slice(0, 40000) }); toast('Copié sur le PC'); o.remove(); }
       if (a === 'get') { try { const t = await RL.cmd({ t: 'clipget' }); ta.value = t || ''; ta.select(); try { await navigator.clipboard.writeText(t || ''); toast('Copié sur ton téléphone'); } catch (e) { toast('Texte affiché : sélectionne-le pour le copier'); } } catch (e) { toast(e.message); } }
     });
@@ -526,6 +547,14 @@ async function rcShot() {
     }
   });
 }
+
+/* ---------- lien partagé vers Rubby (Android : menu Partager ; partout : ?url=) ---------- */
+(function () {
+  const q = new URLSearchParams(location.search); const u = ((q.get('url') || '') + ' ' + (q.get('text') || '')).match(/https?:\/\/\S+/);
+  if (!u) return; history.replaceState(null, '', location.pathname + (q.get('signal') ? '?signal=' + q.get('signal') : ''));
+  let done = false; const go = () => { if (done || !RL.online) return; done = true; RL.cmd({ t: 'openurl', u: u[0] }).then(r => toast(r ? 'Lien ouvert sur le PC' : 'Mets à jour Rubby OS sur le PC (1.2.8)')).catch(e => toast(e.message)); };
+  RL.on('state', s => { if (s === 'online') setTimeout(go, 300); }); setTimeout(go, 1500);
+})();
 
 /* ---------- gestionnaire des tâches ---------- */
 async function rcProcs() {
@@ -686,7 +715,7 @@ window.RL_READY = true;
 function rlHelp() {
   sheet(`<b>Aide — Rubby Link</b><div class="mail-text" style="max-height:60vh">
     <p><b>« PC hors ligne »</b><br>Le PC est éteint, en veille ou sans Internet, ou Rubby n’est pas lancé. Rallume-le sur place : Rubby se reconnecte tout seul. Dans l’app Téléphone du PC, garde « Démarrer Rubby avec Windows » et « Garder le PC disponible ».</p>
-    <p><b>« Réseau bloqué »</b><br>Le PC est allumé mais le réseau (souvent la 4G ou un Wi-Fi d’entreprise) bloque la connexion directe. Passe sur un autre Wi-Fi ou réessaie.</p>
+    <p><b>« Réseau bloqué »</b><br>Le PC est allumé mais le réseau (souvent la 4G ou un Wi-Fi d’entreprise) bloque la connexion directe. Passe sur un autre Wi-Fi ou réessaie. Solution durable : sur le PC, app Téléphone › « Connexion depuis la 4G / 5G », ajoute un relais TURN gratuit ; connecte-toi une fois en Wi-Fi pour que le téléphone le reçoive.</p><p><b>À côté du ping</b><br>« Wi-Fi » = même réseau que le PC, « direct » = par Internet sans intermédiaire, « relais » = via un serveur relais (un peu plus lent).</p>
     <p><b>« Accès refusé »</b><br>Ce téléphone a été retiré dans l’app Téléphone du PC. Relie-le à nouveau avec un nouveau code.</p>
     <p><b>La souris ou le clavier ne marchent pas dans une fenêtre</b><br>Les fenêtres ouvertes en administrateur et certains anti-triche refusent les commandes à distance.</p>
     <p><b>Image saccadée</b><br>Choisis la qualité « Éco » dans À distance. « Jeu » donne 60 images/s mais demande une bonne connexion.</p>
