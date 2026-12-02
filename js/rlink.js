@@ -195,6 +195,7 @@ function poll() {}
 async function cmd(type, payload) {
   if (!RL.online) { toast('PC hors ligne'); return; }
   if (type === 'power') return RL.cmd({ t: 'power', a: payload }).catch(e => toast(e.message));
+  if (type === 'launch') { try { const r = JSON.parse(localStorage.getItem('rubby.recent') || '[]').filter(x => x !== payload); r.unshift(payload); localStorage.setItem('rubby.recent', JSON.stringify(r.slice(0, 8))); } catch (e) {} }
   if (type === 'launch') return RL.cmd({ t: 'launch', id: payload }).then(() => toast('Lancé sur le PC')).catch(e => toast(e.message));
   if (type === 'key') return RL.send({ t: 'k', k: payload });
   if (type === 'type') return RL.send({ t: 'txt', s: payload });
@@ -256,7 +257,9 @@ async function loadApps() {
 function drawApps() {
   const el = $('#appList'); if (!window.APPS) return;
   const q = ($('#appq') && $('#appq').value || '').toLowerCase();
-  const l = window.APPS.filter(a => !q || a.name.toLowerCase().includes(q)).slice(0, 80);
+  let l = window.APPS.filter(a => !q || a.name.toLowerCase().includes(q));
+  if (!q) { let rec = []; try { rec = JSON.parse(localStorage.getItem('rubby.recent') || '[]'); } catch (e) {} const rank = id => { const i = rec.indexOf(id); return i < 0 ? 99 : i; }; l = l.slice().sort((a, b) => rank(a.id) - rank(b.id)); }
+  l = l.slice(0, 80);
   const fv = favGet();
   el.innerHTML = l.length ? l.map(a => `<div class="it" data-app="${esc(a.id)}"><div class="ic">${ICONS[a.id] ? `<img src="${ICONS[a.id]}" alt="">` : (a.kind === 'game' ? '🎮' : '▶️')}</div><div style="flex:1;min-width:0"><b>${esc(a.name)}</b><small>${a.kind === 'game' ? 'Jeu' : 'Appli'}${a.src ? ' · ' + esc(a.src) : ''}</small></div><button class="star${fv.some(f => f.id === a.id) ? ' on' : ''}" data-fav="${esc(a.id)}" aria-label="Favori">★</button></div>`).join('') : '<p class="sub" style="margin:0">Rien trouvé.</p>';
   el.querySelectorAll('[data-app]').forEach(it => it.onclick = () => { cmd('launch', it.dataset.app); });
