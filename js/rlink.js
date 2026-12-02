@@ -661,6 +661,16 @@ async function rcShot() {
 
 /* ---------- fichier envoyé par le PC (clic droit › Envoyer au téléphone) ---------- */
 RL.on('push', f => {
+  if (f.text != null) {
+    const url = (f.text.match(/https?:\/\/\S+/) || [])[0];
+    if (PREF.vibrate && navigator.vibrate) navigator.vibrate(30);
+    sheet(`<b>📥 Texte reçu du PC</b><textarea class="inp" rows="4" readonly style="resize:vertical">${esc(f.text)}</textarea><button class="btn acc" data-a="copy">Copier</button>${url ? '<button class="btn" data-a="open">Ouvrir le lien</button>' : ''}<button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+      if (a === 'x') return o.remove();
+      if (a === 'open') { window.open(url, '_blank'); return; }
+      if (a === 'copy') { try { await navigator.clipboard.writeText(f.text); toast('Copié sur ton téléphone'); o.remove(); } catch (e) { const t = o.querySelector('textarea'); t.removeAttribute('readonly'); t.select(); toast('Sélectionné : fais Copier'); } }
+    });
+    return;
+  }
   let url; try { const bin = atob(f.b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); url = URL.createObjectURL(new Blob([u8], { type: f.type })); f.blob = new Blob([u8], { type: f.type }); } catch (e) { return toast('Fichier reçu illisible'); }
   if (PREF.vibrate && navigator.vibrate) navigator.vibrate(30);
   const img = /^image\//.test(f.type);
