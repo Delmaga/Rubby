@@ -78,7 +78,7 @@ const RL = (() => {
     peer.on('call', c => {
       if (call) { quiet(call); try { call.close(); } catch (e) {} }
       call = c; c.answer();
-      c.on('stream', s => { stream = s; emit('stream', s); });
+      c.on('stream', s => { stream = s; try { c.peerConnection.getReceivers().forEach(r => { try { r.playoutDelayHint = 0; } catch (e) {} try { r.jitterBufferTarget = 0; } catch (e) {} }); } catch (e) {} emit('stream', s); });
       c.on('close', () => { if (call === c) { call = null; stream = null; emit('stream', null); } });
       c.on('error', () => {});
     });
@@ -121,6 +121,7 @@ const RL = (() => {
   addEventListener('online', () => { if (want && !ok) { clearTimeout(retryT); connect(); } });
   return {
     on, pair, connect, forget, send, cmd,
+    _pc: () => call && call.peerConnection,
     get cfg() { return cfg; }, get online() { return ok; }, get stream() { return stream; },
     start: (screen, q) => send({ t: 'start', screen: screen | 0, q }), stop: () => send({ t: 'stop' }), quality: q => send({ t: 'quality', q })
   };
