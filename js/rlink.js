@@ -510,11 +510,71 @@ async function rcWins() {
   for (const el of o.querySelectorAll('[data-ico]')) { const exe = el.dataset.ico; if (!exe) continue; try { const d = await RL.cmd({ t: 'winicon', exe }); if (d) el.innerHTML = `<img src="${d}" alt="">`; } catch (e) { break; } }
 }
 
+/* ---------- capture d'écran du PC ---------- */
+async function rcShot() {
+  if (!RL.online) return toast('PC hors ligne');
+  toast('Capture en cours…');
+  let d = null; try { d = await RL.cmd({ t: 'shot' }); } catch (e) { return toast(e.message); }
+  if (typeof d !== 'string' || !d.startsWith('data:image')) return toast('Mets à jour Rubby OS sur le PC (1.2.7) pour les captures');
+  const name = 'Capture PC ' + new Date().toLocaleString('fr-FR').replace(/[/:]/g, '-') + '.jpg';
+  sheet(`<b>Capture de l’écran du PC</b><img class="shot-img" src="${d}" alt=""><button class="btn acc" data-a="save">Enregistrer / partager</button><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+    if (a === 'x') return o.remove();
+    if (a === 'save') {
+      try { const blob = await (await fetch(d)).blob(); const f = new File([blob], name, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+      const l = document.createElement('a'); l.href = d; l.download = name; document.body.appendChild(l); l.click(); l.remove(); toast('Image enregistrée');
+    }
+  });
+}
+
+/* ---------- gestionnaire des tâches ---------- */
+async function rcProcs() {
+  if (!RL.online) return toast('PC hors ligne');
+  let first = null; try { first = await RL.cmd({ t: 'procs' }); } catch (e) { return toast(e.message); }
+  if (!Array.isArray(first)) return toast('Mets à jour Rubby OS sur le PC (1.2.7) pour le gestionnaire des tâches');
+  let L = first, iv = null;
+  const o = sheet(`<b>Ce qui tourne sur le PC</b><small class="sub" style="margin:0">Trié par processeur puis mémoire · mis à jour toutes les 3 s</small><div id="prList" style="max-height:58vh;overflow:auto"></div><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+    if (a === 'x') { clearInterval(iv); return o.remove(); }
+    if (a.startsWith('k:')) {
+      const name = a.slice(2); if (!confirm('Forcer la fermeture de « ' + name + ' » sur le PC ? Ce qui n’est pas enregistré sera perdu.')) return;
+      try { const n = await RL.cmd({ t: 'prockill', name }); toast(n ? name + ' fermé' : 'Impossible de fermer ' + name); } catch (e) { toast(e.message); }
+      setTimeout(refresh, 600);
+    }
+  });
+  const draw = () => { const el = o.querySelector('#prList'); if (el) el.innerHTML = L.map(p => `<div class="pr-row"><div class="pn"><b>${p.win ? '🗔 ' : ''}${esc(p.name)}</b><small>${fmtSize(p.mem)}${p.n > 1 ? ' · ' + p.n + ' processus' : ''}</small></div><span class="pc${p.cpu >= 25 ? ' hot' : ''}">${p.cpu == null ? '…' : p.cpu + ' %'}</span><button data-a="k:${esc(p.name)}" ${p.locked ? 'disabled title="Protégé"' : ''}>Fermer</button></div>`).join(''); };
+  const refresh = async () => { if (!o.isConnected) return clearInterval(iv); try { const r = await RL.cmd({ t: 'procs' }); if (Array.isArray(r)) { L = r; draw(); } } catch (e) {} };
+  draw(); setTimeout(refresh, 900); iv = setInterval(refresh, 3000);
+  o.addEventListener('click', e => { if (e.target === o) clearInterval(iv); });
+}
+
+/* ---------- éteindre / mettre en veille plus tard ---------- */
+let TIMER = null;
+function drawTimer() { const b = document.getElementById('tmBtn'); if (!b) return; b.classList.toggle('on', !!TIMER); b.textContent = TIMER ? '⏲ ' + (TIMER.a === 'sleep' ? 'Veille' : 'Arrêt') + ' à ' + new Date(TIMER.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '⏲ Plus tard'; }
+function pwTimer() {
+  if (!RL.online) return toast('PC hors ligne');
+  let act = TIMER ? TIMER.a : 'shutdown';
+  const o = sheet(`<b>Éteindre plus tard</b>${TIMER ? `<p class="sub" style="margin:0">Prévu : ${TIMER.a === 'sleep' ? 'veille' : 'arrêt'} à ${new Date(TIMER.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>` : ''}
+    <div class="seg" id="tmAct"><button data-a="act:shutdown">Éteindre</button><button data-a="act:sleep">Veille</button></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[15, 30, 45, 60, 90, 120].map(n => `<button class="btn" data-a="min:${n}">${n < 60 ? n + ' min' : (n / 60) + ' h' + (n % 60 ? '30' : '')}</button>`).join('')}</div>
+    ${TIMER ? '<button class="btn" data-a="cancel">Annuler le minuteur</button>' : ''}<button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+    if (a === 'x') return o.remove();
+    const [k, v] = a.split(':');
+    if (k === 'act') { act = v; o.querySelectorAll('#tmAct button').forEach(b => b.classList.toggle('on', b.dataset.a === a)); return; }
+    try {
+      const r = await RL.cmd(k === 'cancel' ? { t: 'timer', a: null } : { t: 'timer', a: act, min: +v });
+      if (k !== 'cancel' && (!r || !r.at)) return toast('Mets à jour Rubby OS sur le PC (1.2.7) pour le minuteur');
+      TIMER = r || null; drawTimer(); o.remove();
+      toast(TIMER ? (act === 'sleep' ? 'Veille' : 'Arrêt') + ' à ' + new Date(TIMER.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Minuteur annulé');
+    } catch (e) { toast(e.message); }
+  });
+  o.querySelector(`#tmAct [data-a="act:${act}"]`).classList.add('on');
+}
+
 /* ---------- état du PC sur l'accueil ---------- */
 setInterval(async () => {
   const el = document.getElementById('pcStats'); if (!el) return;
   if (!RL.online || !document.getElementById('s-home').classList.contains('on') || document.hidden) { if (!RL.online) el.textContent = ''; return; }
-  try { const s = await RL.cmd({ t: 'stats' }); if (!s || s.cpu == null) { el.textContent = ''; return; } el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
+  try { const s = await RL.cmd({ t: 'stats' }); if (!s || s.cpu == null) { el.textContent = ''; return; } if ('timer' in s) { TIMER = s.timer; drawTimer(); } el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
 }, 5000);
 
 /* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */
