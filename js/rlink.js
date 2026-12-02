@@ -230,7 +230,15 @@ function unpair() {
 }
 
 /* ---------- mise à jour de Rubby OS à distance ---------- */
-RL.on('info', m => { RL.pcVer = m.ver || null; const l = document.getElementById('pcVerLbl'); if (l && m.ver) l.textContent = 'version installée : ' + m.ver; });
+RL.on('info', m => {
+  RL.pcVer = m.ver || null; const l = document.getElementById('pcVerLbl'); if (l && m.ver) l.textContent = 'version installée : ' + m.ver;
+  if (!m.ver) return;
+  fetch('https://raw.githubusercontent.com/Delmaga/Rubby/downloads/update.json?t=' + Date.now()).then(r => r.json()).then(j => {
+    const n = v => String(v).split('.').map(x => parseInt(x) || 0), a = n(j.version), b = n(m.ver);
+    const newer = a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])));
+    if (newer && l) l.innerHTML = 'version installée : ' + esc(m.ver) + ' · <b style="color:var(--acc)">' + esc(j.version) + ' disponible</b>';
+  }).catch(() => {});
+});
 async function pcUpdate() {
   if (!RL.online) return toast('PC hors ligne');
   const o = sheet(`<b>Rubby OS sur le PC</b><p class="sub" id="upMsg" style="margin:0">Recherche d’une mise à jour…</p><div id="upBtns"></div><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
