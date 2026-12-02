@@ -455,7 +455,6 @@ setInterval(async () => {
   if (!RL.online || !document.getElementById('s-home').classList.contains('on') || document.hidden) { if (!RL.online) el.textContent = ''; return; }
   try { const s = await RL.cmd({ t: 'stats' }); el.textContent = `Processeur ${s.cpu} % · Mémoire ${s.mem} % · allumé depuis ${Math.floor(s.up / 3600)} h ${Math.floor(s.up % 3600 / 60)} min`; } catch (e) {}
 }, 5000);
-window.RL_READY = true;
 
 /* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */
 const NOTIFS = [];
@@ -552,4 +551,12 @@ drawApps = function () {
   row.querySelectorAll('[data-cov]').forEach(b => b.onclick = () => cmd('launch', b.dataset.cov));
   (async () => { for (const g of games) { if (COVERS[g.id] !== undefined) continue; COVERS[g.id] = null; try { const d = await RL.cmd({ t: 'cover', id: g.id }); if (d) { COVERS[g.id] = d; const i = row.querySelector(`[data-cov="${CSS.escape(g.id)}"] .cov-img`); if (i) i.innerHTML = `<img src="${d}" alt="">`; } } catch (e) { break; } } })();
 };
+window.RL_READY = true;
+
+/* téléphone tourné en paysage sur « À distance » : plein écran automatique */
+(function () {
+  const mq = matchMedia('(orientation: landscape) and (max-height: 600px)');
+  const apply = () => { const s = document.getElementById('s-con'); if (!s || !s.classList.contains('on')) return; const full = s.classList.contains('full'); if (mq.matches !== full) rcFull(); };
+  (mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply));
+})();
 window.RL_READY = true;
