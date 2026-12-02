@@ -134,9 +134,9 @@
     o.innerHTML = `<div class="bx"><div class="lg">${esc((M.profile.display_name || '?')[0].toUpperCase())}</div><h1>${esc(M.profile.display_name)}</h1><p>${esc(M.profile.login)} · ${{ user: 'Utilisateur', helper: 'Helpeur', moderator: 'Modérateur', staff: 'Modérateur', admin: 'Administrateur' }[M.profile.role] || ''}</p>
       ${isTeam() ? '<button class="pri" data-a="staff">' + (isStaff() ? 'Rubby Staff' : 'Support (équipe)') + '</button>' : ''}
       ${others.map(a => `<button class="acc" data-u="${esc(a.uid)}"><i>${esc((a.name || '?')[0].toUpperCase())}</i><span>Passer sur ${esc(a.name || a.login)}<small>${esc(a.login)}</small></span></button>`).join('')}
-      <button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
+      <button data-a="pcweb">🖥️ Mon PC Rubby en ligne</button><button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
     o.onclick = e => { const u = e.target.closest('[data-u]'); if (u) return switchTo(u.dataset.u); const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
-      if (k === 'x') return close(); if (k === 'staff') { close(); return staff(); } if (k === 'add') return drawAdd(); if (k === 'sup') { location.href = 'support/'; return; } if (k === 'out') M.logout(); };
+      if (k === 'x') return close(); if (k === 'staff') { close(); return staff(); } if (k === 'add') return drawAdd(); if (k === 'pcweb') { location.href = 'os/'; return; } if (k === 'sup') { location.href = 'support/'; return; } if (k === 'out') M.logout(); };
   }
   function drawAdd() {
     const o = overlay(); o.innerHTML = `<div class="bx"><div class="lg">＋</div><h1>Ajouter un compte</h1><p>Le compte actuel reste enregistré : tu pourras repasser dessus.</p><input id="aL" placeholder="Identifiant" autocapitalize="off"><input id="aP" type="password" placeholder="Mot de passe"><button class="pri" data-a="in">Se connecter</button><div class="err"></div><button class="lnk" data-a="x">Annuler</button></div>`;

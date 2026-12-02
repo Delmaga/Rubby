@@ -402,6 +402,7 @@ button[hidden],.btn[hidden]{display:none!important}
   <input class="inp" id="su-name" placeholder="Nom de ce téléphone (ex. iPhone de Delmaga)" autocapitalize="words">
   <input class="inp" id="su-code" placeholder="000000" inputmode="numeric" maxlength="7" autocomplete="one-time-code" style="font-size:26px;text-align:center;letter-spacing:.3em;font-weight:800">
   <button class="btn acc" id="su-go" onclick="pair()" style="margin-top:8px">Relier</button>
+  <button class="btn acc" onclick="location.href='os/'" style="margin-top:10px">🖥️ Pas de PC ? Utiliser mon PC Rubby en ligne</button>
   <button class="btn ghost" onclick="skipPair()" style="margin-top:10px">Voir sans PC pour l'instant</button>
   <p class="sub" style="text-align:center;margin-top:14px;font-size:12.5px">Aucune adresse ni clé à saisir : la connexion est directe et chiffrée entre ton téléphone et ton PC.</p>
   <p class="sub" style="text-align:center;font-size:12.5px">Pas d’app <b>Téléphone</b> dans Rubby sur le PC ? Installe la dernière version de Rubby OS sur le PC : <b>delmaga.github.io/Rubby/pc.html</b> (à ouvrir sur le PC) (ensuite elle se met à jour toute seule).</p>
@@ -412,6 +413,7 @@ button[hidden],.btn[hidden]{display:none!important}
   <h1 id="hello">Rubby</h1><p class="sub">Ton PC, dans ta poche</p>
   <div class="pcbar"><span class="dot" id="pcdot"></span><div><b id="pcname">Mon PC</b><small id="pcstate">Hors ligne</small></div><span class="pg" id="pcping"></span></div>
   <div class="pc-stats" id="pcStats" onclick="rcProcs()"></div>
+  <button class="btn ghost" onclick="location.href='os/'" style="margin:4px 0 10px">🖥️ Mon PC Rubby en ligne</button>
   <div class="radial">
     <button class="sat lock" onclick="power('lock')"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Verrouiller</span></button>
     <button class="sat sleep" onclick="power('sleep')"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg><span>Veille</span></button>
@@ -664,7 +666,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='2.6.0';
+const APP_VERSION='2.7.0';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();

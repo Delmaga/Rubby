@@ -1,0 +1,181 @@
+/* ==========================================================================
+   THÈME RUBBY « SPLASH » — interface liquide façon éclaboussure de dessin animé
+   ========================================================================== */
+[data-skin="rubby"],.rb-boot,.rb-hello{--liq1:color-mix(in srgb,var(--acc,#ff3d6e) 45%,#fff);--liq2:var(--acc,#ff3d6e);--liq3:color-mix(in srgb,var(--acc,#ff3d6e) 62%,#3b0010)}
+.rb-svg{display:block;overflow:visible}
+.rb-svg .dp{transform-box:fill-box;transform-origin:center;animation:rbDp 2.8s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.45s)}
+@keyframes rbDp{from{transform:translate(0,0) scale(1)}to{transform:translate(3px,-6px) scale(1.12)}}
+
+/* ---------- fond d'écran ---------- */
+.rb-wsplash{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rb-wsplash .big{position:absolute;width:min(86vw,1180px);left:50%;top:50%;translate:-46% -54%;opacity:.9;filter:drop-shadow(0 30px 60px #0008);animation:rbWobble 9s ease-in-out infinite alternate}
+.rb-wsplash .small{position:absolute;width:min(26vw,340px);right:4%;top:6%;rotate:150deg;opacity:.55;animation:rbWobble 7s ease-in-out infinite alternate-reverse}
+@keyframes rbWobble{0%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(1.5deg) scale(1.025,.985)}100%{transform:rotate(-1deg) scale(.99,1.02)}}
+
+/* ---------- barre des tâches liquide ---------- */
+[data-skin="rubby"] .nv-bar.flottant{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#fff;bottom:16px;overflow:visible}
+[data-skin="rubby"] .nv-bar.flottant::before,[data-skin="rubby"] .nv-bar.flottant::after{content:none!important}
+.rb-liq{position:absolute;inset:-26px -18px;pointer-events:none;z-index:-1;filter:url(#rbGoo) drop-shadow(0 14px 22px #0009)}
+.rb-liq i{position:absolute;display:block;background:linear-gradient(180deg,var(--liq1),var(--liq2) 50%,var(--liq3));border-radius:50%}
+.rb-liq .core{inset:26px 18px;border-radius:30px}
+.rb-liq .d{width:var(--s);height:var(--s);left:var(--x);top:var(--y);animation:rbLD var(--t) ease-in-out infinite alternate}
+@keyframes rbLD{to{transform:translate(var(--dx),var(--dy))}}
+.rb-liq .hov{width:50px;height:50px;top:26px;left:var(--hx,50%);transform:translate(-50%,0) scale(.3);opacity:0;transition:left .28s cubic-bezier(.3,1.4,.5,1),transform .32s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.rb-liq.on .hov{transform:translate(-50%,-24px) scale(1);opacity:1}
+.nv-bar .rb-gloss{position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;z-index:0}
+.nv-bar .rb-gloss b{position:absolute;border-radius:99px;background:#fff;opacity:.45}
+.nv-bar .rb-gloss b:nth-child(1){left:22px;top:6px;width:32%;height:6px}
+.nv-bar .rb-gloss b:nth-child(2){left:calc(32% + 32px);top:6px;width:10px;height:6px;opacity:.38}
+.nv-bar .rb-gloss b:nth-child(3){right:26px;bottom:7px;width:16%;height:4px;opacity:.22}
+[data-skin="rubby"] .nv-bar.flottant>*:not(.rb-liq):not(.rb-gloss){position:relative;z-index:1}
+[data-skin="rubby"] .nv-bar.flottant .nv-sp{border-left-color:#ffffff55!important}
+[data-skin="rubby"] .nv-bar.flottant .nv-tb:hover{background:#ffffff26}
+[data-skin="rubby"] .nv-bar.flottant .nv-tb .nv-ai{box-shadow:0 0 0 2px #ffffffcc,0 4px 10px #0005!important}
+[data-skin="rubby"] .nv-bar.flottant .nv-app.run::after{background:#fff!important;box-shadow:0 0 8px #fff!important}
+[data-skin="rubby"] .nv-bar.flottant .nv-cnt{background:#fff;color:var(--liq3)}
+[data-skin="rubby"] .nv-bar.flottant .nv-clock small{color:#ffffffcc}
+
+/* ---------- fenêtres : barre de titre qui dégouline ---------- */
+[data-skin="rubby"] .nv-win{border-radius:24px!important;border:0!important;background:linear-gradient(180deg,color-mix(in srgb,var(--solid) 96%,var(--acc)),var(--solid))!important;box-shadow:0 0 0 2.5px var(--liq2),0 0 0 6px color-mix(in srgb,var(--liq2) 18%,transparent),0 30px 80px #000b!important;overflow:visible!important}
+[data-skin="rubby"] .nv-win>.nv-wb{border-radius:0 0 24px 24px;overflow:hidden}
+[data-skin="rubby"] .nv-win.nv-max{border-radius:0!important}
+[data-skin="rubby"] .nv-win.nv-blur{box-shadow:0 0 0 2px color-mix(in srgb,var(--liq2) 55%,transparent),0 24px 60px #0009!important}
+[data-skin="rubby"] .nv-tt{position:relative;z-index:3;height:44px;border:0!important;background:none!important;color:#fff}
+[data-skin="rubby"] .nv-tt::before{content:none!important}
+[data-skin="rubby"] .nv-tt>*:not(.rb-ttl){position:relative;z-index:1}
+[data-skin="rubby"] .nv-ttl{font-weight:800;text-shadow:0 1px 2px #0005}
+[data-skin="rubby"] .nv-tt button:hover{background:#ffffff33!important}
+[data-skin="rubby"] .nv-tt .nv-ai{box-shadow:0 0 0 2px #fff!important}
+.rb-ttl{position:absolute;left:-3px;right:-3px;top:-3px;height:84px;pointer-events:none;z-index:0;filter:url(#rbGoo)}
+.rb-ttl i{position:absolute;display:block;background:linear-gradient(180deg,var(--liq1),var(--liq2) 45%,var(--liq3))}
+.rb-ttl .core{left:0;right:0;top:0;height:48px;border-radius:26px 26px 14px 14px}
+.rb-ttl .dr{top:30px;width:var(--w);height:var(--h);border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;transform-origin:top;animation:rbDrip 4s ease-in-out infinite;background:var(--liq3)}
+@keyframes rbDrip{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.25)}}
+.rb-ttl .sh{left:22px;top:9px;width:38%;height:6px;border-radius:9px;background:#fff!important;opacity:.45;filter:none}
+[data-skin="rubby"] .nv-win.nv-max .rb-ttl .core{border-radius:0}
+[data-skin="rubby"] .nv-win .nv-wb{padding-top:6px}
+
+/* ---------- ouverture : éclaboussure ---------- */
+.rb-burst{position:absolute;z-index:9600;width:520px;margin:-180px 0 0 -260px;pointer-events:none}
+.rb-burst .rb-svg{width:100%;animation:rbBurst .8s cubic-bezier(.2,.9,.3,1) forwards;filter:drop-shadow(0 20px 30px #0008)}
+@keyframes rbBurst{0%{transform:scale(.1) rotate(-30deg);opacity:1}55%{transform:scale(1.08) rotate(4deg);opacity:1}100%{transform:scale(1.35) rotate(8deg);opacity:0}}
+.rb-burst>i{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 16%,var(--liq1) 22%,var(--liq2) 60%,var(--liq3));animation:rbFly .75s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes rbFly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y) + 40px)) scale(1);opacity:0}}
+.nv-win.rb-pop{animation:rbJellyWin .75s cubic-bezier(.25,1.6,.4,1) both .12s!important}
+@keyframes rbJellyWin{0%{opacity:0;transform:scale(.3,.2)}35%{opacity:1;transform:scale(1.08,.92)}55%{transform:scale(.96,1.05)}75%{transform:scale(1.02,.98)}100%{transform:none}}
+[data-skin="rubby"] .nv-win.nv-closing{animation:rbSplat .26s cubic-bezier(.6,0,.9,.5) forwards!important}
+@keyframes rbSplat{40%{transform:scale(1.06,.9)}100%{opacity:0;transform:scale(.4,.15) translateY(120px)}}
+[data-skin="rubby"] .nv-win.nv-genie{animation:rbDropMin .36s cubic-bezier(.55,0,.8,.4) forwards!important}
+@keyframes rbDropMin{0%{transform:none}30%{transform:scale(.9,1.1)}100%{transform:translate(var(--gx),var(--gy)) scale(.05,.12);border-radius:50%;opacity:.2}}
+[data-skin="rubby"] .nv-win.nv-ungenie{animation:rbDropRes .5s cubic-bezier(.25,1.5,.45,1)!important}
+@keyframes rbDropRes{0%{transform:translate(var(--gx),var(--gy)) scale(.05,.12);opacity:.2}60%{transform:scale(1.04,.96);opacity:1}100%{transform:none}}
+
+/* ---------- gouttes au clic ---------- */
+.rb-drop{position:absolute;z-index:9690;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;pointer-events:none;background:radial-gradient(circle at 32% 30%,#fff 0 18%,var(--liq1) 24%,var(--liq2) 62%,var(--liq3));animation:rbSpray .72s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes rbSpray{0%{transform:translate(0,0) scale(.4)}45%{transform:translate(var(--x),var(--y)) scale(1)}100%{transform:translate(calc(var(--x) * 1.2),calc(var(--y) + 60px)) scale(.6);opacity:0}}
+[data-skin="rubby"] .rb-splash{display:none}
+
+/* ---------- menus, panneaux, notifications : gouttes ---------- */
+[data-skin="rubby"] .nv-start,[data-skin="rubby"] .nv-pop,[data-skin="rubby"] .nv-toast,[data-skin="rubby"] .nv-ctx,[data-skin="rubby"] .nv-dlg{overflow:visible!important;border:2.5px solid var(--liq2)!important;background:linear-gradient(170deg,color-mix(in srgb,var(--solid) 90%,var(--acc)),var(--solid))!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--liq2) 16%,transparent),0 26px 70px #000b!important}
+[data-skin="rubby"] .nv-start{border-radius:44px 58px 40px 64px / 40px 46px 52px 38px!important}
+[data-skin="rubby"] .nv-start.full{border-radius:0!important;border:0!important;box-shadow:none!important}
+[data-skin="rubby"] .nv-pop{border-radius:34px 42px 30px 46px / 30px 36px 40px 30px!important}
+[data-skin="rubby"] .nv-toast{border-radius:30px 38px 34px 26px / 34px 28px 36px 30px!important}
+[data-skin="rubby"] .nv-ctx{border-radius:22px 28px 20px 30px!important}
+[data-skin="rubby"] .nv-dlg{border-radius:30px 38px 28px 40px / 32px 30px 38px 30px!important}
+[data-skin="rubby"] .nv-start::before,[data-skin="rubby"] .nv-pop::before,[data-skin="rubby"] .nv-toast::before,[data-skin="rubby"] .nv-dlg::before{content:""!important;position:absolute;right:-16px;top:-20px;width:34px;height:34px;border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;background:radial-gradient(circle at 32% 30%,#fff 0 16%,var(--liq1) 22%,var(--liq2) 60%,var(--liq3))!important;mix-blend-mode:normal!important;opacity:1!important;inset:auto -16px auto auto;pointer-events:none;animation:rbDp 2.6s ease-in-out infinite alternate;box-shadow:-30px 14px 0 -9px var(--liq2),14px 38px 0 -11px var(--liq2)}
+[data-skin="rubby"] .nv-start::after,[data-skin="rubby"] .nv-pop::after,[data-skin="rubby"] .nv-dlg::after{content:"";position:absolute;left:-12px;bottom:-14px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 16%,var(--liq1) 22%,var(--liq2) 60%,var(--liq3));pointer-events:none;animation:rbDp 3.2s ease-in-out infinite alternate-reverse}
+[data-skin="rubby"] .nv-start.full::before,[data-skin="rubby"] .nv-start.full::after{display:none}
+[data-skin="rubby"] .nv-start .nv-sq{border:2px solid var(--liq2);border-radius:99px;background:color-mix(in srgb,var(--liq2) 10%,transparent)}
+[data-skin="rubby"] .nv-sg button{border-radius:28px 32px 26px 34px}
+[data-skin="rubby"] .nv-sg button:hover{background:color-mix(in srgb,var(--liq2) 20%,transparent)}
+[data-skin="rubby"] .nv-start.on,[data-skin="rubby"] .nv-pop.on{animation:rbBlob .55s cubic-bezier(.25,1.6,.45,1)!important}
+@keyframes rbBlob{0%{opacity:0;transform:scale(.4,.3)}40%{opacity:1;transform:scale(1.06,.94)}65%{transform:scale(.97,1.04)}100%{transform:none}}
+[data-skin="rubby"] .nv-toast{animation:rbToastDrop .65s cubic-bezier(.25,1.6,.45,1)!important}
+@keyframes rbToastDrop{0%{opacity:0;transform:translateY(-60px) scale(.6,1.3)}50%{opacity:1;transform:translateY(6px) scale(1.06,.92)}100%{transform:none}}
+[data-skin="rubby"] .nv-ctx{animation:rbBlob .4s cubic-bezier(.25,1.6,.45,1)!important}
+[data-skin="rubby"] .nv-ctx button:hover:not([disabled]){background:linear-gradient(90deg,var(--liq1),var(--liq2))!important;color:#fff!important;border-radius:99px}
+
+/* ---------- boutons en goutte ---------- */
+[data-skin="rubby"] .nv-btn.pri,[data-skin="rubby"] .rl2-actions .nv-btn.pri,[data-skin="rubby"] .rl2-quick .nv-btn.pri{position:relative;border:0!important;border-radius:999px 999px 999px 999px / 70% 70% 90% 90%!important;background:linear-gradient(180deg,var(--liq1),var(--liq2) 55%,var(--liq3))!important;color:#fff!important;text-shadow:0 1px 1px #0004;box-shadow:0 6px 14px color-mix(in srgb,var(--liq2) 45%,transparent),inset 0 -3px 0 #0002!important;overflow:visible}
+[data-skin="rubby"] .nv-btn.pri::before{content:"";position:absolute;left:14%;top:4px;width:36%;height:5px;border-radius:9px;background:#fff;opacity:.5;pointer-events:none}
+[data-skin="rubby"] .nv-btn.pri:hover{animation:rbJelly .5s cubic-bezier(.3,1.6,.4,1)}
+[data-skin="rubby"] .nv-btn:not(.pri){border-radius:999px}
+[data-skin="rubby"] .nv-tg input:checked{accent-color:var(--liq2)}
+[data-skin="rubby"] .nv-side button[aria-current="true"],[data-skin="rubby"] .rl2-nav button[aria-current="true"]{border-radius:999px 999px 999px 999px / 80% 80% 100% 100%!important;background:linear-gradient(180deg,var(--liq1),var(--liq2) 55%,var(--liq3))!important;color:#fff!important;box-shadow:0 6px 14px color-mix(in srgb,var(--liq2) 40%,transparent)!important}
+
+/* ---------- icônes du bureau ---------- */
+[data-skin="rubby"] .nv-di:hover .nv-ai{animation:rbJelly .55s cubic-bezier(.3,1.6,.4,1)}
+[data-skin="rubby"] .nv-di.sel{background:color-mix(in srgb,var(--liq2) 22%,transparent)!important;border-radius:26px 30px 24px 32px}
+
+/* ---------- démarrage et accueil ---------- */
+.rb-bsplash{position:absolute;width:min(620px,90vw);left:50%;top:50%;translate:-50% -58%;pointer-events:none;opacity:.9}
+.rb-bsplash .rb-svg{width:100%;animation:rbBootSplash 1.1s cubic-bezier(.2,1.3,.4,1) both,rbWobble 6s ease-in-out 1.1s infinite alternate}
+@keyframes rbBootSplash{from{transform:scale(.05) rotate(-40deg);opacity:0}}
+.rb-boot,.rb-hello{position:relative}
+.rb-boot>*:not(.rb-bsplash),.rb-hello>*:not(.rb-bsplash){position:relative;z-index:1}
+.rb-boot.sys .rb-bsplash{display:none}
+[data-skin="rubby"] .nv-bar.flottant .nv-mid{left:auto!important;transform:none!important}
+
+/* ==========================================================================
+   CONTOURS LIQUIDES (v2) — toute la silhouette est une éclaboussure
+   ========================================================================== */
+[data-skin="rubby"] .nv-win,[data-skin="rubby"] .nv-start:not(.full),[data-skin="rubby"] .nv-pop,[data-skin="rubby"] .nv-toast,[data-skin="rubby"] .nv-ctx,[data-skin="rubby"] .nv-dlg{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;border-radius:22px!important}
+[data-skin="rubby"] .nv-win::before,[data-skin="rubby"] .nv-win::after,[data-skin="rubby"] .nv-start::before,[data-skin="rubby"] .nv-start::after,[data-skin="rubby"] .nv-pop::before,[data-skin="rubby"] .nv-pop::after,[data-skin="rubby"] .nv-toast::before,[data-skin="rubby"] .nv-dlg::before,[data-skin="rubby"] .nv-dlg::after{content:none!important}
+[data-skin="rubby"] .nv-win>.nv-wb{background:none!important;border-radius:0 0 18px 18px}
+[data-skin="rubby"] .nv-win>*:not(.rb-wl),[data-skin="rubby"] .nv-start>*:not(.rb-wl),[data-skin="rubby"] .nv-pop>*:not(.rb-wl),[data-skin="rubby"] .nv-toast>*:not(.rb-wl),[data-skin="rubby"] .nv-ctx>*:not(.rb-wl),[data-skin="rubby"] .nv-dlg>*:not(.rb-wl){position:relative;z-index:1}
+.rb-wl{position:absolute;inset:-26px;z-index:0;pointer-events:none;filter:url(#rbGoo) drop-shadow(0 22px 34px #000b)}
+.rb-wl .box{position:absolute;inset:26px}
+.rb-wl i{position:absolute;display:block;background:linear-gradient(170deg,var(--liq1),var(--liq2) 45%,var(--liq3))}
+.rb-wl .core{inset:0;border-radius:26px}
+.rb-wl .b{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;animation:rbBul 4s ease-in-out infinite alternate}
+@keyframes rbBul{0%{transform:scale(.55)}50%{transform:scale(1.1) translate(2px,-2px)}100%{transform:scale(.8) translate(-2px,2px)}}
+.rb-wl .fd{width:var(--s);height:var(--s);border-radius:50%;animation:rbFd 3.4s ease-in-out infinite alternate}
+@keyframes rbFd{0%{transform:translateY(0)}100%{transform:translateY(-8px) scale(1.15)}}
+.rb-wl .pane{inset:9px;border-radius:19px;background:linear-gradient(180deg,color-mix(in srgb,var(--solid) 92%,var(--acc)),var(--solid))!important}
+.rb-wl.win .pane{top:44px;border-radius:12px 12px 19px 19px}
+.rb-wl .dr2{top:40px;width:var(--w);height:var(--h);border-radius:40% 40% 50% 50% / 30% 30% 70% 70%;transform-origin:top;animation:rbDrip 4s ease-in-out infinite}
+.rb-wl .gl{position:absolute;left:44px;top:33px;width:34%;height:6px;border-radius:9px;background:#fff;opacity:.5;filter:none}
+.rb-wl.small .gl,.rb-wl.panel .gl{top:30px;left:40px;width:24%;height:5px}
+[data-skin="rubby"] .nv-win.nv-max .rb-wl{inset:0}[data-skin="rubby"] .nv-win.nv-max .rb-wl .box{inset:0}[data-skin="rubby"] .nv-win.nv-max .rb-wl .b,[data-skin="rubby"] .nv-win.nv-max .rb-wl .fd{display:none}[data-skin="rubby"] .nv-win.nv-max .rb-wl .core{border-radius:0}
+[data-skin="rubby"] .nv-win.nv-blur .rb-wl{filter:url(#rbGoo) drop-shadow(0 14px 24px #0008) saturate(.75) brightness(.85)}
+[data-skin="rubby"] .nv-tt{height:44px}
+[data-skin="rubby"] .nv-toast{padding:14px 16px!important}
+[data-skin="rubby"] .nv-ctx{padding:9px!important}
+[data-skin="rubby"] .nv-start:not(.full){padding:8px}
+[data-skin="rubby"] .nv-pop{padding:18px!important}
+[data-skin="rubby"] .nv-dlg{padding:6px}
+
+/* ==========================================================================
+   SPLASH v3 — la fenêtre EST l'éclaboussure : plus de rectangle visible,
+   le cadre carré reste invisible à l'intérieur. Couleur = interface (ou rubis).
+   ========================================================================== */
+#nvScreen[data-skin="rubby"]{--wl1:color-mix(in srgb,var(--solid) 80%,var(--acc));--wl2:color-mix(in srgb,var(--solid) 94%,var(--acc));--wl3:color-mix(in srgb,var(--solid) 82%,#000)}
+#nvScreen[data-skin="rubby"].liq-rubis{--wl1:var(--liq1);--wl2:var(--liq2);--wl3:var(--liq3)}
+.rb-wl i,.rb-liq i{background:linear-gradient(170deg,var(--wl1,var(--liq1)),var(--wl2,var(--liq2)) 42%,var(--wl3,var(--liq3)))}
+.rb-wl .pane{display:none!important}
+.rb-wl{inset:-40px!important;filter:url(#rbGoo) drop-shadow(0 0 1px color-mix(in srgb,var(--acc) 90%,#fff)) drop-shadow(0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)) drop-shadow(0 26px 44px #000c)!important}
+.rb-wl .box{inset:40px!important}
+.rb-wl .core{border-radius:34px!important}
+.rb-wl .b{transform:translate(var(--nx,0),var(--ny,0));animation-name:rbBul3!important}
+@keyframes rbBul3{0%{transform:translate(var(--nx,0),var(--ny,0)) scale(.92)}50%{transform:translate(var(--nx,0),var(--ny,0)) scale(1.04)}100%{transform:translate(calc(var(--nx,0) * 1.15),calc(var(--ny,0) * 1.15)) scale(.96)}}
+.rb-wl .dr3{top:100%;width:var(--w);height:var(--h);margin-top:-14px;border-radius:40% 40% 50% 50% / 30% 30% 70% 70%;transform-origin:top;animation:rbDrip 4s ease-in-out infinite}
+.rb-wl .gl{left:60px!important;top:52px!important;width:30%!important;height:5px!important;opacity:.28!important}
+.rb-wl .gl2{position:absolute;left:44px;top:62px;width:9px;height:5px;border-radius:9px;background:#fff;opacity:.22}
+.rb-wl.small .gl,.rb-wl.panel .gl{top:48px!important;left:56px!important}.rb-wl.small .gl2,.rb-wl.panel .gl2{display:none}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-tt{color:var(--ink)!important}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-ttl{text-shadow:none!important;font-weight:700}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-tt .nv-ai{box-shadow:none!important}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-tt button:hover{background:color-mix(in srgb,var(--acc) 22%,transparent)!important}
+#nvScreen[data-skin="rubby"] .nv-win.nv-max .rb-wl{inset:0!important;filter:none!important}
+#nvScreen[data-skin="rubby"] .nv-win.nv-max .rb-wl .box{inset:0!important}
+/* le contenu des applis se fond dans le liquide (pas de rectangle) */
+#nvScreen[data-skin="rubby"] .nv-side,#nvScreen[data-skin="rubby"] .rl2,#nvScreen[data-skin="rubby"] .rl2-nav,#nvScreen[data-skin="rubby"] .mst,#nvScreen[data-skin="rubby"] .mst-main,#nvScreen[data-skin="rubby"] .tm nav,#nvScreen[data-skin="rubby"] .nv-tbar,#nvScreen[data-skin="rubby"] .nv-status,#nvScreen[data-skin="rubby"] .rdp,#nvScreen[data-skin="rubby"] .ck,#nvScreen[data-skin="rubby"] .gm{background:transparent!important;border-color:transparent!important}
+#nvScreen[data-skin="rubby"] .nv-side{border-right:1px solid color-mix(in srgb,var(--line) 60%,transparent)!important}
+#nvScreen[data-skin="rubby"] .rl2-nav{border-right:1px solid color-mix(in srgb,var(--line) 60%,transparent)!important}
+/* barre des tâches : même liquide, liseré d'accent */
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-bar.flottant{color:var(--ink)}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-bar.flottant .nv-tb .nv-ai{box-shadow:0 3px 8px #0006!important}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-bar.flottant .nv-app.run::after{background:var(--acc)!important;box-shadow:0 0 8px var(--acc)!important}
+.rb-liq{filter:url(#rbGoo) drop-shadow(0 0 1px color-mix(in srgb,var(--acc) 90%,#fff)) drop-shadow(0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)) drop-shadow(0 14px 22px #0009)!important}
+#nvScreen[data-skin="rubby"]:not(.liq-rubis) .nv-bar .rb-gloss b{opacity:.18}
