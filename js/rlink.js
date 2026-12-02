@@ -508,7 +508,7 @@ async function drawVol() {
   ap.innerHTML = apps.length ? apps.map(a => volRow(a.pid, a.name || ('Appli ' + a.pid), a.vol, a.mute)).join('') : '<p class="sub" style="margin:0">Aucune appli ne joue de son.</p>';
   ap.style.display = hd.style.display = '';
   [el, ap].forEach(c => {
-    c.querySelectorAll('input[data-vid]').forEach(i => i.oninput = () => {
+    c.querySelectorAll('input[data-vid]').forEach(i => i.oninput = () => { VOL.busy = Date.now();
       const id = i.dataset.vid, v = i.value / 100; i.nextElementSibling.textContent = i.value;
       clearTimeout(VOL.t[id]); VOL.t[id] = setTimeout(() => RL.cmd(id === 'm' ? { t: 'volset', v } : { t: 'volset', app: +id, v }).catch(() => {}), 80);
     });
@@ -519,6 +519,9 @@ async function drawVol() {
     });
   });
 }
+/* l'écran Son se met à jour tout seul (nouvelles applis qui jouent du son), sauf pendant qu'on règle */
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#sonVol,#sonApps')) VOL.busy = Date.now(); }, true);
+setInterval(() => { const s = document.getElementById('s-son'); if (s && s.classList.contains('on') && !document.hidden && RL.online && Date.now() - (VOL.busy || 0) > 4000) drawVol(); }, 5000);
 async function sonCmd(c) { try { await RL.cmd({ t: 'music', c }); setTimeout(drawSon, 700); } catch (e) { toast(e.message); } }
 
 /* ---------- Fichiers du PC ---------- */
