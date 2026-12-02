@@ -96,7 +96,7 @@
   async function drawMfa() {
     const o = overlay(); let f = []; try { const { data } = await sb.auth.mfa.listFactors(); f = (data && data.totp || []).filter(x => x.status === 'verified'); } catch (e) {}
     let en = null;
-    if (!f.length) { try { const { data: all } = await sb.auth.mfa.listFactors(); for (const x of (all && all.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id }); const r = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Rubby ' + Date.now().toString(36) }); if (r.error) throw r.error; en = r.data; } catch (x) { return drawLogin(x.message); } }
+    if (!f.length) { try { const { data: all } = await sb.auth.mfa.listFactors(); for (const x of (all && all.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id }); const r = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Rubby OS', friendlyName: 'Rubby ' + Date.now().toString(36) }); if (r.error) throw r.error; en = r.data; } catch (x) { return drawLogin(x.message); } }
     o.innerHTML = `<div class="bx"><div class="lg">🔐</div><h1>${en ? 'Double authentification' : 'Code de sécurité'}</h1>
       <p>${en ? 'Ton compte staff est protégé par un code à 6 chiffres qui change toutes les 30 s. Ajoute-le dans ton app de codes (Mots de passe › Codes, ou Google Authenticator) avec ce code :' : 'Tape le code à 6 chiffres de ton app de codes.'}</p>
       ${en ? `<div class="qr"><img src="${en.totp.qr_code}" alt=""></div><p style="user-select:all;font-weight:700;word-break:break-all">${esc(en.totp.secret)}</p>` : ''}
