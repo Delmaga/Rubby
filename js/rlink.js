@@ -410,6 +410,9 @@ function initRemote() {
 }
 function rcCursorAt(e) { const c = $('#rcCur'), vr = $('#rview').getBoundingClientRect(); if (!c || RC.mode === 'pad') return; c.style.display = 'block'; c.style.left = (e.clientX - vr.left) + 'px'; c.style.top = (e.clientY - vr.top) + 'px'; clearTimeout(rcCursorAt.t); rcCursorAt.t = setTimeout(() => { if (RC.mode !== 'pad') c.style.display = 'none'; }, 900); }
 
+/* iPhone dans Safari : conseiller l'écran d'accueil */
+setTimeout(() => { const t = document.getElementById('a2hs'); if (t && /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches) t.hidden = false; }, 0);
+
 /* lien direct depuis le QR du PC : …/#code=123456 */
 (function () { const m = location.hash.match(/code=(\d{6})/); if (m) { const run = () => { show('setup'); const i = $('#su-code'); if (i) i.value = m[1];
       /* iPhone : Safari et l'app de l'écran d'accueil ne partagent pas leurs données. Si on arrive par le QR dans Safari, on conseille l'app. */

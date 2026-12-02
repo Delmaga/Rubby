@@ -375,6 +375,7 @@ button[hidden],.btn[hidden]{display:none!important}
 
 <section class="scr" id="s-setup"><div style="min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:20px 4px">
   <svg style="width:80px;height:80px;margin:0 auto 18px" viewBox="0 0 120 120"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#ff3d6e"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect x="14" y="22" width="92" height="62" rx="10" fill="none" stroke="url(#g3)" stroke-width="7"/><path d="M44 100h32M60 84v16" stroke="url(#g3)" stroke-width="7" stroke-linecap="round"/></svg>
+  <div id="a2hs" hidden style="border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45"><b>Astuce iPhone :</b> pour avoir Rubby comme une vraie app (plein écran, reconnexion plus fiable), touche <b>Partager</b> <span style="font-size:16px">⬆︎</span> en bas de Safari puis <b>Sur l’écran d’accueil</b>, et relie ton PC depuis l’icône Rubby.</div>
   <h1 style="text-align:center">Relier mon PC</h1>
   <p class="sub" style="text-align:center">Sur le PC, ouvre Rubby → app <b>Téléphone</b> → <b>Relier un téléphone</b>. Un code à 6 chiffres s’affiche : tape-le ici. À faire une seule fois.</p>
   <input class="inp" id="su-name" placeholder="Nom de ce téléphone (ex. iPhone de Delmaga)" autocapitalize="words">
@@ -641,7 +642,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='2.0.8';
+const APP_VERSION='2.0.9';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();
