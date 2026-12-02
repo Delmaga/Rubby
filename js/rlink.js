@@ -804,9 +804,12 @@ RL.on('state', s => { if (s === 'online') setTimeout(drawHomeNow, 1200); else { 
 const NOTIFS = (() => { try { return JSON.parse(localStorage.getItem('rubby.notifs') || '[]'); } catch (e) { return []; } })();
 function ntSave() { try { localStorage.setItem('rubby.notifs', JSON.stringify(NOTIFS.slice(0, 50).map(n => Object.assign({}, n, { icon: n.icon && n.icon.length < 20000 ? n.icon : null })))); } catch (e) {} }
 function ntBadge() { const b = document.getElementById('hbBdg'); if (!b) return; const u = NOTIFS.filter(n => !n.read).length; b.hidden = !u; b.textContent = u > 9 ? '9+' : u; }
+function ntMute(a) { const m = PREF.notifMute || []; PREF.notifMute = m.includes(a) ? m.filter(x => x !== a) : [...m, a]; savePref(); drawNotifs(); toast(PREF.notifMute.includes(a) ? 'Bannières coupées pour ' + a : 'Bannières réactivées pour ' + a); }
 function drawNotifs() {
   const el = document.getElementById('notifList'); if (!el) return;
-  el.innerHTML = NOTIFS.length ? `<div class="card">${NOTIFS.map(n => `<div class="nt-it"><div class="ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div style="min-width:0;flex:1"><small>${esc(n.app || 'PC')} · ${new Date(n.at || Date.now()).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</small><b>${esc(n.title || '')}</b><span>${esc(n.body || '')}</span></div></div>`).join('')}</div><button class="btn ghost" style="margin-top:10px" onclick="NOTIFS.length=0;ntSave();drawNotifs();ntBadge()">Tout effacer</button>`
+  const apps = [...new Set(NOTIFS.map(n => n.app || 'PC'))], muted = PREF.notifMute || [];
+  const chips = apps.length > 1 || muted.length ? `<p class="sub" style="margin:0 2px 8px">Bannières par appli (touche pour couper / réactiver) :</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${[...new Set([...apps, ...muted])].map(a => `<button class="btn sm ${muted.includes(a) ? '' : 'acc'}" style="width:auto" onclick="ntMute('${esc(a).replace(/'/g, '&#39;')}')">${muted.includes(a) ? '🔕' : '🔔'} ${esc(a)}</button>`).join('')}</div>` : '';
+  el.innerHTML = NOTIFS.length ? chips + `<div class="card">${NOTIFS.map(n => `<div class="nt-it"><div class="ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div style="min-width:0;flex:1"><small>${esc(n.app || 'PC')} · ${new Date(n.at || Date.now()).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</small><b>${esc(n.title || '')}</b><span>${esc(n.body || '')}</span></div></div>`).join('')}</div><button class="btn ghost" style="margin-top:10px" onclick="NOTIFS.length=0;ntSave();drawNotifs();ntBadge()">Tout effacer</button>`
     : '<p class="sub" style="margin:0">Aucune notification pour l’instant. Pendant que ton téléphone est connecté, les notifications du PC (Discord, mails, Rubby…) arrivent ici.</p>';
   NOTIFS.forEach(n => n.read = true); ntSave(); ntBadge();
 }
@@ -814,7 +817,7 @@ setTimeout(ntBadge, 0);
 { const _g = go; go = function (id) { _g(id); if (id === 'notif') drawNotifs(); }; }
 RL.on('notif', n => {
   n.at = Date.now(); NOTIFS.unshift(n); NOTIFS.length = Math.min(NOTIFS.length, 50); ntSave(); ntBadge();
-  if (PREF.notif === false) return;
+  if (PREF.notif === false || (PREF.notifMute || []).includes(n.app || 'PC')) return;
   const b = document.createElement('div'); b.className = 'pc-notif';
   b.innerHTML = `<div class="pn-ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div class="pn-tx"><small>${esc(n.app || 'PC')} · sur ton PC</small><b>${esc(n.title)}</b><span>${esc(n.body)}</span></div>`;
   b.onclick = () => { b.remove(); if (/^mail$/i.test(n.app || '')) go('mail'); else if (RL.online) go('con'); };
