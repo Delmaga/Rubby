@@ -1,10 +1,11 @@
 {
- "version": "1.5.1",
- "file": "RubbyOS-Setup-1.5.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.5.1.exe",
- "size": 80409033,
+ "version": "1.5.2",
+ "file": "RubbyOS-Setup-1.5.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.5.2.exe",
+ "size": 80397514,
  "mandatory": true,
  "notes": [
+  "Connexion : corrige la boucle déconnexion/reconnexion (les deux écrans se disputaient la session) ; la session est gardée par Rubby, chiffrée, et Rubby ne redémarre jamais plus de 3 fois de suite",
   "Double authentification : QR code plus grand et plus simple à scanner, et explication pour ajouter la clé à la main",
   "Comptes Rubby en ligne : ils ne dépendent plus d'aucun PC (le serveur tourne sur Internet, plus sur le PC de l'admin)",
   "Chaque compte a son propre espace sur le PC : réglages, mails, Discord, téléphone relié, bureau Rubby… Rien n'est partagé, et sans connexion on ne voit rien",
