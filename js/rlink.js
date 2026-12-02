@@ -229,6 +229,25 @@ function unpair() {
   RL.forget(); CFG = null; setOnline(false); toast('PC oublié'); show('setup');
 }
 
+/* ---------- mise à jour de Rubby OS à distance ---------- */
+RL.on('info', m => { RL.pcVer = m.ver || null; const l = document.getElementById('pcVerLbl'); if (l && m.ver) l.textContent = 'version installée : ' + m.ver; });
+async function pcUpdate() {
+  if (!RL.online) return toast('PC hors ligne');
+  const o = sheet(`<b>Rubby OS sur le PC</b><p class="sub" id="upMsg" style="margin:0">Recherche d’une mise à jour…</p><div id="upBtns"></div><button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+    if (a === 'x') { o.remove(); return; }
+    if (a === 'install') { try { await RL.cmd({ t: 'pcupd', a: 'install' }); } catch (e) {} o.querySelector('#upMsg').textContent = 'Installation en cours : Rubby redémarre sur le PC, le téléphone se reconnecte tout seul dans une minute environ.'; o.querySelector('#upBtns').innerHTML = ''; }
+  });
+  const msg = t => { const e = o.querySelector('#upMsg'); if (e) e.innerHTML = t; };
+  let st = null; try { st = await RL.cmd({ t: 'pcupd', a: 'check' }); } catch (e) {}
+  if (!st) return msg('Cette fonction demande Rubby OS 1.3.4 ou plus récent sur le PC.');
+  for (let i = 0; i < 60 && o.isConnected && st && st.state === 'checking'; i++) { msg('Téléchargement de la mise à jour sur le PC… (version installée : ' + esc(st.current) + ')'); await new Promise(r => setTimeout(r, 3000)); try { st = await RL.cmd({ t: 'pcupd', a: 'state' }); } catch (e) {} }
+  if (!o.isConnected || !st) return;
+  if (st.state === 'dev') return msg('Version de développement : pas de mise à jour automatique.');
+  if (st.state === 'ready') { msg('La version <b>' + esc(st.version) + '</b> est prête (installée : ' + esc(st.current) + '). L’installation ferme et relance Rubby sur le PC pendant environ une minute.'); o.querySelector('#upBtns').innerHTML = '<button class="btn acc" data-a="install">Installer maintenant</button>'; return; }
+  if (st.state === 'error') return msg('Vérification impossible : ' + esc(st.err || 'erreur inconnue'));
+  msg('Rubby OS est à jour sur le PC (version ' + esc(st.current) + ').');
+}
+
 /* ---------- plusieurs PC reliés ---------- */
 function pcsGet() { try { return JSON.parse(localStorage.getItem('rubby.pcs') || '[]'); } catch (e) { return []; } }
 function pcsSave(l) { localStorage.setItem('rubby.pcs', JSON.stringify(l)); }
