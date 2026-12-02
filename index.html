@@ -335,7 +335,7 @@ button[hidden],.btn[hidden]{display:none!important}
 .rc-keys button:active{background:var(--acc);color:#fff}
 .rc-float{display:none}
 #s-con.full{position:fixed;inset:0;z-index:500;background:#000;padding:0!important;display:block}
-#s-con.full>*:not(#rview):not(.rc-float):not(#rkbd):not(.gpad){display:none!important}
+#s-con.full>*:not(#rview):not(.rc-float):not(#rkbd):not(.gpad):not(#rcFab):not(#rcDeck):not(#rcDeckBg){display:none!important}
 #s-con.full #rview{position:fixed;inset:0;border-radius:0;aspect-ratio:auto;height:100dvh;width:100vw}
 #s-con.full .rc-float{display:flex;position:fixed;z-index:502;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);gap:6px}
 .rc-float button{border:0;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:14px;font-weight:700;width:40px;height:40px;border-radius:12px;backdrop-filter:blur(6px)}
@@ -371,6 +371,25 @@ button[hidden],.btn[hidden]{display:none!important}
 #homeNow button{border:0;background:none;color:inherit;font-size:18px;width:34px;height:34px}
 #rcRec.on{background:#e11d48;color:#fff;animation:recp 1.2s infinite}@keyframes recp{50%{opacity:.6}}
 .tour b{font-size:inherit!important;display:inline!important}.tour>div{margin:3px 0}
+/* ---- prise en main immersive : bulle flottante + panneau de commandes ---- */
+#s-con.full .rc-float{display:none!important}
+#rcFab{display:none;position:fixed;z-index:520;width:52px;height:52px;border-radius:50%;border:0;padding:0;touch-action:none;
+  background:radial-gradient(circle at 35% 30%,#ff9bb8,var(--acc) 55%,var(--acc2));box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.25);opacity:.78;transition:opacity .2s,transform .15s}
+#rcFab:active{transform:scale(.92)}#rcFab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+#s-con.full #rcFab{display:grid;place-items:center}
+#rcDeck{position:fixed;z-index:530;left:0;right:0;bottom:0;max-height:78dvh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));
+  background:rgba(14,10,18,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.6);color:#fff;
+  transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+#rcDeck.on{transform:none}
+#rcDeckBg{position:fixed;inset:0;z-index:525;background:rgba(0,0,0,.25);display:none}#rcDeckBg.on{display:block}
+#rcDeck .dh{display:flex;align-items:center;gap:8px;margin-bottom:10px}#rcDeck .dh b{flex:1;font-size:15px}#rcDeck .dh small{opacity:.6;font-size:12px}
+#rcDeck .seg{margin-bottom:10px}
+#rcDeck .dg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (orientation:landscape){#rcDeck{left:auto;right:12px;bottom:12px;width:min(440px,60vw);border-radius:22px;max-height:calc(100dvh - 24px)}#rcDeck .dg{grid-template-columns:repeat(5,1fr)}}
+#rcDeck .dg button{border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 10.5px/1.2 inherit}
+#rcDeck .dg button i{font-style:normal;font-size:20px;line-height:1}#rcDeck .dg button.on{background:var(--acc)}
+#rcDeck .dg button.x{background:rgba(225,29,72,.25)}
+#rcDeck h6{margin:12px 2px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
 </style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="bwrap"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><i class="bdrop" style="--s:16px;--x:92px;--y:-58px;--d:.85s"></i><i class="bdrop" style="--s:10px;--x:118px;--y:-20px;--d:.95s"></i><i class="bdrop" style="--s:22px;--x:-96px;--y:44px;--d:.9s"></i><i class="bdrop" style="--s:8px;--x:-74px;--y:-64px;--d:1s"></i><i class="bdrop" style="--s:13px;--x:70px;--y:70px;--d:1.05s"></i><i class="bdrop sys"></i></div><div class="wm">RUBBY</div><div class="bbar"><i></i></div></div>
@@ -645,7 +664,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='2.3.0';
+const APP_VERSION='2.4.0';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();

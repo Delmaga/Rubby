@@ -31,11 +31,11 @@ const RL = (() => {
       const p = new Peer(opts());
       let done = false;
       const fail = m => { if (done) return; done = true; clearTimeout(to); quiet(p); try { p.destroy(); } catch (e) {} rej(new Error(m)); };
-      const to = setTimeout(() => fail('Le PC ne répond pas. Vérifie que le code est bien affiché dans Rubby (app Téléphone) sur le PC.'), 25000);
+      const to = setTimeout(() => fail('Le PC ne répond pas. Vérifie que le code est bien affiché dans Rubby (app Téléphone) sur le PC, puis accepte le téléphone sur le PC.'), 100000);
       p.on('error', e => fail(e.type === 'peer-unavailable' ? 'Code introuvable ou expiré : vérifie le code affiché sur le PC.' : 'Connexion impossible (' + e.type + '). Vérifie ta connexion Internet.'));
       p.on('open', () => {
         const c = p.connect('rubbypair-' + code, { reliable: true });
-        c.on('open', () => c.send({ t: 'pair', name: phoneName() }));
+        c.on('open', () => { c.send({ t: 'pair', name: phoneName() }); try { toast('Accepte ce téléphone sur l’écran du PC'); } catch (e) {} });
         c.on('data', m => {
           if (m && m.t === 'paired') {
             done = true; clearTimeout(to);
@@ -525,6 +525,7 @@ drawSet = function () {
   { const ns = document.getElementById('nSet'); if (ns) { const on = !!pushInfo() && 'Notification' in window && Notification.permission === 'granted';
     ns.insertAdjacentHTML('afterbegin', `<div class="set"><div class="m"><b>Quand Rubby est fermée</b><small>${on ? 'Activé : Discord, mails, messages, tickets arrivent comme des notifications du téléphone' : 'Reçois les notifications du PC même app fermée'}</small></div><button class="btn sm ${on ? 'ghost' : 'acc'}" style="width:auto" onclick="${on ? 'pushDisable()' : 'pushEnable()'}">${on ? 'Couper' : 'Activer'}</button></div>`); } }
   $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Vitesse de la souris</b><small>Mode Souris (pavé tactile) et mode Jeu (caméra)</small></div></div>${spd('padSpeed', 'Souris')}${spd('gameSpeed', 'Jeu')}
+    <label class="vrow" style="cursor:pointer"><span class="vn" style="flex:1">Ouvrir Connexion directement en plein écran</span><input type="checkbox" ${PREF.immersive !== false ? 'checked' : ''} onchange="PREF.immersive=this.checked;savePref()"></label>
     <label class="vrow" style="cursor:pointer"><span class="vn" style="flex:1">Inverser haut/bas en mode Jeu</span><input type="checkbox" ${PREF.invertY ? 'checked' : ''} onchange="PREF.invertY=this.checked;savePref()"></label>`;
   $('#rSet').innerHTML += `<div class="set" style="margin-top:14px"><div class="m"><b>Mes raccourcis</b><small>Ajoutés à la barre de touches de l’écran à distance (ex. couper le micro Discord : Ctrl+Maj+M)</small></div></div>
     <div id="ckList">${ckGet().map((c, i) => `<div class="vrow"><span class="vn" style="flex:1">${esc(c.label)}</span><small class="sub" style="margin:0">${esc(ckShow(c.spec))}</small><button class="vm" onclick="ckDel(${i})">✕</button></div>`).join('')}</div>
@@ -738,6 +739,55 @@ async function rcWins() {
     });
   for (const el of o.querySelectorAll('[data-ico]')) { const exe = el.dataset.ico; if (!exe) continue; try { const d = await RL.cmd({ t: 'winicon', exe }); if (d) el.innerHTML = `<img src="${d}" alt="">`; } catch (e) { break; } }
 }
+
+/* ---------- prise en main immersive : bulle flottante + panneau de commandes ---------- */
+(function () {
+  const s = document.getElementById('s-con'); if (!s) return;
+  const fab = document.createElement('button'); fab.id = 'rcFab'; fab.setAttribute('aria-label', 'Commandes');
+  fab.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  const bg = document.createElement('div'); bg.id = 'rcDeckBg';
+  const deck = document.createElement('div'); deck.id = 'rcDeck';
+  s.appendChild(bg); s.appendChild(deck); s.appendChild(fab);
+  /* bulle déplaçable, collée au bord le plus proche */
+  let pos = null; try { pos = JSON.parse(localStorage.getItem('rubby.fab') || 'null'); } catch (e) {}
+  const place = () => { const p = pos || { r: 1, y: .5 }; fab.style.top = Math.round(Math.min(innerHeight - 60, Math.max(8, p.y * innerHeight - 26))) + 'px'; fab.style.left = p.r ? 'auto' : 'calc(env(safe-area-inset-left,0px) + 8px)'; fab.style.right = p.r ? 'calc(env(safe-area-inset-right,0px) + 8px)' : 'auto'; };
+  place(); addEventListener('resize', place);
+  let drag = null;
+  fab.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false }; fab.setPointerCapture(e.pointerId); e.stopPropagation(); });
+  fab.addEventListener('pointermove', e => { if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 8) drag.moved = true; if (drag.moved) { fab.style.left = (e.clientX - 26) + 'px'; fab.style.right = 'auto'; fab.style.top = (e.clientY - 26) + 'px'; } });
+  fab.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d) return; if (d.moved) { pos = { r: e.clientX > innerWidth / 2 ? 1 : 0, y: e.clientY / innerHeight }; localStorage.setItem('rubby.fab', JSON.stringify(pos)); place(); } else openDeck(); });
+  const A = [
+    ['kbd', '⌨️', 'Clavier', () => { closeDeck(); rcKbd(); }],
+    ['win', '⊞', 'Windows', () => rcKey('Win')], ['alttab', '🔀', 'Alt+Tab', () => rcKey('Alt+Tab')], ['esc', '⎋', 'Échap', () => rcKey('Escape')], ['enter', '↵', 'Entrée', () => rcKey('Enter')],
+    ['copy', '📄', 'Copier', () => rcKey('Control+c')], ['paste', '📋', 'Coller', () => rcKey('Control+v')], ['undo', '↩︎', 'Annuler', () => rcKey('Control+z')], ['desk', '🖥', 'Bureau', () => rcKey('Win+d')], ['close', '✖︎', 'Fermer appli', () => rcKey('Alt+F4')],
+    ['wins', '🗔', 'Fenêtres', () => { closeDeck(); rcWins(); }], ['clip', '🔁', 'Presse-pap.', () => { closeDeck(); rcClip(); }], ['shot', '📸', 'Capture', () => { closeDeck(); rcShot(); }], ['rec', '⏺', 'Filmer', () => { closeDeck(); rcRec(); }], ['snd', '🔊', 'Son', () => { rcSound(); draw(); }],
+    ['scr', '🖥', 'Écran suiv.', () => rcScreen()], ['pad', '🎮', 'Manette', () => { closeDeck(); rcPadToggle(); }], ['zoom', '1:1', 'Zoom 1:1', () => rcResetZoom()], ['shortcuts', '★', 'Raccourcis', () => { closeDeck(); ckPick(); }], ['quit', '⏻', 'Quitter', () => { closeDeck(); rcFull(); home(); }]
+  ];
+  function draw() {
+    const Q = typeof QLBL === 'object' ? QLBL : { eco: 'Éco', auto: 'Auto', hd: 'HD', jeu: 'Jeu' };
+    deck.innerHTML = `<div class="dh"><b>Commandes</b><small>${esc((RL.cfg && RL.cfg.name) || 'PC')}${RL.lastPing != null ? ' · ' + RL.lastPing + ' ms' : ''}${RC.vstat ? ' · ' + RC.vstat : ''}</small></div>
+      <div class="seg">${[['touch', 'Tactile'], ['pad', 'Souris'], ['game', 'Jeu']].map(([m, l]) => `<button class="${RC.mode === m ? 'on' : ''}" data-m="${m}">${l}</button>`).join('')}</div>
+      <div class="seg">${Object.entries(Q).map(([k, l]) => `<button class="${PREF.quality === k ? 'on' : ''}" data-q="${k}">${l}</button>`).join('')}</div>
+      <h6>Touches et actions</h6><div class="dg">${A.map(([k, ic, l]) => `<button data-k="${k}" class="${k === 'snd' && !RC.muted ? 'on' : ''}${k === 'quit' ? ' x' : ''}"><i>${ic}</i>${l}</button>`).join('')}</div>
+      <p class="sub" style="margin:10px 2px 0;font-size:11.5px;opacity:.6">${{ touch: 'Tape = clic · appui long = clic droit · 2 doigts = défiler · pincer = zoom · 3 doigts = clavier', pad: 'Glisse = flèche · tape = clic · 2 doigts tape = clic droit · 3 doigts = clavier', game: 'Le doigt bouge la caméra · tape = tir · 2 doigts = clic droit' }[RC.mode] || ''}</p>`;
+  }
+  function openDeck() { draw(); deck.classList.add('on'); bg.classList.add('on'); }
+  function closeDeck() { deck.classList.remove('on'); bg.classList.remove('on'); }
+  bg.addEventListener('pointerdown', e => { e.stopPropagation(); closeDeck(); });
+  deck.addEventListener('pointerdown', e => e.stopPropagation());
+  deck.addEventListener('click', e => {
+    const m = e.target.closest('[data-m]'); if (m) { rcSetMode(m.dataset.m); draw(); return; }
+    const q = e.target.closest('[data-q]'); if (q) { rcQuality(q.dataset.q); draw(); return; }
+    const k = e.target.closest('[data-k]'); if (k) { const a = A.find(x => x[0] === k.dataset.k); if (a) { if (PREF.vibrate && navigator.vibrate) navigator.vibrate(8); a[3](); } }
+  });
+  /* choisir un de mes raccourcis */
+  window.ckPick = () => { const l = ckGet(); if (!l.length) return toast('Ajoute tes raccourcis dans Paramètres › Écran à distance'); sheet(`<b>Mes raccourcis</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${l.map((c, i) => `<button class="btn" data-a="${i}">${esc(c.label)}</button>`).join('')}</div><button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => { if (a === 'x') return o.remove(); const c = l[+a]; if (c) rcKey(c.spec); }); };
+  /* 3 doigts = clavier */
+  const v = document.getElementById('rview');
+  if (v) v.addEventListener('touchstart', e => { if (e.touches.length === 3) { e.preventDefault(); rcKbd(); } }, { passive: false });
+  /* en ouvrant Connexion : directement en plein écran immersif (réglable) */
+  const _go2 = go; go = function (id) { _go2(id); if (id === 'con' && PREF.immersive !== false && !s.classList.contains('full')) setTimeout(() => { if (s.classList.contains('on') && !s.classList.contains('full')) rcFull(); }, 120); };
+})();
 
 /* ---------- capture d'écran du PC ---------- */
 async function rcShot() {
