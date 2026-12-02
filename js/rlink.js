@@ -311,6 +311,18 @@ document.addEventListener('visibilitychange', () => { if (RL.online) RL.cmd({ t:
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'open') go(e.data.to === 'mail' ? 'mail' : 'notif'); });
 setTimeout(() => { const o = new URLSearchParams(location.search).get('open'); if (o === 'mail' || o === 'notif') go(o); }, 1500);
 
+/* ---------- assistance du staff : lien « #join=… » ouvert depuis Rubby Staff ---------- */
+(function () {
+  const m = location.hash.match(/join=([^&]+)/); if (!m) return;
+  let j = null; try { j = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!j || !/^rubbyos-[0-9a-f]{24}$/.test(j.pcId || '') || !j.token || (j.exp && j.exp < Date.now())) { setTimeout(() => toast('Lien d’assistance invalide ou expiré'), 1500); return; }
+  const c = { pcId: j.pcId, token: j.token, name: j.name || 'Assistance', device: 'link', at: Date.now(), exp: j.exp || Date.now() + 2 * 3600e3, assist: true };
+  pcsAdd(c); setTimeout(() => { RL.use(c); CFG = c; try { home(); } catch (e) {} const n = document.getElementById('pcname'); if (n) n.textContent = c.name; toast('Connexion d’assistance à ' + c.name + '…'); drawPcSwitch(); }, 1200);
+})();
+/* les accès d'assistance expirés disparaissent */
+setTimeout(() => { const l = pcsGet(), k = l.filter(p => !p.exp || p.exp > Date.now()); if (k.length !== l.length) pcsSave(k); }, 2000);
+
 /* ---------- petit tour après le premier appairage ---------- */
 function tourOnce() {
   if (localStorage.getItem('rubby.tour')) return; localStorage.setItem('rubby.tour', '1');

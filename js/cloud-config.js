@@ -1,0 +1,2 @@
+/* Serveur commun de Rubby (comptes, support, staff) — clé publique, protégée par les règles d'accès du serveur. */
+window.RUBBY_CLOUD = { url: 'https://hgdulvhjvdetsgychskl.supabase.co', anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhnZHVsdmhqdmRldHNneWNoc2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODk1MzAsImV4cCI6MjExMTU2NTUzMH0.ranQh6h08DCx0tX1pMjMfawuPzSpqfDSYdDO0TL8lfQ' };
