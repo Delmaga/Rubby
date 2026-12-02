@@ -813,7 +813,7 @@ RL.on('notif', n => {
   if (PREF.notif === false) return;
   const b = document.createElement('div'); b.className = 'pc-notif';
   b.innerHTML = `<div class="pn-ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div class="pn-tx"><small>${esc(n.app || 'PC')} · sur ton PC</small><b>${esc(n.title)}</b><span>${esc(n.body)}</span></div>`;
-  b.onclick = () => { b.remove(); if (RL.online) go('con'); };
+  b.onclick = () => { b.remove(); if (/^mail$/i.test(n.app || '')) go('mail'); else if (RL.online) go('con'); };
   APP.appendChild(b); requestAnimationFrame(() => b.classList.add('on'));
   if (PREF.vibrate && navigator.vibrate) navigator.vibrate([12, 60, 12]);
   setTimeout(() => { b.classList.remove('on'); setTimeout(() => b.remove(), 400); }, 6000);
