@@ -96,6 +96,7 @@ const RL = (() => {
     }
     switch (m.t) {
       case 'notif': emit('notif', m); break;
+      case 'push': emit('push', m); break;
       case 'ok': ok = true; backoff = 1500;
         if (Array.isArray(m.ice) && cfg && JSON.stringify(m.ice) !== JSON.stringify(cfg.ice || [])) { cfg.ice = m.ice; localStorage.setItem(KEY, JSON.stringify(cfg)); }
         emit('state', 'online'); emit('info', m); startPing(); setTimeout(routeCheck, 1500); break;
@@ -617,6 +618,21 @@ async function rcShot() {
   let done = false; const go = () => { if (done || !RL.online) return; done = true; RL.cmd({ t: 'openurl', u: u[0] }).then(r => toast(r ? 'Lien ouvert sur le PC' : 'Mets à jour Rubby OS sur le PC (1.2.8)')).catch(e => toast(e.message)); };
   RL.on('state', s => { if (s === 'online') setTimeout(go, 300); }); setTimeout(go, 1500);
 })();
+
+/* ---------- fichier envoyé par le PC (clic droit › Envoyer au téléphone) ---------- */
+RL.on('push', f => {
+  let url; try { const bin = atob(f.b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); url = URL.createObjectURL(new Blob([u8], { type: f.type })); f.blob = new Blob([u8], { type: f.type }); } catch (e) { return toast('Fichier reçu illisible'); }
+  if (PREF.vibrate && navigator.vibrate) navigator.vibrate(30);
+  const img = /^image\//.test(f.type);
+  sheet(`<b>📥 Reçu du PC</b><small class="sub" style="margin:0">${esc(f.name)} · ${fmtSize(f.size)}</small>${img ? `<img class="shot-img" src="${url}" alt="">` : ''}<button class="btn acc" data-a="save">Enregistrer / partager</button>${/^(image|video|audio)\/|pdf|text/.test(f.type) ? '<button class="btn" data-a="open">Ouvrir</button>' : ''}<button class="btn ghost" data-a="x">Fermer</button>`, async (a, o) => {
+    if (a === 'x') { o.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
+    if (a === 'open') { window.open(url, '_blank'); return; }
+    if (a === 'save') {
+      try { const file = new File([f.blob], f.name, { type: f.type }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+      const l = document.createElement('a'); l.href = url; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); toast('Fichier enregistré');
+    }
+  });
+});
 
 /* ---------- gestionnaire des tâches ---------- */
 async function rcProcs() {
