@@ -717,9 +717,19 @@ setInterval(async () => {
 }, 5000);
 
 /* ---------- notifications du PC (pendant que le téléphone est connecté) ---------- */
-const NOTIFS = [];
+const NOTIFS = (() => { try { return JSON.parse(localStorage.getItem('rubby.notifs') || '[]'); } catch (e) { return []; } })();
+function ntSave() { try { localStorage.setItem('rubby.notifs', JSON.stringify(NOTIFS.slice(0, 50).map(n => Object.assign({}, n, { icon: n.icon && n.icon.length < 20000 ? n.icon : null })))); } catch (e) {} }
+function ntBadge() { const b = document.getElementById('hbBdg'); if (!b) return; const u = NOTIFS.filter(n => !n.read).length; b.hidden = !u; b.textContent = u > 9 ? '9+' : u; }
+function drawNotifs() {
+  const el = document.getElementById('notifList'); if (!el) return;
+  el.innerHTML = NOTIFS.length ? `<div class="card">${NOTIFS.map(n => `<div class="nt-it"><div class="ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div style="min-width:0;flex:1"><small>${esc(n.app || 'PC')} · ${new Date(n.at || Date.now()).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</small><b>${esc(n.title || '')}</b><span>${esc(n.body || '')}</span></div></div>`).join('')}</div><button class="btn ghost" style="margin-top:10px" onclick="NOTIFS.length=0;ntSave();drawNotifs();ntBadge()">Tout effacer</button>`
+    : '<p class="sub" style="margin:0">Aucune notification pour l’instant. Pendant que ton téléphone est connecté, les notifications du PC (Discord, mails, Rubby…) arrivent ici.</p>';
+  NOTIFS.forEach(n => n.read = true); ntSave(); ntBadge();
+}
+setTimeout(ntBadge, 0);
+{ const _g = go; go = function (id) { _g(id); if (id === 'notif') drawNotifs(); }; }
 RL.on('notif', n => {
-  NOTIFS.unshift(n); NOTIFS.length = Math.min(NOTIFS.length, 50);
+  n.at = Date.now(); NOTIFS.unshift(n); NOTIFS.length = Math.min(NOTIFS.length, 50); ntSave(); ntBadge();
   if (PREF.notif === false) return;
   const b = document.createElement('div'); b.className = 'pc-notif';
   b.innerHTML = `<div class="pn-ic">${n.icon ? `<img src="${n.icon}" alt="">` : '🔔'}</div><div class="pn-tx"><small>${esc(n.app || 'PC')} · sur ton PC</small><b>${esc(n.title)}</b><span>${esc(n.body)}</span></div>`;
