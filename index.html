@@ -310,6 +310,17 @@ button[hidden],.btn[hidden]{display:none!important}
 .cov{flex:none;width:112px;border:0;background:transparent;color:var(--txt);font:inherit;text-align:left;padding:0;cursor:pointer}
 .cov-img{display:grid;place-items:center;width:112px;height:150px;border-radius:12px;overflow:hidden;background:var(--card2);font-size:30px;box-shadow:0 6px 16px #0006}.cov-img img{width:100%;height:100%;object-fit:cover}
 .cov b{display:block;font-size:12px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpad{position:fixed;inset:0;z-index:503;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 calc(env(safe-area-inset-right,0px) + 14px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 14px)}
+.gpad[hidden]{display:none}
+.gp-l,.gp-r{display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.gp-r{align-items:flex-end}
+.gp-wasd{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.gp-wasd .up{grid-column:2;grid-row:1}.gp-wasd .left{grid-column:1;grid-row:2}.gp-wasd .down{grid-column:2;grid-row:2}.gp-wasd .right{grid-column:3;grid-row:2}
+.gp-row{display:flex;gap:6px}
+.gk{pointer-events:auto;min-width:46px;height:46px;border-radius:14px;border:1px solid #ffffff33;background:#0007;color:#fff;font:700 13px/1 -apple-system,system-ui,sans-serif;backdrop-filter:blur(6px);touch-action:none;user-select:none;-webkit-user-select:none}
+.gp-wasd .gk{width:52px;height:52px}
+.gk.on{background:var(--acc,#ff3d6e);border-color:transparent}
+.gk.fire{min-width:76px;height:76px;border-radius:50%;background:#ff3d6e99}.gk.aim{min-width:60px;height:60px;border-radius:50%}
 #rview video{width:100%;height:100%;object-fit:contain;transform-origin:center center;background:#000}
 #rview .rc-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #rview .rc-off[hidden]{display:none}
@@ -324,7 +335,7 @@ button[hidden],.btn[hidden]{display:none!important}
 .rc-keys button:active{background:var(--acc);color:#fff}
 .rc-float{display:none}
 #s-con.full{position:fixed;inset:0;z-index:500;background:#000;padding:0!important;display:block}
-#s-con.full>*:not(#rview):not(.rc-float):not(#rkbd){display:none!important}
+#s-con.full>*:not(#rview):not(.rc-float):not(#rkbd):not(.gpad){display:none!important}
 #s-con.full #rview{position:fixed;inset:0;border-radius:0;aspect-ratio:auto;height:100dvh;width:100vw}
 #s-con.full .rc-float{display:flex;position:fixed;z-index:502;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);gap:6px}
 .rc-float button{border:0;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:14px;font-weight:700;width:40px;height:40px;border-radius:12px;backdrop-filter:blur(6px)}
@@ -378,7 +389,7 @@ button[hidden],.btn[hidden]{display:none!important}
     <button class="btn sm" id="rcSnd" onclick="rcSound()">🔇 Son</button><button class="btn sm" id="rcScr" onclick="rcScreen()" hidden>🖥 Écran</button><button class="btn sm" onclick="rcClip()">📋</button><button class="btn sm" onclick="rcWins()">🗔 Fenêtres</button></div>
   <p class="sub" id="rcHelp" style="margin-top:10px"></p>
   <input id="rkbd" autocapitalize="off" autocorrect="off" autocomplete="off" aria-hidden="true">
-  <div class="rc-float"><button onclick="rcKbd()">⌨︎</button><button onclick="rcSetMode(RC.mode==='touch'?'pad':RC.mode==='pad'?'game':'touch')">🖱</button><button onclick="rcResetZoom()">1:1</button><button onclick="rcFull()">✕</button></div>
+  <div class="rc-float"><button onclick="rcKbd()">⌨︎</button><button onclick="rcSetMode(RC.mode==='touch'?'pad':RC.mode==='pad'?'game':'touch')">🖱</button><button onclick="rcResetZoom()">1:1</button><button onclick="rcPadToggle()">🎮</button><button onclick="rcFull()">✕</button></div>
 </section>
 
 <section class="scr" id="s-son">
@@ -583,7 +594,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='1.9.0';
+const APP_VERSION='1.9.1';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();

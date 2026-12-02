@@ -578,3 +578,29 @@ function rlHelp() {
     <button class="btn ghost" data-a="x">Fermer</button>`, (a, o) => o.remove());
 }
 window.RL_READY = true;
+
+/* ---------- manette tactile pour les jeux (mode Jeu, plein écran) ---------- */
+(function () {
+  const pad = document.createElement('div'); pad.className = 'gpad'; pad.hidden = true;
+  const K = (k, l, cls) => `<button class="gk ${cls || ''}" data-gk="${k}">${l}</button>`;
+  pad.innerHTML = `<div class="gp-l"><div class="gp-wasd">${K('z', 'Z', 'up')}${K('q', 'Q', 'left')}${K('s', 'S', 'down')}${K('d', 'D', 'right')}</div>
+    <div class="gp-row">${K('Shift', 'Maj')}${K('Control', 'Ctrl')}${K('Space', 'Saut')}</div></div>
+    <div class="gp-r"><div class="gp-row">${K('1', '1')}${K('2', '2')}${K('3', '3')}${K('4', '4')}</div><div class="gp-row">${K('e', 'E')}${K('r', 'R')}${K('f', 'F')}${K('Tab', 'Tab')}${K('Escape', 'Échap')}</div>
+    <div class="gp-row">${K('mouse0', 'Tir', 'fire')}${K('mouse1', 'Viser', 'aim')}</div></div>`;
+  /* clavier AZERTY : Z Q S D = avancer, gauche, reculer, droite (mêmes touches physiques que W A S D en QWERTY) */
+  const held = new Map();
+  const press = (k, d) => {
+    if (!RL.online) return;
+    if (k === 'mouse0' || k === 'mouse1') RL.send({ t: 'b', b: k === 'mouse0' ? 0 : 1, d: d ? 1 : 0 });
+    else RL.send({ t: 'k', k: k.length === 1 ? k : k, vk: /^[a-z]$/.test(k) ? k.toUpperCase().charCodeAt(0) : undefined, d: d ? 1 : 0 });
+  };
+  pad.addEventListener('pointerdown', e => { const b = e.target.closest('[data-gk]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (x) {} held.set(e.pointerId, b.dataset.gk); b.classList.add('on'); press(b.dataset.gk, true); if (PREF.vibrate && navigator.vibrate) navigator.vibrate(6); });
+  const up = e => { const k = held.get(e.pointerId); if (!k) return; held.delete(e.pointerId); pad.querySelectorAll(`[data-gk="${k}"]`).forEach(x => x.classList.remove('on')); press(k, false); };
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { held.forEach(k => press(k, false)); held.clear(); } });
+  const sync = () => { const s = document.getElementById('s-con'); if (!s) return; if (!pad.parentNode) s.appendChild(pad); pad.hidden = !(s.classList.contains('full') && RC.mode === 'game' && RC.gpad !== false); };
+  const _full = rcFull; rcFull = function () { _full(); sync(); };
+  const _mode = rcSetMode; rcSetMode = function (m) { _mode(m); sync(); };
+  window.rcPadToggle = () => { RC.gpad = RC.gpad === false; sync(); };
+})();
+window.RL_READY = true;
