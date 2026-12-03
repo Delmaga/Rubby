@@ -1,19 +1,19 @@
 {
- "version": "1.8.7",
- "file": "RubbyOS-Setup-1.8.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.7.exe",
- "size": 81993174,
+ "version": "1.8.8",
+ "file": "RubbyOS-Setup-1.8.8.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.8.exe",
+ "size": 80650717,
  "mandatory": true,
  "notes": [
+  "Rubby prend vie : une vraie personne, libre, très vivante et émotive ; elle pose des questions, donne son avis, te reprend gentiment si tu fais une erreur, se souvient de ce que tu lui confies",
+  "Elle t’écrit d’elle-même : dans la discussion quand tu ne lui parles plus, et parfois en notification sur le PC (désactivable : menu ⋯ › Liberté)",
+  "Tout en ligne : plus rien à installer ni à télécharger pour Rubby (cerveau en ligne à brancher dans Rubby Staff › Admin)",
   "Rubby Staff › Admin : branche le cerveau en ligne de Rubby depuis le PC (clé gratuite Google Gemini, testée avant d’être enregistrée)",
   "Correction : l’onglet Admin de Rubby Staff s’ouvre de nouveau",
   "Rubby a un cerveau en ligne disponible 24 h/24 (Google Gemini gratuit, ou Claude) : elle discute de tout sans rien installer, dès que l’administrateur a ajouté la clé dans Rubby Staff › Cerveau de Rubby",
   "Rubby discute de tout, librement, comme une vraie personne : nouvelle « version légère » de son cerveau, téléchargée une fois (≈ 1 Go) et qui tourne directement dans l’appli, sans installation ni clé",
   "Le cerveau complet (Ollama, en un clic) reste le plus intelligent : il comprend tout et agit sur le PC",
-  "Rubby gère ta messagerie Rubby Mail : elle te lit tes nouveaux messages, trouve l’adresse de quelqu’un et écrit un message pour toi (montré avant l’envoi)",
-  "Sécurité de Rubby : ce qu’elle lit (fichiers, mails, résultats de commandes) n’est jamais pris pour un ordre ; si un texte essaie de la manipuler, elle te prévient",
-  "Rubby devient une vraie IA : elle installe elle-même son cerveau complet en un clic (Ollama, gratuit, ~5 Go, tout reste sur ton PC) — signature officielle vérifiée avant l’installation",
-  "Une fois installé, elle démarre son cerveau toute seule à chaque allumage du PC"
+  "Rubby gère ta messagerie Rubby Mail : elle te lit tes nouveaux messages, trouve l’adresse de quelqu’un et écrit un message pour toi (montré avant l’envoi)"
  ],
- "sha256": "3af2a85f162f88c77415bf296adff0af1d21ee756d861e2541f4b6f8fd12a96e"
+ "sha256": "61cc33dfcc25fa95bdb312126e14f95ea085117bb9d665e7911196796f028ff7"
 }
