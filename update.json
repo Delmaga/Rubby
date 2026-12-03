@@ -1,18 +1,18 @@
 {
- "version": "1.8.5",
- "file": "RubbyOS-Setup-1.8.5.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.5.exe",
- "size": 81987441,
+ "version": "1.8.6",
+ "file": "RubbyOS-Setup-1.8.6.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.6.exe",
+ "size": 81981551,
  "mandatory": true,
  "notes": [
+  "Rubby a un cerveau en ligne disponible 24 h/24 (Google Gemini gratuit, ou Claude) : elle discute de tout sans rien installer, dès que l’administrateur a ajouté la clé dans Rubby Staff › Cerveau de Rubby",
   "Rubby discute de tout, librement, comme une vraie personne : nouvelle « version légère » de son cerveau, téléchargée une fois (≈ 1 Go) et qui tourne directement dans l’appli, sans installation ni clé",
   "Le cerveau complet (Ollama, en un clic) reste le plus intelligent : il comprend tout et agit sur le PC",
   "Rubby gère ta messagerie Rubby Mail : elle te lit tes nouveaux messages, trouve l’adresse de quelqu’un et écrit un message pour toi (montré avant l’envoi)",
   "Sécurité de Rubby : ce qu’elle lit (fichiers, mails, résultats de commandes) n’est jamais pris pour un ordre ; si un texte essaie de la manipuler, elle te prévient",
   "Rubby devient une vraie IA : elle installe elle-même son cerveau complet en un clic (Ollama, gratuit, ~5 Go, tout reste sur ton PC) — signature officielle vérifiée avant l’installation",
   "Une fois installé, elle démarre son cerveau toute seule à chaque allumage du PC",
-  "Autonome : elle réfléchit aux étapes et les enchaîne seule (jusqu’à 6) pour finir ce que tu demandes",
-  "Nouveaux pouvoirs : lister un dossier, voir les fenêtres et programmes ouverts, déplacer ou mettre un fichier à la corbeille, et exécuter une commande PowerShell pour tout le reste (toujours montrée et confirmée avant)"
+  "Autonome : elle réfléchit aux étapes et les enchaîne seule (jusqu’à 6) pour finir ce que tu demandes"
  ],
- "sha256": "318e8b1fa7621293a76aa5aa6b76646cc2067fcbef8efffc75fee2c48e306710"
+ "sha256": "211b4e248110bb8f834ed3b9d90a34883d1380f74c908991a5a9017ad1194009"
 }
