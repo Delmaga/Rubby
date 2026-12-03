@@ -57,7 +57,7 @@
     const sp = Object.entries(SPECIAL_APP).find(([, a]) => a === id); if (sp) return p.role === 'admin' || (p.specials || []).includes(sp[0]);
     const apps = p.apps || [];
     /* modérateur, staff, admin : pas de fichiers du PC ; seulement les logiciels de base (Discord, Claude, navigateurs…) */
-    if (NOPC.includes(p.role)) { if (PC_ONLY.includes(id) || ['terminal', 'run', 'code', 'rdp', 'mail'].includes(id)) return false; if (app && app.pc) return BASE_PC.test(app.name || '') || apps.includes('pc:' + id); if (p.role === 'admin') return true; }
+    if (NOPC.includes(p.role)) { if (id === 'pcfiles') return !WEB; /* ses propres vrais fichiers (espace séparé, pas ceux du PC) */ if (PC_ONLY.includes(id) || ['terminal', 'run', 'code', 'rdp', 'mail'].includes(id)) return false; if (app && app.pc) return BASE_PC.test(app.name || '') || apps.includes('pc:' + id); if (p.role === 'admin') return true; }
     /* utilisateur et helpeur : tout leur PC (bureau Windows, explorateur, tous les logiciels et jeux) */
     if (app && app.pc) return true;
     if (PC_ONLY.includes(id)) return !WEB;
@@ -71,7 +71,7 @@
   if (WEB && !document.getElementById('rbWebBack')) { const b = document.createElement('button'); b.id = 'rbWebBack'; b.textContent = '‹ Rubby Mobile'; b.setAttribute('aria-label', 'Retour à Rubby Mobile');
     b.style.cssText = 'position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:2147483000;background:rgba(20,10,22,.78);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 12px;font:600 13px -apple-system,system-ui,sans-serif;backdrop-filter:blur(8px)';
     b.onclick = () => { location.href = '../'; }; document.body.appendChild(b); }
-  N.on('account', () => { try { if (!N.secondary && RN.acct && RN.acct.role) RN.acct.role(A.profile && A.profile.active ? A.profile.role : null); } catch (e) {} window.RUBBY_NO_PC = !!(A.profile && NOPC.includes(A.profile.role)) || !A.profile; try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
+  N.on('account', () => { try { if (!N.secondary && RN.acct && RN.acct.role) RN.acct.role(A.profile && A.profile.active ? A.profile.role : null); } catch (e) {} window.RUBBY_NO_PC = !A.profile;   /* staff : bureau et explorateur sur ses propres fichiers (le cœur de Rubby OS les isole de ceux du PC) */ try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
 
   const ACC = RN.acct ? RN.acct.account : null;   /* espace de compte ouvert sur ce PC (null = accueil) */
   A.space = ACC;

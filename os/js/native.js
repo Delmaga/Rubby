@@ -61,6 +61,8 @@ N.shell.extraDesk = () => window.RUBBY_NO_PC ? [] : WD.items.map(f => ({ name: f
 N.shell.openWin = p => { const f = WD.items.find(x => x.path === p); if (f && f.dir) N.launch('pcfiles', { path: p }); else RN.fs.open(p).catch(er => N.notify({ title: 'Ouverture impossible', body: String(er.message || er) })); };
 N.shell.winIsDir = p => { const f = WD.items.find(x => x.path === p); return !!(f && f.dir); };
 /* glisser-déposer sur le bureau : fichiers/dossiers Windows dans un dossier, raccourcis d'applis dans un dossier, ou à la corbeille */
+/* changement de compte / de rôle : le bureau se recharge (un compte staff voit ses propres fichiers, pas ceux du PC) */
+N.on && N.on('account', () => setTimeout(() => { try { WD.sig = ''; WD.items = []; loadWinDesk(); } catch (e) {} }, 400));
 N.shell.dropWin = async (src, dst) => {
   const name = s => s.split(/[\\/]/).pop(), sep = d => d.includes('\\') ? '\\' : '/';
   try {

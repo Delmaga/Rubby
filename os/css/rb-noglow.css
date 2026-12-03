@@ -1,0 +1,14 @@
+/* Plus de lumière bleue : aucun halo, aucun cadre lumineux, sur tous les éléments (thème « Système » compris).
+   Les contours restent fins et discrets pour garder la lisibilité. */
+[data-skin="systeme"] *, [data-skin="systeme"] *::before, [data-skin="systeme"] *::after { text-shadow: none !important; box-shadow: none !important; }
+#nvScreen[data-skin="systeme"] .rb-holo, #nvScreen[data-skin="systeme"] .rb-sysline { display: none !important; }
+#nvScreen[data-skin="systeme"] .nv-win, #nvScreen[data-skin="systeme"] .nv-start, #nvScreen[data-skin="systeme"] .nv-pop, #nvScreen[data-skin="systeme"] .nv-dlg,
+#nvScreen[data-skin="systeme"] .nv-toast, #nvScreen[data-skin="systeme"] .nv-bar, #nvScreen[data-skin="systeme"] .nv-dock, #nvScreen[data-skin="systeme"] .nv-ctx { box-shadow: 0 12px 34px rgba(0,0,0,.45) !important; border-color: rgba(255,255,255,.12) !important; }
+#nvScreen[data-skin="systeme"] .nv-win.nv-blur { box-shadow: 0 8px 24px rgba(0,0,0,.35) !important; }
+#nvScreen[data-skin="systeme"] .nv-btn, #nvScreen[data-skin="systeme"] .nv-btn:hover, #nvScreen[data-skin="systeme"] .nv-btn.pri, #nvScreen[data-skin="systeme"] .nv-ai,
+#nvScreen[data-skin="systeme"] .nv-bar .nv-tb .nv-ai, #nvScreen[data-skin="systeme"] .nv-bar .nv-tb:hover .nv-ai, #nvScreen[data-skin="systeme"] .nv-card, #nvScreen[data-skin="systeme"] .rl2-card,
+#nvScreen[data-skin="systeme"] .rl2-kpi, #nvScreen[data-skin="systeme"] .rl2-hero, #nvScreen[data-skin="systeme"] .nv-tt button:hover, #nvScreen[data-skin="systeme"] .nv-di,
+#nvScreen[data-skin="systeme"] .nv-di:hover, #nvScreen[data-skin="systeme"] .nv-di.sel, #nvScreen[data-skin="systeme"] .nv-in:focus, #nvScreen[data-skin="systeme"] input:focus, #nvScreen[data-skin="systeme"] select:focus,
+#nvScreen[data-skin="systeme"] .nv-side button[aria-current="true"] { box-shadow: none !important; }
+#nvScreen[data-skin="systeme"] .nv-card::before, #nvScreen[data-skin="systeme"] .nv-card::after, #nvScreen[data-skin="systeme"] .rl2-card::before, #nvScreen[data-skin="systeme"] .rl2-card::after,
+#nvScreen[data-skin="systeme"] .rl2-kpi::before, #nvScreen[data-skin="systeme"] .rl2-kpi::after { content: none !important; }

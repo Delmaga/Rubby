@@ -33,7 +33,7 @@ const baseOpen2 = N.wm.open.bind(N.wm);
 N.wm.open = (id, args) => { const ex = N.apps[id] && N.apps[id].single && N.wm.wins.find(w => w.app.id === id); const w = baseOpen2(id, args); if (w && !ex && skin() === 'systeme' && anim()) { const l = document.createElement('i'); l.className = 'rb-sysline'; l.setAttribute('aria-hidden', 'true'); w.el.appendChild(l); setTimeout(() => l.remove(), 900); } return w; };
 /* Système : cadre holographique (rails lumineux, équerres, texture) sur les fenêtres et panneaux */
 const HOLO = '<i class="h-in"></i><i class="h-rt"></i><i class="h-rb"></i><i class="h-rl"></i><i class="h-rr"></i><i class="h-c c1"></i><i class="h-c c2"></i><i class="h-c c3"></i><i class="h-c c4"></i><i class="h-n n1"></i><i class="h-n n2"></i><i class="h-n n3"></i><i class="h-tx"></i>';
-function holoAll() { const sc = document.getElementById('nvScreen'); if (!sc) return; const on = skin() === 'systeme';
+function holoAll() { const sc = document.getElementById('nvScreen'); if (!sc) return; const on = false;   /* plus de cadre lumineux (demande : pas de lumière bleue) */
   sc.querySelectorAll('.rb-holo').forEach(h => { if (!on) h.remove(); }); if (!on) return;
   sc.querySelectorAll('.nv-win,.nv-start.on,.nv-pop.on,.nv-dlg,.rb-syswin,.nv-toast').forEach(el => { if (el.querySelector(':scope > .rb-holo')) return; const h = document.createElement('div'); h.className = 'rb-holo'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = HOLO; el.prepend(h); }); }
 let hT = 0; const holoSoon = () => { cancelAnimationFrame(hT); hT = requestAnimationFrame(holoAll); };
