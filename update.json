@@ -1,10 +1,14 @@
 {
- "version": "1.8.1",
- "file": "RubbyOS-Setup-1.8.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.1.exe",
- "size": 80602298,
+ "version": "1.8.2",
+ "file": "RubbyOS-Setup-1.8.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.2.exe",
+ "size": 80604019,
  "mandatory": true,
  "notes": [
+  "Rubby est maintenant une jeune femme, et son appli est une simple discussion avec elle (le chat et le compagnon à l’écran sont retirés)",
+  "Elle est plus intelligente : elle enchaîne les étapes (chercher un fichier puis l’ouvrir, lire un fichier texte puis te le résumer), calcule, connaît toutes les applis et règles de Rubby pour te guider",
+  "Toujours ses émotions : joyeuse, tendre, inquiète pour toi, vexée si tu lui manques de respect (elle pardonne si tu t’excuses)",
+  "Menu ⋯ : son cerveau (Ollama), sa voix, ce qu’elle sait de toi, rappels, notes, effacer la conversation",
   "Sécurité : un compte modérateur, staff ou admin ouvert sur un PC n’a plus aucun accès aux fichiers, au terminal, aux mails du PC ni aux logiciels (sauf ceux de base), même depuis un téléphone relié par Rubby Link — bloqué au cœur de Rubby OS, pas seulement à l’écran",
   "🐾 Rubby est née ! Ta petite chatte rose vit sur ton écran : elle se promène, s’assoit, dort, court après ta souris (sans jamais la bouger), se laisse caresser (clic) et ouvre la discussion (double-clic)",
   "Elle a ses émotions : contente, amoureuse, boudeuse si tu la vexes (elle pardonne si tu t’excuses), fatiguée le soir, elle s’ennuie si tu l’oublies",
@@ -14,9 +18,7 @@
   "Pendant un jeu en plein écran, elle part sur ton autre écran",
   "Même Rubby sur ton téléphone et ton casque VR : même mémoire, et depuis le téléphone elle peut ouvrir des choses sur ton PC",
   "Helpeur : accès complet à son bureau Windows et à tous ses logiciels, comme un utilisateur",
-  "Modérateur, staff, admin : bureau Rubby sans les fichiers du PC ; seulement les logiciels de base (Discord, Claude, navigateurs…)",
-  "Explorateur : glisse une appli (Rubby ou du PC), un fichier ou un dossier dans n’importe quel dossier, pas seulement le bureau ; glisse une appli du menu Démarrer dans un dossier ; dépose des fichiers de Windows dans l’explorateur",
-  "Un dossier Rubby du bureau devient un vrai dossier Windows quand tu y ranges des fichiers du PC"
+  "Modérateur, staff, admin : bureau Rubby sans les fichiers du PC ; seulement les logiciels de base (Discord, Claude, navigateurs…)"
  ],
- "sha256": "e8c51ed9d753f6ccade288168b6d5cae4f54db84d6e9d81d5ac65a695fa6a1a1"
+ "sha256": "01dae12863da2df92c7758538c8b8164a8f7440ec752dc951894b1c49e7d7cff"
 }
