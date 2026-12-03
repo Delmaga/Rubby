@@ -1,19 +1,19 @@
 {
- "version": "1.8.8",
- "file": "RubbyOS-Setup-1.8.8.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.8.exe",
- "size": 80650717,
+ "version": "1.8.9",
+ "file": "RubbyOS-Setup-1.8.9.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.9.exe",
+ "size": 80611100,
  "mandatory": true,
  "notes": [
+  "Plus de lumière bleue : aucun halo ni cadre lumineux autour des fenêtres, menus, icônes, appel et lecteur de musique",
+  "Appel vocal et lecteur de musique (Deezer, Spotify…) : déplace-les où tu veux en les faisant glisser, et replie-les en petite languette en haut de l’écran (bouton ▴) ; ils restent à leur place",
+  "Modérateur, staff, admin : de vrais fichiers qui fonctionnent (Bureau, Documents, Téléchargements, Images…) dans leur propre espace, totalement séparé des fichiers du PC — bloqué au cœur de Rubby OS",
   "Rubby prend vie : une vraie personne, libre, très vivante et émotive ; elle pose des questions, donne son avis, te reprend gentiment si tu fais une erreur, se souvient de ce que tu lui confies",
   "Elle t’écrit d’elle-même : dans la discussion quand tu ne lui parles plus, et parfois en notification sur le PC (désactivable : menu ⋯ › Liberté)",
   "Tout en ligne : plus rien à installer ni à télécharger pour Rubby (cerveau en ligne à brancher dans Rubby Staff › Admin)",
   "Rubby Staff › Admin : branche le cerveau en ligne de Rubby depuis le PC (clé gratuite Google Gemini, testée avant d’être enregistrée)",
   "Correction : l’onglet Admin de Rubby Staff s’ouvre de nouveau",
-  "Rubby a un cerveau en ligne disponible 24 h/24 (Google Gemini gratuit, ou Claude) : elle discute de tout sans rien installer, dès que l’administrateur a ajouté la clé dans Rubby Staff › Cerveau de Rubby",
-  "Rubby discute de tout, librement, comme une vraie personne : nouvelle « version légère » de son cerveau, téléchargée une fois (≈ 1 Go) et qui tourne directement dans l’appli, sans installation ni clé",
-  "Le cerveau complet (Ollama, en un clic) reste le plus intelligent : il comprend tout et agit sur le PC",
-  "Rubby gère ta messagerie Rubby Mail : elle te lit tes nouveaux messages, trouve l’adresse de quelqu’un et écrit un message pour toi (montré avant l’envoi)"
+  "Rubby a un cerveau en ligne disponible 24 h/24 (Google Gemini gratuit, ou Claude) : elle discute de tout sans rien installer, dès que l’administrateur a ajouté la clé dans Rubby Staff › Cerveau de Rubby"
  ],
- "sha256": "61cc33dfcc25fa95bdb312126e14f95ea085117bb9d665e7911196796f028ff7"
+ "sha256": "4cfd914d0703a3cce668ef26a2214488fbe3699efe4e620c183aa9ac980319a4"
 }
