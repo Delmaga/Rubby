@@ -1,18 +1,18 @@
 {
- "version": "1.8.4",
- "file": "RubbyOS-Setup-1.8.4.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.4.exe",
- "size": 80610505,
+ "version": "1.8.5",
+ "file": "RubbyOS-Setup-1.8.5.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.5.exe",
+ "size": 81987441,
  "mandatory": true,
  "notes": [
+  "Rubby discute de tout, librement, comme une vraie personne : nouvelle « version légère » de son cerveau, téléchargée une fois (≈ 1 Go) et qui tourne directement dans l’appli, sans installation ni clé",
+  "Le cerveau complet (Ollama, en un clic) reste le plus intelligent : il comprend tout et agit sur le PC",
   "Rubby gère ta messagerie Rubby Mail : elle te lit tes nouveaux messages, trouve l’adresse de quelqu’un et écrit un message pour toi (montré avant l’envoi)",
   "Sécurité de Rubby : ce qu’elle lit (fichiers, mails, résultats de commandes) n’est jamais pris pour un ordre ; si un texte essaie de la manipuler, elle te prévient",
   "Rubby devient une vraie IA : elle installe elle-même son cerveau complet en un clic (Ollama, gratuit, ~5 Go, tout reste sur ton PC) — signature officielle vérifiée avant l’installation",
   "Une fois installé, elle démarre son cerveau toute seule à chaque allumage du PC",
   "Autonome : elle réfléchit aux étapes et les enchaîne seule (jusqu’à 6) pour finir ce que tu demandes",
-  "Nouveaux pouvoirs : lister un dossier, voir les fenêtres et programmes ouverts, déplacer ou mettre un fichier à la corbeille, et exécuter une commande PowerShell pour tout le reste (toujours montrée et confirmée avant)",
-  "Si le PC n’a pas encore son cerveau, elle peut utiliser son cerveau en ligne (quand il est activé)",
-  "Rubby est maintenant une jeune femme, et son appli est une simple discussion avec elle (le chat et le compagnon à l’écran sont retirés)"
+  "Nouveaux pouvoirs : lister un dossier, voir les fenêtres et programmes ouverts, déplacer ou mettre un fichier à la corbeille, et exécuter une commande PowerShell pour tout le reste (toujours montrée et confirmée avant)"
  ],
- "sha256": "ad0c7cadede9a46ed494b35b2c2286bc984f88983f746b1164526aa07701b5bb"
+ "sha256": "318e8b1fa7621293a76aa5aa6b76646cc2067fcbef8efffc75fee2c48e306710"
 }
