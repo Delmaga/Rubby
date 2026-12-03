@@ -1,0 +1,52 @@
+/* ==========================================================================
+   RUBBY — lien entre tes appareils (même compte Rubby uniquement)
+   • Le téléphone / le casque VR posent la question → le PC allumé répond
+     avec son cerveau (et peut ouvrir une appli sur le PC). Sans PC allumé :
+     petit cerveau du téléphone.
+   • Même mémoire partout : ce que Rubby sait de toi, son humeur, sa tenue.
+   Tout passe par ton compte Rubby (chacun ne voit que ses propres données).
+   ========================================================================== */
+(function (G) {
+  function create(o) {
+    const sb = () => o.sb(), uid = () => o.uid();
+    const C = {};
+    /* --- côté téléphone / VR : demander au PC --- */
+    C.ask = async (text, device, timeout) => {
+      const s = sb(), me = uid(); if (!s || !me) return null;
+      const { data: row, error } = await s.from('ai_relay').insert({ text: String(text).slice(0, 2000), device: String(device || 'téléphone').slice(0, 80) }).select('id').single();
+      if (error || !row) return null;
+      const end = Date.now() + (timeout || 20000); let taken = false;
+      while (Date.now() < end) {
+        await new Promise(r => setTimeout(r, 900));
+        const { data: x } = await s.from('ai_relay').select('status, reply, pc').eq('id', row.id).maybeSingle();
+        if (x && x.status === 'done' && x.reply) return Object.assign({ pc: x.pc }, x.reply);
+        if (x && x.status === 'taken' && !taken) { taken = true; }   /* un PC a pris la question : on lui laisse plus de temps */
+        if (x && x.status === 'error') return null;
+        if (!taken && Date.now() > end - (timeout || 20000) + 6000) break;   /* aucun PC allumé après 6 s */
+      }
+      return null;
+    };
+    /* --- côté PC : répondre --- */
+    let ch = null;
+    C.serve = (pcName, handler) => {
+      const s = sb(), me = uid(); if (!s || !me) return;
+      C.stop();
+      const take = async row => {
+        if (!row || row.owner !== me || row.status !== 'new' || Date.now() - new Date(row.created_at) > 60000) return;
+        const { data: got } = await s.from('ai_relay').update({ status: 'taken', pc: pcName }).eq('id', row.id).eq('status', 'new').select('id');
+        if (!got || !got.length) return;   /* un autre PC s'en occupe */
+        let reply = null; try { reply = await handler(row.text, row.device); } catch (e) { reply = null; }
+        await s.from('ai_relay').update(reply ? { status: 'done', reply } : { status: 'error' }).eq('id', row.id);
+      };
+      ch = s.channel('ai-relay-' + me).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ai_relay', filter: 'owner=eq.' + me }, p => take(p.new)).subscribe();
+      s.from('ai_relay').select('*').eq('status', 'new').gt('created_at', new Date(Date.now() - 60000).toISOString()).then(({ data }) => (data || []).forEach(take));
+    };
+    C.stop = () => { try { if (ch) sb().removeChannel(ch); } catch (e) {} ch = null; };
+    /* --- mémoire partagée --- */
+    C.pull = async () => { const s = sb(); if (!s || !uid()) return null; const { data } = await s.from('ai_memory').select('*').eq('owner', uid()).maybeSingle(); return data || null; };
+    let pt = 0;
+    C.push = data => { clearTimeout(pt); pt = setTimeout(async () => { const s = sb(); if (!s || !uid()) return; try { await s.from('ai_memory').upsert(Object.assign({ owner: uid(), updated_at: new Date().toISOString() }, data)); } catch (e) {} }, 2500); };
+    return C;
+  }
+  G.RubbyCloud = { create };
+})(window);

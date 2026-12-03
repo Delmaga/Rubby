@@ -40,27 +40,34 @@
   /* applis toujours permises (le Support est la seule porte d'entrée sans compte) */
   const ALWAYS = ['support', 'about', 'update'];
   const PC_ONLY = ['pcfiles', 'rbsys', 'taskmgr'];
+  /* modérateur, staff, admin : un bureau Rubby sans les fichiers ni les logiciels du PC, sauf les logiciels de base */
+  const NOPC = ['moderator', 'staff', 'admin'];
+  const BASE_PC = /discord|claude|chrome|edge|firefox|brave|opera|spotify|teams|zoom|slack|whatsapp|telegram|signal/i;
+  A.basePc = BASE_PC;
   A.allowed = id => {
     if (ALWAYS.includes(id)) return true;
     const p = A.profile; if (!p || p.role === 'guest' || !p.active) return false;
     if (TEAM.includes(p.role) && A.aal !== 'aal2') return false;
     if (id === 'rubbycloud' || id === 'rubbymail' || id === 'rubbymoi') return true;
-    if (id === 'rubbysecu') return !WEB && !TEAM.includes(p.role);
+    if (id === 'rubbyia') return true;
+    if (id === 'rubbysecu') return !WEB && !NOPC.includes(p.role);
     if (id === 'rubbystaff') return isStaff();
     const app = N.apps[id];
     /* applis métier : selon les rôles spéciaux (l'admin a tout) */
     const sp = Object.entries(SPECIAL_APP).find(([, a]) => a === id); if (sp) return p.role === 'admin' || (p.specials || []).includes(sp[0]);
-    /* staff et admin : rien du PC (ni logiciels, ni disques) */
-    if (TEAM.includes(p.role) && ((app && app.pc) || PC_ONLY.includes(id))) return false;
+    const apps = p.apps || [];
+    /* modérateur, staff, admin : pas de fichiers du PC ; seulement les logiciels de base (Discord, Claude, navigateurs…) */
+    if (NOPC.includes(p.role)) { if (PC_ONLY.includes(id) || ['terminal', 'run', 'code', 'rdp', 'mail'].includes(id)) return false; if (app && app.pc) return BASE_PC.test(app.name || '') || apps.includes('pc:' + id); if (p.role === 'admin') return true; }
+    /* utilisateur et helpeur : tout leur PC (bureau Windows, explorateur, tous les logiciels et jeux) */
+    if (app && app.pc) return true;
+    if (PC_ONLY.includes(id)) return !WEB;
     if (p.role === 'admin') return true;
-    if (p.role === 'helper') return false;
-    const apps = p.apps || []; if (apps.includes('*')) return true;
-    if (app && app.pc) return apps.includes('pcapps');
+    if (apps.includes('*')) return true;
     return apps.includes(id);
   };
   /* les applis non autorisées disparaissent des menus, du bureau et de la recherche */
   { const baseEn = N.isEnabled; N.isEnabled = id => baseEn(id) && (!A.ready || A.allowed(id)); }
-  N.on('account', () => { window.RUBBY_NO_PC = !!(A.profile && TEAM.includes(A.profile.role)) || !A.profile; try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
+  N.on('account', () => { window.RUBBY_NO_PC = !!(A.profile && NOPC.includes(A.profile.role)) || !A.profile; try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
 
   const ACC = RN.acct ? RN.acct.account : null;   /* espace de compte ouvert sur ce PC (null = accueil) */
   A.space = ACC;
@@ -441,7 +448,7 @@
   /* bureau : Support pour tous, Rubby Staff pour le staff */
   function deskForRole() {
     try { if (!N.shell.hasShortcut('support')) N.shell.toggleShortcut('support'); } catch (e) {}
-    try { if (A.profile && A.profile.role !== 'guest') for (const id of ['rubbycloud', 'rubbymail', 'rubbymoi'].concat(!WEB && !TEAM.includes(A.profile.role) ? ['rubbysecu'] : [])) if (!N.shell.hasShortcut(id)) N.shell.toggleShortcut(id); } catch (e) {}
+    try { if (A.profile && A.profile.role !== 'guest') for (const id of ['rubbyia', 'rubbycloud', 'rubbymail', 'rubbymoi'].concat(!WEB && !NOPC.includes(A.profile.role) ? ['rubbysecu'] : [])) if (!N.shell.hasShortcut(id)) N.shell.toggleShortcut(id); } catch (e) {}
     try { if (fullStaff() && !N.shell.hasShortcut('rubbystaff')) N.shell.toggleShortcut('rubbystaff'); } catch (e) {}
   }
 

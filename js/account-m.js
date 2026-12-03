@@ -278,6 +278,6 @@
       m.onclick = async e => { if (!e.target.closest('[data-k="go"]')) return; const t = m.querySelector('#t').value.trim(); if (!t) return; const { error } = await sb.from('notices').insert({ title: t, body: m.querySelector('#b').value.trim(), to_user: null }); alert(error ? error.message : 'Envoyée à tous.'); };
     }
   };
-  M.staff = staff; M._switch = switchTo;
+  M.staff = staff; M._switch = switchTo; M._sb = () => sb;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

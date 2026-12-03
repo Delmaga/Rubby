@@ -62,17 +62,40 @@ N.shell.openWin = p => { const f = WD.items.find(x => x.path === p); if (f && f.
 N.shell.winIsDir = p => { const f = WD.items.find(x => x.path === p); return !!(f && f.dir); };
 /* glisser-déposer sur le bureau : fichiers/dossiers Windows dans un dossier, raccourcis d'applis dans un dossier, ou à la corbeille */
 N.shell.dropWin = async (src, dst) => {
-  const name = s => s.split(/[\\/]/).pop();
+  const name = s => s.split(/[\\/]/).pop(), sep = d => d.includes('\\') ? '\\' : '/';
   try {
     if (dst === N.vfs.TRASH) { if (src.startsWith('win:')) await N.shell.trashWin(src.slice(4)); else N.vfs.remove(src); return; }
-    if (!dst.startsWith('win:')) return N.notify({ title: 'Bureau', body: 'Range les fichiers Windows dans un dossier Windows.' });
-    const dir = dst.slice(4);
-    if (src.startsWith('win:')) { const a = src.slice(4); if (a === dir) return; await RN.fs.move(a, dir + (dir.includes('\\') ? '\\' : '/') + name(a)); }
+    let dir;
+    if (dst.startsWith('win:')) dir = dst.slice(4);
+    else { /* dossier Rubby du bureau : il devient un vrai dossier Windows, puis on y range l'élément */
+      if (window.RUBBY_NO_PC) return N.notify({ title: 'Bureau', body: 'Ce compte n’a pas accès aux fichiers du PC.' });
+      dir = await N.shell.realize(dst); if (!dir) return; }
+    if (src.startsWith('win:')) { const a = src.slice(4); if (a === dir || dir.startsWith(a + sep(a))) return; await RN.fs.move(a, dir + sep(dir) + name(a)); }
     else { const n = N.vfs.node(src); const id = n && n.k === 'lnk' ? n.c : null;
       if (id && N.apps[id] && N.apps[id].pc) { await RN.desk.addApp(id, dir); N.vfs.purge(src); }
-      else return N.notify({ title: 'Bureau', body: 'Les applis Rubby restent sur le bureau ; les applis du PC, fichiers et dossiers peuvent aller dans un dossier.' }); }
-    WD.sig = ''; loadWinDesk(); N.notify({ title: 'Rangé', body: 'Déplacé dans « ' + name(dir) + ' ».' });
+      else if (id && N.apps[id]) { await RN.desk.addRubbyApp(id, N.apps[id].name, dir); N.vfs.purge(src); }
+      else if (n && n.t === 'd') { const p = await N.shell.realize(src); if (p) await RN.fs.move(p, dir + sep(dir) + name(p)); }
+      else if (n && n.t === 'f' && typeof n.c === 'string') { await RN.fs.writeText(dir + sep(dir) + N.vfs.basename(src).replace(/\.lnk$/, ''), n.c); N.vfs.remove(src); }
+      else return N.notify({ title: 'Bureau', body: 'Cet élément ne peut pas aller dans un dossier Windows.' }); }
+    WD.sig = ''; loadWinDesk(); N.emit('winfs:changed', dir); N.notify({ title: 'Rangé', body: 'Déplacé dans « ' + name(dir) + ' ».' });
   } catch (er) { N.notify({ title: 'Déplacement impossible', body: String(er.message || er).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') }); }
+};
+/* un dossier Rubby (virtuel) du bureau devient un vrai dossier Windows avec tout son contenu ; rien n'est supprimé si un élément ne peut pas suivre */
+N.shell.realize = async vp => {
+  const n = N.vfs.node(vp); if (!n || n.t !== 'd') return null;
+  const sp = await RN.fs.special(); const base = sp.desktop; if (!base) return null; const sep = base.includes('\\') ? '\\' : '/';
+  const names = new Set(WD.items.map(f => f.name.toLowerCase())); let nm = N.vfs.basename(vp).replace(/[\\/:*?"<>|]/g, '_'), i = 2; const b0 = nm; while (names.has(nm.toLowerCase())) nm = b0 + ' (' + (i++) + ')';
+  let lost = 0;
+  const copy = async (node, real) => { await RN.fs.mkdir(real);
+    for (const [k, c] of Object.entries(node.ch || {})) {
+      try { if (c.t === 'd') await copy(c, real + sep + k.replace(/[\\/:*?"<>|]/g, '_'));
+        else if (c.k === 'lnk' && N.apps[c.c] && N.apps[c.c].pc) await RN.desk.addApp(c.c, real);
+        else if (c.k === 'lnk' && N.apps[c.c]) await RN.desk.addRubbyApp(c.c, N.apps[c.c].name, real);
+        else if (typeof c.c === 'string') await RN.fs.writeText(real + sep + k.replace(/[\\/:*?"<>|]/g, '_'), c.c);
+        else lost++; } catch (e) { lost++; } } };
+  const real = base + sep + nm; await copy(n, real);
+  if (!lost) N.vfs.purge(vp); else N.notify({ title: 'Dossier copié', body: lost + ' élément(s) n’ont pas pu passer dans le dossier Windows : l’ancien dossier Rubby est conservé.' });
+  WD.sig = ''; await loadWinDesk(); return real;
 };
 N.shell.trashWin = async p => { if (!await N.ui.confirm('Corbeille', 'Mettre « ' + p.split(/[\\/]/).pop() + ' » dans la corbeille de Windows ?', 'Mettre à la corbeille')) return; try { await RN.fs.trash(p); WD.sig = ''; loadWinDesk(); } catch (er) { N.notify({ title: 'Impossible', body: String(er.message || er) }); } };
 N.shell.winMenu = p => [{ l: 'Ouvrir', ic: 'ext', f: () => N.shell.openWin(p) }, { l: 'Afficher dans l’Explorateur', ic: 'folder', f: () => N.launch('pcfiles', { path: p.replace(/[\\/][^\\/]+$/, '') }) },
@@ -333,6 +356,7 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
       main.innerHTML = !l.length ? `<div class="pcf-empty">${N.ic('folder', 40)}<p>Ce dossier est vide.</p></div>` : st.view === 'grid'
         ? `<div class="pcf-grid">${l.map(i => `<button class="pcf-it${st.sel.has(i.path) ? ' sel' : ''}${CLIP && CLIP.op === 'cut' && CLIP.paths.includes(i.path) ? ' cut' : ''}" data-p="${esc(i.path)}" draggable="true"><i class="pcf-ic" data-ic="${i.dir ? '' : esc(i.path)}">${i.dir ? N.ic('folder', 40) : ''}</i><span>${esc(i.name)}</span></button>`).join('')}</div>`
         : `<table class="pcf-tab"><thead><tr><th>Nom</th><th>Modifié le</th><th>Type</th><th class="r">Taille</th></tr></thead><tbody>${l.map(i => `<tr class="pcf-it${st.sel.has(i.path) ? ' sel' : ''}" data-p="${esc(i.path)}" draggable="true"><td><i class="pcf-ic sm" data-ic="${i.dir ? '' : esc(i.path)}">${i.dir ? N.ic('folder', 18) : ''}</i>${esc(i.name)}</td><td>${i.mtime ? new Date(i.mtime).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : ''}</td><td>${kindOf(i.name, i.dir)}</td><td class="r">${i.dir ? '' : fmtB(i.size)}</td></tr>`).join('')}</tbody></table>`;
+      main.dataset.dropDir = 'win:' + st.cwd; main.querySelectorAll('.pcf-it').forEach(el => { const it = st.items.find(i => i.path === el.dataset.p); if (it && it.dir) el.dataset.dropDir = 'win:' + it.path; });
       status(); icons();
     }
     async function icons() { const els = [...main.querySelectorAll('[data-ic]')].filter(e => e.dataset.ic); for (const el of els) { const p = el.dataset.ic, ext = (p.match(/\.[^.\\/]+$/) || [''])[0].toLowerCase(); const key = /\.(exe|lnk|ico|url)$/.test(ext) ? p : 'ext:' + ext;
@@ -382,9 +406,18 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
     async function props(p) { try { const s = await RN.fs.stat(p); N.ui.dialog({ title: 'Propriétés', html: `<dl class="pcf-props"><dt>Nom</dt><dd>${esc(p.split(/[\\/]/).pop())}</dd><dt>Emplacement</dt><dd>${esc(p)}</dd><dt>Type</dt><dd>${kindOf(p, s.dir)}</dd>${s.dir ? '' : `<dt>Taille</dt><dd>${fmtB(s.size)} (${s.size.toLocaleString('fr-FR')} octets)</dd>`}<dt>Créé le</dt><dd>${new Date(s.ctime).toLocaleString('fr-FR')}</dd><dt>Modifié le</dt><dd>${new Date(s.mtime).toLocaleString('fr-FR')}</dd></dl>` }); } catch (e) {} }
     /* glisser-déposer entre dossiers (Ctrl = copier) */
     win.body.addEventListener('dragstart', e => { const it = e.target.closest('.pcf-it'); if (!it) return; if (!st.sel.has(it.dataset.p)) { st.sel.clear(); st.sel.add(it.dataset.p); } e.dataTransfer.setData('text/x-rubby-paths', JSON.stringify(selected())); e.dataTransfer.effectAllowed = 'copyMove'; });
-    win.body.addEventListener('dragover', e => { const t = e.target.closest('.pcf-it,[data-go]'); if (t && e.dataTransfer.types.includes('text/x-rubby-paths')) { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey ? 'copy' : 'move'; t.classList.add('drop'); } });
+    const offFs = N.on('winfs:changed', () => { if (!win.body.isConnected) return offFs && offFs(); go(st.cwd, false); });
+    /* dépôt d'une appli (menu Démarrer) ou de fichiers venant de Windows, dans le dossier ouvert ou sur un dossier */
+    win.body.addEventListener('dragover', e => { const ty = [...e.dataTransfer.types]; if (ty.includes('text/x-rubby-appid') || ty.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
+    win.body.addEventListener('drop', async e => { const ty = [...e.dataTransfer.types]; if (!ty.includes('text/x-rubby-appid') && !(ty.includes('Files') && !ty.includes('text/x-rubby-paths'))) return; e.preventDefault(); e.stopPropagation();
+      const t = e.target.closest('.pcf-it'); const it = t && st.items.find(i => i.path === t.dataset.p); const dest = it && it.dir ? it.path : st.cwd;
+      try { const id = e.dataTransfer.getData('text/x-rubby-appid');
+        if (id && N.apps[id]) { N.apps[id].pc ? await RN.desk.addApp(id, dest) : await RN.desk.addRubbyApp(id, N.apps[id].name, dest); N.notify({ title: 'Raccourci créé', body: N.apps[id].name + ' → ' + dest.split(/[\\/]/).pop() }); }
+        else for (const f of e.dataTransfer.files) { const src = RN.filePath(f); if (src) await RN.fs.copy(src, join(dest, src.split(/[\\/]/).pop())); }
+      } catch (x) { N.notify({ title: 'Impossible', body: String(x.message || x) }); } go(st.cwd, false); }, true);
+    win.body.addEventListener('dragover', e => { const t = e.target.closest('.pcf-it,[data-go]') || e.target.closest('[data-view]'); if (t && e.dataTransfer.types.includes('text/x-rubby-paths')) { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey ? 'copy' : 'move'; t.classList.add('drop'); } });
     win.body.addEventListener('dragleave', e => { const t = e.target.closest('.drop'); if (t) t.classList.remove('drop'); });
-    win.body.addEventListener('drop', async e => { const t = e.target.closest('.pcf-it,[data-go]'); win.body.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); if (!t) return; const raw = e.dataTransfer.getData('text/x-rubby-paths'); if (!raw) return; e.preventDefault();
+    win.body.addEventListener('drop', async e => { const t = e.target.closest('.pcf-it,[data-go]') || (e.target.closest('[data-view]') ? { dataset: { go: st.cwd } } : null); win.body.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); if (!t) return; const raw = e.dataTransfer.getData('text/x-rubby-paths'); if (!raw) return; e.preventDefault();
       const dest = t.dataset.go || t.dataset.p; const it = st.items.find(i => i.path === dest); if (t.dataset.p && !(it && it.dir)) return;
       for (const p of JSON.parse(raw)) { if (p === dest) continue; const dst = join(dest, p.split(/[\\/]/).pop()); try { e.ctrlKey ? await RN.fs.copy(p, dst) : await RN.fs.move(p, dst); } catch (x) { N.notify({ title: 'Erreur', body: x.message }); } } go(st.cwd, false); });
     $('[data-q]').addEventListener('input', e => { st.q = e.target.value; draw(); });
@@ -505,7 +538,8 @@ N.on('booted', start); if (document.getElementById('nvScreen') && N.wm) setTimeo
 
 (() => { const N = window.NOVA, RN = window.rubbyNative; if (!N || !RN) return;
 /* glisser une appli du menu Démarrer vers le 2e écran : elle y devient un raccourci */
-document.addEventListener('pointerdown', e => { const a = e.target.closest('#nvStart [data-app]'); if (a && N.apps[a.dataset.app] && N.apps[a.dataset.app].pc) a.draggable = true; }, true);
+document.addEventListener('pointerdown', e => { const a = e.target.closest('#nvStart [data-app]'); if (a && N.apps[a.dataset.app] && !window.RUBBY_NO_PC) a.draggable = true; }, true);
+document.addEventListener('dragstart', e => { const a = e.target.closest && e.target.closest('#nvStart [data-app]'); if (a && N.apps[a.dataset.app]) e.dataTransfer.setData('text/x-rubby-appid', a.dataset.app); }, true);
 document.addEventListener('dragstart', e => { const a = e.target.closest && e.target.closest('#nvStart [data-app]'); if (!a) return; const app = N.apps[a.dataset.app]; if (!app || !app.pc) return; e.dataTransfer.setData('text/x-rubby-app', app.pc.id || a.dataset.app); e.dataTransfer.setData('text/plain', app.name); e.dataTransfer.effectAllowed = 'copy'; }, true);
 
 /* le bureau est prêt : l'écran de démarrage s'efface en fondu */
