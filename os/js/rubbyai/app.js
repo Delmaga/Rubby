@@ -58,11 +58,24 @@
     executer_commande: { danger: 1, args: '{"commande"}', desc: 'exécute une commande PowerShell sur le PC (montrée avant d’être lancée)', run: async a => { if (!hasPC() || !RN.term) throw new Error('Impossible ici.'); return await runCmd(String(a.commande || '')); } },
     deplacer_fichier: { danger: 1, args: '{"de","vers"}', desc: 'déplace ou renomme un fichier/dossier', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); await RN.fs.move(a.de, a.vers); return 'Déplacé.'; } },
     mettre_corbeille: { danger: 1, args: '{"chemin"}', desc: 'met un fichier ou dossier à la corbeille de Windows', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); await RN.fs.trash(a.chemin); return 'À la corbeille.'; } },
+    mails_non_lus: { desc: 'Rubby Mail : les messages non lus (expéditeur, objet, début du texte)', run: async () => mailUnread(A().sb) },
+    annuaire: { desc: 'Rubby Mail : les personnes et leurs adresses', run: async () => mailPeople(A().sb) },
+    envoyer_mail: { danger: 1, args: '{"a":["nom ou adresse"],"objet","texte"}', desc: 'envoie un message Rubby Mail (montré avant l’envoi)', run: async a => mailSend(A().sb, a) },
     eteindre: { danger: 1, desc: 'éteint le PC', run: async () => { if (!hasPC() || !RN.power) throw new Error('Impossible ici.'); RN.power('shutdown'); return 'Extinction…'; } },
     redemarrer: { danger: 1, desc: 'redémarre le PC', run: async () => { if (!hasPC() || !RN.power) throw new Error('Impossible ici.'); RN.power('restart'); return 'Redémarrage…'; } },
     fermer_fenetre: { danger: 1, args: '{"titre"}', desc: 'ferme une fenêtre ouverte', run: async a => { if (!hasPC()) throw new Error('Impossible ici.'); const L = await RN.win.list(), w = L.find(x => norm(x.title).includes(norm(a.titre)) || norm(x.exe || '').includes(norm(a.titre))); if (!w) throw new Error('Fenêtre introuvable.'); await RN.win.close(w.hwnd); return 'Fermée : ' + w.title; } },
     creer_fichier: { danger: 1, args: '{"nom","contenu"}', desc: 'crée un fichier texte ou code dans Documents\\Rubby et l’ouvre', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); const sp = await RN.fs.special(), sep = sp.documents.includes('\\') ? '\\' : '/', dir = sp.documents + sep + 'Rubby'; const nom = String(a.nom || 'note.txt').replace(/[\\/:*?"<>|]/g, '_').slice(0, 80); try { await RN.fs.mkdir(dir); } catch (e) {} await RN.fs.writeText(dir + sep + nom, String(a.contenu || '')); await RN.fs.open(dir + sep + nom); return dir + sep + nom; } }
   };
+  /* Rubby Mail (messagerie interne du compte) */
+  async function mailPeople(sb) { if (!sb) throw new Error('Connecte-toi à ton compte.'); const { data, error } = await sb.rpc('mail_people'); if (error) throw error; return (data || []).map(p => ({ nom: p.display_name, adresse: p.mail_id + '@rubby' })); }
+  async function mailUnread(sb) { if (!sb) throw new Error('Connecte-toi à ton compte.'); 
+    const { data, error } = await sb.from('mail_box').select('created_at, mail:mails(sender, subject, body)').eq('folder', 'inbox').eq('seen', false).order('created_at', { ascending: false }).limit(10); if (error) throw error;
+    const { data: ppl } = await sb.rpc('mail_people'); const who = id => { const p = (ppl || []).find(x => x.id === id); return p ? p.display_name + ' (' + p.mail_id + '@rubby)' : 'inconnu'; };
+    return (data || []).filter(r => r.mail).map(r => ({ de: who(r.mail.sender), objet: r.mail.subject || '(sans objet)', extrait: String(r.mail.body || '').slice(0, 500), date: new Date(r.created_at).toLocaleString('fr-FR') })); }
+  async function mailSend(sb, a) { if (!sb) throw new Error('Connecte-toi à ton compte.'); const { data: ppl } = await sb.rpc('mail_people'); const L = Array.isArray(a.a) ? a.a : String(a.a || '').split(/[,;]+/);
+    const to = L.map(x => String(x).trim()).filter(Boolean).map(x => { if (/@/.test(x)) return x; const n = RubbyBrain.norm(x); const p = (ppl || []).find(q => RubbyBrain.norm(q.display_name) === n) || (ppl || []).find(q => RubbyBrain.norm(q.display_name).includes(n) || RubbyBrain.norm(q.mail_id).includes(n)); return p ? p.mail_id + '@rubby' : null; });
+    if (!to.length || to.some(x => !x)) throw new Error('Destinataire introuvable dans Rubby Mail.');
+    const { error } = await sb.rpc('send_mail', { p_to: to, p_cc: [], p_subject: String(a.objet || '').slice(0, 200), p_body: String(a.texte || '').slice(0, 20000), p_attachments: [] }); if (error) throw error; return 'Envoyé à ' + to.join(', '); }
   /* commande PowerShell : sortie récupérée (60 s max) */
   function runCmd(line) {
     return new Promise(async (res, rej) => { if (!line.trim()) return rej(new Error('Commande vide.')); let out = '', id = null, done = false, o1 = null, o2 = null;
@@ -81,7 +94,7 @@
 
   async function handle(text, ui) {
     ui && ui.thinking(true);
-    if (WEB && cloud) { const rep = await cloud.ask(text, DEVICE).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); if (store.get('voice', false)) speak(rep.dit); return rep; } }
+    if (WEB && cloud) { const rep = await cloud.ask(text, DEVICE).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(a => ui && ui.confirm(Object.assign({ danger: true }, a))); if (store.get('voice', false)) speak(rep.dit); return rep; } }
     const shown = [];
     const r = await brain.ask(text, ctxNow(), { maxSteps: store.get('auto', true) ? 6 : 2, exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
     ui && ui.thinking(false);
@@ -127,6 +140,7 @@
           const v = res.msg;
           if (v && v.files) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = v.files.length ? `<b>${v.files.length} résultat(s)</b>` + v.files.map(x => `<button class="f" data-p="${esc(x.path)}" data-d="${x.dir ? 1 : ''}">${x.dir ? '📁' : '📄'} ${esc(x.name)}<br><small style="opacity:.6">${esc(x.path)}</small></button>`).join('') : 'Aucun fichier trouvé avec ce nom.'; log.appendChild(d); d.onclick = e => { const b = e.target.closest('[data-p]'); if (b) b.dataset.d ? N.launch('pcfiles', { path: b.dataset.p }) : RN.fs.open(b.dataset.p); }; }
           else if (v && v.sortie !== undefined) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<b>Résultat de la commande</b>${v.code ? ' <small>(code ' + esc(v.code) + ')</small>' : ''}<pre style="white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6px 0 0">${esc(v.sortie || '(aucune sortie)')}</pre>`; log.appendChild(d); }
+          else if (Array.isArray(v) && a.outil === 'mails_non_lus') { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = v.length ? `<b>📬 ${v.length} message(s) non lu(s)</b>` + v.map(m => `<div style="margin-top:6px"><b>${esc(m.de)}</b> — ${esc(m.objet)}<br><small style="opacity:.7">${esc(m.extrait.slice(0, 160))}</small></div>`).join('') + '<br><button class="nv-btn">Ouvrir Rubby Mail</button>' : 'Aucun message non lu. 📭'; const b = d.querySelector('button'); if (b) b.onclick = () => N.launch('rubbymail'); log.appendChild(d); }
           else if (v && v.secu != null) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<b>Sécurité du PC : ${v.secu}/100</b>${v.bad.length ? '<br>À améliorer : ' + v.bad.map(esc).join(' · ') : '<br>Tout est au vert 🛡️'}<br><button class="nv-btn">Ouvrir Rubby Sécurité</button>`; d.querySelector('button').onclick = () => N.launch('rubbysecu'); log.appendChild(d); }
           log.scrollTop = 1e9;
         }
@@ -186,7 +200,9 @@
   async function serveRemote(text, device) {
     const results = [];
     const r = await brain.ask(text, Object.assign(ctxNow('Message envoyé depuis ' + (device || 'le téléphone') + ' : ton humain n’est peut-être pas devant le PC. Les actions risquées ne se font pas à distance.'), {}), { maxSteps: 6, exec: async a => { const res = await brain.run(a); if (res.ok && res.msg && res.msg.files) results.push(res.msg.files.length ? '📁 ' + res.msg.files.slice(0, 8).map(f => f.name).join(', ') : 'Aucun fichier trouvé.'); return compact(res); } });
+    const pending = [];
     for (const a of r.actions) {
+      if (a.outil === 'envoyer_mail') { pending.push({ outil: a.outil, args: a.args }); continue; }   /* le téléphone peut le confirmer lui-même */
       if (a.danger) { results.push('🔒 « ' + TOOLS[a.outil].desc + ' » : pour ta sécurité, ça se confirme seulement devant le PC.'); continue; }
       const res = await brain.run(a);
       if (!res.ok) results.push('😕 ' + (res.msg || 'Échec'));
@@ -194,7 +210,7 @@
       else if (res.msg && res.msg.secu != null) results.push('🛡️ Sécurité du PC : ' + res.msg.secu + '/100' + (res.msg.bad.length ? ' — à améliorer : ' + res.msg.bad.join(', ') : ''));
       else if (typeof res.msg === 'string' && res.msg) results.push('✅ ' + res.msg);
     }
-    return { dit: r.dit, humeur: r.humeur, results, cerveau: r.cerveau };
+    return { dit: r.dit, humeur: r.humeur, results, pending, cerveau: r.cerveau };
   }
   let booted = false;
   function boot() {
