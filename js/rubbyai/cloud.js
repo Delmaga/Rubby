@@ -55,6 +55,15 @@
         const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status === 503 || r.status === 429) offUntil = Date.now() + 10 * 60000; return null; } return j.content || null; }
       catch (e) { offUntil = Date.now() + 60000; return null; }
     };
+    /* le cerveau en ligne est-il branché ? (sans jamais voir les clés) */
+    let stC = null, stAt = 0;
+    C.status = async () => { if (stC && Date.now() - stAt < 5 * 60000) return stC; const s = sb(); if (!s || !uid() || !o.url) return { gemini: false, anthropic: false };
+      try { const { data } = await s.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return { gemini: false, anthropic: false };
+        const r = await fetch(o.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: o.anon, authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'status' }) });
+        stC = r.ok ? await r.json() : { gemini: false, anthropic: false }; stAt = Date.now(); return stC; } catch (e) { return { gemini: false, anthropic: false }; } };
+    C.online = async () => { const s = await C.status(); return !!(s.gemini || s.anthropic); };
+    /* demande qui concerne le PC (ouvrir, fichier, sécurité…) : c'est le PC qui doit répondre */
+    C.wantsPc = t => /\b(pc|ordi|ordinateur)\b|\b(ouvre|lance|demarre|ferme|eteins|redemarre|verrouille)\b|fichier|dossier|securite|virus|musique|commande|fenetre|processus|telecharge/.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
     return C;
   }
   G.RubbyCloud = { create };

@@ -60,7 +60,7 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
   const log = $('log'), inp = $('in');
   function add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; }
   function typing(on) { let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; }
-  const st = (pc) => { $('st').textContent = (MOODTXT[brain.mood()] || 'en ligne') + (pc ? ' · via ' + pc : RubbyLocal.ready() ? ' · cerveau du téléphone' : ''); };
+  let onl = false; const st = (pc) => { $('st').textContent = (MOODTXT[brain.mood()] || 'en ligne') + (pc ? ' · via ' + pc : onl ? ' · cerveau en ligne' : RubbyLocal.ready() ? ' · cerveau du téléphone' : ''); };
   function localCard() {
     if (RubbyLocal.wanted() || document.getElementById('lc')) return;
     const d = document.createElement('div'); d.className = 'm a'; d.id = 'lc';
@@ -76,7 +76,7 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
     d.onclick = async e => { if (e.target.closest('[data-y]')) { d.remove(); const res = await brain.run(a, true); add('a', res.ok ? '✅ ' + (res.msg || 'C’est fait') : '😕 ' + res.msg); } if (e.target.closest('[data-n]')) { d.remove(); add('a', 'D’accord, je ne fais rien.'); } }; }
   async function send(t) {
     t = t.trim(); if (!t) return; inp.value = ''; inp.style.height = ''; add('u', t); typing(true);
-    let rep = null; try { rep = await cloud.ask(t, DEVICE, 30000); } catch (e) {}
+    let rep = null; if (cloud.wantsPc(t) || !(await cloud.online())) { try { rep = await cloud.ask(t, DEVICE, 30000); } catch (e) {} }
     if (rep && rep.dit) { typing(false); add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(confirmCard); speak(rep.dit); cloud.pull().then(d => d && brain.merge(d)).catch(() => {}); st(rep.pc); return; }
     const r = await brain.ask(t, { user: me && me.display_name, where: 'appli Rubby sur le ' + DEVICE + ' (le PC est éteint ou hors ligne : pas d’accès au PC)', role: 'utilisateur' }, { maxSteps: 4, exec: async a => { const res = await brain.run(a); return res.ok ? res.msg : { erreur: res.msg }; } });
     typing(false); add('a', r.dit); speak(r.dit);
@@ -116,11 +116,12 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
     if (!sb) { $('login').classList.add('on'); $('app').style.display = 'none'; return; }
     try { const { data: s } = await sb.auth.getSession(); if (!s.session) throw 0; const { data: p } = await sb.from('accounts').select('id, display_name, login, role, active').eq('id', s.session.user.id).maybeSingle(); if (!p || p.role === 'guest' || p.active === false) throw 0; me = p; }
     catch (e) { if (!navigator.onLine && uid) me = { id: uid, display_name: '' }; else { $('login').classList.add('on'); $('app').style.display = 'none'; return; } }
-    const d = await cloud.pull().catch(() => null); if (d) brain.merge(d);
+    const d = await Promise.race([cloud.pull().catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); if (d) brain.merge(d);
     brain.history().slice(-30).forEach(h => add(h.r === 'u' ? 'u' : 'a', h.t));
     if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis aussi sur ton PC : s’il est allumé, je peux y ouvrir des choses ou y chercher un fichier pour toi. Dis-moi tout !');
     arm(); st();
-    if (RubbyLocal.wanted()) RubbyLocal.load().then(() => st()).catch(() => {}); else setTimeout(localCard, 600);
+    if (RubbyLocal.wanted()) RubbyLocal.load().then(() => st()).catch(() => {});
+    cloud.online().then(on => { onl = on; st(); if (!on) add('a', 'ℹ️ Mon cerveau en ligne n’est pas encore branché : un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, je comprends les demandes simples, et si ton PC est allumé avec mon cerveau, je réponds avec lui.'); });
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
   start();

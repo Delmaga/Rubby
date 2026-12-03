@@ -94,7 +94,7 @@
 
   async function handle(text, ui) {
     ui && ui.thinking(true);
-    if (WEB && cloud) { const rep = await cloud.ask(text, DEVICE).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(a => ui && ui.confirm(Object.assign({ danger: true }, a))); if (store.get('voice', false)) speak(rep.dit); return rep; } }
+    if (WEB && cloud && (cloud.wantsPc(text) || !(await cloud.online()))) { const rep = await cloud.ask(text, DEVICE).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(a => ui && ui.confirm(Object.assign({ danger: true }, a))); if (store.get('voice', false)) speak(rep.dit); return rep; } }
     const shown = [];
     const r = await brain.ask(text, ctxNow(), { maxSteps: store.get('auto', true) ? 6 : 2, exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
     ui && ui.thinking(false);
@@ -128,7 +128,7 @@
       const B = win.body;
       B.innerHTML = `<div class="rai"><header><div class="av">R</div><div><b>Rubby</b><small class="st"></small></div><span class="sp"></span><button data-menu title="Options">⋯</button></header><div class="log"></div><form><textarea class="nv-in" rows="1" placeholder="Écris à Rubby…" maxlength="4000"></textarea><button class="nv-btn pri">Envoyer</button></form></div>`;
       const R = B.firstChild, log = R.querySelector('.log'), f = R.querySelector('form'), inp = f.querySelector('textarea'), stEl = R.querySelector('.st');
-      const setSt = async () => { const s = WEB ? { ok: false } : await status(); stEl.textContent = (MOODTXT[brain.mood()] || 'en ligne') + (s.ok && s.models && s.models.length && !store.get('small', false) ? ' · cerveau complet' : window.RubbyLocal && RubbyLocal.ready() ? ' · cerveau de l’appareil' : WEB ? '' : ' · cerveau intégré'); };
+      const setSt = async () => { const s = WEB ? { ok: false } : await status(); stEl.textContent = (MOODTXT[brain.mood()] || 'en ligne') + (s.ok && s.models && s.models.length && !store.get('small', false) ? ' · cerveau complet' : window.RubbyLocal && RubbyLocal.ready() ? ' · cerveau de l’appareil' : cloud && await cloud.online() ? ' · cerveau en ligne' : ' · cerveau intégré'); };
       const ui = {
         add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; },
         thinking(on) { let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; },
@@ -161,7 +161,9 @@
           catch (e) { bs[0].disabled = bs[1].disabled = false; pg.innerHTML = '<span class="ko">' + esc(e.message || e) + '</span>'; } };
       }
       async function installCard(force) {
-        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) return localCard(); const st = await status(); if (st.ok && st.models.length && !force) return;
+        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) { if (cloud && !(await cloud.online()) && !log.querySelector('.inst')) { const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour discuter de tout, 24 h/24, un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, si ton PC est allumé, je réponds avec lui.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); } return; }
+        if (!force && cloud && await cloud.online()) return;   /* elle a déjà son cerveau en ligne : on ne propose l'installation que depuis le menu */
+        const st = await status(); if (st.ok && st.models.length && !force) return;
         if (log.querySelector('.inst')) return;
         const d = document.createElement('div'); d.className = 'card inst';
         d.innerHTML = `<b>Je peux devenir une vraie IA 🧠</b><br>Pour tout comprendre (questions, conseils, textes, code, résumés…) et agir seule, j’ai besoin de mon cerveau complet. Je m’installe moi-même : gratuit, environ ${'5'} Go, et <b>tout reste sur ton PC</b> (rien ne part sur Internet).<br><button class="nv-btn pri">Installer mon cerveau</button><button class="nv-btn">Plus tard</button>${window.RubbyLocal && RubbyLocal.supported() ? '<button class="nv-btn" data-light>Version légère (≈ 1 Go, sans installation)</button>' : ''}<div class="pg" style="margin-top:8px"></div>`;

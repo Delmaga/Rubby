@@ -206,7 +206,7 @@
   const isAdmin = () => M.profile && M.profile.role === 'admin';
   function staff(tab) {
     let el = document.getElementById('rbStaff'); if (!el) { el = document.createElement('div'); el.id = 'rbStaff'; document.body.appendChild(el); }
-    const T = isStaff() ? [['tk', 'Tickets'], ['us', 'Comptes'], ['dv', 'En ligne'], ['nt', 'Notifier']] : [['tk', 'Tickets']]; tab = tab || 'tk';
+    const T = isStaff() ? [['tk', 'Tickets'], ['us', 'Comptes'], ['dv', 'En ligne'], ['nt', 'Notifier']].concat(isAdmin() ? [['ia', 'Cerveau de Rubby']] : []) : [['tk', 'Tickets']]; tab = tab || 'tk';
     el.innerHTML = `<header><b>Rubby Staff</b><button data-x="close">Fermer</button></header><nav>${T.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</nav><main><p style="opacity:.6">Chargement…</p></main>`;
     const main = el.querySelector('main');
     el.onclick = e => { const t = e.target.closest('[data-t]'); if (t) return staff(t.dataset.t); if (e.target.closest('[data-x="close"]')) el.remove(); };
@@ -214,7 +214,23 @@
   }
   const pickApps = cur => `<div class="apps">${APPS.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${(cur || []).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
   const picked = el => [...el.querySelectorAll('.apps input:checked')].map(i => i.value);
+  const brainFn = async body => { const { data: s } = await sb.auth.getSession(); const r = await fetch(C.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: C.anon, authorization: 'Bearer ' + (s.session && s.session.access_token) }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status); return j; };
   const V = {
+    /* cerveau en ligne de Rubby : la clé est envoyée au serveur, testée puis gardée côté serveur (jamais renvoyée aux appareils) */
+    async ia(m) {
+      const st = await brainFn({ action: 'status' });
+      m.innerHTML = `<p><b>Cerveau en ligne de Rubby</b> : il permet à Rubby de discuter de tout, 24 h/24, sur tous les appareils (300 messages par jour et par compte).</p>
+        <p>Google Gemini (gratuit) : ${st.gemini ? '✅ branché' : '❌ pas encore'}<br>Anthropic Claude (payant, plus confidentiel) : ${st.anthropic ? '✅ branché' : '—'}</p>
+        <p style="opacity:.75;font-size:14px">Clé gratuite : va sur <b>aistudio.google.com</b>, connecte-toi avec un compte Google, « Get API key » › « Create API key », copie-la et colle-la ici. En version gratuite, Google peut utiliser les messages pour améliorer ses produits.</p>
+        <select id="pv"><option value="gemini">Google Gemini (gratuit)</option><option value="anthropic">Anthropic Claude (payant)</option></select>
+        <input id="ky" type="password" placeholder="Colle la clé ici" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="bt pri" data-k="save">Tester et enregistrer</button> <button class="bt" data-k="clear">Retirer la clé</button><p id="res"></p>`;
+      m.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; const res = m.querySelector('#res'), k = b.dataset.k;
+        const key = k === 'clear' ? '' : m.querySelector('#ky').value.trim(); if (k === 'save' && !key) return; if (k === 'clear' && !confirm('Retirer cette clé ? Rubby n’aura plus ce cerveau en ligne.')) return;
+        b.disabled = true; res.textContent = 'Vérification…';
+        try { const j = await brainFn({ action: 'setkey', provider: m.querySelector('#pv').value, key }); m.querySelector('#ky').value = ''; res.textContent = key ? '✅ Clé valide et enregistrée' + (j.model ? ' (modèle ' + j.model + ')' : '') + '. Rubby a son cerveau en ligne !' : 'Clé retirée.'; setTimeout(() => V.ia(m), 2500); }
+        catch (x) { res.textContent = '❌ ' + (x.message || x); } b.disabled = false; };
+    },
     async tk(m, open) {
       if (open) {
         const [{ data: t }, { data: ms }] = await Promise.all([sb.from('tickets').select('*').eq('id', open).single(), sb.from('ticket_messages').select('*').eq('ticket_id', open).order('id')]);
