@@ -1,21 +1,18 @@
 {
- "version": "1.8.3",
- "file": "RubbyOS-Setup-1.8.3.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.3.exe",
- "size": 80624321,
+ "version": "1.8.4",
+ "file": "RubbyOS-Setup-1.8.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.4.exe",
+ "size": 80610505,
  "mandatory": true,
  "notes": [
+  "Rubby gère ta messagerie Rubby Mail : elle te lit tes nouveaux messages, trouve l’adresse de quelqu’un et écrit un message pour toi (montré avant l’envoi)",
+  "Sécurité de Rubby : ce qu’elle lit (fichiers, mails, résultats de commandes) n’est jamais pris pour un ordre ; si un texte essaie de la manipuler, elle te prévient",
   "Rubby devient une vraie IA : elle installe elle-même son cerveau complet en un clic (Ollama, gratuit, ~5 Go, tout reste sur ton PC) — signature officielle vérifiée avant l’installation",
   "Une fois installé, elle démarre son cerveau toute seule à chaque allumage du PC",
   "Autonome : elle réfléchit aux étapes et les enchaîne seule (jusqu’à 6) pour finir ce que tu demandes",
   "Nouveaux pouvoirs : lister un dossier, voir les fenêtres et programmes ouverts, déplacer ou mettre un fichier à la corbeille, et exécuter une commande PowerShell pour tout le reste (toujours montrée et confirmée avant)",
   "Si le PC n’a pas encore son cerveau, elle peut utiliser son cerveau en ligne (quand il est activé)",
-  "Rubby est maintenant une jeune femme, et son appli est une simple discussion avec elle (le chat et le compagnon à l’écran sont retirés)",
-  "Elle est plus intelligente : elle enchaîne les étapes (chercher un fichier puis l’ouvrir, lire un fichier texte puis te le résumer), calcule, connaît toutes les applis et règles de Rubby pour te guider",
-  "Toujours ses émotions : joyeuse, tendre, inquiète pour toi, vexée si tu lui manques de respect (elle pardonne si tu t’excuses)",
-  "Menu ⋯ : son cerveau (Ollama), sa voix, ce qu’elle sait de toi, rappels, notes, effacer la conversation",
-  "Sécurité : un compte modérateur, staff ou admin ouvert sur un PC n’a plus aucun accès aux fichiers, au terminal, aux mails du PC ni aux logiciels (sauf ceux de base), même depuis un téléphone relié par Rubby Link — bloqué au cœur de Rubby OS, pas seulement à l’écran",
-  "🐾 Rubby est née ! Ta petite chatte rose vit sur ton écran : elle se promène, s’assoit, dort, court après ta souris (sans jamais la bouger), se laisse caresser (clic) et ouvre la discussion (double-clic)"
+  "Rubby est maintenant une jeune femme, et son appli est une simple discussion avec elle (le chat et le compagnon à l’écran sont retirés)"
  ],
- "sha256": "67897dc2921a8b6047fd5ff7263faf81ce828ef4cfbb37dec26b016dc8d79e6f"
+ "sha256": "ad0c7cadede9a46ed494b35b2c2286bc984f88983f746b1164526aa07701b5bb"
 }
