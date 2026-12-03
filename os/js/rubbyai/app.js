@@ -87,7 +87,7 @@
   const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /OculusBrowser|Quest/i.test(navigator.userAgent) ? 'casque VR' : /Android/.test(navigator.userAgent) ? 'téléphone Android' : 'navigateur';
   let ST = null, stAt = 0;
   async function status() { if (!RN.ai) return { ok: false, models: [] }; if (ST && Date.now() - stAt < 30000) return ST; try { ST = await RN.ai.status(); } catch (e) { ST = { ok: false, models: [] }; } stAt = Date.now(); return ST; }
-  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => cloud && A().profile && cloud.push(d), llm: async msgs => { if (store.get('small', false)) return null; if (RN.ai) { const st = await status(); if (st.ok && st.models.length) return RN.ai.chat(msgs); } return cloud ? cloud.brain(msgs) : null; } });
+  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => cloud && A().profile && cloud.push(d), llm: async msgs => { if (store.get('small', false)) return null; if (RN.ai) { const st = await status(); if (st.ok && st.models.length) return RN.ai.chat(msgs); } return cloud ? cloud.brain(msgs) : null; }, chat: msgs => window.RubbyLocal && (RubbyLocal.ready() || RubbyLocal.wanted()) ? RubbyLocal.chat(msgs) : null });
   /* résultat compact renvoyé au cerveau complet quand il enchaîne les outils */
   const compact = res => !res.ok ? { erreur: res.msg } : res.msg;
   const ctxNow = extra => ({ user: (A().profile && A().profile.display_name) || '', role: { user: 'utilisateur', helper: 'helpeur', moderator: 'modérateur (pas d’accès aux fichiers du PC)', staff: 'staff (pas d’accès aux fichiers du PC)', admin: 'administrateur (pas d’accès aux fichiers du PC)' }[role()] || 'invité', where: WEB ? 'PC Rubby en ligne (' + DEVICE + ') : pas d’accès au vrai PC' : 'Rubby OS sur le PC', extra });
@@ -128,7 +128,7 @@
       const B = win.body;
       B.innerHTML = `<div class="rai"><header><div class="av">R</div><div><b>Rubby</b><small class="st"></small></div><span class="sp"></span><button data-menu title="Options">⋯</button></header><div class="log"></div><form><textarea class="nv-in" rows="1" placeholder="Écris à Rubby…" maxlength="4000"></textarea><button class="nv-btn pri">Envoyer</button></form></div>`;
       const R = B.firstChild, log = R.querySelector('.log'), f = R.querySelector('form'), inp = f.querySelector('textarea'), stEl = R.querySelector('.st');
-      const setSt = async () => { const s = WEB ? { ok: false } : await status(); stEl.textContent = (MOODTXT[brain.mood()] || 'en ligne') + (WEB ? '' : s.ok && s.models && s.models.length && !store.get('small', false) ? ' · cerveau complet' : ' · cerveau intégré'); };
+      const setSt = async () => { const s = WEB ? { ok: false } : await status(); stEl.textContent = (MOODTXT[brain.mood()] || 'en ligne') + (s.ok && s.models && s.models.length && !store.get('small', false) ? ' · cerveau complet' : window.RubbyLocal && RubbyLocal.ready() ? ' · cerveau de l’appareil' : WEB ? '' : ' · cerveau intégré'); };
       const ui = {
         add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; },
         thinking(on) { let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; },
@@ -149,18 +149,30 @@
       if (!brain.history().length) ui.add('a', 'Coucou' + (A().profile ? ' ' + A().profile.display_name : '') + ' ! Moi c’est Rubby 😊 Je vis dans ton ' + (WEB ? 'téléphone' : 'PC') + ' et je suis là pour toi : parle-moi de tout, ou demande-moi d’ouvrir une appli, de trouver un fichier, de faire un rappel, de vérifier ta sécurité…');
       setSt();
       /* pas encore de vrai cerveau : Rubby propose de l'installer elle-même */
+      function localCard() {
+        if (!window.RubbyLocal || RubbyLocal.wanted() || log.querySelector('.inst')) return;
+        const d = document.createElement('div'); d.className = 'card inst';
+        d.innerHTML = RubbyLocal.supported() ? `<b>Discute de tout avec moi 💬</b><br>Je peux télécharger mon cerveau directement ici (environ 1 Go, une seule fois, gratuit, rien ne sort de l’appareil). Ensuite on parle de tout, comme avec une vraie personne.<br><button class="nv-btn pri">Télécharger mon cerveau</button><button class="nv-btn">Plus tard</button><div class="pg" style="margin-top:8px"></div>` : `<b>Mon cerveau ne peut pas tourner sur cet appareil</b><br>Pour discuter de tout, installe mon cerveau sur ton PC (appli Rubby sur le PC › « Installer mon cerveau ») : quand le PC est allumé, je réponds d’ici avec lui.<br><button class="nv-btn">OK</button>`;
+        log.appendChild(d); log.scrollTop = 1e9; const bs = d.querySelectorAll('button'), pg = d.querySelector('.pg');
+        if (bs.length === 1) { bs[0].onclick = () => d.remove(); return; }
+        bs[1].onclick = () => d.remove();
+        bs[0].onclick = async () => { bs[0].disabled = bs[1].disabled = true;
+          try { await RubbyLocal.load(p => { pg.innerHTML = `${esc(p.text.slice(0, 120))}<div style="height:6px;border-radius:4px;background:#ffffff1a;margin-top:6px;overflow:hidden"><div style="height:100%;width:${p.pct}%;background:linear-gradient(90deg,#ff5e9a,#c026d3)"></div></div>`; log.scrollTop = 1e9; }); d.remove(); ui.add('a', 'Ça y est, mon cerveau est là ! 🥰 Parle-moi de ce que tu veux.'); setSt(); }
+          catch (e) { bs[0].disabled = bs[1].disabled = false; pg.innerHTML = '<span class="ko">' + esc(e.message || e) + '</span>'; } };
+      }
       async function installCard(force) {
-        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) return; const st = await status(); if (st.ok && st.models.length && !force) return;
+        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) return localCard(); const st = await status(); if (st.ok && st.models.length && !force) return;
         if (log.querySelector('.inst')) return;
         const d = document.createElement('div'); d.className = 'card inst';
-        d.innerHTML = `<b>Je peux devenir une vraie IA 🧠</b><br>Pour tout comprendre (questions, conseils, textes, code, résumés…) et agir seule, j’ai besoin de mon cerveau complet. Je m’installe moi-même : gratuit, environ ${'5'} Go, et <b>tout reste sur ton PC</b> (rien ne part sur Internet).<br><button class="nv-btn pri">Installer mon cerveau</button><button class="nv-btn">Plus tard</button><div class="pg" style="margin-top:8px"></div>`;
+        d.innerHTML = `<b>Je peux devenir une vraie IA 🧠</b><br>Pour tout comprendre (questions, conseils, textes, code, résumés…) et agir seule, j’ai besoin de mon cerveau complet. Je m’installe moi-même : gratuit, environ ${'5'} Go, et <b>tout reste sur ton PC</b> (rien ne part sur Internet).<br><button class="nv-btn pri">Installer mon cerveau</button><button class="nv-btn">Plus tard</button>${window.RubbyLocal && RubbyLocal.supported() ? '<button class="nv-btn" data-light>Version légère (≈ 1 Go, sans installation)</button>' : ''}<div class="pg" style="margin-top:8px"></div>`;
         log.appendChild(d); log.scrollTop = 1e9; const [go, later] = d.querySelectorAll('button'), pg = d.querySelector('.pg');
-        later.onclick = () => d.remove();
+        later.onclick = () => d.remove(); const lt = d.querySelector('[data-light]'); if (lt) lt.onclick = () => { d.remove(); localCard(); };
         go.onclick = async () => { go.disabled = later.disabled = true; const off = RN.ai.onProgress(p => { pg.innerHTML = `${esc(p.text)}<div style="height:6px;border-radius:4px;background:#ffffff1a;margin-top:6px;overflow:hidden"><div style="height:100%;width:${p.pct || 0}%;background:linear-gradient(90deg,#ff5e9a,#c026d3)"></div></div>`; log.scrollTop = 1e9; });
           try { const r = await RN.ai.install(); off && off(); ST = null; d.remove(); ui.add('a', 'Ça y est, j’ai mon cerveau complet ! 🥰 Je comprends tout maintenant. Demande-moi ce que tu veux !'); setSt(); }
           catch (e) { off && off(); go.disabled = later.disabled = false; pg.innerHTML = '<span class="ko">' + esc(String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) + '</span>'; } };
       }
       installCard();
+      if (window.RubbyLocal && RubbyLocal.wanted() && !RubbyLocal.ready()) RubbyLocal.load().then(setSt).catch(() => {});
       const send = async t => { t = t.trim(); if (!t) return; inp.value = ''; inp.style.height = ''; ui.add('u', t); inp.disabled = true; try { await handle(t, ui); } catch (e) { ui.thinking(false); ui.add('a', '😕 Oups, j’ai eu un souci : ' + (e.message || e)); } finally { inp.disabled = false; inp.focus(); } };
       f.onsubmit = e => { e.preventDefault(); send(inp.value); };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(inp.value); } });

@@ -93,7 +93,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       if (feel === 'insult') return { dit: pick(['Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée. Je t’aide quand même, mais je boude.']), humeur: 'vexee', actions: [] };
       if (feel === 'forgive') return { dit: pick(['Bon… d’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗', 'Excuses acceptées. On repart à zéro ? 😊']), humeur: 'tendre', actions: [] };
       let m;
-      if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v(m[1].trim() + ' = ' + String(val).replace('.', ',')), humeur: 'concentree', actions: [] }; }
+      if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v(m[1].trim() + ' = ' + String(val).replace('.', ',')), humeur: 'concentree', actions: [], keep: 1 }; }
       if ((m = n.match(/(?:ouvre|lance|demarre)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+|l application\s+)?(.+?)(?:\s+sur (?:mon |le )?(?:pc|ordi))?$/)) && !/dossier|fichier|site|musique/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = v(pick(['J’ouvre ' + m[1] + ' !', 'C’est parti pour ' + m[1] + '.', m[1] + ', j’arrive !']));
       else if ((m = n.match(/(?:ouvre|montre)\s+(?:le\s+|mes\s+|mon\s+)?dossier\s+(.+)|(?:ouvre|montre)\s+(?:mes\s+)?(documents|telechargements|images|musique|videos|bureau)$/))) r.actions.push({ outil: 'ouvrir_dossier', args: { nom: m[1] || m[2] } }), r.dit = v('Je t’ouvre ' + (m[1] || m[2]) + '.');
       else if ((m = n.match(/(?:cherche|trouve|ou est|ou sont)\s+(?:le |la |les |mon |ma |mes )?fichiers?\s+(.+)/))) r.actions.push({ outil: 'chercher_fichier', args: { texte: m[1] } }), r.dit = v('Je cherche dans tes dossiers… 🔍');
@@ -108,8 +108,8 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       else if (/(musique|son|chanson)/.test(n) && /(pause|stop|arrete)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'pause' } }), r.dit = 'Pause ⏸️';
       else if (/(musique|chanson)/.test(n) && /(suivant|suivante|next|passe)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'next' } }), r.dit = 'Suivante ⏭️';
       else if (/(mets|lance|joue).*(musique)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'play' } }), r.dit = 'Musique ! 🎶';
-      else if (/quelle heure|il est quelle heure/.test(n)) r.dit = 'Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.';
-      else if (/quel jour|on est quel|quelle date/.test(n)) r.dit = 'On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+      else if (/quelle heure|il est quelle heure/.test(n)) r.dit = 'Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', r.keep = 1;
+      else if (/quel jour|on est quel|quelle date/.test(n)) r.dit = 'On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', r.keep = 1;
       else if (/^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt)\b/.test(n)) { const p = prenom(); r.dit = vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + (p ? ' ' + p : '') + ' ! 😊', 'Hey' + (p ? ' ' + p : '') + ' ! Ça me fait plaisir de te voir !', 'Salut toi ! Quoi de neuf ?']); r.humeur = vex ? 'vexee' : 'joyeuse'; }
       else if (/(je suis|je me sens) (triste|mal|seule?|nulle?|deprimee?|epuisee?)|ca va pas|j ai pas le moral/.test(n)) { r.dit = 'Oh… je suis là. 🫂 Tu veux me raconter ce qui se passe ? Et si c’est lourd, parles-en aussi à quelqu’un en qui tu as confiance, d’accord ?'; r.humeur = 'inquiete'; E.affection = clamp(E.affection + 8); }
       else if (/comment (ca|tu) va|^ca va|tu vas bien/.test(n)) r.dit = { vexee: 'Bof. Je suis vexée. Hmpf.', fatiguee: 'Un peu fatiguée, mais là pour toi. 😴', tendre: 'Trop bien, surtout quand tu es là 💗', joyeuse: 'Super bien ! Je pète la forme ! Et toi ?', triste: 'Un peu triste… tu me changes les idées ?' }[B.mood()] || 'Ça va bien ! Et toi ?';
@@ -151,7 +151,12 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           }
         } catch (e) { r = null; }
       }
-      if (!r || (!r.dit && !r.actions.length)) { r = clean(small(text, feel)); used = 'integre'; }
+      if (!r || (!r.dit && !r.actions.length)) { r = clean(small(text, feel)); used = 'integre';
+        /* pas de commande reconnue : conversation libre avec le cerveau sur l'appareil (s'il est là) */
+        if (o.chat && !r.actions.length && !r.keep) {
+          try { const sys = sysOf(ctx).split('Outils (dans')[0] + 'Réponds directement en texte, naturellement, comme dans une vraie conversation (pas de JSON). Si on te demande une action sur l’ordinateur que tu ne peux pas faire ici, explique gentiment comment faire.';
+            const msgs = [{ role: 'system', content: sys }].concat(hist.slice(-12).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.t }))).concat([{ role: 'user', content: text }]);
+            const t2 = await o.chat(msgs); if (t2) { r.dit = t2.replace(/^\s*\{[\s\S]*"dit"\s*:\s*"([\s\S]*?)"[\s\S]*\}\s*$/, '$1'); used = 'appareil'; } } catch (e) {} } }
       if (feel === 'insult' && !r.humeur) r.humeur = 'vexee';
       if (r.souvenir) B.remember(r.souvenir);
       r.humeur = r.humeur || B.mood(); r.cerveau = used;
