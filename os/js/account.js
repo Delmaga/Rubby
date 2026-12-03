@@ -364,14 +364,26 @@
     },
     async admin(m) {
       if (!isAdmin()) { m.innerHTML = '<p class="nv-mut">Réservé à l’administrateur.</p>'; return; }
-      const v = await RN.vault.status();
+      const v = await (RN.vault ? RN.vault.status().catch(() => ({})) : Promise.resolve({}));
+      const brainFn = async body => { const { data: s } = await sb.auth.getSession(); const r = await fetch(CLOUD.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anon, authorization: 'Bearer ' + (s.session && s.session.access_token) }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status); return j; };
+      const bst = await brainFn({ action: 'status' }).catch(() => ({}));
       m.innerHTML = `<h2>Admin</h2><div class="rbs2-cards">
+        <div class="rbs2-card big"><b>🧠 Cerveau de Rubby (en ligne)</b><small>Permet à Rubby de discuter de tout, 24 h/24, sur tous les appareils (300 messages par jour et par compte). La clé est testée puis gardée côté serveur, jamais envoyée aux appareils.</small>
+          <p class="nv-mut">Google Gemini (gratuit) : ${bst.gemini ? '✅ branché' : '❌ pas encore'} · Anthropic Claude (payant) : ${bst.anthropic ? '✅ branché' : '—'}</p>
+          <p class="nv-mut">Clé gratuite : aistudio.google.com › « Get API key » › « Create API key ». En gratuit, Google peut utiliser les messages pour améliorer ses produits.</p>
+          <select class="nv-in" data-bp style="width:auto"><option value="gemini">Google Gemini (gratuit)</option><option value="anthropic">Anthropic Claude (payant)</option></select>
+          <input class="nv-in" type="password" data-bk placeholder="Colle la clé ici" autocomplete="off" spellcheck="false">
+          <button class="nv-btn pri" data-bs>Tester et enregistrer</button> <button class="nv-btn" data-bc>Retirer la clé</button><p class="nv-mut" data-br></p></div>
         <div class="rbs2-card big"><b>📁 Rubby (coffre chiffré)</b><small>Le cœur de Rubby : tout son code, modifiable. Chiffré (AES-256), il ne s’ouvre qu’avec le mot de passe du coffre.</small>
           <p class="nv-mut">${v.exists ? (v.open ? '🔓 Ouvert dans : ' + esc(v.dir) + '\\Rubby' : '🔒 Fermé') : 'Pas encore créé.'}</p>
           ${!v.exists ? '<button class="nv-btn pri" data-v="create">Créer le coffre</button>' : v.open ? '<button class="nv-btn pri" data-v="lock">Refermer le coffre</button>' : '<button class="nv-btn pri" data-v="open">Ouvrir le coffre</button>'}</div>
         <div class="rbs2-card big"><b>📁 Staff</b><small>Toutes les personnes autorisées.</small><button class="nv-btn" data-v="staff">Voir le staff</button></div></div>
         <p class="nv-mut">Ne perds pas le mot de passe du coffre : sans lui, personne (même pas Claude) ne peut le rouvrir.</p>`;
       m.onclick = async e => {
+        const bb = e.target.closest('[data-bs],[data-bc]');
+        if (bb) { const res = m.querySelector('[data-br]'), clear = bb.matches('[data-bc]'), key = clear ? '' : m.querySelector('[data-bk]').value.trim(); if (!clear && !key) return; if (clear && !await N.ui.confirm('Cerveau de Rubby', 'Retirer cette clé ?', 'Retirer')) return;
+          bb.disabled = true; res.textContent = 'Vérification…';
+          try { const j = await brainFn({ action: 'setkey', provider: m.querySelector('[data-bp]').value, key }); m.querySelector('[data-bk]').value = ''; res.textContent = key ? '✅ Clé valide et enregistrée' + (j.model ? ' (modèle ' + j.model + ')' : '') : 'Clé retirée.'; } catch (x) { res.textContent = '❌ ' + (x.message || x); } bb.disabled = false; return; }
         const b = e.target.closest('[data-v]'); if (!b) return; const k = b.dataset.v;
         if (k === 'staff') return document.querySelector('.rbs2 [data-tab="staff"]').click();
         const pw = await N.ui.dialog({ title: 'Mot de passe du coffre', html: `<input class="nv-in" type="password" placeholder="${k === 'create' ? 'Nouveau mot de passe (10 caractères min.)' : 'Mot de passe du coffre'}">${k === 'create' ? '<input class="nv-in" type="password" placeholder="Confirme" style="margin-top:8px">' : ''}`, buttons: [{ l: 'Annuler', v: null }, { l: 'OK', pri: true, v: el => { const i = el.querySelectorAll('input'); return k === 'create' && i[0].value !== i[1].value ? '' : i[0].value; } }] });
