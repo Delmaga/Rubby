@@ -52,16 +52,29 @@
     securite: { desc: 'analyse la sécurité du PC (score et points à corriger)', run: async () => { if (!RN.sec || TEAMPC()) throw new Error('La sécurité se vérifie sur le PC, avec un compte utilisateur.'); const r = await RN.sec.audit(true); return { secu: r.score, bad: r.checks.filter(c => !c.ok).slice(0, 6).map(c => c.l) }; } },
     infos_pc: { desc: 'état du PC (processeur, mémoire, batterie…)', run: async () => { if (!RN.stats) throw new Error('Uniquement sur le PC.'); return await RN.stats(); } },
     musique: { args: '{"action":"play|pause|next|prev"}', desc: 'contrôle la musique', run: async a => { if (!RN.music) throw new Error('Uniquement sur le PC.'); await RN.music.cmd(a.action || 'play'); return 'OK'; } },
+    lister_dossier: { args: '{"chemin"|"nom"}', desc: 'liste le contenu d’un dossier (chemin, ou bureau/documents/téléchargements…)', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); const p = a.chemin || await special(a.nom || 'documents'); if (!p) throw new Error('Dossier inconnu.'); const L = await RN.fs.list(p); return { dossier: p, elements: L.filter(x => !x.hidden && !/^(\.~|~\$|desktop\.ini$)/i.test(x.name)).slice(0, 80).map(x => ({ nom: x.name, dossier: !!x.dir, taille: x.size, modifie: x.mtime ? new Date(x.mtime).toISOString().slice(0, 10) : undefined, chemin: x.path })) }; } },
+    fenetres_ouvertes: { desc: 'liste les fenêtres ouvertes sur le PC', run: async () => { if (!hasPC()) throw new Error('Impossible ici.'); return (await RN.win.list()).map(w => ({ titre: w.title, programme: (w.exe || '').split(/[\\/]/).pop() })).slice(0, 40); } },
+    processus: { desc: 'programmes qui tournent (les plus gourmands en mémoire)', run: async () => { if (!hasPC() || !RN.proc) throw new Error('Impossible ici.'); const L = await RN.proc.list(); return L.sort((a, b) => (b.mem || 0) - (a.mem || 0)).slice(0, 25).map(p => ({ nom: p.name, pid: p.pid, memoire_mo: Math.round((p.mem || 0) / 1048576) })); } },
+    executer_commande: { danger: 1, args: '{"commande"}', desc: 'exécute une commande PowerShell sur le PC (montrée avant d’être lancée)', run: async a => { if (!hasPC() || !RN.term) throw new Error('Impossible ici.'); return await runCmd(String(a.commande || '')); } },
+    deplacer_fichier: { danger: 1, args: '{"de","vers"}', desc: 'déplace ou renomme un fichier/dossier', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); await RN.fs.move(a.de, a.vers); return 'Déplacé.'; } },
+    mettre_corbeille: { danger: 1, args: '{"chemin"}', desc: 'met un fichier ou dossier à la corbeille de Windows', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); await RN.fs.trash(a.chemin); return 'À la corbeille.'; } },
     eteindre: { danger: 1, desc: 'éteint le PC', run: async () => { if (!hasPC() || !RN.power) throw new Error('Impossible ici.'); RN.power('shutdown'); return 'Extinction…'; } },
     redemarrer: { danger: 1, desc: 'redémarre le PC', run: async () => { if (!hasPC() || !RN.power) throw new Error('Impossible ici.'); RN.power('restart'); return 'Redémarrage…'; } },
     fermer_fenetre: { danger: 1, args: '{"titre"}', desc: 'ferme une fenêtre ouverte', run: async a => { if (!hasPC()) throw new Error('Impossible ici.'); const L = await RN.win.list(), w = L.find(x => norm(x.title).includes(norm(a.titre)) || norm(x.exe || '').includes(norm(a.titre))); if (!w) throw new Error('Fenêtre introuvable.'); await RN.win.close(w.hwnd); return 'Fermée : ' + w.title; } },
     creer_fichier: { danger: 1, args: '{"nom","contenu"}', desc: 'crée un fichier texte ou code dans Documents\\Rubby et l’ouvre', run: async a => { if (!hasPC()) throw new Error('Pas d’accès aux fichiers.'); const sp = await RN.fs.special(), sep = sp.documents.includes('\\') ? '\\' : '/', dir = sp.documents + sep + 'Rubby'; const nom = String(a.nom || 'note.txt').replace(/[\\/:*?"<>|]/g, '_').slice(0, 80); try { await RN.fs.mkdir(dir); } catch (e) {} await RN.fs.writeText(dir + sep + nom, String(a.contenu || '')); await RN.fs.open(dir + sep + nom); return dir + sep + nom; } }
   };
-  const cloud = window.RubbyCloud ? RubbyCloud.create({ sb: () => A().sb, uid: () => A().profile && A().profile.id }) : null;
+  /* commande PowerShell : sortie récupérée (60 s max) */
+  function runCmd(line) {
+    return new Promise(async (res, rej) => { if (!line.trim()) return rej(new Error('Commande vide.')); let out = '', id = null, done = false, o1 = null, o2 = null;
+      const fin = code => { if (done) return; done = true; o1 && o1(); o2 && o2(); res({ code, sortie: out.slice(-6000) }); };
+      o1 = RN.term.onOut((rid, c) => { if (rid === id) out += c; }); o2 = RN.term.onEnd((rid, code) => { if (rid === id) fin(code); });
+      try { const u16 = line.split('').map(ch => ch.charCodeAt(0)).flatMap(c => [c & 255, c >> 8]); const b64 = btoa(String.fromCharCode.apply(null, u16)); id = await RN.term.run(RN.platform === 'win32' ? 'powershell -NoProfile -NonInteractive -EncodedCommand ' + b64 : line); } catch (e) { o1(); o2(); return rej(e); } setTimeout(() => { if (!done) { try { RN.term.kill(id); } catch (e) {} fin('temps dépassé'); } }, 60000); });
+  }
+  const CL = window.RUBBY_CLOUD || {}, cloud = window.RubbyCloud ? RubbyCloud.create({ sb: () => A().sb, uid: () => A().profile && A().profile.id, url: CL.url, anon: CL.anon }) : null;
   const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /OculusBrowser|Quest/i.test(navigator.userAgent) ? 'casque VR' : /Android/.test(navigator.userAgent) ? 'téléphone Android' : 'navigateur';
   let ST = null, stAt = 0;
   async function status() { if (!RN.ai) return { ok: false, models: [] }; if (ST && Date.now() - stAt < 30000) return ST; try { ST = await RN.ai.status(); } catch (e) { ST = { ok: false, models: [] }; } stAt = Date.now(); return ST; }
-  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => cloud && A().profile && cloud.push(d), llm: RN.ai ? async msgs => { const st = await status(); if (!st.ok || !st.models.length || store.get('small', false)) return null; return RN.ai.chat(msgs); } : null });
+  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => cloud && A().profile && cloud.push(d), llm: async msgs => { if (store.get('small', false)) return null; if (RN.ai) { const st = await status(); if (st.ok && st.models.length) return RN.ai.chat(msgs); } return cloud ? cloud.brain(msgs) : null; } });
   /* résultat compact renvoyé au cerveau complet quand il enchaîne les outils */
   const compact = res => !res.ok ? { erreur: res.msg } : res.msg;
   const ctxNow = extra => ({ user: (A().profile && A().profile.display_name) || '', role: { user: 'utilisateur', helper: 'helpeur', moderator: 'modérateur (pas d’accès aux fichiers du PC)', staff: 'staff (pas d’accès aux fichiers du PC)', admin: 'administrateur (pas d’accès aux fichiers du PC)' }[role()] || 'invité', where: WEB ? 'PC Rubby en ligne (' + DEVICE + ') : pas d’accès au vrai PC' : 'Rubby OS sur le PC', extra });
@@ -70,7 +83,7 @@
     ui && ui.thinking(true);
     if (WEB && cloud) { const rep = await cloud.ask(text, DEVICE).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); if (store.get('voice', false)) speak(rep.dit); return rep; } }
     const shown = [];
-    const r = await brain.ask(text, ctxNow(), { exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
+    const r = await brain.ask(text, ctxNow(), { maxSteps: store.get('auto', true) ? 6 : 2, exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
     ui && ui.thinking(false);
     ui && ui.add('a', r.dit); if (store.get('voice', false)) speak(r.dit);
     shown.forEach(([a, res]) => ui && ui.result(a, res));
@@ -113,6 +126,7 @@
           if (!res.ok) { if (res.msg) ui.add('a', '😕 ' + res.msg); return; }
           const v = res.msg;
           if (v && v.files) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = v.files.length ? `<b>${v.files.length} résultat(s)</b>` + v.files.map(x => `<button class="f" data-p="${esc(x.path)}" data-d="${x.dir ? 1 : ''}">${x.dir ? '📁' : '📄'} ${esc(x.name)}<br><small style="opacity:.6">${esc(x.path)}</small></button>`).join('') : 'Aucun fichier trouvé avec ce nom.'; log.appendChild(d); d.onclick = e => { const b = e.target.closest('[data-p]'); if (b) b.dataset.d ? N.launch('pcfiles', { path: b.dataset.p }) : RN.fs.open(b.dataset.p); }; }
+          else if (v && v.sortie !== undefined) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<b>Résultat de la commande</b>${v.code ? ' <small>(code ' + esc(v.code) + ')</small>' : ''}<pre style="white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6px 0 0">${esc(v.sortie || '(aucune sortie)')}</pre>`; log.appendChild(d); }
           else if (v && v.secu != null) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<b>Sécurité du PC : ${v.secu}/100</b>${v.bad.length ? '<br>À améliorer : ' + v.bad.map(esc).join(' · ') : '<br>Tout est au vert 🛡️'}<br><button class="nv-btn">Ouvrir Rubby Sécurité</button>`; d.querySelector('button').onclick = () => N.launch('rubbysecu'); log.appendChild(d); }
           log.scrollTop = 1e9;
         }
@@ -120,6 +134,19 @@
       brain.history().slice(-30).forEach(h => ui.add(h.r === 'u' ? 'u' : 'a', h.t));
       if (!brain.history().length) ui.add('a', 'Coucou' + (A().profile ? ' ' + A().profile.display_name : '') + ' ! Moi c’est Rubby 😊 Je vis dans ton ' + (WEB ? 'téléphone' : 'PC') + ' et je suis là pour toi : parle-moi de tout, ou demande-moi d’ouvrir une appli, de trouver un fichier, de faire un rappel, de vérifier ta sécurité…');
       setSt();
+      /* pas encore de vrai cerveau : Rubby propose de l'installer elle-même */
+      async function installCard(force) {
+        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) return; const st = await status(); if (st.ok && st.models.length && !force) return;
+        if (log.querySelector('.inst')) return;
+        const d = document.createElement('div'); d.className = 'card inst';
+        d.innerHTML = `<b>Je peux devenir une vraie IA 🧠</b><br>Pour tout comprendre (questions, conseils, textes, code, résumés…) et agir seule, j’ai besoin de mon cerveau complet. Je m’installe moi-même : gratuit, environ ${'5'} Go, et <b>tout reste sur ton PC</b> (rien ne part sur Internet).<br><button class="nv-btn pri">Installer mon cerveau</button><button class="nv-btn">Plus tard</button><div class="pg" style="margin-top:8px"></div>`;
+        log.appendChild(d); log.scrollTop = 1e9; const [go, later] = d.querySelectorAll('button'), pg = d.querySelector('.pg');
+        later.onclick = () => d.remove();
+        go.onclick = async () => { go.disabled = later.disabled = true; const off = RN.ai.onProgress(p => { pg.innerHTML = `${esc(p.text)}<div style="height:6px;border-radius:4px;background:#ffffff1a;margin-top:6px;overflow:hidden"><div style="height:100%;width:${p.pct || 0}%;background:linear-gradient(90deg,#ff5e9a,#c026d3)"></div></div>`; log.scrollTop = 1e9; });
+          try { const r = await RN.ai.install(); off && off(); ST = null; d.remove(); ui.add('a', 'Ça y est, j’ai mon cerveau complet ! 🥰 Je comprends tout maintenant. Demande-moi ce que tu veux !'); setSt(); }
+          catch (e) { off && off(); go.disabled = later.disabled = false; pg.innerHTML = '<span class="ko">' + esc(String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) + '</span>'; } };
+      }
+      installCard();
       const send = async t => { t = t.trim(); if (!t) return; inp.value = ''; inp.style.height = ''; ui.add('u', t); inp.disabled = true; try { await handle(t, ui); } catch (e) { ui.thinking(false); ui.add('a', '😕 Oups, j’ai eu un souci : ' + (e.message || e)); } finally { inp.disabled = false; inp.focus(); } };
       f.onsubmit = e => { e.preventDefault(); send(inp.value); };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(inp.value); } });
@@ -132,7 +159,8 @@
         const st = WEB ? { ok: false, models: [] } : await status(), F = brain.facts(), Ns = store.get('notes', []), Rm = reminders();
         S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="margin:0;flex:1">Rubby</h2><button class="nv-btn" data-x>Fermer</button></div>
           <h3>🧠 Son cerveau</h3>${WEB ? '<p class="nv-mut">Ici, Rubby utilise le cerveau de ton PC quand il est allumé, sinon son cerveau intégré.</p>' : st.ok && st.models.length ? `<p class="ok">Cerveau complet installé (Ollama, 100 % sur ton PC).</p><label>Modèle : <select class="nv-in" data-m style="width:auto">${st.models.map(m => `<option ${m.name === st.model ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label><p><label><input type="checkbox" data-small ${store.get('small', false) ? 'checked' : ''}> Cerveau intégré seulement (plus rapide, moins malin)</label></p>`
-            : `<p class="ko">Cerveau complet pas encore installé : elle comprend les demandes simples.</p><ol style="padding-left:18px;line-height:1.6"><li>Installe <b>Ollama</b> (gratuit) depuis ollama.com.</li><li>Dans le Terminal : <code>ollama pull qwen2.5:7b</code> (≈ 5 Go).</li><li>Clique « Vérifier ». Elle pourra parler de tout, expliquer, écrire du texte et du code, résumer tes fichiers.</li></ol><button class="nv-btn pri" data-dl>Ouvrir ollama.com</button> `}<button class="nv-btn" data-re>Vérifier</button>
+            : `<p class="ko">Cerveau complet pas encore installé : elle comprend les demandes simples.</p><ol style="padding-left:18px;line-height:1.6"><li>Installe <b>Ollama</b> (gratuit) depuis ollama.com.</li><li>Dans le Terminal : <code>ollama pull qwen2.5:7b</code> (≈ 5 Go).</li><li>Clique « Vérifier ». Elle pourra parler de tout, expliquer, écrire du texte et du code, résumer tes fichiers.</li></ol><button class="nv-btn pri" data-inst>Installer mon cerveau automatiquement</button> <button class="nv-btn" data-dl>ollama.com</button> `}<button class="nv-btn" data-re>Vérifier</button>
+          <h3>⚡ Autonomie</h3><label><input type="checkbox" data-auto ${store.get('auto', true) ? 'checked' : ''}> Rubby enchaîne seule les étapes (jusqu’à 6) pour finir ce que tu demandes</label><p class="nv-mut">Les actions risquées (éteindre, supprimer, commande PowerShell…) te sont toujours demandées.</p>
           <h3>🔊 Voix</h3><label><input type="checkbox" data-voice ${store.get('voice', false) ? 'checked' : ''}> Rubby lit ses réponses à voix haute</label>
           <h3>💭 Ce qu’elle sait de toi</h3>${F.map((x, i) => `<div class="fact"><span>${esc(x)}</span><button class="nv-btn" data-f="${i}">Oublier</button></div>`).join('') || '<p class="nv-mut">Rien encore. Parle-lui de toi !</p>'}
           <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="fact"><span>${esc(r.texte)} — ${new Date(r.at).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="nv-btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="nv-mut">Aucun.</p>'}
@@ -142,12 +170,13 @@
         S.onclick = async e => { const t = e.target.closest('button'); if (!t) return;
           if (t.matches('[data-x]')) return S.remove();
           if (t.matches('[data-dl]')) return RN.openExternal('https://ollama.com/download');
+          if (t.matches('[data-inst]')) { S.remove(); return installCard(true); }
           if (t.matches('[data-re]')) { ST = null; S.remove(); sheet(); setSt(); return; }
           if (t.dataset.f) { brain.forget(+t.dataset.f); S.remove(); sheet(); }
           if (t.dataset.r) { store.set('rappels', reminders().filter(x => String(x.id) !== t.dataset.r)); S.remove(); sheet(); }
           if (t.dataset.n) { const L = store.get('notes', []); L.splice(+t.dataset.n, 1); store.set('notes', L); S.remove(); sheet(); }
           if (t.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.remove(); } };
-        S.onchange = e => { const t = e.target; if (t.matches('[data-m]')) { RN.ai.setModel(t.value); ST = null; setSt(); } if (t.matches('[data-small]')) { store.set('small', t.checked); setSt(); } if (t.matches('[data-voice]')) { store.set('voice', t.checked); if (t.checked) speak('Coucou, tu m’entends ?'); } };
+        S.onchange = e => { const t = e.target; if (t.matches('[data-m]')) { RN.ai.setModel(t.value); ST = null; setSt(); } if (t.matches('[data-small]')) { store.set('small', t.checked); setSt(); } if (t.matches('[data-auto]')) store.set('auto', t.checked); if (t.matches('[data-voice]')) { store.set('voice', t.checked); if (t.checked) speak('Coucou, tu m’entends ?'); } };
       }
       setTimeout(() => inp.focus(), 100);
       if (args && args.text) setTimeout(() => send(args.text), 200);
@@ -156,7 +185,7 @@
   /* question venue du téléphone ou du casque (même compte) : le PC répond */
   async function serveRemote(text, device) {
     const results = [];
-    const r = await brain.ask(text, Object.assign(ctxNow('Message envoyé depuis ' + (device || 'le téléphone') + ' : ton humain n’est peut-être pas devant le PC. Les actions risquées ne se font pas à distance.'), {}), { exec: async a => { const res = await brain.run(a); if (res.ok && res.msg && res.msg.files) results.push(res.msg.files.length ? '📁 ' + res.msg.files.slice(0, 8).map(f => f.name).join(', ') : 'Aucun fichier trouvé.'); return compact(res); } });
+    const r = await brain.ask(text, Object.assign(ctxNow('Message envoyé depuis ' + (device || 'le téléphone') + ' : ton humain n’est peut-être pas devant le PC. Les actions risquées ne se font pas à distance.'), {}), { maxSteps: 6, exec: async a => { const res = await brain.run(a); if (res.ok && res.msg && res.msg.files) results.push(res.msg.files.length ? '📁 ' + res.msg.files.slice(0, 8).map(f => f.name).join(', ') : 'Aucun fichier trouvé.'); return compact(res); } });
     for (const a of r.actions) {
       if (a.danger) { results.push('🔒 « ' + TOOLS[a.outil].desc + ' » : pour ta sécurité, ça se confirme seulement devant le PC.'); continue; }
       const res = await brain.run(a);

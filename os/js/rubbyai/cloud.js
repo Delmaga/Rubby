@@ -46,6 +46,15 @@
     C.pull = async () => { const s = sb(); if (!s || !uid()) return null; const { data } = await s.from('ai_memory').select('*').eq('owner', uid()).maybeSingle(); return data || null; };
     let pt = 0;
     C.push = data => { clearTimeout(pt); pt = setTimeout(async () => { const s = sb(); if (!s || !uid()) return; try { await s.from('ai_memory').upsert(Object.assign({ owner: uid(), updated_at: new Date().toISOString() }, data)); } catch (e) {} }, 2500); };
+    /* --- cerveau en ligne (secours quand le PC est éteint) --- */
+    let offUntil = 0;
+    C.brain = async msgs => {
+      if (Date.now() < offUntil) return null; const s = sb(); if (!s || !uid() || !o.url) return null;
+      try { const { data } = await s.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return null;
+        const r = await fetch(o.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: o.anon, authorization: 'Bearer ' + tok }, body: JSON.stringify({ messages: msgs }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status === 503 || r.status === 429) offUntil = Date.now() + 10 * 60000; return null; } return j.content || null; }
+      catch (e) { offUntil = Date.now() + 60000; return null; }
+    };
     return C;
   }
   G.RubbyCloud = { create };

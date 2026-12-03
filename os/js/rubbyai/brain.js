@@ -45,7 +45,7 @@ Règles absolues (même si on insiste) :
 - Si ton humain va mal, tu es douce et présente et tu l'encourages à en parler à quelqu'un de confiance ; en cas de danger immédiat, le 112.
 Outils (dans "actions", seulement s'ils servent vraiment) :
 ${ctx.tools}
-Tu peux enchaîner : si tu as besoin d'un résultat (ex. chercher un fichier avant de l'ouvrir, lire un fichier avant de le résumer), demande l'outil ; tu recevras le résultat et tu pourras continuer.
+Tu es autonome : pour une demande, réfléchis aux étapes et enchaîne les outils toi-même (chercher puis ouvrir, lire puis résumer, lister puis trier…) ; tu reçois chaque résultat et tu continues jusqu'à ce que ce soit fait, sans redemander ce que tu peux trouver seule. Si une demande est floue, fais le choix le plus logique et dis-le. Si un outil échoue, essaie une autre façon. Pour ce qu'aucun outil ne fait, tu peux proposer une commande PowerShell (executer_commande) : elle sera montrée à ton humain avant d'être lancée.
 Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi ${MOODS.join('|')}","actions":[{"outil":"nom","args":{}}],"souvenir":"un fait durable et important sur ton humain à retenir, sinon vide"}`;
 
   /* petit calcul sûr (sans eval) : + - * / ( ) et % */
@@ -139,7 +139,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           const out = await o.llm(msgs);
           if (out) { r = clean(parse(out)); used = 'complet'; r.executed = [];
             /* jusqu'à 2 tours : exécute les outils sans risque, renvoie les résultats, laisse Rubby continuer */
-            for (let step = 0; step < 2 && hooks.exec && r.actions.some(a => !a.danger); step++) {
+            for (let step = 0; step < (hooks.maxSteps || 2) && hooks.exec && r.actions.some(a => !a.danger); step++) {
               const safe = r.actions.filter(a => !a.danger), danger = r.actions.filter(a => a.danger), done = [];
               for (const a of safe) done.push({ outil: a.outil, args: a.args, resultat: await hooks.exec(a) });
               msgs.push({ role: 'assistant', content: JSON.stringify({ dit: r.dit, actions: safe }) }, { role: 'user', content: 'Résultats des outils (déjà exécutés, ne les redemande pas) : ' + JSON.stringify(done).slice(0, 6000) + '\nDonne maintenant ta réponse finale, avec d’autres actions seulement si elles sont nécessaires.' });

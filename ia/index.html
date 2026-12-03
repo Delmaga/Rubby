@@ -40,7 +40,7 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
   const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /OculusBrowser|Quest/i.test(navigator.userAgent) ? 'casque VR' : /Android/.test(navigator.userAgent) ? 'téléphone Android' : 'téléphone';
   let me = null;
   const store = { get: (k, d) => { try { const v = JSON.parse(LS.getItem('rubbyai.' + (uid || 'invite') + '.' + k)); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => { try { LS.setItem('rubbyai.' + (uid || 'invite') + '.' + k, JSON.stringify(v)); } catch (e) {} } };
-  const cloud = RubbyCloud.create({ sb: () => sb, uid: () => me && me.id });
+  const cloud = RubbyCloud.create({ sb: () => sb, uid: () => me && me.id, url: C.url, anon: C.anon });
   const reminders = () => store.get('rappels', []);
   function arm() { reminders().forEach(r => { if (r.armed) return; r.armed = 1; setTimeout(() => { try { new Notification('⏰ Rubby te rappelle', { body: r.texte, icon: 'icon-180.png' }); } catch (e) { add('a', '⏰ N’oublie pas : ' + r.texte); } store.set('rappels', reminders().filter(x => x.id !== r.id)); }, Math.max(1000, r.at - Date.now())); }); }
   const TOOLS = {
@@ -52,7 +52,7 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
     lire_notes: { desc: 'relit les notes', run: async () => store.get('notes', []).slice(0, 30).map(n => n.t) },
     pc_en_ligne: { desc: 'ouvre le PC Rubby en ligne', run: async () => { location.href = '../os/'; return 'OK'; } }
   };
-  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => me && cloud.push(d) });
+  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => me && cloud.push(d), llm: msgs => cloud.brain(msgs) });
   const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
   const log = $('log'), inp = $('in');
   function add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; }
@@ -63,7 +63,7 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
     t = t.trim(); if (!t) return; inp.value = ''; inp.style.height = ''; add('u', t); typing(true);
     let rep = null; try { rep = await cloud.ask(t, DEVICE, 30000); } catch (e) {}
     if (rep && rep.dit) { typing(false); add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); speak(rep.dit); cloud.pull().then(d => d && brain.merge(d)).catch(() => {}); st(rep.pc); return; }
-    const r = await brain.ask(t, { user: me && me.display_name, where: 'appli Rubby sur le ' + DEVICE + ' (le PC est éteint ou hors ligne : pas d’accès au PC)', role: 'utilisateur' });
+    const r = await brain.ask(t, { user: me && me.display_name, where: 'appli Rubby sur le ' + DEVICE + ' (le PC est éteint ou hors ligne : pas d’accès au PC)', role: 'utilisateur' }, { maxSteps: 4, exec: async a => { const res = await brain.run(a); return res.ok ? res.msg : { erreur: res.msg }; } });
     typing(false); add('a', r.dit); speak(r.dit);
     for (const a of r.actions) { if (a.danger) { add('a', '🔒 Ça, il faut le faire devant le PC.'); continue; } const res = await brain.run(a); if (!res.ok && res.msg) add('a', '😕 ' + res.msg); }
     st();
