@@ -1,10 +1,11 @@
 {
- "version": "1.7.4",
- "file": "RubbyOS-Setup-1.7.4.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.4.exe",
- "size": 80592735,
+ "version": "1.7.5",
+ "file": "RubbyOS-Setup-1.7.5.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.5.exe",
+ "size": 80601810,
  "mandatory": true,
  "notes": [
+  "Écran 2 plus fiable : la fenêtre se recale toute seule sur son écran (zoom différent, écran rebranché), se recharge si elle plante et se recrée si elle disparaît ; écran ajouté ou retiré détecté toutes les 5 s",
   "Assistance : une demande de prise en main reçue pendant que le PC était éteint s’affiche au démarrage (15 min)",
   "Helpeurs : prévenus des nouveaux tickets et messages du support",
   "Rubby RH : documents RH préremplis (certificat de travail, attestation d’emploi, convocation, avenant, confirmation d’embauche)",
@@ -13,7 +14,6 @@
   "Mon espace : chaque compte demande ses congés, envoie ses notes de frais (avec photo du justificatif) et ses demandes informatiques ; réponse par Rubby Mail",
   "Rubby RH, Compta et Informatique : nouvelles listes « Demandes » à accepter ou refuser (création automatique de l’absence, de la dépense ou du ticket)",
   "Rubby Mail : messagerie entre comptes Rubby (adresse id.XX@rubby), dossiers, favoris, brouillons, pièces jointes, réponses, transferts, notifications",
-  "Rubby RH : salariés, services, organigramme, registre du personnel, congés (demandes, validation, calendrier, soldes), entretiens, formations, recrutement en kanban, masse salariale",
-  "Rubby Compta : devis, factures (TVA, remises, paiements, PDF), avoirs, dépenses avec justificatifs, banque, écritures automatiques en partie double, journal, grand livre, balance, TVA, compte de résultat, export FEC"
+  "Rubby RH : salariés, services, organigramme, registre du personnel, congés (demandes, validation, calendrier, soldes), entretiens, formations, recrutement en kanban, masse salariale"
  ]
 }
