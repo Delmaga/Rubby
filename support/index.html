@@ -47,7 +47,7 @@ async function fn(action, body) {
   const r = await fetch(C.url + '/functions/v1/rubby-admin', { method: 'POST', headers: { 'content-type': 'application/json', apikey: C.anon, authorization: 'Bearer ' + ((s.session && s.session.access_token) || C.anon) }, body: JSON.stringify(Object.assign({ action }, body || {})) });
   const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'Serveur indisponible'); return j;
 }
-const head = (t, extra) => `<header><a href="../" class="logo" style="text-decoration:none;color:#fff">R</a><h1>${t}</h1>${extra || ''}</header>`;
+const head = (t, extra) => `<header><a href="../" aria-label="Retour à Rubby Mobile" style="text-decoration:none;color:#fff;font-size:15px;font-weight:700;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);white-space:nowrap">‹ Retour</a><a href="../" class="logo" style="text-decoration:none;color:#fff">R</a><h1>${t}</h1>${extra || ''}</header>`;
 async function start() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return login();

@@ -23,11 +23,11 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
 #login{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}#login.on{display:flex}#login a{color:#fff;background:linear-gradient(135deg,#ff5e9a,#db2777);padding:14px 22px;border-radius:16px;font-weight:700;text-decoration:none}
 </style></head>
 <body>
-<div id="app"><header><div class="av">R</div><div><b>Rubby</b><small id="st">en ligne</small></div><span class="sp"></span><button id="menu" aria-label="Options">⋯</button></header>
+<div id="app"><header><button id="back" aria-label="Retour à Rubby Mobile" style="font-size:24px;padding:0 6px">‹</button><div class="av">R</div><div><b>Rubby</b><small id="st">en ligne</small></div><span class="sp"></span><button id="menu" aria-label="Options">⋯</button></header>
 <div id="log"></div>
 <form id="f"><button type="button" class="mic" id="mic" aria-label="Dicter">🎤</button><textarea id="in" rows="1" placeholder="Écris à Rubby…" maxlength="4000" enterkeyhint="send"></textarea><button aria-label="Envoyer">➤</button></form></div>
 <div id="sheet"></div>
-<div id="login"><div class="av" style="width:72px;height:72px;font-size:32px">R</div><h2 style="margin:0">Rubby</h2><p class="mut">Connecte-toi d’abord à ton compte Rubby dans Rubby Mobile, puis reviens ici.</p><a href="../">Ouvrir Rubby Mobile</a></div>
+<div id="login"><div class="av" style="width:72px;height:72px;font-size:32px">R</div><h2 style="margin:0">Rubby</h2><p class="mut">Connecte-toi d’abord à ton compte Rubby dans Rubby Mobile, puis reviens ici.</p><a href="../">‹ Retour à Rubby Mobile</a></div>
 <script src="../lib/supabase.js"></script><script src="../js/cloud-config.js"></script>
 <script src="../js/rubbyai/brain.js"></script><script src="../js/rubbyai/cloud.js"></script><script src="../js/lock-m.js"></script>
 <script>
@@ -79,6 +79,7 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('mic');
   if (!SR) mic.style.display = 'none'; else mic.onclick = () => { const r = new SR(); r.lang = 'fr-FR'; mic.classList.add('on'); r.onresult = e => send(e.results[0][0].transcript); r.onend = r.onerror = () => mic.classList.remove('on'); r.start(); };
   $('menu').onclick = sheet;
+  $('back').onclick = () => { location.href = '../'; };
   function sheet() {
     const S = $('sheet'), F = brain.facts(), Ns = store.get('notes', []), Rm = reminders();
     S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="flex:1">Rubby</h2><button class="btn" data-x>Fermer</button></div>

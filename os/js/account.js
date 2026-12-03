@@ -67,6 +67,10 @@
   };
   /* les applis non autorisées disparaissent des menus, du bureau et de la recherche */
   { const baseEn = N.isEnabled; N.isEnabled = id => baseEn(id) && (!A.ready || A.allowed(id)); }
+  /* PC en ligne (téléphone, casque) : un bouton toujours visible pour revenir à Rubby Mobile */
+  if (WEB && !document.getElementById('rbWebBack')) { const b = document.createElement('button'); b.id = 'rbWebBack'; b.textContent = '‹ Rubby Mobile'; b.setAttribute('aria-label', 'Retour à Rubby Mobile');
+    b.style.cssText = 'position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:2147483000;background:rgba(20,10,22,.78);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 12px;font:600 13px -apple-system,system-ui,sans-serif;backdrop-filter:blur(8px)';
+    b.onclick = () => { location.href = '../'; }; document.body.appendChild(b); }
   N.on('account', () => { try { if (!N.secondary && RN.acct && RN.acct.role) RN.acct.role(A.profile && A.profile.active ? A.profile.role : null); } catch (e) {} window.RUBBY_NO_PC = !!(A.profile && NOPC.includes(A.profile.role)) || !A.profile; try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
 
   const ACC = RN.acct ? RN.acct.account : null;   /* espace de compte ouvert sur ce PC (null = accueil) */
