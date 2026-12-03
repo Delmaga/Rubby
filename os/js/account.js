@@ -482,6 +482,8 @@
   }
   N.on('account', () => { if (A.profile && A.profile.role !== 'guest') vfsRestore(); });
 
+  /* PC en ligne : ?app=… ouvre directement une appli (depuis une notification du téléphone) */
+  if (WEB) { const want = new URLSearchParams(location.search).get('app'); if (want) { let done = false; const offA = N.on('account', () => { if (!done && A.profile && A.allowed(want) && !gateNeeded()) { done = true; setTimeout(() => N.launch(want), 400); try { history.replaceState(null, '', location.pathname); } catch (e) {} if (typeof offA === 'function') offA(); } }); } }
   N.on('booted', () => setTimeout(refresh, 300));
   if (N.secondary) setInterval(refresh, 5000);
 })();

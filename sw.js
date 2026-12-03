@@ -1,5 +1,5 @@
 /* Service worker Rubby : réseau d'abord (toujours la dernière version), cache pour le hors-ligne */
-const CACHE='rubby-v44';
+const CACHE='rubby-v45';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
@@ -18,10 +18,11 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const go = /^mail$/i.test((e.notification.data || {}).app || '') ? './?open=mail' : './?open=notif';
+  const ap = (e.notification.data || {}).app || '';
+  const go = /^mail$/i.test(ap) ? './?open=mail' : ap === 'Rubby Mail' ? './os/?app=rubbymail' : ap === 'Support Rubby' ? './os/?app=support' : /^Rubby (RH|Compta|Informatique)$/.test(ap) ? './os/?app=' + ({ 'Rubby RH': 'rubbyrh', 'Rubby Compta': 'rubbycompta', 'Rubby Informatique': 'rubbyinfo' })[ap] : ap === 'Rubby Staff' ? './os/?app=rubbystaff' : './?open=notif';
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of all) { try { await c.focus(); c.postMessage({ t: 'open', to: go.split('=')[1] }); return; } catch (x) {} }
+    if (!go.includes('/os/')) for (const c of all) { try { await c.focus(); c.postMessage({ t: 'open', to: go.split('=')[1] }); return; } catch (x) {} }
     await self.clients.openWindow(go);
   })());
 });

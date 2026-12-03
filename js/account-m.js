@@ -16,6 +16,7 @@
   const setSaved = l => LS.setItem('rubby.m.accounts', JSON.stringify(l));
   const client = uid => window.supabase.createClient(C.url, C.anon, { auth: { persistSession: true, storageKey: 'rubby-m-sb-' + (uid || 'new'), autoRefreshToken: true } });
   let sb = client(active());
+  try { const mp = LS.getItem('rubby.m.push'); if (mp) LS.setItem('rubby.push', mp); } catch (e) {}   /* une seule clé de notification par téléphone */
   const fn = async (action, body, cli) => {
     const { data: s } = await (cli || sb).auth.getSession();
     const r = await fetch(C.url + '/functions/v1/rubby-admin', { method: 'POST', headers: { 'content-type': 'application/json', apikey: C.anon, authorization: 'Bearer ' + ((s.session && s.session.access_token) || C.anon) }, body: JSON.stringify(Object.assign({ action }, body || {})) });
@@ -108,7 +109,7 @@
     inp.oninput = () => { if (/^\d{6}$/.test(inp.value)) go(); };
     o.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'out') M.logout(); else go(); };
   }
-  M.logout = async () => { const cur = active(); try { await sb.auth.signOut(); } catch (e) {} LS.removeItem('rubby-m-sb-' + cur); setSaved(saved().filter(a => a.uid !== cur)); const next = saved()[0]; switchTo(next ? next.uid : null); };
+  M.logout = async () => { const cur = active(); try { await M.pushOff(); } catch (e) {} try { await sb.auth.signOut(); } catch (e) {} LS.removeItem('rubby-m-sb-' + cur); setSaved(saved().filter(a => a.uid !== cur)); const next = saved()[0]; switchTo(next ? next.uid : null); };
 
   /* ---------- démarrage ---------- */
   async function start() {
@@ -122,7 +123,7 @@
     if (!offline && (!p || !p.active)) { await sb.auth.signOut().catch(() => {}); return drawLogin('Ce compte est désactivé.'); }
     M.profile = p; try { const { data: l } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); M.aal = l.currentLevel; } catch (e) { M.aal = offline ? 'aal2' : 'aal1'; }
     if (isTeam() && M.aal !== 'aal2' && !offline) return drawMfa();
-    close(); chip(); listen();
+    close(); chip(); listen(); if (LS.getItem('rubby.m.pushon.' + uid)) M.pushOn(false);
   }
   function chip() {
     const home = document.getElementById('s-home'); if (!home || document.getElementById('rbAccChip')) return;
@@ -134,14 +135,35 @@
     o.innerHTML = `<div class="bx"><div class="lg">${esc((M.profile.display_name || '?')[0].toUpperCase())}</div><h1>${esc(M.profile.display_name)}</h1><p>${esc(M.profile.login)} · ${{ user: 'Utilisateur', helper: 'Helpeur', moderator: 'Modérateur', staff: 'Modérateur', admin: 'Administrateur' }[M.profile.role] || ''}</p>
       ${isTeam() ? '<button class="pri" data-a="staff">' + (isStaff() ? 'Rubby Staff' : 'Support (équipe)') + '</button>' : ''}
       ${others.map(a => `<button class="acc" data-u="${esc(a.uid)}"><i>${esc((a.name || '?')[0].toUpperCase())}</i><span>Passer sur ${esc(a.name || a.login)}<small>${esc(a.login)}</small></span></button>`).join('')}
-      <button data-a="pcweb">🖥️ Mon PC Rubby en ligne</button><button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
+      <button data-a="pcweb">🖥️ Mon PC Rubby en ligne</button><button data-a="push">${LS.getItem('rubby.m.pushon.' + active()) ? '🔕 Couper les notifications' : '🔔 Activer les notifications (app fermée)'}</button><button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
     o.onclick = e => { const u = e.target.closest('[data-u]'); if (u) return switchTo(u.dataset.u); const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
-      if (k === 'x') return close(); if (k === 'staff') { close(); return staff(); } if (k === 'add') return drawAdd(); if (k === 'pcweb') { location.href = 'os/'; return; } if (k === 'sup') { location.href = 'support/'; return; } if (k === 'out') M.logout(); };
+      if (k === 'x') return close(); if (k === 'staff') { close(); return staff(); } if (k === 'add') return drawAdd(); if (k === 'pcweb') { location.href = 'os/'; return; } if (k === 'push') { (LS.getItem('rubby.m.pushon.' + active()) ? M.pushOff().then(() => true) : M.pushOn(true)).then(ok => { if (ok) alert(LS.getItem('rubby.m.pushon.' + active()) ? 'Notifications activées : Rubby Mail, support, staff et demandes arrivent même app fermée.' : 'Notifications coupées pour ce compte.'); menu(); }); return; } if (k === 'sup') { location.href = 'support/'; return; } if (k === 'out') M.logout(); };
   }
   function drawAdd() {
     const o = overlay(); o.innerHTML = `<div class="bx"><div class="lg">＋</div><h1>Ajouter un compte</h1><p>Le compte actuel reste enregistré : tu pourras repasser dessus.</p><input id="aL" placeholder="Identifiant" autocapitalize="off"><input id="aP" type="password" placeholder="Mot de passe"><button class="pri" data-a="in">Se connecter</button><div class="err"></div><button class="lnk" data-a="x">Annuler</button></div>`;
     o.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'x') return close(); login(o.querySelector('#aL').value.trim().toLowerCase(), o.querySelector('#aP').value, a); };
   }
+
+  /* ---------- notifications sur le téléphone, même app fermée (Rubby Mail, support, staff, demandes) ---------- */
+  const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  async function pushKeys() {
+    let p = J('rubby.m.push', null) || J('rubby.push', null);
+    if (!p) { const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']); p = { pub: b64u(await crypto.subtle.exportKey('raw', k.publicKey)), priv: (await crypto.subtle.exportKey('jwk', k.privateKey)).d }; }
+    LS.setItem('rubby.m.push', JSON.stringify(p)); LS.setItem('rubby.push', JSON.stringify(p)); return p;   /* une seule clé par téléphone (partagée avec les PC reliés) */
+  }
+  M.pushOn = async ask => {
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { if (ask) alert('Sur iPhone : ajoute d’abord Rubby à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-la depuis l’icône.'); return false; }
+      if (Notification.permission !== 'granted') { if (!ask) return false; if (await Notification.requestPermission() !== 'granted') { alert('Notifications refusées : autorise-les dans les réglages du téléphone.'); return false; } }
+      const p = await pushKeys(), reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) !== p.pub) { await sub.unsubscribe(); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(p.pub) });
+      const j = sub.toJSON(); const { error } = await sb.from('push_subs').upsert({ endpoint: j.endpoint, owner: active(), p256dh: j.keys.p256dh, auth: j.keys.auth, vapid_pub: p.pub, vapid_priv: p.priv, updated_at: new Date().toISOString() });
+      if (error) throw error; LS.setItem('rubby.m.pushon.' + active(), '1'); return true;
+    } catch (x) { if (ask) alert('Activation impossible : ' + (x.message || x)); return false; }
+  };
+  M.pushOff = async () => { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); } catch (e) {} LS.removeItem('rubby.m.pushon.' + active()); };
 
   /* ---------- notifications en direct (réponses du support, messages du staff, prise en main) ---------- */
   const tell = (t, b) => { try { if (window.notifyLocal) return window.notifyLocal(t, b); } catch (e) {} try { if (Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(t, { body: b, icon: 'icon-180.png' })); } catch (e) {} };
@@ -149,6 +171,7 @@
     const me = active();
     sb.channel('m-notices').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notices' }, p => { const n = p.new; if ((!n.to_user || n.to_user === me) && n.from_staff !== me) tell(n.title, n.body); }).subscribe();
     sb.channel('m-msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => { const m = p.new; if (m.sender === me) return; if (isStaff() && !m.from_staff) tell('Support · nouveau message', m.body.slice(0, 140)); else if (m.from_staff) tell('Réponse du support', m.body.slice(0, 140)); }).subscribe();
+    sb.channel('m-mail').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mail_box', filter: 'owner=eq.' + me }, p => { if (p.new.folder === 'inbox') tell('Rubby Mail', 'Nouveau message — ouvre Mon PC Rubby en ligne › Rubby Mail'); }).subscribe();
     if (isStaff()) sb.channel('m-tk').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tickets' }, p => tell('Nouveau ticket', (p.new.contact_name ? p.new.contact_name + ' : ' : '') + p.new.subject)).subscribe();
   }
 
