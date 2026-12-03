@@ -1,10 +1,12 @@
 {
- "version": "1.7.2",
- "file": "RubbyOS-Setup-1.7.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.2.exe",
- "size": 80581364,
+ "version": "1.7.3",
+ "file": "RubbyOS-Setup-1.7.3.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.3.exe",
+ "size": 80601906,
  "mandatory": true,
  "notes": [
+  "Rubby RH : documents RH préremplis (certificat de travail, attestation d’emploi, convocation, avenant, confirmation d’embauche)",
+  "Rubby Compta : lettres de relance automatiques pour les factures en retard (relance amiable, deuxième relance, mise en demeure)",
   "Rubby Staff : mode d’emploi mis à jour (rôles, demandes des salariés, sécurité) ; seul l’admin voit « Créer son compte » dans les tickets",
   "Mon espace : chaque compte demande ses congés, envoie ses notes de frais (avec photo du justificatif) et ses demandes informatiques ; réponse par Rubby Mail",
   "Rubby RH, Compta et Informatique : nouvelles listes « Demandes » à accepter ou refuser (création automatique de l’absence, de la dépense ou du ticket)",
@@ -12,8 +14,6 @@
   "Rubby RH : salariés, services, organigramme, registre du personnel, congés (demandes, validation, calendrier, soldes), entretiens, formations, recrutement en kanban, masse salariale",
   "Rubby Compta : devis, factures (TVA, remises, paiements, PDF), avoirs, dépenses avec justificatifs, banque, écritures automatiques en partie double, journal, grand livre, balance, TVA, compte de résultat, export FEC",
   "Rubby Informatique : incidents avec délais (SLA) et file d’attente, parc matériel avec étiquettes QR, licences, plan d’adressage, sauvegardes, contrats, base de connaissances",
-  "Rubby CVC/SAV : sites, équipements, fluides frigorigènes (tCO2e, contrôles d’étanchéité), interventions avec rapport, planning des techniciens, contrats, stock, registre des fluides, bâtiments en 3D et en VR (Meta Quest)",
-  "Les applis métier s’ouvrent selon les rôles spéciaux (RH, Compta, Informatique, CVC/SAV) ; l’admin a tout ; tout est stocké en ligne",
-  "Rôles : Utilisateur, Helpeur (Support seulement), Modérateur (Rubby Staff partiel, prise en main avec un code d'approbation d'un admin), Administrateur ; rôles spéciaux RH, Compta, Informatique, CVC/SAV"
+  "Rubby CVC/SAV : sites, équipements, fluides frigorigènes (tCO2e, contrôles d’étanchéité), interventions avec rapport, planning des techniciens, contrats, stock, registre des fluides, bâtiments en 3D et en VR (Meta Quest)"
  ]
 }
