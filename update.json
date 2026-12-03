@@ -1,10 +1,11 @@
 {
- "version": "1.8.0",
- "file": "RubbyOS-Setup-1.8.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.0.exe",
- "size": 80629185,
+ "version": "1.8.1",
+ "file": "RubbyOS-Setup-1.8.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.1.exe",
+ "size": 80602298,
  "mandatory": true,
  "notes": [
+  "Sécurité : un compte modérateur, staff ou admin ouvert sur un PC n’a plus aucun accès aux fichiers, au terminal, aux mails du PC ni aux logiciels (sauf ceux de base), même depuis un téléphone relié par Rubby Link — bloqué au cœur de Rubby OS, pas seulement à l’écran",
   "🐾 Rubby est née ! Ta petite chatte rose vit sur ton écran : elle se promène, s’assoit, dort, court après ta souris (sans jamais la bouger), se laisse caresser (clic) et ouvre la discussion (double-clic)",
   "Elle a ses émotions : contente, amoureuse, boudeuse si tu la vexes (elle pardonne si tu t’excuses), fatiguée le soir, elle s’ennuie si tu l’oublies",
   "Appli Rubby : discussion, garde-robe (bonnet et écharpe en hiver, lunettes en été, couronne, casque gaming…), souvenirs, notes et rappels, réglages",
@@ -15,12 +16,7 @@
   "Helpeur : accès complet à son bureau Windows et à tous ses logiciels, comme un utilisateur",
   "Modérateur, staff, admin : bureau Rubby sans les fichiers du PC ; seulement les logiciels de base (Discord, Claude, navigateurs…)",
   "Explorateur : glisse une appli (Rubby ou du PC), un fichier ou un dossier dans n’importe quel dossier, pas seulement le bureau ; glisse une appli du menu Démarrer dans un dossier ; dépose des fichiers de Windows dans l’explorateur",
-  "Un dossier Rubby du bureau devient un vrai dossier Windows quand tu y ranges des fichiers du PC",
-  "Navigateur de Rubby : un site ne peut plus utiliser ta caméra, ton micro, ta position ou les notifications sans te demander (avant, c’était autorisé d’office)",
-  "Mises à jour vérifiées : l’installateur doit venir du dépôt officiel Rubby et avoir la bonne empreinte, sinon il est supprimé sans être lancé",
-  "Rubby Sécurité : alerte si un nouveau programme s’ajoute au démarrage de Windows (technique n°1 des virus pour rester installés)",
-  "Rubby Sécurité : surveillance toutes les 2 h, contrôles BitLocker, SMBv1 et mises à jour fiables même sans droits administrateur",
-  "Rubby Sécurité : corrections lancées de façon plus sûre (aucun fichier temporaire modifiable avant l’autorisation Windows)"
+  "Un dossier Rubby du bureau devient un vrai dossier Windows quand tu y ranges des fichiers du PC"
  ],
- "sha256": "2f734b7c96b03643720238d0c8a92fa3d3274034d68d5712bceb8860e1ad2141"
+ "sha256": "e8c51ed9d753f6ccade288168b6d5cae4f54db84d6e9d81d5ac65a695fa6a1a1"
 }
