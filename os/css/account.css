@@ -61,3 +61,23 @@ i.ok{font-style:normal;color:#86efac}i.no{font-style:normal;color:#fda4af}
 .rcl-list{flex:1;overflow:auto;padding:8px}.rcl-it{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer}.rcl-it:hover{background:rgba(255,255,255,.06)}
 .rcl-it b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcl-it small{opacity:.55;white-space:nowrap}.rcl-it .nv-btn{opacity:0}.rcl-it:hover .nv-btn{opacity:1}
 @media (max-width:600px){.rcl{flex-direction:column}.rcl nav{width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid rgba(255,255,255,.08);padding:8px}.rcl nav p{display:none}.rcl-bar{flex-wrap:wrap}.rcl-it .nv-btn{opacity:1}}
+/* Rubby Mail */
+.rml{display:grid;grid-template-columns:220px 340px 1fr;height:100%;position:relative}
+.rml aside{padding:12px;border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:8px;overflow:auto}.rml-new{width:100%}
+.rml-me{padding:6px 4px}.rml-me b{display:block}.rml-me small{opacity:.6;user-select:all}
+.rml nav{display:flex;flex-direction:column;gap:2px}.rml nav button{display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;padding:8px 10px;border-radius:9px;text-align:left;font:500 13.5px inherit;cursor:pointer}
+.rml nav button.on,.rml nav button:hover{background:rgba(255,255,255,.08)}.rml nav i{margin-left:auto;font-style:normal;background:#e11d48;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700}.rml nav i.g{background:rgba(255,255,255,.18)}
+.rml-list{border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;min-width:0}.rml-search{padding:10px}.rml-items{flex:1;overflow:auto}
+.rml-it{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer}.rml-it:hover{background:rgba(255,255,255,.04)}.rml-it.on{background:rgba(225,29,72,.16)}
+.rml-it b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rml-it em{font-style:normal;font-size:11.5px;opacity:.55}.rml-it span{grid-column:1/-1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rml-it small{grid-column:1/-1;font-size:12px;opacity:.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rml-it.unread b,.rml-it.unread span{font-weight:800}.rml-it.unread{box-shadow:inset 3px 0 #e11d48}
+.rml-read{overflow:auto;padding:16px 22px;min-width:0}.rml-empty{opacity:.45;text-align:center;margin-top:30%}
+.rml-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.rml-tools .sp,.rml-comp .sp{flex:1}
+.rml-read h2{margin:6px 0 12px;font-size:20px}.rml-hd{display:flex;gap:10px;align-items:center;margin-bottom:14px}.rml-hd>i{font-style:normal;width:38px;height:38px;border-radius:50%;background:#e11d48;display:grid;place-items:center;font-weight:800}.rml-hd div{flex:1}.rml-hd small{opacity:.6}.rml-hd em{font-style:normal;font-size:12px;opacity:.55}
+.rml-att{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.rml-body{line-height:1.6;font-size:14.5px;white-space:normal;word-wrap:break-word}.rml-body a{color:#93c5fd}
+.rml-comp{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:5}
+.rml-cbox{width:min(760px,94%);max-height:94%;overflow:auto;background:#1b1320;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.rml-cbox header{display:flex;align-items:center}.rml-cbox header b{flex:1}.rml-cbox header button{border:0;background:none;color:inherit;font-size:16px;cursor:pointer}
+.rml-cbox label{display:grid;grid-template-columns:56px 1fr;align-items:center;font-size:13px;opacity:.9}.rml-cbox textarea{resize:vertical;min-height:200px}.rml-cbox footer{display:flex;gap:8px;align-items:center}
+.rml-catt{display:flex;gap:6px;flex-wrap:wrap}.rml-catt span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 8px;font-size:12.5px}.rml-catt button{border:0;background:none;color:inherit;cursor:pointer}
+@media (max-width:760px){.rml{grid-template-columns:1fr}.rml aside{flex-direction:row;flex-wrap:wrap;border-right:0}.rml nav{flex-direction:row;flex-wrap:wrap}.rml-read{border-top:1px solid rgba(255,255,255,.08)}}

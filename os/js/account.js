@@ -44,7 +44,7 @@
     if (ALWAYS.includes(id)) return true;
     const p = A.profile; if (!p || p.role === 'guest' || !p.active) return false;
     if (TEAM.includes(p.role) && A.aal !== 'aal2') return false;
-    if (id === 'rubbycloud') return true;
+    if (id === 'rubbycloud' || id === 'rubbymail') return true;
     if (id === 'rubbystaff') return isStaff();
     const app = N.apps[id];
     /* applis métier : selon les rôles spéciaux (l'admin a tout) */
@@ -424,7 +424,7 @@
   /* bureau : Support pour tous, Rubby Staff pour le staff */
   function deskForRole() {
     try { if (!N.shell.hasShortcut('support')) N.shell.toggleShortcut('support'); } catch (e) {}
-    try { if (A.profile && A.profile.role !== 'guest' && !N.shell.hasShortcut('rubbycloud')) N.shell.toggleShortcut('rubbycloud'); } catch (e) {}
+    try { if (A.profile && A.profile.role !== 'guest') for (const id of ['rubbycloud', 'rubbymail']) if (!N.shell.hasShortcut(id)) N.shell.toggleShortcut(id); } catch (e) {}
     try { if (fullStaff() && !N.shell.hasShortcut('rubbystaff')) N.shell.toggleShortcut('rubbystaff'); } catch (e) {}
   }
 
