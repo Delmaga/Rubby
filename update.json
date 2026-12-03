@@ -1,19 +1,15 @@
 {
- "version": "1.7.6",
- "file": "RubbyOS-Setup-1.7.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.6.exe",
- "size": 80594767,
+ "version": "1.7.7",
+ "file": "RubbyOS-Setup-1.7.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.7.exe",
+ "size": 80593761,
  "mandatory": true,
  "notes": [
-  "Même compte = tout relié : ton téléphone se relie à tes PC sans code dès que le même compte Rubby est ouvert dessus (tu es prévenu par Rubby Mail)",
-  "Tes réglages (thème, fond d’écran, barre, son, applis épinglées) te suivent sur tous tes PC et sur ton PC en ligne, comme tes fichiers, mails et données",
-  "Écran 2 plus fiable : la fenêtre se recale toute seule sur son écran (zoom différent, écran rebranché), se recharge si elle plante et se recrée si elle disparaît ; écran ajouté ou retiré détecté toutes les 5 s",
-  "Assistance : une demande de prise en main reçue pendant que le PC était éteint s’affiche au démarrage (15 min)",
-  "Helpeurs : prévenus des nouveaux tickets et messages du support",
-  "Rubby RH : documents RH préremplis (certificat de travail, attestation d’emploi, convocation, avenant, confirmation d’embauche)",
-  "Rubby Compta : lettres de relance automatiques pour les factures en retard (relance amiable, deuxième relance, mise en demeure)",
-  "Rubby Staff : mode d’emploi mis à jour (rôles, demandes des salariés, sécurité) ; seul l’admin voit « Créer son compte » dans les tickets",
-  "Mon espace : chaque compte demande ses congés, envoie ses notes de frais (avec photo du justificatif) et ses demandes informatiques ; réponse par Rubby Mail",
-  "Rubby RH, Compta et Informatique : nouvelles listes « Demandes » à accepter ou refuser (création automatique de l’absence, de la dépense ou du ticket)"
+  "Nouvelle appli Rubby Sécurité : protège Windows lui-même (pas seulement Rubby) avec un score sur 100",
+  "24 contrôles : antivirus, menaces, pare-feu, mises à jour Windows, chiffrement du disque, contrôle de compte (UAC), bureau à distance, SMBv1, verrouillage automatique, compte invité, protection des mots de passe (LSA), SmartScreen, Wi-Fi…",
+  "« Corriger » et « Tout corriger » : Windows te demande ton accord à chaque fois, rien n’est changé sans toi",
+  "Surveillance automatique toutes les 6 h : alerte sur ton PC et ton téléphone si une protection se coupe ou si une menace est trouvée",
+  "Ports ouverts, programmes au démarrage, analyse antivirus et verrouillage immédiat du PC en un clic",
+  "Protection anti-rançongiciel en option (Rubby est autorisé automatiquement)"
  ]
 }
