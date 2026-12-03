@@ -170,9 +170,9 @@
   function listen() {
     const me = active();
     sb.channel('m-notices').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notices' }, p => { const n = p.new; if ((!n.to_user || n.to_user === me) && n.from_staff !== me) tell(n.title, n.body); }).subscribe();
-    sb.channel('m-msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => { const m = p.new; if (m.sender === me) return; if (isStaff() && !m.from_staff) tell('Support · nouveau message', m.body.slice(0, 140)); else if (m.from_staff) tell('Réponse du support', m.body.slice(0, 140)); }).subscribe();
+    sb.channel('m-msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => { const m = p.new; if (m.sender === me) return; if (isTeam() && !m.from_staff) tell('Support · nouveau message', m.body.slice(0, 140)); else if (m.from_staff) tell('Réponse du support', m.body.slice(0, 140)); }).subscribe();
     sb.channel('m-mail').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mail_box', filter: 'owner=eq.' + me }, p => { if (p.new.folder === 'inbox') tell('Rubby Mail', 'Nouveau message — ouvre Mon PC Rubby en ligne › Rubby Mail'); }).subscribe();
-    if (isStaff()) sb.channel('m-tk').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tickets' }, p => tell('Nouveau ticket', (p.new.contact_name ? p.new.contact_name + ' : ' : '') + p.new.subject)).subscribe();
+    if (isTeam()) sb.channel('m-tk').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tickets' }, p => tell('Nouveau ticket', (p.new.contact_name ? p.new.contact_name + ' : ' : '') + p.new.subject)).subscribe();
   }
 
   /* ---------- RUBBY STAFF (téléphone) ---------- */

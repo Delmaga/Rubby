@@ -401,12 +401,16 @@
     beat(); beatT = setInterval(beat, 60000);
     const me = A.session.user.id;
     /* réponses du support à mes tickets */
-    chans.push(sb.channel('my-msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => { const m = p.new; if (m.sender === me) return; if (fullStaff() && !m.from_staff) tell('Support · nouveau message', m.body.slice(0, 140), 'rubbystaff'); else if (m.from_staff) tell('Réponse du support', m.body.slice(0, 140)); }).subscribe());
-    if (fullStaff()) chans.push(sb.channel('new-tickets').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tickets' }, p => tell('Nouveau ticket', (p.new.contact_name ? p.new.contact_name + ' : ' : '') + p.new.subject, 'rubbystaff')).subscribe());
+    chans.push(sb.channel('my-msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => { const m = p.new; if (m.sender === me) return; if (isTeam() && A.aal === 'aal2' && !m.from_staff) tell('Support · nouveau message', m.body.slice(0, 140), 'rubbystaff'); else if (m.from_staff) tell('Réponse du support', m.body.slice(0, 140)); }).subscribe());
+    if (isTeam() && A.aal === 'aal2') chans.push(sb.channel('new-tickets').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tickets' }, p => tell('Nouveau ticket', (p.new.contact_name ? p.new.contact_name + ' : ' : '') + p.new.subject, 'rubbystaff')).subscribe());
     /* notifications envoyées par le staff */
     chans.push(sb.channel('notices').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notices' }, p => { const n = p.new; if (n.to_user && n.to_user !== me) return; if (n.from_staff === me) return; tell(n.title, n.body, 'support'); }).subscribe());
     /* demandes de prise en main : la personne accepte ou refuse */
-    if (A.profile && A.profile.role !== 'guest') chans.push(sb.channel('remote').on('postgres_changes', { event: '*', schema: 'public', table: 'remote_requests', filter: 'user_id=eq.' + me }, p => onRemote(p.new)).subscribe());
+    if (A.profile && A.profile.role !== 'guest' && !WEB) {
+      chans.push(sb.channel('remote').on('postgres_changes', { event: '*', schema: 'public', table: 'remote_requests', filter: 'user_id=eq.' + me }, p => onRemote(p.new)).subscribe());
+      /* une demande arrivée pendant que le PC était éteint (moins de 15 min) est proposée au démarrage */
+      sb.from('remote_requests').select('*').eq('user_id', me).eq('status', 'pending').gte('created_at', new Date(Date.now() - 15 * 60e3).toISOString()).then(({ data }) => (data || []).forEach(onRemote)).catch(() => {});
+    }
   }
   const active = new Map();
   async function onRemote(r) {
