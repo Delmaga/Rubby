@@ -1,10 +1,12 @@
 {
- "version": "1.7.3",
- "file": "RubbyOS-Setup-1.7.3.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.3.exe",
- "size": 80601906,
+ "version": "1.7.4",
+ "file": "RubbyOS-Setup-1.7.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.4.exe",
+ "size": 80592735,
  "mandatory": true,
  "notes": [
+  "Assistance : une demande de prise en main reçue pendant que le PC était éteint s’affiche au démarrage (15 min)",
+  "Helpeurs : prévenus des nouveaux tickets et messages du support",
   "Rubby RH : documents RH préremplis (certificat de travail, attestation d’emploi, convocation, avenant, confirmation d’embauche)",
   "Rubby Compta : lettres de relance automatiques pour les factures en retard (relance amiable, deuxième relance, mise en demeure)",
   "Rubby Staff : mode d’emploi mis à jour (rôles, demandes des salariés, sécurité) ; seul l’admin voit « Créer son compte » dans les tickets",
@@ -12,8 +14,6 @@
   "Rubby RH, Compta et Informatique : nouvelles listes « Demandes » à accepter ou refuser (création automatique de l’absence, de la dépense ou du ticket)",
   "Rubby Mail : messagerie entre comptes Rubby (adresse id.XX@rubby), dossiers, favoris, brouillons, pièces jointes, réponses, transferts, notifications",
   "Rubby RH : salariés, services, organigramme, registre du personnel, congés (demandes, validation, calendrier, soldes), entretiens, formations, recrutement en kanban, masse salariale",
-  "Rubby Compta : devis, factures (TVA, remises, paiements, PDF), avoirs, dépenses avec justificatifs, banque, écritures automatiques en partie double, journal, grand livre, balance, TVA, compte de résultat, export FEC",
-  "Rubby Informatique : incidents avec délais (SLA) et file d’attente, parc matériel avec étiquettes QR, licences, plan d’adressage, sauvegardes, contrats, base de connaissances",
-  "Rubby CVC/SAV : sites, équipements, fluides frigorigènes (tCO2e, contrôles d’étanchéité), interventions avec rapport, planning des techniciens, contrats, stock, registre des fluides, bâtiments en 3D et en VR (Meta Quest)"
+  "Rubby Compta : devis, factures (TVA, remises, paiements, PDF), avoirs, dépenses avec justificatifs, banque, écritures automatiques en partie double, journal, grand livre, balance, TVA, compte de résultat, export FEC"
  ]
 }
