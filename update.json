@@ -1,10 +1,11 @@
 {
- "version": "1.7.1",
- "file": "RubbyOS-Setup-1.7.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.1.exe",
- "size": 80595460,
+ "version": "1.7.2",
+ "file": "RubbyOS-Setup-1.7.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.2.exe",
+ "size": 80581364,
  "mandatory": true,
  "notes": [
+  "Rubby Staff : mode d’emploi mis à jour (rôles, demandes des salariés, sécurité) ; seul l’admin voit « Créer son compte » dans les tickets",
   "Mon espace : chaque compte demande ses congés, envoie ses notes de frais (avec photo du justificatif) et ses demandes informatiques ; réponse par Rubby Mail",
   "Rubby RH, Compta et Informatique : nouvelles listes « Demandes » à accepter ou refuser (création automatique de l’absence, de la dépense ou du ticket)",
   "Rubby Mail : messagerie entre comptes Rubby (adresse id.XX@rubby), dossiers, favoris, brouillons, pièces jointes, réponses, transferts, notifications",
@@ -13,7 +14,6 @@
   "Rubby Informatique : incidents avec délais (SLA) et file d’attente, parc matériel avec étiquettes QR, licences, plan d’adressage, sauvegardes, contrats, base de connaissances",
   "Rubby CVC/SAV : sites, équipements, fluides frigorigènes (tCO2e, contrôles d’étanchéité), interventions avec rapport, planning des techniciens, contrats, stock, registre des fluides, bâtiments en 3D et en VR (Meta Quest)",
   "Les applis métier s’ouvrent selon les rôles spéciaux (RH, Compta, Informatique, CVC/SAV) ; l’admin a tout ; tout est stocké en ligne",
-  "Rôles : Utilisateur, Helpeur (Support seulement), Modérateur (Rubby Staff partiel, prise en main avec un code d'approbation d'un admin), Administrateur ; rôles spéciaux RH, Compta, Informatique, CVC/SAV",
-  "Comptes staff et admin : rien du PC (ni logiciels, ni fichiers Windows) ; applis Rubby seulement"
+  "Rôles : Utilisateur, Helpeur (Support seulement), Modérateur (Rubby Staff partiel, prise en main avec un code d'approbation d'un admin), Administrateur ; rôles spéciaux RH, Compta, Informatique, CVC/SAV"
  ]
 }
