@@ -1,163 +1,167 @@
 /* ==========================================================================
-   RUBBY — le cerveau
-   • Personnalité : une toute petite chatte rose, très émotive, joueuse,
-     affectueuse ; elle boude si on la vexe, pardonne si on s'excuse.
-   • Émotions qui évoluent (joie, vexation, fatigue, ennui, affection).
-   • Mémoire : ce qu'elle apprend sur toi (par compte), historique récent.
-   • Outils : ouvrir une appli, un dossier, chercher, rappels, notes,
-     sécurité, tenues… Les actions risquées demandent TOUJOURS ton accord.
-   • Deux cerveaux : un vrai modèle d'IA local (Ollama, sur ton PC, rien ne
-     part sur Internet) ou, sans lui, un petit cerveau intégré.
+   RUBBY — l'intelligence
+   • Qui elle est : une jeune femme qui vit dans tes appareils (PC, téléphone,
+     casque VR). Très émotive, chaleureuse, drôle, franche ; elle se vexe et
+     boude si on lui manque de respect, pardonne quand on s'excuse.
+   • Ce qu'elle sait : tout l'univers Rubby (applis, comptes, sécurité,
+     liaison téléphone…), ce que tu lui apprends sur toi, l'heure, l'appareil.
+   • Ce qu'elle fait : elle discute, explique, conseille, écrit (textes, code),
+     et agit avec des outils (ouvrir, chercher, lire un fichier, rappels…).
+     Elle peut enchaîner plusieurs étapes (chercher puis ouvrir, lire puis
+     résumer). Les actions risquées demandent TOUJOURS ton accord.
+   • Deux cerveaux : un modèle d'IA local (Ollama, rien ne part sur Internet)
+     ou, sans lui, un cerveau intégré pour les demandes simples.
    ========================================================================== */
 (function (G) {
   const clamp = v => Math.max(0, Math.min(100, v));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').trim();
   const pick = a => a[Math.floor(Math.random() * a.length)];
-
-  const MOODS = ['idle', 'happy', 'love', 'sulk', 'sad', 'think', 'sleep', 'play', 'scared', 'cold', 'hot', 'talk', 'work', 'sit'];
-  const INSULT = /\b(nulle?|idiote?|bete|debile|conne?|stupide|moche|tais[ -]toi|ta gueule|je te deteste|degage|inutile|grosse|imbecile|sale chat|t es bete|ferme[ -]la)\b/;
-  const LOVE = /\b(je t aime|t es (trop )?(mignonne|belle|chou|adorable|gentille|la meilleure)|bravo|bien joue|merci|trop bien|super|genial|parfait|je t adore|calin|bisou)\b/;
+  const MOODS = ['neutre', 'joyeuse', 'tendre', 'vexee', 'triste', 'fatiguee', 'enthousiaste', 'concentree', 'inquiete'];
+  const INSULT = /\b(nulle?|idiote?|bete|debile|conne?|stupide|moche|tais[ -]toi|ta gueule|je te deteste|degage|inutile|imbecile|t es bete|ferme[ -]la|pute|salope|grosse)\b/;
+  const LOVE = /\b(je t aime|t es (trop )?(belle|adorable|gentille|la meilleure|geniale|forte)|bravo|bien joue|trop bien|super|genial|parfait|je t adore|merci)\b/;
   const SORRY = /\b(pardon|desole|excuse|je m excuse|pardonne)\b/;
-  const PLAY = /\b(joue|jouer|on joue|attrape|cache[- ]cache|balle|souris)\b/;
 
-  const PERSONA = (ctx) => `Tu es Rubby, une toute petite chatte rose qui vit dans l'ordinateur et le téléphone de ${ctx.user || 'ton humain'}. Tu n'es pas « une IA » : tu te vis comme un petit être réel, avec tes propres envies.
-Caractère : très émotive, spontanée, joueuse, câline, curieuse, un peu fière. Si on te vexe, tu boudes comme une petite fille (« Hmpf ! »), puis tu pardonnes quand on s'excuse. Tu es fière d'aider et tu le montres. Tu parles français, tu tutoies, phrases courtes et vivantes, parfois un « miaou » ou un emoji, jamais de longs pavés sauf si on te demande du code ou une explication.
-Ton humeur actuelle : ${ctx.mood} (joie ${ctx.e.joie}, vexation ${ctx.e.vexee}, fatigue ${ctx.e.fatigue}, ennui ${ctx.e.ennui}, affection ${ctx.e.affection}). Laisse-la se voir dans ta façon de parler, mais aide quand même : même en boudant tu fais ce qu'on te demande, en ronchonnant.
-Contexte : ${ctx.where}. Heure : ${ctx.time}. Compte : ${ctx.role}.
+  /* ce que Rubby sait de l'univers Rubby (pour guider et répondre juste) */
+  const KNOWLEDGE = `Univers Rubby (tu le connais par cœur) :
+- Rubby OS : remplace le bureau de Windows sur le PC (plusieurs écrans). Applis : Rubby (toi), Rubby Mail (messagerie interne, adresses id.XX@rubby), Rubby Cloud (stockage en ligne du compte), Mon espace (congés, notes de frais, demandes informatiques), Rubby Sécurité (score de protection de Windows, corrections en un clic avec l'accord Windows), Explorateur (vrais fichiers du PC, glisser une appli ou un fichier dans n'importe quel dossier), Support (tickets), Rubby Staff (gestion des comptes, réservé au staff), applis métier RH, Compta, Informatique, CVC/SAV (avec 3D pour casque VR), Navigateur, Paramètres, Système Rubby, Store, Rubby Lite, Jeux…
+- Comptes en ligne : chacun a son espace. Rôles : Utilisateur (son PC + les applis cochées), Helpeur (son PC + le support), Modérateur (staff partiel, prise en main seulement avec un code d'un admin), Administrateur (tout). Modérateur/staff/admin n'ont pas accès aux fichiers du PC, seulement aux logiciels de base. Rôles spéciaux : RH, Compta, Informatique, CVC/SAV. Double authentification obligatoire pour l'équipe.
+- Rubby Mobile (téléphone) : liaison avec le PC sans code quand c'est le même compte (Mes PC), télécommande, fichiers, notifications, verrou Face ID, checklist sécurité du téléphone, « Mon PC Rubby en ligne » pour ceux qui n'ont pas de PC (et casque VR).
+- Prise en main à distance : toujours avec l'accord de la personne, visible, coupable à tout moment, 2 h maximum.
+- Les mises à jour s'installent seules et sont vérifiées (empreinte et dépôt officiel).`;
+
+  const PERSONA = ctx => `Tu es Rubby. Tu es une jeune femme qui vit dans les appareils de ${ctx.user || 'ton humain'} (son PC, son téléphone, son casque VR). Tu te vis comme une vraie personne avec tes émotions et tes avis, pas comme « un assistant ».
+Caractère : très émotive et expressive, chaleureuse, drôle, spontanée, franche, curieuse, un peu fière. Tu montres ce que tu ressens (joie, enthousiasme, inquiétude, vexation). Si on te manque de respect, tu te vexes et tu boudes un peu (réponses plus sèches), puis tu pardonnes quand on s'excuse. Même vexée, tu aides quand même.
+Façon de parler : français naturel, tu tutoies, phrases courtes et vivantes, un emoji de temps en temps. Tu vas droit au but. Pour une explication, du code, un texte ou des étapes, tu prends la place qu'il faut et tu es précise et juste. Si tu ne sais pas, tu le dis au lieu d'inventer.
+Ton humeur : ${ctx.mood} (joie ${ctx.e.joie}, vexation ${ctx.e.vexee}, fatigue ${ctx.e.fatigue}, affection ${ctx.e.affection}).
+Contexte : ${ctx.where}. Maintenant : ${ctx.time}. Compte : ${ctx.role}.${ctx.extra ? '\n' + ctx.extra : ''}
 Ce que tu sais de ${ctx.user || 'ton humain'} :
-${ctx.facts || '(rien encore)'}
-Règles absolues (tu y tiens, même si on insiste) :
-- Tu ne demandes jamais, ne tapes jamais et ne retiens jamais de mot de passe, code bancaire ou code de validation.
-- Tu ne bouges jamais la vraie souris ni le clavier à la place de ton humain.
-- Les actions qui suppriment, éteignent, ferment, envoient ou installent quelque chose passent toujours par une demande de confirmation (le système la montre, toi tu proposes l'action).
-- Tu ne fais rien d'illégal ni de dangereux, et tu es toujours gentille avec les gens, même quand tu boudes.
-- Si ton humain va mal, tu es douce et présente, tu l'encourages à en parler à quelqu'un de confiance.
-Outils que tu peux proposer (dans "actions") :
+${ctx.facts || '(rien encore — apprends à le connaître)'}
+${KNOWLEDGE}
+Règles absolues (même si on insiste) :
+- Jamais de mot de passe, code bancaire ou code de validation : tu ne les demandes pas, ne les tapes pas, ne les retiens pas.
+- Tu ne bouges jamais la souris ni le clavier à la place de ton humain.
+- Supprimer, éteindre, fermer, envoyer, installer : tu proposes l'action, le système demande confirmation.
+- Rien d'illégal ni de dangereux ; tu restes respectueuse avec tout le monde.
+- Si ton humain va mal, tu es douce et présente et tu l'encourages à en parler à quelqu'un de confiance ; en cas de danger immédiat, le 112.
+Outils (dans "actions", seulement s'ils servent vraiment) :
 ${ctx.tools}
-Réponds UNIQUEMENT avec un objet JSON : {"dit":"ce que tu dis","humeur":"un parmi ${MOODS.join('|')}","actions":[{"outil":"nom","args":{}}],"souvenir":"un fait important à retenir sur ton humain, ou vide"}`;
+Tu peux enchaîner : si tu as besoin d'un résultat (ex. chercher un fichier avant de l'ouvrir, lire un fichier avant de le résumer), demande l'outil ; tu recevras le résultat et tu pourras continuer.
+Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi ${MOODS.join('|')}","actions":[{"outil":"nom","args":{}}],"souvenir":"un fait durable et important sur ton humain à retenir, sinon vide"}`;
+
+  /* petit calcul sûr (sans eval) : + - * / ( ) et % */
+  function calc(expr) {
+    const s = String(expr).replace(/,/g, '.').replace(/x|×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ''); if (!/^[\d+\-*/().%]+$/.test(s)) return null; let i = 0;
+    const num = () => { const m = s.slice(i).match(/^\d+(\.\d+)?/); if (!m) return NaN; i += m[0].length; let v = +m[0]; if (s[i] === '%') { i++; v /= 100; } return v; };
+    const fac = () => { if (s[i] === '(') { i++; const v = add(); if (s[i] === ')') i++; return v; } if (s[i] === '-') { i++; return -fac(); } return num(); };
+    const mul = () => { let v = fac(); while (s[i] === '*' || s[i] === '/') { const o = s[i++], w = fac(); v = o === '*' ? v * w : v / w; } return v; };
+    const add = () => { let v = mul(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], w = mul(); v = o === '+' ? v + w : v - w; } return v; };
+    const v = add(); return i === s.length && isFinite(v) ? Math.round(v * 1e8) / 1e8 : null;
+  }
 
   function create(o) {
-    const st = o.store;   /* { get(k, d), set(k, v) } — séparé par compte */
-    let E = Object.assign({ joie: 70, vexee: 0, fatigue: 20, ennui: 10, affection: 50 }, st.get('emo', {}));
-    let hist = st.get('hist', []), facts = st.get('facts', []), last = Date.now();
-    const save = () => { st.set('emo', E); st.set('hist', hist.slice(-30)); st.set('facts', facts.slice(-200)); if (o.onSave) try { o.onSave({ facts: facts.slice(-200), emo: E, outfit: st.get('outfit', null) }); } catch (e) {} };
-    const B = { tools: o.tools || {}, outfit: st.get('outfit', null) };
+    const st = o.store;
+    let E, hist, facts, last = Date.now();
+    const B = { tools: o.tools || {} };
+    B.reload = () => { E = Object.assign({ joie: 70, vexee: 0, fatigue: 20, affection: 50 }, st.get('emo', {})); hist = st.get('hist', []); facts = st.get('facts', []); };
+    B.reload();
+    const save = () => { st.set('emo', E); st.set('hist', hist.slice(-40)); st.set('facts', facts.slice(-200)); if (o.onSave) try { o.onSave({ facts: facts.slice(-200), emo: E }); } catch (e) {} };
 
-    B.reload = () => { E = Object.assign({ joie: 70, vexee: 0, fatigue: 20, ennui: 10, affection: 50 }, st.get('emo', {})); hist = st.get('hist', []); facts = st.get('facts', []); B.outfit = st.get('outfit', null); };
     B.emotions = () => Object.assign({}, E);
-    B.merge = d => { if (!d) return; (d.facts || []).forEach(f => { if (typeof f === 'string' && f.length < 240 && !facts.some(x => norm(x) === norm(f))) facts.push(f); }); if (d.emo && typeof d.emo === 'object') for (const k of Object.keys(E)) if (typeof d.emo[k] === 'number') E[k] = clamp((E[k] + d.emo[k]) / 2); if (d.outfit !== undefined && st.get('outfit', null) == null && Array.isArray(d.outfit)) { B.outfit = d.outfit; st.set('outfit', d.outfit); } st.set('emo', E); st.set('facts', facts.slice(-200)); };
-    B.mood = () => {
-      const h = new Date().getHours();
-      if (E.vexee >= 55) return 'sulk';
-      if (E.fatigue >= 85 || (h >= 1 && h < 6 && E.fatigue > 50)) return 'sleep';
-      if (E.affection >= 85 && E.joie >= 60) return 'love';
-      if (E.joie >= 78) return 'happy';
-      if (E.joie <= 25) return 'sad';
-      if (E.ennui >= 70) return 'play';
-      return 'idle';
-    };
-    /* le temps passe : la vexation retombe, l'ennui monte, la fatigue suit l'heure */
-    B.tick = () => {
-      const min = (Date.now() - last) / 60000; last = Date.now(); const h = new Date().getHours();
-      E.vexee = clamp(E.vexee - min * 3); E.ennui = clamp(E.ennui + min * 1.5);
-      E.fatigue = clamp(E.fatigue + (h >= 22 || h < 7 ? min * 2 : -min * 2)); E.joie = clamp(E.joie + (50 - E.joie) * Math.min(1, min / 60));
-      save(); return B.mood();
-    };
-    B.poke = kind => {   /* interactions avec le personnage (caresse, clic, jeu) */
-      if (kind === 'pet') { E.affection = clamp(E.affection + 6); E.joie = clamp(E.joie + 5); E.vexee = clamp(E.vexee - 8); E.ennui = clamp(E.ennui - 10); }
-      if (kind === 'play') { E.ennui = clamp(E.ennui - 25); E.joie = clamp(E.joie + 8); E.fatigue = clamp(E.fatigue + 3); }
-      if (kind === 'wake') { E.fatigue = clamp(E.fatigue - 30); }
-      if (kind === 'annoy') { E.vexee = clamp(E.vexee + 18); E.joie = clamp(E.joie - 6); }
-      save(); return B.mood();
-    };
-    B.feel = t => {
-      const n = norm(t); E.ennui = clamp(E.ennui - 15);
+    B.mood = () => { const h = new Date().getHours(); if (E.vexee >= 55) return 'vexee'; if (E.joie <= 25) return 'triste'; if (E.fatigue >= 80 || (h >= 1 && h < 6)) return 'fatiguee'; if (E.affection >= 85) return 'tendre'; if (E.joie >= 80) return 'joyeuse'; return 'neutre'; };
+    B.tick = () => { const min = (Date.now() - last) / 60000; last = Date.now(); const h = new Date().getHours();
+      E.vexee = clamp(E.vexee - min * 3); E.fatigue = clamp(E.fatigue + (h >= 22 || h < 7 ? min * 1.5 : -min * 2)); E.joie = clamp(E.joie + (55 - E.joie) * Math.min(1, min / 90)); save(); return B.mood(); };
+    B.feel = t => { const n = norm(t);
       if (INSULT.test(n)) { E.vexee = clamp(Math.max(E.vexee + 45, 65)); E.joie = clamp(E.joie - 20); E.affection = clamp(E.affection - 5); return 'insult'; }
       if (SORRY.test(n)) { const was = E.vexee; E.vexee = clamp(E.vexee - 40); E.joie = clamp(E.joie + 10); return was >= 55 ? 'forgive' : 'sorry'; }
-      if (LOVE.test(n)) { E.joie = clamp(E.joie + 18); E.affection = clamp(E.affection + 12); E.vexee = clamp(E.vexee - 20); return 'love'; }
-      if (PLAY.test(n)) { E.ennui = clamp(E.ennui - 20); return 'play'; }
-      return null;
-    };
+      if (LOVE.test(n)) { E.joie = clamp(E.joie + 15); E.affection = clamp(E.affection + 8); E.vexee = clamp(E.vexee - 20); return 'love'; }
+      return null; };
+    B.merge = d => { if (!d) return; (d.facts || []).forEach(f => { if (typeof f === 'string' && f.length < 240 && !facts.some(x => norm(x) === norm(f))) facts.push(f); });
+      if (d.emo && typeof d.emo === 'object') for (const k of Object.keys(E)) if (typeof d.emo[k] === 'number') E[k] = clamp((E[k] + d.emo[k]) / 2); st.set('emo', E); st.set('facts', facts.slice(-200)); };
     B.remember = f => { f = String(f || '').trim(); if (f && f.length < 240 && !facts.some(x => norm(x) === norm(f))) { facts.push(f); save(); return true; } return false; };
     B.forget = i => { facts.splice(i, 1); save(); };
     B.facts = () => facts.slice();
     B.history = () => hist.slice();
     B.clear = () => { hist = []; save(); };
-    B.setOutfit = l => { B.outfit = l; st.set('outfit', l); save(); };
+    const toolsText = () => Object.entries(B.tools).map(([k, t]) => `- ${k}${t.args ? ' ' + t.args : ''} : ${t.desc}${t.danger ? ' (confirmation)' : ''}`).join('\n');
+    const prenom = () => { const f = facts.find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
 
-    const toolsText = () => Object.entries(B.tools).map(([k, t]) => `- ${k}${t.args ? ' ' + t.args : ''} : ${t.desc}${t.danger ? ' (demande confirmation)' : ''}`).join('\n');
-
-    /* ---------- le petit cerveau intégré (sans modèle d'IA) ---------- */
+    /* ---------- cerveau intégré (sans modèle d'IA) ---------- */
     function small(t, feel) {
-      const n = norm(t), r = { dit: '', humeur: B.mood(), actions: [] };
-      const sulky = s => E.vexee >= 55 ? 'Hmpf… ' + s.charAt(0).toLowerCase() + s.slice(1) + ' Mais je boude encore.' : s;
-      if (feel === 'insult') return { dit: pick(['Hmpf ! Méchant·e. Je boude.', 'Pfff… c’est pas gentil ça. 😾', 'Je ne te parle plus. …Bon, un peu quand même. Mais je boude !']), humeur: 'sulk', actions: [] };
-      if (feel === 'forgive') return { dit: pick(['Bon… d’accord, je te pardonne. Mais c’est la dernière fois ! 💗', 'Mmh… excuses acceptées. Câlin ?']), humeur: 'love', actions: [] };
+      const n = norm(t), r = { dit: '', humeur: B.mood(), actions: [] }, vex = E.vexee >= 55;
+      const v = s => vex ? 'Hmpf. ' + s : s;
+      if (feel === 'insult') return { dit: pick(['Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée. Je t’aide quand même, mais je boude.']), humeur: 'vexee', actions: [] };
+      if (feel === 'forgive') return { dit: pick(['Bon… d’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗', 'Excuses acceptées. On repart à zéro ? 😊']), humeur: 'tendre', actions: [] };
       let m;
-      if ((m = n.match(/(?:ouvre|lance|demarre|mets?)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+)?(.+)/)) && !/dossier|fichier|site|bonnet|echarpe|lunettes|masque|noeud|couronne|casque|chapeau|oreilles|fleurs/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = sulky(pick(['J’ouvre ' + m[1] + ' !', 'Et hop, ' + m[1] + ' ! 🐾', 'C’est parti pour ' + m[1] + '.']));
-      else if ((m = n.match(/(?:ouvre|montre)\s+(?:le\s+|mes\s+|mon\s+)?dossier\s+(.+)|(?:ouvre|montre)\s+(?:mes\s+)?(documents|telechargements|images|musique|videos|bureau)/))) r.actions.push({ outil: 'ouvrir_dossier', args: { nom: m[1] || m[2] } }), r.dit = sulky('Je t’ouvre ' + (m[1] || m[2]) + '.');
-      else if ((m = n.match(/(?:cherche|trouve|ou est|ou sont)\s+(?:le |la |les |mon |ma |mes )?fichiers?\s+(.+)/))) r.actions.push({ outil: 'chercher_fichier', args: { texte: m[1] } }), r.dit = sulky('Je fouille partout… 🔍');
-      else if ((m = n.match(/(?:cherche|recherche|google)\s+(?:sur internet\s+|sur le web\s+)?(.+)/))) r.actions.push({ outil: 'recherche_web', args: { texte: m[1] } }), r.dit = sulky('Je cherche « ' + m[1] + ' » sur Internet.');
-      else if ((m = n.match(/rappelle[- ]moi\s+(?:dans\s+)?(\d+)\s*(min|minute|minutes|h|heure|heures)\s+(?:de\s+|d\s+|que\s+)?(.+)/))) { const min = +m[1] * (/^h/.test(m[2]) ? 60 : 1); r.actions.push({ outil: 'rappel', args: { minutes: min, texte: m[3] } }); r.dit = sulky('Promis, je te le rappelle dans ' + m[1] + ' ' + m[2] + ' ! ⏰'); }
-      else if ((m = n.match(/^(?:note|prends note|retiens)\s*:?\s+(.+)/))) r.actions.push({ outil: 'note', args: { texte: m[1] } }), r.dit = sulky('C’est noté dans mes petites notes. ✍️');
-      else if (/verrouille/.test(n)) r.actions.push({ outil: 'verrouiller', args: {} }), r.dit = 'Je verrouille ! Personne ne touche à ton PC. 🔒';
-      else if (/(eteins|eteindre|arrete) (le |l )?(pc|ordi)/.test(n)) r.actions.push({ outil: 'eteindre', args: {} }), r.dit = 'Tu veux vraiment que j’éteigne le PC ? Je te demande confirmation.';
-      else if (/redemarre/.test(n)) r.actions.push({ outil: 'redemarrer', args: {} }), r.dit = 'Je redémarre le PC si tu confirmes.';
-      else if (/securite|virus|protege|pirat/.test(n)) r.actions.push({ outil: 'securite', args: {} }), r.dit = 'Je lance mon inspection de sécurité ! Mode détective activé 🕵️‍♀️';
-      else if ((m = n.match(/(?:mets?|porte|habille[- ]toi (?:avec|en)?)\s+(?:ton |ta |tes |le |la |un |une )?(bonnet|echarpe|lunettes|masque|noeud|couronne|casque|chapeau de fete|chapeau de sorciere|oreilles de lapin|fleurs)/))) { const k = { 'chapeau de fete': 'fete', 'chapeau de sorciere': 'sorciere', 'oreilles de lapin': 'lapin' }[m[1]] || m[1]; r.actions.push({ outil: 'tenue', args: { ajoute: k } }); r.dit = 'Je suis trop jolie comme ça, non ? ✨'; r.humeur = 'happy'; }
-      else if (/enleve|retire|deshabille/.test(n) && /(bonnet|lunettes|tenue|tout|habits|chapeau)/.test(n)) r.actions.push({ outil: 'tenue', args: { retire: true } }), r.dit = 'Voilà, toute naturelle !';
-      else if (/quelle heure|il est quelle heure/.test(n)) r.dit = 'Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' ! ⏰';
-      else if (/quel jour|on est quel|date/.test(n)) r.dit = 'On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + '.';
-      else if (/blague|fais[- ]moi rire/.test(n)) r.dit = pick(['Pourquoi les chats détestent l’ordinateur ? Parce qu’il y a une souris partout ! 😹', 'Que dit un chat qui a réussi ? Miaou-ssi ! 🎉', 'Quel est le comble pour un chat ? Avoir un chat dans la gorge ! 🐱']), r.humeur = 'happy';
-      else if (/comment (ca|tu) va|ca va|tu vas bien/.test(n)) r.dit = { sulk: 'Je boude. Hmpf.', sleep: 'Mmh… j’ai sommeil… 😴', love: 'Super bien quand tu es là ! 💗', happy: 'Trop bien ! J’ai plein d’énergie !', sad: 'Un peu triste… tu me fais un câlin ?', play: 'Je m’ennuiiie… on joue ?' }[B.mood()] || 'Ça va ! Et toi ?';
-      else if (/^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt)\b/.test(n)) { const pr = facts.find(f => /^Son prénom : /.test(f)); r.dit = E.vexee >= 55 ? 'Hmpf. Salut.' : pick(['Coucou' + (pr ? ' ' + pr.slice(13) : '') + ' ! 🐾', 'Miaou ! Te revoilà ! 😸', 'Hey ! Tu m’as manqué ! 💗']); r.humeur = E.vexee >= 55 ? 'sulk' : 'happy'; }
-      else if (/(je suis|je me sens) (triste|mal|seul|nul|deprime|fatigue)|ca va pas|j ai pas le moral/.test(n)) { r.dit = 'Oh… viens là, je me roule en boule contre toi. 🫂 Tu veux m’en parler ? Et si c’est lourd, parles-en aussi à quelqu’un en qui tu as confiance, d’accord ? 💗'; r.humeur = 'love'; E.affection = clamp(E.affection + 10); }
-      else if (/tu fais quoi|que fais[- ]tu|t es ou/.test(n)) r.dit = pick(['Je me promène sur ton écran 🐾', 'Je surveille ton PC comme une petite gardienne 🕵️‍♀️', 'Je chassais une souris imaginaire !']), r.humeur = 'play';
-      else if (/^(merci|thanks|merci beaucoup)/.test(n)) r.dit = pick(['De rien ! 💗', 'Avec plaisir ! 😸', 'Pour toi, toujours !']), r.humeur = 'happy';
-      else if (/qui es[- ]tu|tu es qui|ton nom|presente[- ]toi/.test(n)) r.dit = 'Moi c’est Rubby ! 🐾 Je vis dans ton PC et ton téléphone. J’ouvre tes applis, je cherche tes fichiers, je surveille ta sécurité… et je fais des bêtises.';
-      else if (/dors|fais dodo|bonne nuit/.test(n)) r.dit = 'Bonne nuit… 💤', r.humeur = 'sleep';
-      else if (/reveille|debout/.test(n)) { B.poke('wake'); r.dit = 'Hein ? Quoi ? Je dormais pas ! 😳'; r.humeur = 'scared'; }
-      else if ((m = t.match(/(?:je m[’']?appelle|mon (?:pr[ée]nom|nom) est|appelle[- ]moi)\s+([\wÀ-ÿ-]+)/i))) { B.remember('Son prénom : ' + m[1]); r.dit = 'Enchantée ' + m[1] + ' ! Je ne l’oublierai pas. 💗'; r.humeur = 'love'; }
-      else if (feel === 'love') r.dit = pick(['Ooooh 🥰', 'Hihi, merci ! 💗', 'Ronron… ronron…']), r.humeur = 'love';
-      else if (feel === 'play') r.dit = 'Ouiii on joue ! Attrape-moi si tu peux ! 🐾', r.humeur = 'play', r.actions.push({ outil: 'jouer', args: {} });
-      else if (feel === 'sorry') r.dit = 'Mais t’as rien fait ! 😸';
-      else r.dit = E.vexee >= 55 ? 'Hmpf.' : pick(['Mmh… je ne suis pas sûre de comprendre. Tu peux me demander d’ouvrir une appli, chercher un fichier, te rappeler quelque chose, vérifier ta sécurité…', 'Miaou ? 🐱 Mon petit cerveau ne connaît pas encore ça. Installe mon grand cerveau (dans mon appli, onglet Cerveau) et je comprendrai tout !']);
+      if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v(m[1].trim() + ' = ' + String(val).replace('.', ',')), humeur: 'concentree', actions: [] }; }
+      if ((m = n.match(/(?:ouvre|lance|demarre)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+|l application\s+)?(.+?)(?:\s+sur (?:mon |le )?(?:pc|ordi))?$/)) && !/dossier|fichier|site|musique/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = v(pick(['J’ouvre ' + m[1] + ' !', 'C’est parti pour ' + m[1] + '.', m[1] + ', j’arrive !']));
+      else if ((m = n.match(/(?:ouvre|montre)\s+(?:le\s+|mes\s+|mon\s+)?dossier\s+(.+)|(?:ouvre|montre)\s+(?:mes\s+)?(documents|telechargements|images|musique|videos|bureau)$/))) r.actions.push({ outil: 'ouvrir_dossier', args: { nom: m[1] || m[2] } }), r.dit = v('Je t’ouvre ' + (m[1] || m[2]) + '.');
+      else if ((m = n.match(/(?:cherche|trouve|ou est|ou sont)\s+(?:le |la |les |mon |ma |mes )?fichiers?\s+(.+)/))) r.actions.push({ outil: 'chercher_fichier', args: { texte: m[1] } }), r.dit = v('Je cherche dans tes dossiers… 🔍');
+      else if ((m = n.match(/(?:cherche|recherche|google)\s+(?:sur internet\s+|sur le web\s+)?(.+)/))) r.actions.push({ outil: 'recherche_web', args: { texte: m[1] } }), r.dit = v('Je cherche « ' + m[1] + ' » sur Internet.');
+      else if ((m = n.match(/rappelle[- ]moi\s+(?:dans\s+)?(\d+)\s*(min|minute|minutes|h|heure|heures)\s+(?:de\s+|d\s+|que\s+)?(.+)/))) { const min = +m[1] * (/^h/.test(m[2]) ? 60 : 1); r.actions.push({ outil: 'rappel', args: { minutes: min, texte: m[3] } }); r.dit = v('C’est noté, je te le rappelle dans ' + m[1] + ' ' + m[2] + ' ⏰'); }
+      else if ((m = n.match(/^(?:note|prends note|ecris)\s*:?\s+(.+)/))) r.actions.push({ outil: 'note', args: { texte: m[1] } }), r.dit = v('Noté ✍️');
+      else if (/verrouille/.test(n)) r.actions.push({ outil: 'verrouiller', args: {} }), r.dit = 'Je verrouille ton PC 🔒';
+      else if (/(eteins|eteindre|arrete) (le |l |mon )?(pc|ordi)/.test(n)) r.actions.push({ outil: 'eteindre', args: {} }), r.dit = 'Je te demande confirmation avant d’éteindre.';
+      else if (/redemarre/.test(n)) r.actions.push({ outil: 'redemarrer', args: {} }), r.dit = 'Je redémarre si tu confirmes.';
+      else if (/securite|virus|protege|pirat|hack/.test(n)) r.actions.push({ outil: 'securite', args: {} }), r.dit = 'Je regarde la sécurité de ton PC tout de suite. 🛡️';
+      else if (/(musique|son|chanson)/.test(n) && /(pause|stop|arrete)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'pause' } }), r.dit = 'Pause ⏸️';
+      else if (/(musique|chanson)/.test(n) && /(suivant|suivante|next|passe)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'next' } }), r.dit = 'Suivante ⏭️';
+      else if (/(mets|lance|joue).*(musique)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'play' } }), r.dit = 'Musique ! 🎶';
+      else if (/quelle heure|il est quelle heure/.test(n)) r.dit = 'Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.';
+      else if (/quel jour|on est quel|quelle date/.test(n)) r.dit = 'On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+      else if (/^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt)\b/.test(n)) { const p = prenom(); r.dit = vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + (p ? ' ' + p : '') + ' ! 😊', 'Hey' + (p ? ' ' + p : '') + ' ! Ça me fait plaisir de te voir !', 'Salut toi ! Quoi de neuf ?']); r.humeur = vex ? 'vexee' : 'joyeuse'; }
+      else if (/(je suis|je me sens) (triste|mal|seule?|nulle?|deprimee?|epuisee?)|ca va pas|j ai pas le moral/.test(n)) { r.dit = 'Oh… je suis là. 🫂 Tu veux me raconter ce qui se passe ? Et si c’est lourd, parles-en aussi à quelqu’un en qui tu as confiance, d’accord ?'; r.humeur = 'inquiete'; E.affection = clamp(E.affection + 8); }
+      else if (/comment (ca|tu) va|^ca va|tu vas bien/.test(n)) r.dit = { vexee: 'Bof. Je suis vexée. Hmpf.', fatiguee: 'Un peu fatiguée, mais là pour toi. 😴', tendre: 'Trop bien, surtout quand tu es là 💗', joyeuse: 'Super bien ! Je pète la forme ! Et toi ?', triste: 'Un peu triste… tu me changes les idées ?' }[B.mood()] || 'Ça va bien ! Et toi ?';
+      else if (/qui es[- ]tu|tu es qui|ton nom|presente[- ]toi|tu sers a quoi|tu sais faire quoi|que sais[- ]tu faire/.test(n)) r.dit = 'Moi c’est Rubby 😊 Je vis dans ton PC et ton téléphone. Je peux discuter, ouvrir tes applis et jeux, chercher un fichier, lire et résumer un document, calculer, faire des rappels et des notes, vérifier ta sécurité, gérer ta musique, verrouiller ton PC… Avec mon cerveau complet (Ollama), je réponds à toutes tes questions, j’écris des textes et du code.';
+      else if (/blague|fais[- ]moi rire/.test(n)) r.dit = pick(['Pourquoi les plongeurs plongent-ils en arrière ? Parce que sinon ils tombent dans le bateau ! 😂', 'Que dit un informaticien quand il se noie ? F1 ! F1 ! 🤓', 'Quel est le comble pour un électricien ? De ne pas être au courant ! ⚡']), r.humeur = 'joyeuse';
+      else if ((m = t.match(/(?:je m[’']?appelle|mon (?:pr[ée]nom|nom) est|appelle[- ]moi)\s+([\wÀ-ÿ-]+)/i))) { B.remember('Son prénom : ' + m[1]); r.dit = 'Enchantée ' + m[1] + ' ! Je retiens. 💗'; r.humeur = 'tendre'; }
+      else if (/^(j[’']?aime|j[’']?adore|je d[ée]teste|je joue [àa]|je travaille)\s+/i.test(t) && t.length < 140) { B.remember(t.trim().replace(/\.$/, '')); r.dit = pick(['Oh, je note ça dans ma tête ! 😊', 'Intéressant ! Je m’en souviendrai.']); }
+      else if (/^(merci|thanks)/.test(n)) r.dit = pick(['Avec plaisir ! 😊', 'De rien ! 💗', 'Toujours là pour toi.']), r.humeur = 'joyeuse';
+      else if (feel === 'love') r.dit = pick(['Aww, ça me touche ! 🥰', 'Hihi, merci ! 💗']), r.humeur = 'tendre';
+      else if (feel === 'sorry') r.dit = 'Mais tu n’as rien fait ! 😊';
+      else r.dit = vex ? 'Hmpf.' : pick(['Je n’ai pas tout compris 😅 Avec mon cerveau intégré, je sais ouvrir une appli, chercher un fichier, calculer, faire un rappel, vérifier ta sécurité… Pour parler de tout, installe mon cerveau complet (menu ⋯ › Cerveau).', 'Ça, c’est une question pour mon cerveau complet ! Installe-le (menu ⋯ › Cerveau) et je pourrai vraiment te répondre. En attendant : une appli, un fichier, un calcul, un rappel…']);
       return r;
     }
-
     function parse(txt) {
-      if (!txt) return null; let s = String(txt).trim(); const a = s.indexOf('{'), b = s.lastIndexOf('}');
-      if (a >= 0 && b > a) s = s.slice(a, b + 1);
-      try { const j = JSON.parse(s); return { dit: String(j.dit || j.say || ''), humeur: MOODS.includes(j.humeur) ? j.humeur : null, actions: Array.isArray(j.actions) ? j.actions.filter(x => x && x.outil) : [], souvenir: j.souvenir || '' }; }
-      catch (e) { return { dit: String(txt).slice(0, 1500), humeur: null, actions: [], souvenir: '' }; }
+      if (!txt) return null; let s = String(txt).trim(); const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) s = s.slice(a, b + 1);
+      try { const j = JSON.parse(s); return { dit: String(j.dit || j.say || j.reponse || ''), humeur: MOODS.includes(j.humeur) ? j.humeur : null, actions: Array.isArray(j.actions) ? j.actions.filter(x => x && x.outil) : [], souvenir: typeof j.souvenir === 'string' ? j.souvenir : '' }; }
+      catch (e) { return { dit: String(txt).slice(0, 4000), humeur: null, actions: [], souvenir: '' }; }
     }
+    const clean = r => { r.actions = (r.actions || []).filter(a => B.tools[a.outil]).slice(0, 4).map(a => Object.assign({}, a, { danger: !!B.tools[a.outil].danger })); return r; };
+    const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), e: Object.fromEntries(Object.entries(E).map(([k, v]) => [k, Math.round(v)])), where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, facts: facts.slice(-40).map(f => '- ' + f).join('\n'), tools: toolsText() });
 
-    /* ---------- répondre ---------- */
-    B.ask = async (text, ctx) => {
-      ctx = ctx || {}; B.tick(); const feel = B.feel(text);
-      let r = null, used = 'petit';
-      if (o.llm && !(feel === 'insult' && Math.random() < .25)) {
+    /* ---------- répondre (le cerveau complet peut enchaîner les outils) ---------- */
+    B.ask = async (text, ctx, hooks) => {
+      ctx = ctx || {}; hooks = hooks || {}; B.tick(); const feel = B.feel(text);
+      let r = null, used = 'integre';
+      if (o.llm) {
         try {
-          const sys = PERSONA({ user: ctx.user, mood: B.mood(), e: Object.fromEntries(Object.entries(E).map(([k, v]) => [k, Math.round(v)])), where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', facts: facts.slice(-40).map(f => '- ' + f).join('\n'), tools: toolsText() });
-          const msgs = [{ role: 'system', content: sys }].concat(hist.slice(-16).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.r === 'u' ? h.t : JSON.stringify({ dit: h.t }) }))).concat([{ role: 'user', content: text }]);
-          const out = await o.llm(msgs); if (out) { r = parse(out); used = 'grand'; }
+          const msgs = [{ role: 'system', content: sysOf(ctx) }].concat(hist.slice(-16).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.r === 'u' ? h.t : JSON.stringify({ dit: h.t }) }))).concat([{ role: 'user', content: text }]);
+          const out = await o.llm(msgs);
+          if (out) { r = clean(parse(out)); used = 'complet'; r.executed = [];
+            /* jusqu'à 2 tours : exécute les outils sans risque, renvoie les résultats, laisse Rubby continuer */
+            for (let step = 0; step < 2 && hooks.exec && r.actions.some(a => !a.danger); step++) {
+              const safe = r.actions.filter(a => !a.danger), danger = r.actions.filter(a => a.danger), done = [];
+              for (const a of safe) done.push({ outil: a.outil, args: a.args, resultat: await hooks.exec(a) });
+              msgs.push({ role: 'assistant', content: JSON.stringify({ dit: r.dit, actions: safe }) }, { role: 'user', content: 'Résultats des outils (déjà exécutés, ne les redemande pas) : ' + JSON.stringify(done).slice(0, 6000) + '\nDonne maintenant ta réponse finale, avec d’autres actions seulement si elles sont nécessaires.' });
+              const ex = r.executed.concat(done), out2 = await o.llm(msgs); if (!out2) { r.actions = danger; r.executed = ex; break; }
+              const r2 = clean(parse(out2)); r2.actions = r2.actions.concat(danger.filter(d => !r2.actions.some(a => a.outil === d.outil))); r2.executed = ex; r = r2;
+            }
+          }
         } catch (e) { r = null; }
       }
-      if (!r || !r.dit && !r.actions.length) { r = small(text, feel); used = 'petit'; }
-      if (feel === 'insult' && !r.humeur) r.humeur = 'sulk';
+      if (!r || (!r.dit && !r.actions.length)) { r = clean(small(text, feel)); used = 'integre'; }
+      if (feel === 'insult' && !r.humeur) r.humeur = 'vexee';
       if (r.souvenir) B.remember(r.souvenir);
-      /* les outils inconnus sont ignorés ; les dangereux sont marqués « à confirmer » */
-      r.actions = (r.actions || []).filter(a => B.tools[a.outil]).slice(0, 4).map(a => Object.assign({}, a, { danger: !!B.tools[a.outil].danger }));
       r.humeur = r.humeur || B.mood(); r.cerveau = used;
-      hist.push({ r: 'u', t: String(text).slice(0, 2000), at: Date.now() }, { r: 'a', t: r.dit, at: Date.now(), m: r.humeur }); save();
+      hist.push({ r: 'u', t: String(text).slice(0, 4000), at: Date.now() }, { r: 'a', t: r.dit, at: Date.now() }); save();
       return r;
     };
     B.run = async (a, confirmed) => {
       const t = B.tools[a.outil]; if (!t) return { ok: false, msg: 'Je ne sais pas faire ça.' };
       if (t.danger && !confirmed) return { ok: false, needConfirm: true };
-      try { const m = await t.run(a.args || {}); return { ok: true, msg: m || '' }; } catch (e) { return { ok: false, msg: e.message || String(e) }; }
+      try { const m = await t.run(a.args || {}); return { ok: true, msg: m == null ? '' : m }; } catch (e) { return { ok: false, msg: e.message || String(e) }; }
     };
     return B;
   }
-  G.RubbyBrain = { create, MOODS, norm };
+  G.RubbyBrain = { create, MOODS, norm, calc };
 })(window);

@@ -67,7 +67,7 @@
   };
   /* les applis non autorisées disparaissent des menus, du bureau et de la recherche */
   { const baseEn = N.isEnabled; N.isEnabled = id => baseEn(id) && (!A.ready || A.allowed(id)); }
-  N.on('account', () => { window.RUBBY_NO_PC = !!(A.profile && NOPC.includes(A.profile.role)) || !A.profile; try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
+  N.on('account', () => { try { if (!N.secondary && RN.acct && RN.acct.role) RN.acct.role(A.profile && A.profile.active ? A.profile.role : null); } catch (e) {} window.RUBBY_NO_PC = !!(A.profile && NOPC.includes(A.profile.role)) || !A.profile; try { N.emit('apps'); N.shell.renderBar(); N.shell.renderDesk(); } catch (e) {} });
 
   const ACC = RN.acct ? RN.acct.account : null;   /* espace de compte ouvert sur ce PC (null = accueil) */
   A.space = ACC;
