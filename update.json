@@ -1,15 +1,21 @@
 {
- "version": "1.7.7",
- "file": "RubbyOS-Setup-1.7.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.7.exe",
- "size": 80593761,
+ "version": "1.7.8",
+ "file": "RubbyOS-Setup-1.7.8.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.7.8.exe",
+ "size": 80609968,
  "mandatory": true,
  "notes": [
+  "Navigateur de Rubby : un site ne peut plus utiliser ta caméra, ton micro, ta position ou les notifications sans te demander (avant, c’était autorisé d’office)",
+  "Mises à jour vérifiées : l’installateur doit venir du dépôt officiel Rubby et avoir la bonne empreinte, sinon il est supprimé sans être lancé",
+  "Rubby Sécurité : alerte si un nouveau programme s’ajoute au démarrage de Windows (technique n°1 des virus pour rester installés)",
+  "Rubby Sécurité : surveillance toutes les 2 h, contrôles BitLocker, SMBv1 et mises à jour fiables même sans droits administrateur",
+  "Rubby Sécurité : corrections lancées de façon plus sûre (aucun fichier temporaire modifiable avant l’autorisation Windows)",
   "Nouvelle appli Rubby Sécurité : protège Windows lui-même (pas seulement Rubby) avec un score sur 100",
   "24 contrôles : antivirus, menaces, pare-feu, mises à jour Windows, chiffrement du disque, contrôle de compte (UAC), bureau à distance, SMBv1, verrouillage automatique, compte invité, protection des mots de passe (LSA), SmartScreen, Wi-Fi…",
   "« Corriger » et « Tout corriger » : Windows te demande ton accord à chaque fois, rien n’est changé sans toi",
   "Surveillance automatique toutes les 6 h : alerte sur ton PC et ton téléphone si une protection se coupe ou si une menace est trouvée",
   "Ports ouverts, programmes au démarrage, analyse antivirus et verrouillage immédiat du PC en un clic",
   "Protection anti-rançongiciel en option (Rubby est autorisé automatiquement)"
- ]
+ ],
+ "sha256": "db288d9d48a2c8a3f58d5316cbc0311b85f7b3c860141683cdf362f65db2cb71"
 }
