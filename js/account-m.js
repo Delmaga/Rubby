@@ -135,14 +135,38 @@
     o.innerHTML = `<div class="bx"><div class="lg">${esc((M.profile.display_name || '?')[0].toUpperCase())}</div><h1>${esc(M.profile.display_name)}</h1><p>${esc(M.profile.login)} · ${{ user: 'Utilisateur', helper: 'Helpeur', moderator: 'Modérateur', staff: 'Modérateur', admin: 'Administrateur' }[M.profile.role] || ''}</p>
       ${isTeam() ? '<button class="pri" data-a="staff">' + (isStaff() ? 'Rubby Staff' : 'Support (équipe)') + '</button>' : ''}
       ${others.map(a => `<button class="acc" data-u="${esc(a.uid)}"><i>${esc((a.name || '?')[0].toUpperCase())}</i><span>Passer sur ${esc(a.name || a.login)}<small>${esc(a.login)}</small></span></button>`).join('')}
-      <button data-a="pcweb">🖥️ Mon PC Rubby en ligne</button><button data-a="push">${LS.getItem('rubby.m.pushon.' + active()) ? '🔕 Couper les notifications' : '🔔 Activer les notifications (app fermée)'}</button><button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
+      <button data-a="mypcs">🔗 Mes PC (relier sans code)</button><button data-a="pcweb">🖥️ Mon PC Rubby en ligne</button><button data-a="push">${LS.getItem('rubby.m.pushon.' + active()) ? '🔕 Couper les notifications' : '🔔 Activer les notifications (app fermée)'}</button><button data-a="add">＋ Ajouter un compte</button><button data-a="sup">Support</button><button data-a="out">Se déconnecter</button><button class="lnk" data-a="x">Fermer</button></div>`;
     o.onclick = e => { const u = e.target.closest('[data-u]'); if (u) return switchTo(u.dataset.u); const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
-      if (k === 'x') return close(); if (k === 'staff') { close(); return staff(); } if (k === 'add') return drawAdd(); if (k === 'pcweb') { location.href = 'os/'; return; } if (k === 'push') { (LS.getItem('rubby.m.pushon.' + active()) ? M.pushOff().then(() => true) : M.pushOn(true)).then(ok => { if (ok) alert(LS.getItem('rubby.m.pushon.' + active()) ? 'Notifications activées : Rubby Mail, support, staff et demandes arrivent même app fermée.' : 'Notifications coupées pour ce compte.'); menu(); }); return; } if (k === 'sup') { location.href = 'support/'; return; } if (k === 'out') M.logout(); };
+      if (k === 'x') return close(); if (k === 'staff') { close(); return staff(); } if (k === 'add') return drawAdd(); if (k === 'pcweb') { location.href = 'os/'; return; } if (k === 'mypcs') return M.myPcs(); if (k === 'push') { (LS.getItem('rubby.m.pushon.' + active()) ? M.pushOff().then(() => true) : M.pushOn(true)).then(ok => { if (ok) alert(LS.getItem('rubby.m.pushon.' + active()) ? 'Notifications activées : Rubby Mail, support, staff et demandes arrivent même app fermée.' : 'Notifications coupées pour ce compte.'); menu(); }); return; } if (k === 'sup') { location.href = 'support/'; return; } if (k === 'out') M.logout(); };
   }
   function drawAdd() {
     const o = overlay(); o.innerHTML = `<div class="bx"><div class="lg">＋</div><h1>Ajouter un compte</h1><p>Le compte actuel reste enregistré : tu pourras repasser dessus.</p><input id="aL" placeholder="Identifiant" autocapitalize="off"><input id="aP" type="password" placeholder="Mot de passe"><button class="pri" data-a="in">Se connecter</button><div class="err"></div><button class="lnk" data-a="x">Annuler</button></div>`;
     o.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'x') return close(); login(o.querySelector('#aL').value.trim().toLowerCase(), o.querySelector('#aP').value, a); };
   }
+
+  /* ---------- mes PC (même compte) : liaison automatique, sans code ---------- */
+  M.myPcs = async () => {
+    const o = overlay(); o.innerHTML = '<div class="bx"><div class="lg">🖥️</div><h1>Mes PC</h1><p>Chargement…</p></div>';
+    const { data, error } = await sb.from('devices').select('*').eq('user_id', active()).order('last_seen', { ascending: false });
+    if (error) return drawMsg(error.message);
+    const known = (typeof pcsGet === 'function' ? pcsGet() : []).map(p => p.pcId), on = d => Date.now() - new Date(d.last_seen) < 150000;
+    o.innerHTML = `<div class="bx"><div class="lg">🖥️</div><h1>Mes PC</h1><p>Les PC où ton compte Rubby est ouvert. Un PC du même compte se relie tout seul, sans code (le PC te prévient par Rubby Mail).</p>
+      ${(data || []).map(d => `<button class="acc" data-d="${esc(d.id)}" ${d.link_pc_id ? '' : 'disabled'}><i>${on(d) ? '🟢' : '⚪'}</i><span>${esc(d.pc_name)}<small>${on(d) ? 'en ligne' : 'vu le ' + new Date(d.last_seen).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${known.includes(d.link_pc_id) ? ' · déjà relié' : d.link_pc_id ? '' : ' · Rubby Link désactivé'}</small></span></button>`).join('') || '<p>Aucun PC : ouvre Rubby OS sur ton PC avec ce compte.</p>'}
+      <div class="err"></div><button class="lnk" data-a="x">Fermer</button></div>`;
+    o.onclick = async e => { if (e.target.closest('[data-a="x"]')) return close(); const b = e.target.closest('[data-d]'); if (!b) return; const d = data.find(x => x.id === b.dataset.d);
+      if (known.includes(d.link_pc_id) && typeof pcsGet === 'function') { const c = pcsGet().find(p => p.pcId === d.link_pc_id); if (c && typeof RL !== 'undefined') { RL.use(c); close(); location.reload(); } return; }
+      if (!on(d)) return err('Ce PC est éteint ou hors ligne : allume-le et ouvre Rubby OS.');
+      b.disabled = true; err('Liaison en cours… (le PC doit être allumé avec Rubby OS ouvert)');
+      const name = (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Téléphone') + ' de ' + (M.profile.display_name || '');
+      const { data: r, error: e2 } = await sb.from('link_pairs').insert({ owner: active(), device_id: d.id, phone_name: name }).select().single(); if (e2) { b.disabled = false; return err(e2.message); }
+      for (let i = 0; i < 30; i++) { await new Promise(z => setTimeout(z, 1000)); const { data: x } = await sb.from('link_pairs').select('*').eq('id', r.id).single(); if (x && x.status === 'done' && x.token) {
+          const c = { pcId: x.pc_id, token: x.token, name: x.pc_name || d.pc_name, device: 'link', at: Date.now() };
+          await sb.from('link_pairs').update({ status: 'used', token: null }).eq('id', r.id);
+          if (typeof pcsAdd === 'function') pcsAdd(c); if (typeof RL !== 'undefined') RL.use(c); close(); alert('Relié à ' + c.name + ' !'); location.reload(); return; }
+        if (x && x.status === 'refused') break; }
+      b.disabled = false; err('Le PC n’a pas répondu. Vérifie qu’il est allumé, que Rubby OS est ouvert avec ce compte (version 1.7.6 ou plus), puis réessaie.'); };
+  };
+  const drawMsg = m => { overlay().innerHTML = `<div class="bx"><p>${esc(m)}</p><button data-a="x">Fermer</button></div>`; ov.onclick = () => close(); };
 
   /* ---------- notifications sur le téléphone, même app fermée (Rubby Mail, support, staff, demandes) ---------- */
   const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

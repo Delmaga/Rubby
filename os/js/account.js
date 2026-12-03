@@ -408,9 +408,20 @@
     /* demandes de prise en main : la personne accepte ou refuse */
     if (A.profile && A.profile.role !== 'guest' && !WEB) {
       chans.push(sb.channel('remote').on('postgres_changes', { event: '*', schema: 'public', table: 'remote_requests', filter: 'user_id=eq.' + me }, p => onRemote(p.new)).subscribe());
+      chans.push(sb.channel('pairs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'link_pairs', filter: 'owner=eq.' + me }, p => onPair(p.new)).subscribe());
+      setTimeout(() => sb.from('link_pairs').select('*').eq('status', 'pending').gte('created_at', new Date(Date.now() - 10 * 60e3).toISOString()).then(({ data }) => (data || []).forEach(onPair)), 5000);
       /* une demande arrivée pendant que le PC était éteint (moins de 15 min) est proposée au démarrage */
       sb.from('remote_requests').select('*').eq('user_id', me).eq('status', 'pending').gte('created_at', new Date(Date.now() - 15 * 60e3).toISOString()).then(({ data }) => (data || []).forEach(onRemote)).catch(() => {});
     }
+  }
+  /* un téléphone connecté à ce même compte demande à piloter ce PC : liaison automatique (même compte = déjà vérifié par le serveur) */
+  async function onPair(r) {
+    if (!r || r.status !== 'pending' || !myDev || r.device_id !== myDev.id || WEB || N.secondary) return;
+    try { const t = await RN.link.accountPair(r.phone_name || 'Téléphone');
+      const { error } = await sb.from('link_pairs').update({ status: 'done', pc_id: t.pcId, pc_name: t.pcName, token: t.token }).eq('id', r.id); if (error) throw error;
+      N.notify({ title: 'Rubby Link', body: (r.phone_name || 'Ton téléphone') + ' est relié à ce PC (même compte Rubby). Tu peux le retirer dans l’appli Téléphone.', app: 'rubbylink' });
+      try { await sb.rpc('send_mail', { p_to: [A.profile.mail_id + '@rubby'], p_cc: [], p_subject: '🔐 Nouveau téléphone relié à ton PC', p_body: `${r.phone_name || 'Un téléphone'} connecté à ton compte vient d’être relié à ${t.pcName} le ${new Date().toLocaleString('fr-FR')}.\n\nSi ce n’est pas toi : retire-le dans l’appli Téléphone du PC et change ton mot de passe.`, p_attachments: [] }); } catch (e) {}
+    } catch (x) { try { await sb.from('link_pairs').update({ status: 'refused' }).eq('id', r.id); } catch (e) {} }
   }
   const active = new Map();
   async function onRemote(r) {
@@ -485,7 +496,18 @@
     try { const { data } = await sb.storage.from('perso').download(vfsPath()); if (data) { const j = JSON.parse(await data.text()); if (j && j.root && (WEB || j.ts > (N.storage.get('vfs.ts', 0) || 0))) { N.vfs.root = j.root; N.storage.set('vfs', j.root); N.storage.set('vfs.ts', j.ts); N.emit('vfs', { all: true }); try { N.shell.renderDesk(); } catch (e) {} } } } catch (e) {}
     vfsReady = true; N.vfs.save();
   }
-  N.on('account', () => { if (A.profile && A.profile.role !== 'guest') vfsRestore(); });
+  /* les réglages du compte (thème, fond d'écran, barre, son, applis épinglées…) suivent aussi le compte sur tous ses appareils */
+  const SYNC_KEYS = ['look', 'bar', 'sound', 'apps', 'privacy', 'notif', 'lang'];
+  let setT = null, setReady = false;
+  const setPath = () => A.session.user.id + '/.rubby/reglages.json';
+  const pickSettings = () => { const o = {}; for (const k of SYNC_KEYS) if (N.settings.data && N.settings.data[k] !== undefined) o[k] = N.settings.data[k]; return o; };
+  N.on('settings', () => { if (!setReady || !A.session || !(ACC || WEB) || N.secondary) return; clearTimeout(setT); setT = setTimeout(async () => { const ts = Date.now(); try { N.storage.set('settings.ts', ts); await sb.storage.from('perso').upload(setPath(), new Blob([JSON.stringify({ ts, data: pickSettings() })], { type: 'application/json' }), { upsert: true }); } catch (e) {} }, 3000); });
+  async function settingsRestore() {
+    if (setReady || !A.session || !(ACC || WEB) || N.secondary) return;
+    try { const { data } = await sb.storage.from('perso').download(setPath()); if (data) { const j = JSON.parse(await data.text()); if (j && j.data && (WEB || j.ts > (N.storage.get('settings.ts', 0) || 0))) { setReady = false; N.settings.patch(j.data); N.storage.set('settings.ts', j.ts); } } } catch (e) {}
+    setReady = true; if (!N.storage.get('settings.ts', 0)) N.emit('settings', { path: '*' });
+  }
+  N.on('account', () => { if (A.profile && A.profile.role !== 'guest') { vfsRestore(); settingsRestore(); } });
 
   /* PC en ligne : ?app=… ouvre directement une appli (depuis une notification du téléphone) */
   if (WEB) { const want = new URLSearchParams(location.search).get('app'); if (want) { let done = false; const offA = N.on('account', () => { if (!done && A.profile && A.allowed(want) && !gateNeeded()) { done = true; setTimeout(() => N.launch(want), 400); try { history.replaceState(null, '', location.pathname); } catch (e) {} if (typeof offA === 'function') offA(); } }); } }
