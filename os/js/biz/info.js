@@ -19,7 +19,7 @@
   const soon = (d, j) => d && d >= B.today() && B.days(B.today(), d) <= j;
 
   B.app({ id: 'rubbyinfo', name: 'Rubby Informatique', module: M, color: '#0ea5e9', icon: 'monitor', tag: 'Service informatique', desc: 'Parc, licences, incidents, réseau, sauvegardes, base de connaissances.',
-    views: [['dash', 'Tableau de bord', '📊'], ['-', 'Support'], ['inc', 'Incidents et demandes', '🚨'], ['file', 'File d’attente', '🗂️'], ['kb', 'Base de connaissances', '📘'], ['-', 'Parc'], ['mat', 'Matériel', '💻'], ['lic', 'Licences', '🔑'], ['rubby', 'Postes Rubby connectés', '🛰️'], ['-', 'Infrastructure'], ['ip', 'Plan d’adressage', '🌐'], ['bkp', 'Sauvegardes', '💾'], ['ctr', 'Contrats et prestataires', '📑']],
+    views: [['dash', 'Tableau de bord', '📊'], ['-', 'Support'], ['dem', 'Demandes des utilisateurs', '📥'], ['inc', 'Incidents et demandes', '🚨'], ['file', 'File d’attente', '🗂️'], ['kb', 'Base de connaissances', '📘'], ['-', 'Parc'], ['mat', 'Matériel', '💻'], ['lic', 'Licences', '🔑'], ['rubby', 'Postes Rubby connectés', '🛰️'], ['-', 'Infrastructure'], ['ip', 'Plan d’adressage', '🌐'], ['bkp', 'Sauvegardes', '💾'], ['ctr', 'Contrats et prestataires', '📑']],
     render: {
       async dash(m, ctx) {
         const [mat, lic, inc, bkp] = await Promise.all([B.list(M, 'materiel'), B.list(M, 'licence'), B.list(M, 'incident'), B.list(M, 'sauvegarde')]);
@@ -31,6 +31,11 @@
         m.innerHTML = `<h2>Tableau de bord informatique</h2>${B.kpis([{ l: 'Incidents ouverts', v: open.length, tone: open.length ? 'warn' : 'good' }, { l: 'Hors délai (SLA)', v: late.length, tone: late.length ? 'bad' : 'good' }, { l: 'P1 critiques', v: open.filter(i => i.priorite === 'P1').length, tone: open.some(i => i.priorite === 'P1') ? 'bad' : '' }, { l: 'Temps moyen de résolution', v: mttr ? mttr.toFixed(1) + ' h' : '—' }, { l: 'Matériels en service', v: mat.filter(x => x.etat === 'En service').length, s: mat.length + ' au total' }, { l: 'Valeur du parc', v: B.money(val) }, { l: 'Licences', v: lic.length, s: B.money(lic.reduce((s, l) => s + (Number(l.cout) || 0), 0)) + ' / an' }])}
           <div class="rbz-grid2"><div class="rbz-card"><h3>Alertes</h3>${alerts.map(a => `<p style="margin:6px 0">${a}</p>`).join('') || '<p class="nv-mut">Tout est en ordre.</p>'}</div><div class="rbz-card"><h3>Incidents par catégorie</h3>${open.length ? B.donut([...new Set(open.map(i => i.categorie || 'Autre'))].map(c => ({ l: c, v: open.filter(i => (i.categorie || 'Autre') === c).length }))) : '<p class="nv-mut">Aucun incident ouvert.</p>'}</div>
           <div class="rbz-card"><h3>Parc par type</h3>${mat.length ? B.bars(TYPES.map(t => ({ l: t.split(' ')[0], v: mat.filter(x => x.type === t).length })).filter(x => x.v)) : '<p class="nv-mut">Ajoute ton matériel.</p>'}</div><div class="rbz-card"><h3>Hors délai</h3>${late.map(i => `<p style="margin:6px 0">${esc(i.numero)} — ${esc(i.titre)} (${esc(i.priorite)})</p>`).join('') || '<p class="nv-mut">Aucun. 👍</p>'}</div></div>`;
+      },
+      async dem(m, ctx) {
+        await B.req.view(m, ctx, 'materiel', [{ k: 'type', l: 'Type', v: r => r.data.type }, { k: 'objet', l: 'Objet', v: r => r.data.objet }, { k: 'urg', l: 'Urgence', v: r => r.data.urgence }, { k: 'detail', l: 'Détails', v: r => (r.data.detail || '').slice(0, 120) }],
+          async r => { const d = r.data; await B.save(M, 'incident', { numero: 'IT-' + String(await B.next(M, 'incident')).padStart(5, '0'), type: /problème/i.test(d.type) ? 'Incident' : 'Demande', titre: d.objet, demandeur: r.owner_name, priorite: { Bloquant: 'P1', Haute: 'P2' }[d.urgence] || 'P3', statut: 'Nouveau', categorie: /accès/i.test(d.type) ? 'Compte / accès' : /logiciel/i.test(d.type) ? 'Logiciel' : 'Matériel', description: d.type + ' — ' + (d.detail || ''), demande: r.id }); });
+        m.insertAdjacentHTML('beforeend', '<p class="nv-mut" style="margin-top:10px">Accepter une demande crée un ticket dans « Incidents et demandes ».</p>');
       },
       async inc(m, ctx) {
         const mat = await B.list(M, 'materiel');

@@ -9,7 +9,7 @@
   const B = window.RBIZ, N = window.NOVA; if (!B || !N) return;
   const { esc } = B, M = 'compta';
   const PCG = [['101', 'Capital'], ['164', 'Emprunts'], ['2183', 'Matériel informatique'], ['2184', 'Mobilier'], ['401', 'Fournisseurs'], ['411', 'Clients'], ['421', 'Personnel - rémunérations dues'], ['431', 'Sécurité sociale'], ['44566', 'TVA déductible'], ['44571', 'TVA collectée'], ['44551', 'TVA à décaisser'], ['512', 'Banque'], ['530', 'Caisse'],
-    ['601', 'Achats de matières premières'], ['606', 'Achats non stockés (fournitures)'], ['6063', 'Petit équipement'], ['6064', 'Fournitures administratives'], ['611', 'Sous-traitance'], ['613', 'Locations'], ['615', 'Entretien et réparations'], ['616', 'Assurances'], ['622', 'Honoraires'], ['623', 'Publicité'], ['625', 'Déplacements, missions'], ['626', 'Frais postaux et télécoms'], ['627', 'Services bancaires'], ['635', 'Impôts et taxes'], ['641', 'Salaires'], ['645', 'Charges sociales'], ['651', 'Licences et logiciels'], ['661', 'Charges d’intérêts'], ['681', 'Dotations aux amortissements'],
+    ['601', 'Achats de matières premières'], ['606', 'Achats non stockés (fournitures)'], ['6063', 'Petit équipement'], ['6064', 'Fournitures administratives'], ['611', 'Sous-traitance'], ['613', 'Locations'], ['615', 'Entretien et réparations'], ['616', 'Assurances'], ['622', 'Honoraires'], ['623', 'Publicité'], ['625', 'Déplacements, missions'], ['6251', 'Voyages et déplacements'], ['6257', 'Réceptions'], ['626', 'Frais postaux et télécoms'], ['627', 'Services bancaires'], ['635', 'Impôts et taxes'], ['641', 'Salaires'], ['645', 'Charges sociales'], ['651', 'Licences et logiciels'], ['661', 'Charges d’intérêts'], ['681', 'Dotations aux amortissements'],
     ['701', 'Ventes de produits finis'], ['706', 'Prestations de services'], ['707', 'Ventes de marchandises'], ['708', 'Produits des activités annexes'], ['758', 'Produits divers'], ['768', 'Produits financiers']];
   const CHARGES = PCG.filter(([c]) => c[0] === '6'), PRODUITS = PCG.filter(([c]) => c[0] === '7');
   const lib = c => (PCG.find(x => x[0] === c) || [c, c])[1];
@@ -37,10 +37,10 @@
     const E = [{ date: f.date, journal: 'VT', piece: f.numero, libelle: (avoir ? 'Avoir ' : 'Facture ') + f.numero + ' — ' + cli, lignes: L }];
     for (const p of f.paiements || []) E.push({ date: p.date, journal: 'BQ', piece: f.numero, libelle: 'Règlement ' + f.numero + ' — ' + cli, lignes: [{ compte: '512', libelle: p.mode || 'Règlement', debit: Number(p.montant), credit: 0 }, { compte: '411', libelle: cli, debit: 0, credit: Number(p.montant) }] });
     return E; };
-  const depenseEntries = (d, four) => { const ht = round(d.ht), tva = round(d.tva), ttc = round(ht + tva), L = [{ compte: d.compte || '606', libelle: d.libelle || four, debit: ht, credit: 0 }];
-    if (tva) L.push({ compte: '44566', libelle: 'TVA déductible', debit: tva, credit: 0 }); L.push({ compte: '401', libelle: four, debit: 0, credit: ttc });
+  const depenseEntries = (d, four) => { const ht = round(d.ht), tva = round(d.tva), ttc = round(ht + tva), tiers = d.ndf ? '421' : '401', L = [{ compte: d.compte || '606', libelle: d.libelle || four, debit: ht, credit: 0 }];
+    if (tva) L.push({ compte: '44566', libelle: 'TVA déductible', debit: tva, credit: 0 }); L.push({ compte: tiers, libelle: four, debit: 0, credit: ttc });
     const E = [{ date: d.date, journal: 'AC', piece: d.ref || 'DEP', libelle: (d.libelle || 'Dépense') + ' — ' + four, lignes: L }];
-    if (d.paye) E.push({ date: d.date_paiement || d.date, journal: 'BQ', piece: d.ref || 'DEP', libelle: 'Paiement ' + four, lignes: [{ compte: '401', libelle: four, debit: ttc, credit: 0 }, { compte: '512', libelle: d.mode || 'Paiement', debit: 0, credit: ttc }] });
+    if (d.paye) E.push({ date: d.date_paiement || d.date, journal: 'BQ', piece: d.ref || 'DEP', libelle: 'Paiement ' + four, lignes: [{ compte: tiers, libelle: four, debit: ttc, credit: 0 }, { compte: '512', libelle: d.mode || 'Paiement', debit: 0, credit: ttc }] });
     return E; };
 
   /* ---------- éditeur de facture / devis (lignes) ---------- */
@@ -110,7 +110,7 @@
     return { du, au, html: `<label>Du <input class="nv-in" type="date" data-pd value="${du}"></label><label>au <input class="nv-in" type="date" data-pa value="${au}"></label><button class="nv-btn sm" data-pp>Appliquer</button>`, bind: m => { const b = m.querySelector('[data-pp]'); if (b) b.onclick = () => ctx.go(view, { du: m.querySelector('[data-pd]').value, au: m.querySelector('[data-pa]').value }); } }; };
 
   B.app({ id: 'rubbycompta', name: 'Rubby Compta', module: M, color: '#10b981', icon: 'calc', tag: 'Comptabilité & facturation', desc: 'Factures, devis, dépenses, banque, TVA, grand livre, bilan.',
-    views: [['dash', 'Tableau de bord', '📊'], ['-', 'Ventes'], ['fac', 'Factures', '🧾'], ['dev', 'Devis', '📝'], ['cli', 'Clients', '🤝'], ['art', 'Catalogue', '📦'], ['-', 'Achats'], ['dep', 'Dépenses', '🛒'], ['fou', 'Fournisseurs', '🏭'], ['-', 'Trésorerie'], ['bq', 'Banque', '🏦'],
+    views: [['dash', 'Tableau de bord', '📊'], ['-', 'Ventes'], ['fac', 'Factures', '🧾'], ['dev', 'Devis', '📝'], ['cli', 'Clients', '🤝'], ['art', 'Catalogue', '📦'], ['-', 'Achats'], ['ndf', 'Notes de frais', '🧾'], ['dep', 'Dépenses', '🛒'], ['fou', 'Fournisseurs', '🏭'], ['-', 'Trésorerie'], ['bq', 'Banque', '🏦'],
       ['-', 'Comptabilité'], ['jnl', 'Journal', '📚'], ['od', 'Écriture manuelle', '✍️'], ['gl', 'Grand livre', '📖'], ['bal', 'Balance', '⚖️'], ['tva', 'TVA', '🧮'], ['res', 'Compte de résultat', '📈'], ['-', 'Réglages'], ['soc', 'Mon entreprise', '⚙️']],
     render: {
       async dash(m, ctx) {
@@ -153,13 +153,19 @@
           fields: [{ k: 'designation', l: 'Désignation', req: true, w: 2 }, { k: 'ref', l: 'Référence' }, { k: 'unite', l: 'Unité', t: 'select', o: ['unité', 'heure', 'jour', 'forfait', 'mois', 'm²', 'kg'] }, { k: 'pu', l: 'Prix unitaire HT', t: 'money', req: true }, { k: 'tva', l: 'Taux de TVA', t: 'select', o: TVA.map(x => [x, x + ' %']), def: 20, empty: false }, { k: 'achat', l: 'Coût d’achat HT', t: 'money' }, { k: 'desc', l: 'Description', t: 'textarea' }],
           cols: [{ k: 'ref', l: 'Réf.' }, { k: 'designation', l: 'Désignation' }, { k: 'unite', l: 'Unité' }, { k: 'pu', l: 'PU HT', t: 'money' }, { k: 'tva', l: 'TVA', f: r => (r.tva ?? 20) + ' %' }, { k: 'marge', l: 'Marge', f: r => r.achat ? Math.round((r.pu - r.achat) / r.pu * 100) + ' %' : '', v: r => r.achat ? (r.pu - r.achat) / r.pu : null }] });
       },
+      async ndf(m, ctx) {
+        await B.req.view(m, ctx, 'frais', [{ k: 'date', l: 'Date', v: r => r.data.date, f: r => B.date(r.data.date) }, { k: 'cat', l: 'Catégorie', v: r => lib(r.data.categorie) }, { k: 'desc', l: 'Description', v: r => r.data.description }, { k: 'ttc', l: 'TTC', t: 'money', v: r => r.data.ttc, sum: true }, { k: 'pj', l: 'Justificatif', f: r => r.data.justificatif ? `<button class="nv-btn sm" data-file="${esc(r.data.justificatif)}">📎 Voir</button>` : '<span class="rbz-badge no">aucun</span>' }],
+          async r => { const d = r.data, ttc = round(d.ttc), tva = round(d.tva || 0); const rec = { date: d.date, libelle: 'Note de frais — ' + (r.owner_name || ''), compte: d.categorie || '625', ht: round(ttc - tva), tva, ndf: true, beneficiaire: r.owner_name, notes: d.description, demande: r.id, paye: false };
+            const id = await B.save(M, 'depense', rec); await postEntries(null, 'depense', id, depenseEntries(rec, r.owner_name || 'Salarié')); });
+        m.insertAdjacentHTML('beforeend', '<p class="nv-mut" style="margin-top:10px">Une note de frais acceptée devient une dépense (compte 421 « dû au salarié ») ; coche « Payée » dans Dépenses quand tu la rembourses.</p>');
+      },
       async dep(m, ctx) {
         const fou = await B.list(M, 'fournisseur');
         await B.crud(m, ctx, { kind: 'depense', title: 'Dépenses et factures fournisseurs', newLabel: 'Nouvelle dépense', docs: true, sort: 'date', dir: -1,
           fields: [{ k: 'date', l: 'Date', t: 'date', req: true, def: B.today }, { k: 'fournisseur', l: 'Fournisseur', t: 'ref', ref: { kind: 'fournisseur', label: 'nom' }, req: true }, { k: 'ref', l: 'N° de facture fournisseur' }, { k: 'libelle', l: 'Libellé', req: true }, { k: 'compte', l: 'Catégorie (compte)', t: 'select', o: CHARGES.map(([c, l]) => [c, c + ' ' + l]), def: '606', empty: false }, { k: 'ht', l: 'Montant HT', t: 'money', req: true }, { k: 'tva', l: 'TVA', t: 'money', def: 0 }, { k: 'echeance', l: 'Échéance', t: 'date' }, { k: 'paye', l: 'Payée', t: 'check' }, { k: 'date_paiement', l: 'Date de paiement', t: 'date' }, { k: 'mode', l: 'Mode', t: 'select', o: ['Virement', 'Carte', 'Chèque', 'Espèces', 'Prélèvement'] }, { k: 'notes', l: 'Notes', t: 'textarea' }],
           filters: [{ k: 'compte', l: 'Catégorie', o: CHARGES.map(([c, l]) => [c, l]) }],
-          cols: [{ k: 'date', l: 'Date', t: 'date' }, { k: 'fournisseur', l: 'Fournisseur', v: r => (fou.find(f => f._id === r.fournisseur) || {}).nom || '' }, { k: 'libelle', l: 'Libellé' }, { k: 'compte', l: 'Catégorie', v: r => lib(r.compte) }, { k: 'ht', l: 'HT', t: 'money', sum: true }, { k: 'tva', l: 'TVA', t: 'money', sum: true }, { k: 'ttc', l: 'TTC', t: 'money', sum: true, v: r => round((r.ht || 0) + (r.tva || 0)) }, { k: 'paye', l: 'Payée', f: r => r.paye ? badge('Payée', 'ok') : late({ statut: 'Envoyée', echeance: r.echeance }) ? badge('En retard', 'no') : badge('À payer', 'wait'), v: r => r.paye ? 1 : 0 }],
-          afterSave: async (rec, id) => postEntries(null, 'depense', id, depenseEntries(rec, (fou.find(f => f._id === rec.fournisseur) || {}).nom || 'Fournisseur')) });
+          cols: [{ k: 'date', l: 'Date', t: 'date' }, { k: 'fournisseur', l: 'Fournisseur / salarié', v: r => r.ndf ? '🧾 ' + (r.beneficiaire || 'Note de frais') : (fou.find(f => f._id === r.fournisseur) || {}).nom || '' }, { k: 'libelle', l: 'Libellé' }, { k: 'compte', l: 'Catégorie', v: r => lib(r.compte) }, { k: 'ht', l: 'HT', t: 'money', sum: true }, { k: 'tva', l: 'TVA', t: 'money', sum: true }, { k: 'ttc', l: 'TTC', t: 'money', sum: true, v: r => round((r.ht || 0) + (r.tva || 0)) }, { k: 'paye', l: 'Payée', f: r => r.paye ? badge('Payée', 'ok') : late({ statut: 'Envoyée', echeance: r.echeance }) ? badge('En retard', 'no') : badge('À payer', 'wait'), v: r => r.paye ? 1 : 0 }],
+          afterSave: async (rec, id) => postEntries(null, 'depense', id, depenseEntries(rec, rec.ndf ? rec.beneficiaire || 'Salarié' : (fou.find(f => f._id === rec.fournisseur) || {}).nom || 'Fournisseur')) });
       },
       async fou(m, ctx) {
         const dep = await B.list(M, 'depense');

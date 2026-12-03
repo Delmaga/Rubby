@@ -44,7 +44,7 @@
 
   B.app({ id: 'rubbyrh', name: 'Rubby RH', module: M, color: '#ec4899', icon: 'users', tag: 'Ressources humaines', desc: 'Salariés, congés, entretiens, formations, recrutement, organigramme.',
     views: [['dash', 'Tableau de bord', '📊'], ['-', 'Personnel'], ['sal', 'Salariés', '👤'], ['svc', 'Services', '🏢'], ['org', 'Organigramme', '🌳'], ['reg', 'Registre du personnel', '📒'],
-      ['-', 'Temps & absences'], ['abs', 'Congés et absences', '🏖️'], ['cal', 'Calendrier', '📅'], ['sol', 'Soldes', '⚖️'],
+      ['-', 'Temps & absences'], ['dem', 'Demandes des salariés', '📥'], ['abs', 'Congés et absences', '🏖️'], ['cal', 'Calendrier', '📅'], ['sol', 'Soldes', '⚖️'],
       ['-', 'Développement'], ['ent', 'Entretiens', '💬'], ['frm', 'Formations', '🎓'], ['-', 'Recrutement'], ['pos', 'Postes ouverts', '📢'], ['cand', 'Candidats', '🧲'], ['-', 'Pilotage'], ['masse', 'Masse salariale', '💶']],
     render: {
       async dash(m, ctx) {
@@ -97,6 +97,14 @@
         const cols = [{ k: 'matricule', l: 'Matricule' }, { k: 'nom', l: 'Nom et prénom', v: nom }, { k: 'nationalite', l: 'Nationalité' }, { k: 'naissance', l: 'Naissance', t: 'date' }, { k: 'poste', l: 'Emploi' }, { k: 'contrat', l: 'Contrat' }, { k: 'entree', l: 'Entrée', t: 'date' }, { k: 'sortie', l: 'Sortie', t: 'date' }];
         B.table(m, { title: 'Registre unique du personnel', rows: sal, cols, exportName: 'registre-personnel', sort: 'entree', dir: 1, actions: '<button class="nv-btn sm" data-p>🖨 Imprimer</button>' });
         m.querySelector('[data-p]').onclick = () => B.print('Registre du personnel', `<h1>Registre unique du personnel</h1><p class="muted">Édité le ${B.date(new Date())}</p><table><tr>${cols.map(c => `<th>${c.l}</th>`).join('')}</tr>${sal.map(s => `<tr>${cols.map(c => `<td>${esc(c.t === 'date' ? B.date(s[c.k]) : c.v ? c.v(s) : s[c.k] || '')}</td>`).join('')}</tr>`).join('')}</table>`);
+      },
+      async dem(m, ctx) {
+        const sal = await B.list(M, 'salarie');
+        await B.req.view(m, ctx, 'conge', [{ k: 'type', l: 'Type', v: r => r.data.type }, { k: 'du', l: 'Du', v: r => r.data.du, f: r => B.date(r.data.du) }, { k: 'au', l: 'Au', v: r => r.data.au, f: r => B.date(r.data.au) }, { k: 'j', l: 'Jours', t: 'number', v: r => r.data.jours }, { k: 'motif', l: 'Commentaire', v: r => r.data.motif }],
+          async r => { const { data: ppl } = await N.account.sb.rpc('mail_people'); const p = (ppl || []).find(x => x.id === r.owner) || {};
+            let s = sal.find(x => p.mail_id && (x.email || '').split('@')[0].toLowerCase() === p.mail_id) || sal.find(x => (nom(x) || '').toLowerCase() === (r.owner_name || '').toLowerCase());
+            if (!s) { const pick = await B.form('Quel salarié ?', [{ k: 'salarie', l: 'Fiche salarié de ' + (r.owner_name || 'cette personne'), t: 'ref', ref: salarieRef, req: true }], null, { mod: M, ok: 'Valider' }); if (!pick || pick === '__del') throw new Error('Choisis la fiche salarié'); s = sal.find(x => x._id === pick.salarie); if (s && p.mail_id && !s.email) await B.save(M, 'salarie', Object.assign({}, s, { email: p.mail_id + '@rubby' }), s._id); }
+            const d = r.data; await B.save(M, 'conge', { salarie: s._id, type: d.type === 'Maladie (arrêt)' ? 'Maladie' : d.type, du: d.du, au: d.au, demi: d.demi || '', jours: d.jours, statut: 'Validée', motif: d.motif || '', valide_par: N.account.profile.display_name, valide_le: B.today(), demande: r.id }); });
       },
       async abs(m, ctx) {
         const sal = await B.list(M, 'salarie');
