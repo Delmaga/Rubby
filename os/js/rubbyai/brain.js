@@ -175,7 +175,14 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     function parse(txt) {
       if (!txt) return null; let s = String(txt).trim(); const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) s = s.slice(a, b + 1);
       try { const j = JSON.parse(s); return { dit: String(j.dit || j.say || j.reponse || ''), humeur: MOODS.includes(j.humeur) ? j.humeur : null, actions: Array.isArray(j.actions) ? j.actions.filter(x => x && x.outil) : [], souvenir: typeof j.souvenir === 'string' ? j.souvenir : '' }; }
-      catch (e) { return { dit: String(txt).slice(0, 4000), humeur: null, actions: [], souvenir: '' }; }
+      catch (e) {
+        /* réponse abîmée (coupée, guillemets mal fermés…) : on récupère au moins ce qu'elle voulait dire, jamais du code brut */
+        const raw = String(txt), m = raw.match(/"(?:dit|say|reponse)"\s*:\s*"((?:[^"\\]|\\.)*)/);
+        let dit = m ? m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\') : raw.replace(/^```(?:json)?|```$/g, '').trim();
+        if (/^\s*\{/.test(dit) && !m) dit = 'Oups, je me suis emmêlé les pinceaux 😅 Tu peux me redire ça ?';
+        const h = raw.match(/"humeur"\s*:\s*"([a-z]+)"/);
+        return { dit: dit.slice(0, 4000), humeur: h && MOODS.includes(h[1]) ? h[1] : null, actions: [], souvenir: '' };
+      }
     }
     const clean = r => { r.actions = (r.actions || []).filter(a => B.tools[a.outil]).slice(0, 4).map(a => Object.assign({}, a, { danger: !!B.tools[a.outil].danger })); return r; };
     const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), e: Object.fromEntries(Object.entries(E).map(([k, v]) => [k, Math.round(v)])), where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, others: otherConvs(), facts: facts.slice(-40).map(f => '- ' + f).join('\n'), tools: toolsText() });
@@ -225,6 +232,8 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       t = String(t || '').trim(); if (!t) return null;
       hist.push({ r: 'a', t, at: Date.now(), spont: 1 }); save(); return t;
     };
+    /* message que Rubby a envoyé d'elle-même ailleurs (notification) : il rejoint la discussion en cours */
+    B.addAssistant = (t, at) => { t = String(t || '').trim(); if (!t) return; hist.push({ r: 'a', t: t.slice(0, 1000), at: at || Date.now(), spont: 1 }); save(); };
     B.lastUserAt = () => { for (let i = hist.length - 1; i >= 0; i--) if (hist[i].r === 'u') return hist[i].at || 0; return 0; };
     B.lastAt = () => hist.length ? hist[hist.length - 1].at || 0 : 0;
     B.run = async (a, confirmed) => {

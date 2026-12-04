@@ -160,6 +160,9 @@
         }
       };
       brain.history().slice(-30).forEach(h => ui.add(h.r === 'u' ? 'u' : 'a', h.t));
+      /* ce que Rubby t'a écrit d'elle-même (notifications) rejoint la discussion */
+      (async () => { try { const sb = A().sb, me = A().profile; if (!sb || !me) return; const seen = store.get('spontSeen', []); const { data: ns } = await sb.from('notices').select('id, body, created_at').eq('to_user', me.id).eq('title', 'Rubby 💗').gte('created_at', new Date(Date.now() - 3 * 864e5).toISOString()).order('created_at');
+        (ns || []).filter(n => !seen.includes(n.id)).forEach(n => { brain.addAssistant(n.body, Date.parse(n.created_at)); ui.add('a', n.body); seen.push(n.id); }); store.set('spontSeen', seen.slice(-100)); } catch (e) {} })();
       /* plusieurs discussions (une seule mémoire de toi pour toutes) */
       const when = t => { const d = new Date(t || Date.now()), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
       const side = W.querySelector('.rai-cl');
@@ -224,7 +227,7 @@
           if (t.dataset.r) { store.set('rappels', reminders().filter(x => String(x.id) !== t.dataset.r)); S.remove(); sheet(); }
           if (t.dataset.n) { const L = store.get('notes', []); L.splice(+t.dataset.n, 1); store.set('notes', L); S.remove(); sheet(); }
           if (t.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.remove(); } };
-        S.onchange = e => { const t = e.target; if (t.matches('[data-m]')) { RN.ai.setModel(t.value); ST = null; setSt(); } if (t.matches('[data-small]')) { store.set('small', t.checked); setSt(); } if (t.matches('[data-auto]')) store.set('auto', t.checked); if (t.matches('[data-free]')) store.set('quiet', !t.checked); if (t.matches('[data-voice]')) { store.set('voice', t.checked); if (t.checked) speak('Coucou, tu m’entends ?'); } };
+        S.onchange = e => { const t = e.target; if (t.matches('[data-m]')) { RN.ai.setModel(t.value); ST = null; setSt(); } if (t.matches('[data-small]')) { store.set('small', t.checked); setSt(); } if (t.matches('[data-auto]')) store.set('auto', t.checked); if (t.matches('[data-free]')) { store.set('quiet', !t.checked); try { const sb = A().sb, me = A().profile; if (sb && me) sb.from('ai_memory').update({ spontane: t.checked }).eq('owner', me.id).then(() => {}, () => {}); } catch (x) {} } if (t.matches('[data-voice]')) { store.set('voice', t.checked); if (t.checked) speak('Coucou, tu m’entends ?'); } };
       }
       /* elle prend la parole d'elle-même si on ne lui écrit plus (au plus 2 fois d'affilée) */
       let spont = 0, nextGap = (4 + Math.random() * 5) * 60000;

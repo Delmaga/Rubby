@@ -78,7 +78,7 @@
     const S = $('sheet'), F = brain.facts(), Ns = store.get('notes', []), Rm = reminders();
     S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="flex:1">Rubby</h2><button class="btn" data-x>Fermer</button></div>
       <p class="mut">Rubby vit en ligne : elle te répond partout, même quand ton PC est éteint. Rien n’est installé sur ton téléphone. Quand ton PC est allumé, elle peut en plus y faire des choses pour toi. Même mémoire partout.</p>
-      <h3>💬 Liberté</h3><label class="row"><input type="checkbox" data-free ${store.get('quiet', false) ? '' : 'checked'}><span>Rubby peut m’écrire d’elle-même</span></label>
+      <h3>💬 Liberté</h3><label class="row"><input type="checkbox" data-free ${store.get('quiet', false) ? '' : 'checked'}><span>Rubby peut m’écrire d’elle-même (même appli fermée, en notification)</span></label>
       <h3>🔊 Voix</h3><label class="row"><input type="checkbox" data-voice ${store.get('voice', false) ? 'checked' : ''}><span>Rubby lit ses réponses à voix haute</span></label>
       <h3>💭 Ce qu’elle sait de toi</h3>${F.map((x, i) => `<div class="row"><span>${esc(x)}</span><button class="btn" data-f="${i}">Oublier</button></div>`).join('') || '<p class="mut">Rien encore.</p>'}
       <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="row"><span>${esc(r.texte)}</span><button class="btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="mut">Aucun.</p>'}
@@ -92,7 +92,7 @@
       if (b.matches('[data-convs]')) return convList();
       if (b.matches('[data-lock]')) { S.classList.remove('on'); return window.RubbyLock && RubbyLock.screen(me && me.login); }
       sheet(); };
-    S.onchange = e => { if (e.target.matches('[data-voice]')) store.set('voice', e.target.checked); if (e.target.matches('[data-free]')) store.set('quiet', !e.target.checked); };
+    S.onchange = e => { if (e.target.matches('[data-voice]')) store.set('voice', e.target.checked); if (e.target.matches('[data-free]')) { store.set('quiet', !e.target.checked); if (sb && me) sb.from('ai_memory').update({ spontane: e.target.checked }).eq('owner', me.id).then(() => {}, () => {}); } };
   }
   /* administrateur : brancher mon cerveau directement depuis la discussion */
   function keyCard() {
@@ -108,6 +108,9 @@
     try { const { data: s } = await sb.auth.getSession(); if (!s.session) throw 0; const { data: p } = await sb.from('accounts').select('id, display_name, login, role, active').eq('id', s.session.user.id).maybeSingle(); if (!p || p.role === 'guest' || p.active === false) throw 0; me = p; }
     catch (e) { if (!navigator.onLine && uid) me = { id: uid, display_name: '' }; else { $('login').classList.add('on'); $('app').style.display = 'none'; return; } }
     const d = await Promise.race([cloud.pull().catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); if (d) brain.merge(d);
+    /* ce que Rubby t'a écrit d'elle-même pendant que l'appli était fermée */
+    try { const seen = store.get('spontSeen', []); const { data: ns } = await sb.from('notices').select('id, body, created_at').eq('to_user', me.id).eq('title', 'Rubby 💗').gte('created_at', new Date(Date.now() - 3 * 864e5).toISOString()).order('created_at');
+      (ns || []).filter(n => !seen.includes(n.id)).forEach(n => { brain.addAssistant(n.body, Date.parse(n.created_at)); seen.push(n.id); }); store.set('spontSeen', seen.slice(-100)); } catch (e) {}
     brain.history().slice(-30).forEach(h => add(h.r === 'u' ? 'u' : 'a', h.t));
     if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis là tout le temps, même quand ton PC est éteint. Raconte-moi ta journée, pose-moi une question, ou dis-moi juste salut !');
     arm(); st();
