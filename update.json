@@ -1,21 +1,18 @@
 {
- "version": "1.8.11",
- "file": "RubbyOS-Setup-1.8.11.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.11.exe",
- "size": 80616186,
+ "version": "1.8.12",
+ "file": "RubbyOS-Setup-1.8.12.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.12.exe",
+ "size": 80615345,
  "mandatory": true,
  "notes": [
+  "Sécurité renforcée : toutes les fenêtres de Rubby OS (bureau, notifications, appel, musique, capture…) ont maintenant une politique de sécurité du contenu. Même si un texte piégé (mail, nom de fichier, message) arrivait à se glisser dans une page, aucun code étranger ne pourrait s’y exécuter",
   "Écran de connexion plus net : logo lisible, bouton « Se connecter » propre, plus de cadre coupé",
   "Confidentialité : les rappels Rubby Lite (tâches, prélèvements) ne s’affichent plus sur l’écran de connexion, seulement une fois connecté",
   "Rubby : le bouton Envoyer est bien aligné avec la zone de texte",
   "Les noms d’icônes ne sont plus coupés au milieu d’un mot (« Bibliothèque »)",
   "Polices corrigées dans plusieurs applis (textes qui s’affichaient trop petits ou dans la mauvaise graisse)",
   "Sécurité renforcée au cœur de Rubby OS : la fenêtre principale tourne dans un bac à sable, et seules les pages de Rubby elles-mêmes peuvent parler au système (jamais un site ou une page chargée par erreur)",
-  "Sécurité : une fenêtre de Rubby ne peut plus être emmenée vers un fichier extérieur à Rubby",
-  "Rubby : un administrateur branche son cerveau en ligne directement dans la discussion (clé Google gratuite, testée avant d’être gardée)",
-  "Rubby discute mieux même sans son cerveau en ligne : elle retient ton âge et ta ville, te souhaite bonne nuit, te remonte le moral, et cherche sur Internet ce qu’elle ne sait pas",
-  "Sécurité du serveur : code de prise en main tiré au hasard de façon sûre et bloqué après 5 essais faux, Rubby Mail limité à 60 messages par heure",
-  "Serveur plus rapide : règles de sécurité vérifiées une seule fois par demande et index sur toutes les tables liées"
+  "Sécurité : une fenêtre de Rubby ne peut plus être emmenée vers un fichier extérieur à Rubby"
  ],
- "sha256": "f48a9df8eb89eb8b149a4ba7056615928d93d78737b5cdbcc16e39a893e46a3e"
+ "sha256": "0287352fde475cc2847f580b149f388e671f544de123b522467681f5eaf758fe"
 }
