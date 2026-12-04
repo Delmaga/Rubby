@@ -103,7 +103,7 @@
 
   async function handle(text, ui) {
     ui && ui.thinking(true);
-    if (WEB && cloud && (cloud.wantsPc(text) || !(await cloud.online()))) { const rep = await cloud.ask(text, DEVICE).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(a => ui && ui.confirm(Object.assign({ danger: true }, a))); if (store.get('voice', false)) speak(rep.dit); return rep; } }
+    if (WEB && cloud && (cloud.wantsPc(text) || !(await cloud.online()))) { const rep = await cloud.ask(text, DEVICE, undefined, cloud.wantsPc(text)).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(a => ui && ui.confirm(Object.assign({ danger: true }, a))); if (store.get('voice', false)) speak(rep.dit); return rep; } }
     const shown = [];
     const r = await brain.ask(text, ctxNow(), { maxSteps: store.get('auto', true) ? 6 : 2, exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
     ui && ui.thinking(false);

@@ -11,18 +11,21 @@
     const sb = () => o.sb(), uid = () => o.uid();
     const C = {};
     /* --- côté téléphone / VR : demander au PC --- */
-    C.ask = async (text, device, timeout) => {
+    /* si aucun PC n'a répondu récemment, on ne refait pas attendre 6 s à chaque message (sauf demande explicite pour le PC) */
+    let noPcUntil = 0;
+    C.ask = async (text, device, timeout, force) => {
       const s = sb(), me = uid(); if (!s || !me) return null;
+      if (!force && Date.now() < noPcUntil) return null;
       const { data: row, error } = await s.from('ai_relay').insert({ text: String(text).slice(0, 2000), device: String(device || 'téléphone').slice(0, 80) }).select('id').single();
       if (error || !row) return null;
       const end = Date.now() + (timeout || 20000); let taken = false;
       while (Date.now() < end) {
         await new Promise(r => setTimeout(r, 900));
         const { data: x } = await s.from('ai_relay').select('status, reply, pc').eq('id', row.id).maybeSingle();
-        if (x && x.status === 'done' && x.reply) return Object.assign({ pc: x.pc }, x.reply);
+        if (x && x.status === 'done' && x.reply) { noPcUntil = 0; return Object.assign({ pc: x.pc }, x.reply); }
         if (x && x.status === 'taken' && !taken) { taken = true; }   /* un PC a pris la question : on lui laisse plus de temps */
         if (x && x.status === 'error') return null;
-        if (!taken && Date.now() > end - (timeout || 20000) + 6000) break;   /* aucun PC allumé après 6 s */
+        if (!taken && Date.now() > end - (timeout || 20000) + 6000) { noPcUntil = Date.now() + 120000; break; }   /* aucun PC allumé après 6 s */
       }
       return null;
     };
