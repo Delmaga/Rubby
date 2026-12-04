@@ -206,14 +206,19 @@
       async function sheet() {
         let S = R.querySelector('.sheet'); if (S) { S.remove(); return; }
         S = document.createElement('div'); S.className = 'sheet'; R.appendChild(S);
-        const st = WEB ? { ok: false, models: [] } : await status(), F = brain.facts(), Ns = store.get('notes', []), Rm = reminders();
+        const st = WEB ? { ok: false, models: [] } : await status(), onl = cloud ? await cloud.online().catch(() => false) : false, F = brain.facts(), Ns = store.get('notes', []), Rm = reminders();
         S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="margin:0;flex:1">Rubby</h2><button class="nv-btn" data-x>Fermer</button></div>
-          <h3>🧠 Son cerveau</h3>${WEB ? '<p class="nv-mut">Ici, Rubby utilise le cerveau de ton PC quand il est allumé, sinon son cerveau intégré.</p>' : st.ok && st.models.length ? `<p class="ok">Cerveau complet installé (Ollama, 100 % sur ton PC).</p><label>Modèle : <select class="nv-in" data-m style="width:auto">${st.models.map(m => `<option ${m.name === st.model ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label><p><label><input type="checkbox" data-small ${store.get('small', false) ? 'checked' : ''}> Cerveau intégré seulement (plus rapide, moins malin)</label></p>`
-            : `<p class="ko">Cerveau complet pas encore installé : elle comprend les demandes simples.</p><ol style="padding-left:18px;line-height:1.6"><li>Installe <b>Ollama</b> (gratuit) depuis ollama.com.</li><li>Dans le Terminal : <code>ollama pull qwen2.5:7b</code> (≈ 5 Go).</li><li>Clique « Vérifier ». Elle pourra parler de tout, expliquer, écrire du texte et du code, résumer tes fichiers.</li></ol><button class="nv-btn pri" data-inst>Installer mon cerveau automatiquement</button> <button class="nv-btn" data-dl>ollama.com</button> `}<button class="nv-btn" data-re>Vérifier</button>
+          <h3>🧠 Son cerveau</h3>${onl ? '<p class="ok">Cerveau en ligne branché : elle comprend tout, partout, 24 h/24, même PC éteint.</p>' : '<p class="ko">Cerveau en ligne pas encore branché : elle ne comprend que les demandes simples.</p><p class="nv-mut">Un administrateur colle la clé gratuite Google (aistudio.google.com/apikey) dans la carte qui s’affiche dans la discussion, ou dans Rubby Staff › Admin › Cerveau de Rubby.</p>'}
+          ${WEB ? '' : `<details style="margin-top:6px"><summary class="nv-mut" style="cursor:pointer">Option avancée : cerveau installé sur ce PC (Ollama)</summary>${st.ok && st.models.length ? `<p class="ok">Cerveau local installé (Ollama, 100 % sur ton PC).</p><label>Modèle : <select class="nv-in" data-m style="width:auto">${st.models.map(m => `<option ${m.name === st.model ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label><p><label><input type="checkbox" data-small ${store.get('small', false) ? 'checked' : ''}> Cerveau intégré seulement (plus rapide, moins malin)</label></p>`
+            : `<p class="nv-mut">Facultatif, pour que Rubby réfléchisse sans Internet : environ 5 Go sur ce PC.</p><button class="nv-btn" data-inst>Installer le cerveau local</button> <button class="nv-btn" data-dl>ollama.com</button> `}<button class="nv-btn" data-re>Vérifier</button></details>`}
           <h3>⚡ Autonomie</h3><label><input type="checkbox" data-auto ${store.get('auto', true) ? 'checked' : ''}> Rubby enchaîne seule les étapes (jusqu’à 6) pour finir ce que tu demandes</label><p class="nv-mut">Les actions risquées (éteindre, supprimer, commande PowerShell…) te sont toujours demandées.</p>
           <h3>💬 Liberté</h3><label><input type="checkbox" data-free ${store.get('quiet', false) ? '' : 'checked'}> Rubby peut m’écrire d’elle-même (questions, remarques, nouvelles)</label>
           <h3>🔊 Voix</h3><label><input type="checkbox" data-voice ${store.get('voice', false) ? 'checked' : ''}> Rubby lit ses réponses à voix haute</label>
-          <h3>💭 Ce qu’elle sait de toi</h3>${F.map((x, i) => `<div class="fact"><span>${esc(x)}</span><button class="nv-btn" data-f="${i}">Oublier</button></div>`).join('') || '<p class="nv-mut">Rien encore. Parle-lui de toi !</p>'}
+          <h3>💗 Ce qu’elle ressent</h3><p class="nv-mut">${esc(brain.emotionText())}</p>
+          <h3>🎛️ Son caractère</h3>${Object.entries(brain.persona().traits()).map(([k, v]) => `<label class="fact"><span style="flex:0 0 110px;text-transform:capitalize">${esc(k === 'curiosite' ? 'curiosité' : k === 'spontaneite' ? 'spontanéité' : k)}</span><input type="range" min="0" max="100" value="${v}" data-trait="${k}" style="flex:1;accent-color:#ff5e9a"></label>`).join('')}<button class="nv-btn" data-treset>Caractère d’origine</button>
+          <h3>🧭 Autonomie</h3><label class="fact"><span>Elle prend la parole d’elle-même</span><select class="nv-in" data-autonomie style="width:auto">${['Jamais', 'Rarement', 'Normalement', 'Souvent'].map((l, i) => `<option value="${i}"${brain.autonomy().level() === i ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+          <h3>🧠 Sa mémoire de toi</h3><p class="nv-mut">Elle distingue ce qui est sûr de ce qu’elle suppose. Tu peux tout corriger ou effacer.</p><button class="nv-btn" data-madd>➕ Lui apprendre quelque chose</button>
+          ${brain.memory().all().slice().reverse().map(m => `<div class="fact"><span><small style="opacity:.6">${esc(brain.memory().KINDS[m.kind] || m.kind)}${m.sure ? '' : ' · ❔ supposé'}</small><br>${esc(m.t)}</span>${m.sure ? '' : `<button class="nv-btn" data-msure="${m.id}" title="C’est vrai">✓</button>`}<button class="nv-btn" data-medit="${m.id}" title="Modifier">✏️</button><button class="nv-btn" data-mdel="${m.id}" title="Oublier">🗑️</button></div>`).join('') || '<p class="nv-mut">Rien encore. Parle-lui de toi !</p>'}
           <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="fact"><span>${esc(r.texte)} — ${new Date(r.at).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="nv-btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="nv-mut">Aucun.</p>'}
           <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="fact"><span>${esc(n.t)}</span><button class="nv-btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="nv-mut">Aucune.</p>'}
           <h3>🗑️ Conversation</h3><button class="nv-btn" data-clear>Effacer la conversation</button>
@@ -223,17 +228,24 @@
           if (t.matches('[data-dl]')) return RN.openExternal('https://ollama.com/download');
           if (t.matches('[data-inst]')) { S.remove(); return installCard(true); }
           if (t.matches('[data-re]')) { ST = null; S.remove(); sheet(); setSt(); return; }
-          if (t.dataset.f) { brain.forget(+t.dataset.f); S.remove(); sheet(); }
+          const MM = brain.memory(); let ch = false;
+          if (t.matches('[data-madd]')) { const v = await N.ui.prompt('Lui apprendre quelque chose', 'Qu’est-ce que Rubby doit retenir sur toi ?', ''); if (v && v.trim()) { brain.remember(v.trim(), null, true); ch = true; } }
+          if (t.dataset.msure) { MM.edit(t.dataset.msure, { sure: true }); ch = true; }
+          if (t.dataset.medit) { const m = MM.all().find(x => x.id === t.dataset.medit); const v = m && await N.ui.prompt('Corriger ce souvenir', 'Souvenir', m.t); if (v != null && v.trim()) { MM.edit(m.id, { t: v.trim() }); ch = true; } }
+          if (t.dataset.mdel) { MM.remove(t.dataset.mdel); ch = true; }
+          if (t.matches('[data-treset]')) brain.persona().reset();
+          if (ch && cloud) cloud.push({ facts: brain.facts() });
+          if (ch || t.matches('[data-treset]')) { S.remove(); sheet(); }
           if (t.dataset.r) { store.set('rappels', reminders().filter(x => String(x.id) !== t.dataset.r)); S.remove(); sheet(); }
           if (t.dataset.n) { const L = store.get('notes', []); L.splice(+t.dataset.n, 1); store.set('notes', L); S.remove(); sheet(); }
           if (t.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.remove(); } };
-        S.onchange = e => { const t = e.target; if (t.matches('[data-m]')) { RN.ai.setModel(t.value); ST = null; setSt(); } if (t.matches('[data-small]')) { store.set('small', t.checked); setSt(); } if (t.matches('[data-auto]')) store.set('auto', t.checked); if (t.matches('[data-free]')) { store.set('quiet', !t.checked); try { const sb = A().sb, me = A().profile; if (sb && me) sb.from('ai_memory').update({ spontane: t.checked }).eq('owner', me.id).then(() => {}, () => {}); } catch (x) {} } if (t.matches('[data-voice]')) { store.set('voice', t.checked); if (t.checked) speak('Coucou, tu m’entends ?'); } };
+        S.onchange = e => { const t = e.target; if (t.dataset.trait) brain.persona().set(t.dataset.trait, t.value); if (t.matches('[data-autonomie]')) brain.autonomy().setLevel(t.value); if (t.matches('[data-m]')) { RN.ai.setModel(t.value); ST = null; setSt(); } if (t.matches('[data-small]')) { store.set('small', t.checked); setSt(); } if (t.matches('[data-auto]')) store.set('auto', t.checked); if (t.matches('[data-free]')) { store.set('quiet', !t.checked); try { const sb = A().sb, me = A().profile; if (sb && me) sb.from('ai_memory').update({ spontane: t.checked }).eq('owner', me.id).then(() => {}, () => {}); } catch (x) {} } if (t.matches('[data-voice]')) { store.set('voice', t.checked); if (t.checked) speak('Coucou, tu m’entends ?'); } };
       }
       /* elle prend la parole d'elle-même si on ne lui écrit plus (au plus 2 fois d'affilée) */
       let spont = 0, nextGap = (4 + Math.random() * 5) * 60000;
       const ivS = setInterval(async () => { if (!document.body.contains(R)) return clearInterval(ivS); if (store.get('quiet', false) || inp.value || log.querySelector('.typing') || spont >= 2) return;
-        if (Date.now() - Math.max(brain.lastAt(), opened) < nextGap) return; spont++; nextGap = (6 + Math.random() * 8) * 60000;
-        ui.thinking(true); const t = await brain.initiative(ctxNow()).catch(() => null); ui.thinking(false); if (t) { ui.add('a', t); if (store.get('voice', false)) speak(t); } }, 30000);
+        if (Date.now() - opened < 4 * 60000) return; const d = brain.canInitiate({ open: true }); if (!d.go) return; spont++;
+        ui.thinking(true); const t = await brain.initiative(ctxNow(), d.why).catch(() => null); ui.thinking(false); if (t) { ui.add('a', t); if (store.get('voice', false)) speak(t); } }, 30000);
       const opened = Date.now(); f.addEventListener('submit', () => { spont = 0; }, true);
       setTimeout(() => inp.focus(), 100);
       if (args && args.text) setTimeout(() => send(args.text), 200);
@@ -260,9 +272,10 @@
     brain.reload(); if (cloud) cloud.pull().then(d => d && brain.merge(d)).catch(() => {});
     if (cloud && !WEB) (RN.info ? RN.info().catch(() => ({})) : Promise.resolve({})).then(i => cloud.serve((i && (i.host || i.hostname)) || 'PC', serveRemote));
     if (booted) return; booted = true; armReminders(); setInterval(() => brain.tick(), 5 * 60000);
-    if (!WEB) setInterval(async () => { const h = new Date().getHours(); if (store.get('quiet', false) || h < 9 || h >= 22 || Date.now() - brain.lastAt() < 2.5 * 3600e3 || Math.random() > .35) return;
+    if (!WEB) setInterval(async () => { if (store.get('quiet', false) || Math.random() > .5) return;
       if (document.querySelector('.rai')) return;   /* l'appli est ouverte : elle relance déjà dedans */
-      const t = await brain.initiative(ctxNow(), 'Ton humain est sur son PC mais ne t’a pas parlé depuis longtemps ; ton message arrivera en notification.').catch(() => null);
+      const d = brain.canInitiate({ open: false }); if (!d.go) return;
+      const t = await brain.initiative(ctxNow(), d.why + ' Ton humain est sur son PC mais ne t’a pas parlé depuis longtemps ; ton message arrivera en notification.').catch(() => null);
       if (t) N.notify({ title: 'Rubby', body: t, app: 'rubbyia' }); }, 30 * 60000);
   }
   N.rubby = { ask: t => handle(t), brain, status, serveRemote };

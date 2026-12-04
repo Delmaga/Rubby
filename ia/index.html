@@ -19,7 +19,7 @@ form{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(s
 textarea{flex:1;min-width:0;resize:none;max-height:140px;padding:11px 14px;border-radius:22px;border:1px solid #ffffff22;background:#ffffff10;color:#fff;font:400 16px/1.35 -apple-system,system-ui,sans-serif;outline:none}
 form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff5e9a,#db2777);color:#fff;font-size:18px}form button.mic{background:#ffffff18}form button.mic.on{background:#ef4444}
 #sheet{position:fixed;inset:0;z-index:20;background:#120a14;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:none}#sheet.on{display:block}
-#sheet h2{margin:0 0 6px}.cv{display:flex;align-items:center;gap:6px;padding:12px;border-radius:14px;background:#ffffff0c;margin-bottom:6px}.cv.on{background:#ff5e9a33;border:1px solid #ff5e9a66}.cv b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv small{opacity:.6;white-space:nowrap}.cv .btn{padding:6px 9px}#sheet h3{margin:18px 0 8px;font-size:16px}.row{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#ffffff0c;margin-bottom:6px}.row span{flex:1}.btn{background:#ffffff14;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:9px 13px;font:600 14px -apple-system,system-ui,sans-serif}
+input[type=range]{accent-color:#ff5e9a}#sheet h2{margin:0 0 6px}.cv{display:flex;align-items:center;gap:6px;padding:12px;border-radius:14px;background:#ffffff0c;margin-bottom:6px}.cv.on{background:#ff5e9a33;border:1px solid #ff5e9a66}.cv b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv small{opacity:.6;white-space:nowrap}.cv .btn{padding:6px 9px}#sheet h3{margin:18px 0 8px;font-size:16px}.row{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#ffffff0c;margin-bottom:6px}.row span{flex:1}.btn{background:#ffffff14;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:9px 13px;font:600 14px -apple-system,system-ui,sans-serif}
 .mut{opacity:.65;font-size:14px;line-height:1.45}
 #login{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}#login.on{display:flex}#login a{color:#fff;background:linear-gradient(135deg,#ff5e9a,#db2777);padding:14px 22px;border-radius:16px;font-weight:700;text-decoration:none}
 </style></head>
@@ -30,6 +30,6 @@ form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;backgrou
 <div id="sheet"></div>
 <div id="login"><div class="av" style="width:72px;height:72px;font-size:32px">R</div><h2 style="margin:0">Rubby</h2><p class="mut">Connecte-toi d’abord à ton compte Rubby dans Rubby Mobile, puis reviens ici.</p><a href="../">‹ Retour à Rubby Mobile</a></div>
 <script src="../lib/supabase.js"></script><script src="../js/cloud-config.js"></script>
-<script src="../js/rubbyai/brain.js"></script><script src="../js/rubbyai/cloud.js"></script><script src="../js/lock-m.js"></script>
+<script src="../js/rubbyai/core.js"></script><script src="../js/rubbyai/brain.js"></script><script src="../js/rubbyai/cloud.js"></script><script src="../js/lock-m.js"></script>
 <script src="app.js"></script>
 </body></html>

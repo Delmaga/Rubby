@@ -80,19 +80,30 @@
       <p class="mut">Rubby vit en ligne : elle te répond partout, même quand ton PC est éteint. Rien n’est installé sur ton téléphone. Quand ton PC est allumé, elle peut en plus y faire des choses pour toi. Même mémoire partout.</p>
       <h3>💬 Liberté</h3><label class="row"><input type="checkbox" data-free ${store.get('quiet', false) ? '' : 'checked'}><span>Rubby peut m’écrire d’elle-même (même appli fermée, en notification)</span></label>
       <h3>🔊 Voix</h3><label class="row"><input type="checkbox" data-voice ${store.get('voice', false) ? 'checked' : ''}><span>Rubby lit ses réponses à voix haute</span></label>
-      <h3>💭 Ce qu’elle sait de toi</h3>${F.map((x, i) => `<div class="row"><span>${esc(x)}</span><button class="btn" data-f="${i}">Oublier</button></div>`).join('') || '<p class="mut">Rien encore.</p>'}
+      <h3>💗 Ce qu’elle ressent</h3><p class="mut">${esc(brain.emotionText())}</p>
+      <h3>🎛️ Son caractère</h3>${Object.entries(brain.persona().traits()).map(([k, v]) => `<label class="row"><span style="flex:0 0 96px;text-transform:capitalize">${esc(k === 'curiosite' ? 'curiosité' : k === 'spontaneite' ? 'spontanéité' : k)}</span><input type="range" min="0" max="100" value="${v}" data-trait="${k}" style="flex:1"></label>`).join('')}<button class="btn" data-treset>Caractère d’origine</button>
+      <h3>🧭 Autonomie</h3><label class="row"><span>Elle prend la parole d’elle-même</span><select data-auto class="btn">${['Jamais', 'Rarement', 'Normalement', 'Souvent'].map((l, i) => `<option value="${i}"${brain.autonomy().level() === i ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <h3>🧠 Sa mémoire de toi</h3><p class="mut">Elle distingue ce qui est sûr de ce qu’elle suppose. Tu peux tout corriger ou effacer.</p>
+      <button class="btn" data-madd>➕ Lui apprendre quelque chose</button>
+      ${brain.memory().all().slice().reverse().map(m => `<div class="row"><span><small style="opacity:.6">${esc(brain.memory().KINDS[m.kind] || m.kind)}${m.sure ? '' : ' · ❔ supposé'}</small><br>${esc(m.t)}</span>${m.sure ? '' : `<button class="btn" data-msure="${m.id}" title="C’est vrai">✓</button>`}<button class="btn" data-medit="${m.id}" title="Modifier">✏️</button><button class="btn" data-mdel="${m.id}" title="Oublier">🗑️</button></div>`).join('') || '<p class="mut">Rien encore.</p>'}
       <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="row"><span>${esc(r.texte)}</span><button class="btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="mut">Aucun.</p>'}
       <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="row"><span>${esc(n.t)}</span><button class="btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune.</p>'}
       <h3>🔒 Sécurité</h3><button class="btn" data-lock>Verrou Face ID / empreinte</button>
       <h3>💬 Discussions</h3><button class="btn" data-convs>Mes discussions</button> <button class="btn" data-clear>Vider celle-ci</button>`;
     S.classList.add('on');
     S.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.matches('[data-x]')) return S.classList.remove('on');
-      if (b.dataset.f) brain.forget(+b.dataset.f); if (b.dataset.r) store.set('rappels', reminders().filter(x => String(x.id) !== b.dataset.r)); if (b.dataset.n) { const L = store.get('notes', []); L.splice(+b.dataset.n, 1); store.set('notes', L); }
+      const MM = brain.memory();
+      if (b.matches('[data-madd]')) { const t = prompt('Qu’est-ce que Rubby doit retenir sur toi ?'); if (t && t.trim()) brain.remember(t.trim(), null, true); }
+      if (b.dataset.msure) MM.edit(b.dataset.msure, { sure: true });
+      if (b.dataset.medit) { const m = MM.all().find(x => x.id === b.dataset.medit); const t = m && prompt('Corriger ce souvenir :', m.t); if (t != null && t.trim()) MM.edit(m.id, { t: t.trim() }); }
+      if (b.dataset.mdel) MM.remove(b.dataset.mdel);
+      if (b.matches('[data-treset]')) brain.persona().reset();
+      if (b.dataset.msure || b.dataset.medit || b.dataset.mdel || b.matches('[data-madd]')) cloud.push && cloud.push({ facts: brain.facts() }); if (b.dataset.r) store.set('rappels', reminders().filter(x => String(x.id) !== b.dataset.r)); if (b.dataset.n) { const L = store.get('notes', []); L.splice(+b.dataset.n, 1); store.set('notes', L); }
       if (b.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.classList.remove('on'); return; }
       if (b.matches('[data-convs]')) return convList();
       if (b.matches('[data-lock]')) { S.classList.remove('on'); return window.RubbyLock && RubbyLock.screen(me && me.login); }
       sheet(); };
-    S.onchange = e => { if (e.target.matches('[data-voice]')) store.set('voice', e.target.checked); if (e.target.matches('[data-free]')) { store.set('quiet', !e.target.checked); if (sb && me) sb.from('ai_memory').update({ spontane: e.target.checked }).eq('owner', me.id).then(() => {}, () => {}); } };
+    S.onchange = e => { if (e.target.dataset.trait) brain.persona().set(e.target.dataset.trait, e.target.value); if (e.target.matches('[data-auto]')) brain.autonomy().setLevel(e.target.value); if (e.target.matches('[data-voice]')) store.set('voice', e.target.checked); if (e.target.matches('[data-free]')) { store.set('quiet', !e.target.checked); if (sb && me) sb.from('ai_memory').update({ spontane: e.target.checked }).eq('owner', me.id).then(() => {}, () => {}); } };
   }
   /* administrateur : brancher mon cerveau directement depuis la discussion */
   function keyCard() {
@@ -118,9 +129,10 @@
     cloud.online().then(on => { onl = on; st(); if (!on) { if (me && me.role === 'admin') keyCard(); else add('a', 'ℹ️ Mon cerveau en ligne n’est pas encore branché : un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, je comprends les demandes simples, et si ton PC est allumé avec mon cerveau, je réponds avec lui.'); } });
   }
   /* elle prend la parole d'elle-même quand on ne lui écrit plus (au plus 2 fois d'affilée, appli ouverte) */
-  setInterval(async () => { if (!me || document.hidden || store.get('quiet', false) || inp.value || log.querySelector('.typing') || spont >= 2) return;
-    if (Date.now() - Math.max(brain.lastAt(), openedAt) < nextGap) return; spont++; nextGap = (5 + Math.random() * 8) * 60000;
-    typing(true); const t = await brain.initiative({ user: me.display_name, where: 'appli Rubby sur le ' + DEVICE, role: 'utilisateur' }).catch(() => null); typing(false); if (t) { add('a', t); speak(t); } }, 30000);
+  /* moteur d'initiative : elle parle d'elle-même seulement quand ça ne dérange pas (heures, silence, niveau d'autonomie) */
+  setInterval(async () => { if (!me || document.hidden || store.get('quiet', false) || inp.value || log.querySelector('.typing') || spont >= 3) return;
+    if (Date.now() - openedAt < 4 * 60000) return; const d = brain.canInitiate({ open: true }); if (!d.go) return; spont++;
+    typing(true); const t = await brain.initiative({ user: me.display_name, where: 'appli Rubby sur le ' + DEVICE, role: 'utilisateur' }, d.why).catch(() => null); typing(false); if (t) { add('a', t); speak(t); } }, 30000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
   start();
 })();

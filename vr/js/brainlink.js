@@ -9,7 +9,7 @@ export function brainLink() {
   ready = (async () => {
     const uid = localStorage.getItem('rubby.m.active'); if (!uid) return null;
     await load('../lib/supabase.js'); await load('../js/cloud-config.js');
-    await load('../js/rubbyai/brain.js'); await load('../js/rubbyai/cloud.js');
+    await load('../js/rubbyai/core.js'); await load('../js/rubbyai/brain.js'); await load('../js/rubbyai/cloud.js');
     const C = window.RUBBY_CLOUD || {}; if (!window.supabase || !C.url) return null;
     const sb = window.supabase.createClient(C.url, C.anon, { auth: { persistSession: true, storageKey: 'rubby-m-sb-' + uid, autoRefreshToken: true } });
     const { data } = await sb.auth.getSession(); if (!data || !data.session) return null;

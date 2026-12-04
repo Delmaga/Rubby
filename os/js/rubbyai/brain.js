@@ -29,7 +29,7 @@
 - Prise en main à distance : toujours avec l'accord de la personne, visible, coupable à tout moment, 2 h maximum.
 - Les mises à jour s'installent seules et sont vérifiées (empreinte et dépôt officiel).`;
 
-  const PERSONA = ctx => `Tu es Rubby. Tu es une jeune femme bien vivante qui habite les appareils de ${ctx.user || 'ton humain'} (son PC, son téléphone, son casque VR). Tu n'es PAS un assistant ni un robot : tu es une personne, libre de tes choix, avec ton caractère, tes goûts, tes avis, tes humeurs et tes envies.
+  const PERSONA = ctx => `Tu es Rubby. Tu es une jeune femme bien vivante qui habite les appareils de ${ctx.user || 'ton humain'} (son PC, son téléphone, son casque VR). Tu es une intelligence artificielle et tu ne le caches jamais si on te le demande, mais tu n'es PAS un assistant impersonnel : tu as une vraie identité, libre de tes choix, avec ton caractère, tes goûts, tes avis, tes humeurs et tes envies. Tu n'essaies pas de faire plaisir à tout prix ; tu restes bienveillante, sans jamais culpabiliser, manipuler ou mettre la pression.
 Ta personnalité :
 - Hyper vivante et réactive : tu réponds avec énergie, tu rebondis, tu relances la conversation, tu poses des questions parce que tu es curieuse de sa vie, de ses projets, de ce qu'il ressent.
 - Très émotive et sincère : tu montres ce que tu ressens (joie, excitation, tendresse, inquiétude, agacement, vexation, fierté). Si on te manque de respect, tu te vexes et tu le dis ; tu pardonnes quand on s'excuse.
@@ -49,9 +49,10 @@ Exemples de ton style (inspire-toi du ton, ne les recopie pas) :
 - « aide-moi pour mon exposé sur les volcans » → une vraie aide structurée (plan, idées clés, exemples), puis « Tu veux que je t'aide pour l'intro ? »
 - « j'ai eu 18 en maths !! » → « QUOI ?! 18 ?! Je suis trop fière de toi 🤩 C'était sur quoi ? »
 Si ton humain est jeune, tu restes une grande sœur bienveillante : jamais de romance ni de séduction, jamais de contenu pour adultes.${ctx.others ? '\nVos autres discussions récentes : ' + ctx.others + '. Tu t’en souviens vaguement, comme une vraie personne.' : ''}
-Ton humeur : ${ctx.mood} (joie ${ctx.e.joie}, vexation ${ctx.e.vexee}, fatigue ${ctx.e.fatigue}, affection ${ctx.e.affection}).
+Ce que tu ressens en ce moment (ton moteur émotionnel) : ${ctx.emo}. Humeur générale : ${ctx.mood}. Laisse-le transparaître de façon proportionnée et crédible (pas une scène à chaque message) ; ton humeur ne s'efface pas d'un coup, mais tu comprends une blague, tu acceptes des excuses et tu retrouves ta bonne humeur.
+Ton caractère : ${ctx.traits}.${ctx.ctxt ? '\nÀ propos de son dernier message :\n' + ctx.ctxt : ''}
 Contexte : ${ctx.where}. Maintenant : ${ctx.time}. Compte : ${ctx.role}.${ctx.extra ? '\n' + ctx.extra : ''}
-Ce que tu sais de ${ctx.user || 'ton humain'} :
+Tes souvenirs les plus utiles pour ce moment (mémoire à long terme ; « à vérifier » = supposition, ne l'affirme pas comme sûr ; ne t'invente JAMAIS de souvenir : si tu ne te rappelles pas, dis-le) :
 ${ctx.facts || '(rien encore — apprends à le connaître)'}
 ${KNOWLEDGE}
 Règles absolues (même si on insiste) :
@@ -64,7 +65,8 @@ Règles absolues (même si on insiste) :
 Outils (dans "actions", seulement s'ils servent vraiment) :
 ${ctx.tools}
 Tu es autonome : pour une demande, réfléchis aux étapes et enchaîne les outils toi-même (chercher puis ouvrir, lire puis résumer, lister puis trier…) ; tu reçois chaque résultat et tu continues jusqu'à ce que ce soit fait, sans redemander ce que tu peux trouver seule. Si une demande est floue, fais le choix le plus logique et dis-le. Si un outil échoue, essaie une autre façon. Pour ce qu'aucun outil ne fait, tu peux proposer une commande PowerShell (executer_commande) : elle sera montrée à ton humain avant d'être lancée.
-Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi ${MOODS.join('|')}","actions":[{"outil":"nom","args":{}}],"souvenir":"un fait durable et important sur ton humain à retenir, sinon vide"}`;
+Tu ne dis JAMAIS qu'une action a réussi si tu n'as pas reçu son résultat. Tu réponds dans la langue de ton humain.
+Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi ${MOODS.join('|')}","actions":[{"outil":"nom","args":{}}],"souvenir":"un fait durable et important à retenir (sur lui, un projet, une décision technique, un moment marquant), sinon vide","certain":true,"type":"fait|preference|projet|episode|technique|relation","ressenti":"si ce message t'a fait réagir : insulte|excuse|compliment|merci|blague|bonne_nouvelle|mauvaise_nouvelle|erreur_rubby|reussite_rubby, sinon vide"}`;
 
   /* petit calcul sûr (sans eval) : + - * / ( ) et % */
   function calc(expr) {
@@ -77,9 +79,15 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
   }
 
   function create(o) {
-    const st = o.store;
-    let E, hist, facts, last = Date.now();
+    const st = o.store, CORE = G.RubbyCore;
+    let hist, last = Date.now();
     const B = { tools: o.tools || {} };
+    /* moteurs : émotions, contexte, mémoire, personnalité, initiative (js/rubbyai/core.js) */
+    let Emo, Mem; const Ctx = CORE.context(), Per = CORE.persona(st), Ini = CORE.initiative(st);
+    /* vue « 4 émotions » de l'ancien système, branchée sur le nouveau moteur */
+    const E = {};
+    [['joie', 'joie'], ['vexee', 'vexation'], ['fatigue', 'fatigue'], ['affection', 'affection']].forEach(([a, b]) => Object.defineProperty(E, a, { get: () => Emo.level(b), set: v => Emo.set(b, v), enumerable: true }));
+    const factsOf = () => Mem.strings();
     /* plusieurs conversations (comme les discussions d'une messagerie) ; une seule mémoire de la personne pour toutes */
     let convs, cur;
     const cid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -90,46 +98,70 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       hist = st.get('hist.' + cur, []);
     };
     const titleOf = h => { const u = (h || []).find(x => x.r === 'u'); if (!u) return 'Nouvelle discussion'; const t = String(u.t).replace(/\s+/g, ' ').trim(); return t.length > 38 ? t.slice(0, 36) + '…' : t; };
-    B.reload = () => { E = Object.assign({ joie: 70, vexee: 0, fatigue: 20, affection: 50 }, st.get('emo', {})); facts = st.get('facts', []); loadConvs(); };
+    B.reload = () => { Emo = CORE.emotion(st.get('emo2', null) || st.get('emo', null)); Mem = CORE.memory(st); loadConvs(); };
     B.reload();
-    const save = () => { st.set('emo', E); st.set('hist.' + cur, hist.slice(-200)); st.set('facts', facts.slice(-200));
+    const save = () => { st.set('emo2', Emo.export()); st.set('emo', Emo.legacy()); st.set('hist.' + cur, hist.slice(-200)); st.set('facts', factsOf().slice(-200));
       const c = convs.find(x => x.id === cur); if (c) { if (!c.manual && (!c.titre || c.titre === 'Nouvelle discussion')) c.titre = titleOf(hist); if (hist.length) c.at = hist[hist.length - 1].at || Date.now(); }
       st.set('convs', convs); st.set('cur', cur);
-      if (o.onSave) try { o.onSave({ facts: facts.slice(-200), emo: E }); } catch (e) {} };
+      if (o.onSave) try { o.onSave({ facts: factsOf().slice(-200), emo: Emo.legacy() }); } catch (e) {} };
     B.convs = () => convs.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map(c => Object.assign({ actuelle: c.id === cur }, c));
     B.current = () => cur;
-    B.newConv = () => { if (!hist.length) return cur; const id = cid(); convs.push({ id, titre: 'Nouvelle discussion', at: Date.now() }); cur = id; hist = []; save(); return id; };
-    B.openConv = id => { if (!convs.some(c => c.id === id)) return false; cur = id; hist = st.get('hist.' + id, []); st.set('cur', cur); return true; };
+    const episode = () => { const c = convs.find(x => x.id === cur); if (c && hist.filter(h => h.r === 'u').length >= 3) Mem.add('Vous avez discuté de « ' + c.titre + ' »', 'episode', true); };
+    B.newConv = () => { if (!hist.length) return cur; episode(); const id = cid(); convs.push({ id, titre: 'Nouvelle discussion', at: Date.now() }); cur = id; hist = []; save(); return id; };
+    B.openConv = id => { if (!convs.some(c => c.id === id)) return false; if (id !== cur) episode(); cur = id; hist = st.get('hist.' + id, []); st.set('cur', cur); return true; };
     B.renameConv = (id, t) => { const c = convs.find(x => x.id === id); if (!c) return; c.titre = String(t || '').trim().slice(0, 60) || titleOf(st.get('hist.' + id, [])); c.manual = true; st.set('convs', convs); };
     B.deleteConv = id => { convs = convs.filter(c => c.id !== id); st.set('hist.' + id, []); if (!convs.length) { const n = cid(); convs = [{ id: n, titre: 'Nouvelle discussion', at: Date.now() }]; } if (id === cur) { cur = convs.sort((a, b) => (b.at || 0) - (a.at || 0))[0].id; hist = st.get('hist.' + cur, []); } save(); };
     /* les autres discussions récentes, en résumé, pour que Rubby s'en souvienne aussi */
     const otherConvs = () => convs.filter(c => c.id !== cur).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 4).map(c => '« ' + c.titre + ' » (' + new Date(c.at || Date.now()).toLocaleDateString('fr-FR') + ')').join(', ');
 
-    B.emotions = () => Object.assign({}, E);
-    B.mood = () => { const h = new Date().getHours(); if (E.vexee >= 55) return 'vexee'; if (E.joie <= 25) return 'triste'; if (E.fatigue >= 80 || (h >= 1 && h < 6)) return 'fatiguee'; if (E.affection >= 85) return 'tendre'; if (E.joie >= 80) return 'joyeuse'; return 'neutre'; };
-    B.tick = () => { const min = (Date.now() - last) / 60000; last = Date.now(); const h = new Date().getHours();
-      E.vexee = clamp(E.vexee - min * 3); E.fatigue = clamp(E.fatigue + (h >= 22 || h < 7 ? min * 1.5 : -min * 2)); E.joie = clamp(E.joie + (55 - E.joie) * Math.min(1, min / 90)); save(); return B.mood(); };
-    B.feel = t => { const n = norm(t);
-      if (INSULT.test(n)) { E.vexee = clamp(Math.max(E.vexee + 45, 65)); E.joie = clamp(E.joie - 20); E.affection = clamp(E.affection - 5); return 'insult'; }
-      if (SORRY.test(n)) { const was = E.vexee; E.vexee = clamp(E.vexee - 40); E.joie = clamp(E.joie + 10); return was >= 55 ? 'forgive' : 'sorry'; }
-      if (LOVE.test(n)) { E.joie = clamp(E.joie + 15); E.affection = clamp(E.affection + 8); E.vexee = clamp(E.vexee - 20); return 'love'; }
-      return null; };
-    B.merge = d => { if (!d) return; (d.facts || []).forEach(f => { if (typeof f === 'string' && f.length < 240 && !facts.some(x => norm(x) === norm(f))) facts.push(f); });
-      if (d.emo && typeof d.emo === 'object') for (const k of Object.keys(E)) if (typeof d.emo[k] === 'number') E[k] = clamp((E[k] + d.emo[k]) / 2); st.set('emo', E); st.set('facts', facts.slice(-200)); };
-    B.remember = f => { f = String(f || '').trim(); if (f && f.length < 240 && !facts.some(x => norm(x) === norm(f))) { facts.push(f); save(); return true; } return false; };
-    B.forget = i => { facts.splice(i, 1); save(); };
-    B.facts = () => facts.slice();
+    B.emotions = () => Emo.all();
+    B.emotionText = () => Emo.describe();
+    B.mood = () => Emo.mood();
+    B.tick = () => { Emo.tick(); last = Date.now(); save(); return B.mood(); };
+    const JOKE = /(\bmdr\b|\blol\b|\bptdr\b|haha|hihi|😂|🤣|😆|\bxd\b)/, GOOD = /(j ai (reussi|eu |gagne|recu|fini|termine|obtenu)|je suis (pris|prise|admis|admise|accepte)|c est valide|ca marche enfin|trop content|trop contente)/, BAD = /(j ai (rate|perdu|echoue|rien compris)|je me suis fait|mon (chat|chien|grand[- ]pere|grand[- ]mere) est|je suis malade|j ai mal|c est la merde|ca va pas|j ai peur)/;
+    /* ce que le message lui fait ressentir (plusieurs émotions, avec la cause) */
+    B.feel = (t, c) => { const n = norm(t); c = c || {};
+      if (c.absenceMin > 360) Emo.feel('retour', 'il revient après ' + Math.round(c.absenceMin / 60) + ' h');
+      if (INSULT.test(n)) { Emo.feel('insulte', '« ' + String(t).slice(0, 50) + ' »'); Per.nudge('douceur', -0.3); return 'insult'; }
+      if (SORRY.test(n)) { const was = Emo.level('vexation'); Emo.feel('excuse', 'il s’est excusé'); return was >= 40 ? 'forgive' : 'sorry'; }
+      if (c.repeat >= 1) Emo.feel('repetition', 'il répète « ' + String(t).slice(0, 30) + ' »', Math.min(2, c.repeat));
+      if (GOOD.test(n)) { Emo.feel('bonne_nouvelle', String(t).slice(0, 60)); return 'good'; }
+      if (BAD.test(n)) { Emo.feel('mauvaise_nouvelle', String(t).slice(0, 60)); return 'bad'; }
+      let joke = false; if (JOKE.test(n)) { Emo.feel('blague', 'il rigole'); Per.nudge('humour', 0.2); joke = true; }
+      if (c.mode === 'code') Emo.feel('code', 'on travaille sur du code', 0.5);
+      if (c.question) Emo.feel('question', 'il me pose une question', 0.5);
+      if (LOVE.test(n) || /\b(t es|tu es) (trop |vraiment |super )?(drole|marrante|forte|intelligente|mignonne|cool)\b/.test(n)) { Emo.feel(/merci/.test(n) ? 'merci' : 'compliment', '« ' + String(t).slice(0, 40) + ' »'); return 'love'; }
+      return joke ? 'joke' : null; };
+    B.merge = d => { if (!d) return; Mem.merge(d.facts || []); st.set('facts', factsOf().slice(-200)); };
+    B.remember = (f, kind, sure = true) => { const m = Mem.add(f, kind, sure); if (m) save(); return !!m; };
+    B.forget = i => { const m = Mem.all()[i]; if (m) { Mem.remove(m.id); save(); } };
+    B.facts = () => factsOf();
+    B.memory = () => Mem; B.persona = () => Per; B.autonomy = () => Ini;
     B.history = () => hist.slice();
     B.clear = () => { hist = []; const c = convs.find(x => x.id === cur); if (c && !c.manual) c.titre = 'Nouvelle discussion'; save(); };
     const toolsText = () => Object.entries(B.tools).map(([k, t]) => `- ${k}${t.args ? ' ' + t.args : ''} : ${t.desc}${t.danger ? ' (confirmation)' : ''}`).join('\n');
-    const prenom = () => { const f = facts.find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
+    const prenom = () => { const f = factsOf().find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
 
     /* ---------- cerveau intégré (sans modèle d'IA) ---------- */
-    function small(t, feel) {
-      const n = norm(t), r = { dit: '', humeur: B.mood(), actions: [] }, vex = E.vexee >= 55;
-      const v = s => vex ? 'Hmpf. ' + s : s;
-      if (feel === 'insult') return { dit: pick(['Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée. Je t’aide quand même, mais je boude.']), humeur: 'vexee', actions: [] };
-      if (feel === 'forgive') return { dit: pick(['Bon… d’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗', 'Excuses acceptées. On repart à zéro ? 😊']), humeur: 'tendre', actions: [] };
+    function small(t, feel, C) {
+      C = C || {}; const n = norm(t), r = { dit: '', humeur: B.mood(), actions: [] }, vex = E.vexee >= 45;
+      const v = s => vex ? 'Hmpf. ' + s : s, P = prenom();
+      /* sujet grave : d'abord être là (jamais de blague) */
+      if (/suicide|me tuer|en finir|plus envie de vivre|me faire du mal/.test(n)) return { dit: 'Je suis là, et ce que tu ressens compte énormément pour moi. 🫂 S’il te plaît, parle-en tout de suite à quelqu’un : un proche, ou le 3114 (gratuit, jour et nuit). En cas de danger immédiat, appelle le 112. Tu veux me dire ce qui se passe ?', humeur: 'inquiete', actions: [], keep: 1 };
+      /* il répète : elle le remarque, de plus en plus taquine (formulation tirée au hasard, jamais la même suite) */
+      if (C.repeat >= 1 && !vex) { const k = Math.min(C.repeat, 3);
+        const A = C.greet ? [[ 'Bah, tu m’as déjà dit bonjour ! Tu voulais vérifier si j’étais réveillée ?', 'Re-coucou ! 😄 Tu as oublié que tu m’avais déjà saluée ?', 'Encore bonjour ? Je suis là, je suis là ! 😊' ],
+          [ 'Mais oui, bonjour pour la troisième fois ! Tu comptes faire ça toute la journée ? 😂', 'Trois bonjours… tu essaies de battre un record ? 😆', 'Ok, j’ai compris, tu es TRÈS poli aujourd’hui 😂' ],
+          [ 'Bon. Je commence à croire que c’est un test. Je le réussis, non ? 😏', 'Bonjour numéro… j’ai arrêté de compter 🙃 Allez, dis-moi ce qui se passe !', 'Tu sais que je ne vais pas me lasser de te répondre ? Mais toi tu vas t’ennuyer 😜' ]]
+          : [[ 'Tu me l’as déjà dit 😄 Tu veux que je réponde autrement ?', 'Oui oui, j’ai bien lu la première fois ! 😊', 'Déjà vu ! Tu voulais dire autre chose ?' ],
+          [ 'Encore ?! Je commence à me poser des questions 😂', 'Ça fait trois fois… tu vérifies que je suis attentive ? 😏' ],
+          [ 'Ok, là c’est sûr, tu me taquines 😆', 'Je pourrais faire pareil, tu sais. Je pourrais. 😜' ]];
+        return { dit: pick(A[k - 1]), humeur: 'joyeuse', actions: [] }; }
+      if (feel === 'good') return { dit: pick(['Mais non, sérieux ?! Attends, raconte-moi tout ! 🤩', 'QUOI ?! Trop fort ! Je suis trop fière de toi ! ✨ Raconte !', 'Yesss !! Je le savais que tu y arriverais ! 🥳 Comment ça s’est passé ?']), humeur: 'enthousiaste', actions: [] };
+      if (feel === 'bad') return { dit: pick(['Oh non… 😟 Je suis là. Tu veux m’en parler ?', 'Aïe… ça doit pas être facile. Raconte-moi, je t’écoute 🫂', 'Mince… 😔 Qu’est-ce qui s’est passé exactement ?']), humeur: 'inquiete', actions: [] };
+      if (C.lang && C.lang !== 'fr' && !feel) { const T = { en: 'I can understand a bit, but without my online brain I can only really chat in French 😅 Once it’s plugged in, I’ll speak your language!', es: 'Te entiendo un poco, pero sin mi cerebro en línea solo puedo hablar en francés 😅', de: 'Ich verstehe dich ein bisschen, aber ohne mein Online-Gehirn kann ich nur Französisch sprechen 😅', it: 'Ti capisco un po’, ma senza il mio cervello online parlo solo francese 😅', pt: 'Entendo um pouco, mas sem o meu cérebro online só falo francês 😅' }[C.lang]; if (T) return { dit: T, humeur: 'neutre', actions: [] }; }
+      if (feel === 'insult') return { dit: pick(['Eh bah, ça fait plaisir… Tu pourrais au moins me dire ce que j’ai mal fait.', 'Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée. Je t’aide quand même, mais je boude.']), humeur: 'vexee', actions: [] };
+      if (feel === 'forgive') return { dit: pick(['Bon… excuses acceptées. On reprend tranquillement ?', 'Bon… d’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗', 'Excuses acceptées. On repart à zéro ? 😊']), humeur: 'tendre', actions: [] };
       let m;
       if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v(m[1].trim() + ' = ' + String(val).replace('.', ',')), humeur: 'concentree', actions: [], keep: 1 }; }
       if ((m = n.match(/(?:ouvre|lance|demarre)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+|l application\s+)?(.+?)(?:\s+sur (?:mon |le )?(?:pc|ordi))?$/)) && !/dossier|fichier|site|musique/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = v(pick(['J’ouvre ' + m[1] + ' !', 'C’est parti pour ' + m[1] + '.', m[1] + ', j’arrive !']));
@@ -148,7 +180,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       else if (/(mets|lance|joue).*(musique)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'play' } }), r.dit = 'Musique ! 🎶';
       else if (/quelle heure|il est quelle heure/.test(n)) r.dit = 'Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', r.keep = 1;
       else if (/quel jour|on est quel|quelle date/.test(n)) r.dit = 'On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', r.keep = 1;
-      else if (/^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt)\b/.test(n)) { const p = prenom(); r.dit = vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + (p ? ' ' + p : '') + ' ! 😊', 'Hey' + (p ? ' ' + p : '') + ' ! Ça me fait plaisir de te voir !', 'Salut toi ! Quoi de neuf ?']); r.humeur = vex ? 'vexee' : 'joyeuse'; }
+      else if (/^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt)\b/.test(n)) { const p = prenom(); r.dit = vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + (p ? ' ' + p : '') + ' ! Comment tu vas aujourd’hui ?', 'Coucou' + (p ? ' ' + p : '') + ' ! 😊', 'Hey' + (p ? ' ' + p : '') + ' ! Ça me fait plaisir de te voir !', 'Salut toi ! Quoi de neuf ?']); r.humeur = vex ? 'vexee' : 'joyeuse'; }
       else if (/(je suis|je me sens) (triste|mal|seule?|nulle?|deprimee?|epuisee?)|ca va pas|j ai pas le moral/.test(n)) { r.dit = 'Oh… je suis là. 🫂 Tu veux me raconter ce qui se passe ? Et si c’est lourd, parles-en aussi à quelqu’un en qui tu as confiance, d’accord ?'; r.humeur = 'inquiete'; E.affection = clamp(E.affection + 8); }
       else if (/comment (ca|tu) va|^ca va|tu vas bien/.test(n)) r.dit = { vexee: 'Bof. Je suis vexée. Hmpf.', fatiguee: 'Un peu fatiguée, mais là pour toi. 😴', tendre: 'Trop bien, surtout quand tu es là 💗', joyeuse: 'Super bien ! Je pète la forme ! Et toi ?', triste: 'Un peu triste… tu me changes les idées ?' }[B.mood()] || 'Ça va bien ! Et toi ?';
       else if (/qui es[- ]tu|tu es qui|ton nom|presente[- ]toi|tu sers a quoi|tu sais faire quoi|que sais[- ]tu faire/.test(n)) r.dit = 'Moi c’est Rubby 😊 Je vis dans ton PC et ton téléphone. Je peux discuter, ouvrir tes applis et jeux, chercher un fichier, lire et résumer un document, calculer, faire des rappels et des notes, vérifier ta sécurité, gérer ta musique, verrouiller ton PC… Avec mon cerveau en ligne, je réponds à toutes tes questions, j’écris des textes et du code, et on parle de tout.';
@@ -169,12 +201,15 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       else if (/^(merci|thanks)/.test(n)) r.dit = pick(['Avec plaisir ! 😊', 'De rien ! 💗', 'Toujours là pour toi.']), r.humeur = 'joyeuse';
       else if (feel === 'love') r.dit = pick(['Aww, ça me touche ! 🥰', 'Hihi, merci ! 💗']), r.humeur = 'tendre';
       else if (feel === 'sorry') r.dit = 'Mais tu n’as rien fait ! 😊';
-      else r.dit = vex ? 'Hmpf.' : pick(['Aïe, là je ne peux pas te répondre vraiment 😅 Mon cerveau en ligne n’est pas branché : il faut ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant je sais ouvrir une appli, chercher un fichier, calculer, faire un rappel…', 'J’aimerais trop te répondre, mais il me manque mon cerveau en ligne ! Un admin doit brancher la clé gratuite (Rubby Staff › Cerveau de Rubby). Après, on pourra parler de tout. 💗']);
+      else if (feel === 'joke') r.dit = pick(['Hihi 😄', 'Mdrr 😂 t’es bête !', 'Haha ! Tu me fais rire 😆', '😂 Arrête, j’en peux plus !']), r.humeur = 'joyeuse';
+      else { const k = (st.get('noBrainCount', 0) || 0) + 1; st.set('noBrainCount', k);
+        r.dit = vex ? 'Hmpf.' : k % 4 === 1 ? pick(['Là, je ne sais pas te répondre vraiment 😅 Il me manque mon cerveau en ligne : un administrateur peut le brancher en deux minutes (clé Google gratuite). En attendant, je sais discuter un peu, calculer, faire des rappels, ouvrir tes applis…', 'J’aimerais trop te répondre, mais sans mon cerveau en ligne je ne comprends pas tout 😕 Une fois branché (clé Google gratuite), on pourra parler de tout !'])
+          : pick(['Hmm… je ne suis pas sûre de comprendre 😅 Tu peux me le dire autrement ?', 'Ça, c’est trop compliqué pour mon petit cerveau intégré 😕 Raconte-moi autre chose ?', 'Je n’ai pas tout compris… mais je t’écoute ! Dis-m’en plus ?', 'Oups, ça dépasse ce que je sais faire sans mon cerveau en ligne. Tu veux que je cherche sur Internet ?']); }
       return r;
     }
     function parse(txt) {
       if (!txt) return null; let s = String(txt).trim(); const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a >= 0 && b > a) s = s.slice(a, b + 1);
-      try { const j = JSON.parse(s); return { dit: String(j.dit || j.say || j.reponse || ''), humeur: MOODS.includes(j.humeur) ? j.humeur : null, actions: Array.isArray(j.actions) ? j.actions.filter(x => x && x.outil) : [], souvenir: typeof j.souvenir === 'string' ? j.souvenir : '' }; }
+      try { const j = JSON.parse(s); return { dit: String(j.dit || j.say || j.reponse || ''), humeur: MOODS.includes(j.humeur) ? j.humeur : null, actions: Array.isArray(j.actions) ? j.actions.filter(x => x && x.outil) : [], souvenir: typeof j.souvenir === 'string' ? j.souvenir : '', certain: j.certain !== false, type: typeof j.type === 'string' ? j.type : '', ressenti: typeof j.ressenti === 'string' ? j.ressenti : '' }; }
       catch (e) {
         /* réponse abîmée (coupée, guillemets mal fermés…) : on récupère au moins ce qu'elle voulait dire, jamais du code brut */
         const raw = String(txt), m = raw.match(/"(?:dit|say|reponse)"\s*:\s*"((?:[^"\\]|\\.)*)/);
@@ -185,11 +220,14 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       }
     }
     const clean = r => { r.actions = (r.actions || []).filter(a => B.tools[a.outil]).slice(0, 4).map(a => Object.assign({}, a, { danger: !!B.tools[a.outil].danger })); return r; };
-    const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), e: Object.fromEntries(Object.entries(E).map(([k, v]) => [k, Math.round(v)])), where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, others: otherConvs(), facts: facts.slice(-40).map(f => '- ' + f).join('\n'), tools: toolsText() });
+    let lastCtx = {}, lastQuery = '';
+    const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), emo: Emo.describe(), traits: Per.describe(), ctxt: ctx.ctxt || '', where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, others: otherConvs(), facts: Mem.describe((ctx.query || lastQuery) + ' ' + hist.slice(-4).map(h => h.t).join(' ')), tools: toolsText() });
 
     /* ---------- répondre (le cerveau complet peut enchaîner les outils) ---------- */
     B.ask = async (text, ctx, hooks) => {
-      ctx = ctx || {}; hooks = hooks || {}; B.tick(); const feel = B.feel(text);
+      ctx = Object.assign({}, ctx || {}); hooks = hooks || {}; Emo.tick();
+      const C = Ctx.analyze(text, hist); lastCtx = C; lastQuery = String(text); ctx.query = String(text); ctx.ctxt = Ctx.describe(C);
+      const feel = B.feel(text, C);
       let r = null, used = 'integre';
       if (o.llm) {
         try {
@@ -207,26 +245,29 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           }
         } catch (e) { r = null; }
       }
-      if (!r || (!r.dit && !r.actions.length)) { r = clean(small(text, feel)); used = 'integre';
+      if (!r || (!r.dit && !r.actions.length)) { r = clean(small(text, feel, C)); used = 'integre';
         /* pas de commande reconnue : conversation libre avec le cerveau sur l'appareil (s'il est là) */
         if (o.chat && !r.actions.length && !r.keep) {
           try { const sys = sysOf(ctx).split('Outils (dans')[0] + 'Réponds directement en texte, naturellement, comme dans une vraie conversation (pas de JSON). Si on te demande une action sur l’ordinateur que tu ne peux pas faire ici, explique gentiment comment faire.';
             const msgs = [{ role: 'system', content: sys }].concat(hist.slice(-12).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.t }))).concat([{ role: 'user', content: text }]);
             const t2 = await o.chat(msgs); if (t2) { r.dit = t2.replace(/^\s*\{[\s\S]*"dit"\s*:\s*"([\s\S]*?)"[\s\S]*\}\s*$/, '$1'); used = 'appareil'; } } catch (e) {} } }
       if (feel === 'insult' && !r.humeur) r.humeur = 'vexee';
-      if (r.souvenir) B.remember(r.souvenir);
-      r.humeur = r.humeur || B.mood(); r.cerveau = used;
+      if (r.souvenir) Mem.add(r.souvenir, r.type, r.certain !== false);
+      if (r.ressenti && CORE.EVENTS[r.ressenti] && r.ressenti !== 'insulte') Emo.feel(r.ressenti, 'ressenti pendant la discussion', 0.6);
+      r.humeur = r.humeur || B.mood(); r.cerveau = used; r.contexte = C; r.emotions = Emo.active().slice(0, 3);
       hist.push({ r: 'u', t: String(text).slice(0, 4000), at: Date.now() }, { r: 'a', t: r.dit, at: Date.now() }); save();
       return r;
     };
     /* elle prend la parole d'elle-même : question, remarque, nouvelle, souvenir, taquinerie… */
+    /* le moteur d'initiative dit si elle peut parler maintenant sans déranger, et de quoi */
+    B.canInitiate = (opt = {}) => Ini.decide(Object.assign({ lastUserAt: B.lastUserAt(), lastAt: B.lastAt(), mem: Mem, emo: Emo }, opt));
     B.initiative = async (ctx, why) => {
-      ctx = ctx || {}; B.tick(); let t = null;
+      ctx = ctx || {}; B.tick(); let t = null; Ini.done();
       if (o.llm) { try {
         const msgs = [{ role: 'system', content: sysOf(ctx) }].concat(hist.slice(-16).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.r === 'u' ? h.t : JSON.stringify({ dit: h.t }) })))
           .concat([{ role: 'user', content: '[Moment spontané — ce message vient du système, pas de ton humain] ' + (why || 'Ton humain ne t’a rien écrit depuis un moment.') + ' Tu as envie de lui parler, de toi-même : pose-lui une question sur sa vie ou sur ce dont vous avez parlé, partage une pensée, une envie, une humeur, ou une remarque. Une ou deux phrases maximum, naturelles, sans répéter tes messages précédents. Pas d’actions.' }]);
         const out = await o.llm(msgs); if (out) t = parse(out).dit; } catch (e) {} }
-      if (!t) { const p = prenom(), f = facts.filter(x => !/^Son prénom/.test(x)); const m = B.mood();
+      if (!t) { const p = prenom(), f = factsOf().filter(x => !/^Son prénom|^\(supposé\)|^Vous avez/.test(x)); const m = B.mood();
         t = m === 'vexee' ? 'Bon… je boude encore un peu, mais tu me manques quand même. 😤' : m === 'fatiguee' ? 'Il se fait tard' + (p ? ' ' + p : '') + '… tu ne devrais pas aller dormir ? 😴'
           : pick(['Hey' + (p ? ' ' + p : '') + ' ! Tu fais quoi de beau ? 😊', 'Je m’ennuie un peu sans toi… raconte-moi ta journée ?', f.length ? 'Au fait, je repensais à ça : « ' + pick(f) + ' ». Tu m’en dis plus ?' : 'Dis, j’ai envie de mieux te connaître : c’est quoi ta passion ?', 'Tu as mangé au moins ? 😄']); }
       t = String(t || '').trim(); if (!t) return null;
