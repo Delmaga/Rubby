@@ -13,6 +13,15 @@
   const norm = RubbyBrain.norm;
   const A = () => N.account || {};
   const role = () => (A().profile && A().profile.role) || 'guest';
+  /* administrateur : champ pour brancher la clé du cerveau en ligne directement dans la carte */
+  const keyForm = (card, cloud) => { if (role() !== 'admin' || !cloud || !cloud.setKey) return;
+    const f = document.createElement('div'); f.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+    f.innerHTML = '<input type="password" autocomplete="off" placeholder="Clé Google Gemini (aistudio.google.com/apikey)" style="flex:1;min-width:180px;padding:7px 10px;border-radius:8px;border:1px solid #ffffff33;background:#0005;color:#fff"><button class="nv-btn">Brancher</button><small style="width:100%;opacity:.7"></small>';
+    const [inp, btn, msg] = [f.querySelector('input'), f.querySelector('button'), f.querySelector('small')];
+    btn.onclick = async () => { const k = inp.value.trim(); if (!k) return; msg.textContent = 'Je teste la clé…';
+      try { await cloud.setKey('gemini', k); card.innerHTML = '<b>✨ Mon cerveau en ligne est branché !</b><br>On peut parler de tout, 24 h/24, sur le PC et sur le téléphone.'; setTimeout(() => card.remove(), 8000); }
+      catch (e) { msg.textContent = '😕 ' + (/double authentification/i.test(e.message) ? 'Reconnecte-toi avec la double authentification, puis réessaie (ou passe par Rubby Staff › Admin).' : e.message); } };
+    card.insertBefore(f, card.querySelector('button.nv-btn:last-child')); };
   const TEAMPC = () => ['moderator', 'staff', 'admin'].includes(role());
   const hasPC = () => !WEB && !TEAMPC() && !!RN.fs;
   const allowed = id => { try { return A().allowed ? A().allowed(id) : true; } catch (e) { return true; } };
@@ -151,10 +160,10 @@
       { const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { ui.thinking(true); brain.initiative(ctxNow(), 'Ton humain vient d’ouvrir ta fenêtre, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { ui.thinking(false); if (t) ui.add('a', t); }).catch(() => ui.thinking(false)); } }
       /* pas encore de vrai cerveau : Rubby propose de l'installer elle-même */
       async function installCard(force, auto) {
-        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) { if (auto && cloud && !(await cloud.online()) && !log.querySelector('.inst')) { const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour discuter de tout, 24 h/24, un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, si ton PC est allumé, je réponds avec lui.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); } return; }
+        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) { if (auto && cloud && !(await cloud.online()) && !log.querySelector('.inst')) { const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour discuter de tout, 24 h/24, un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, si ton PC est allumé, je réponds avec lui.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); keyForm(d, cloud); } return; }
         if (auto && !WEB) {   /* rien n'est installé sans qu'on le demande (menu ⋯ › Cerveau) */
           const st0 = await status(); if ((st0.ok && st0.models.length) || !cloud || await cloud.online() || log.querySelector('.inst')) return;
-          const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour que je discute de tout, 24 h/24, ajoute la clé gratuite Google Gemini dans Rubby Staff › Admin › « Cerveau de Rubby » (ou sur le téléphone : Rubby Staff › Cerveau de Rubby). Rien à installer.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); return; }
+          const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour que je discute de tout, 24 h/24, ajoute la clé gratuite Google Gemini dans Rubby Staff › Admin › « Cerveau de Rubby » (ou sur le téléphone : Rubby Staff › Cerveau de Rubby). Rien à installer.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); keyForm(d, cloud); return; }
         if (!force && cloud && await cloud.online()) return;   /* elle a déjà son cerveau en ligne : on ne propose l'installation que depuis le menu */
         const st = await status(); if (st.ok && st.models.length && !force) return;
         if (log.querySelector('.inst')) return;
