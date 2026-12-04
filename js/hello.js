@@ -1,3 +1,4 @@
+const hEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /* ==========================================================================
    ÉCRAN « BONJOUR » — à chaque allumage du PC
    Bonjour/Bonsoir + nom, météo de la semaine, ce que tu as manqué,
@@ -60,12 +61,12 @@
     /* ce que tu as manqué */
     let missed = []; try { missed = (RN && RN.missed && await RN.missed()) || []; } catch (e) {}
     if (!missed.length && demo) missed = [{ icon: '💬', t: '3 messages de Lucas' }, { icon: '🎮', t: '1 mention sur Discord' }, { icon: '✉️', t: '2 mails non lus' }];
-    el.querySelector('[data-missedlist]').innerHTML = missed.length ? missed.map(m => `<div class="rbh-row"><span>${m.icon || '•'}</span>${m.t}</div>`).join('') : '<p class="rbh-mut">Rien de nouveau. 🎉</p>';
+    el.querySelector('[data-missedlist]').innerHTML = missed.length ? missed.map(m => `<div class="rbh-row"><span>${hEsc(m.icon || '•')}</span>${hEsc(m.t)}</div>`).join('') : '<p class="rbh-mut">Rien de nouveau. 🎉</p>';
 
     /* mises à jour de jeux */
     let games = []; try { games = (RN && RN.gameUpdates && await RN.gameUpdates()) || []; } catch (e) {}
     if (!games.length && demo) games = [{ name: 'VALORANT', v: 'Patch 10.4' }, { name: 'Rocket League', v: 'Nouvelle saison' }];
-    el.querySelector('[data-gameslist]').innerHTML = games.length ? games.map(g => `<div class="rbh-row"><b>${g.name}</b><span class="rbh-gv">${g.v}</span></div>`).join('') : '<p class="rbh-mut">Aucune.</p>';
+    el.querySelector('[data-gameslist]').innerHTML = games.length ? games.map(g => `<div class="rbh-row"><b>${hEsc(g.name)}</b><span class="rbh-gv">${hEsc(g.v)}</span></div>`).join('') : '<p class="rbh-mut">Aucune.</p>';
 
     function close() { el.classList.remove('on'); el.classList.add('out'); clearTimeout(timer); clearInterval(ck); window.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 500); if (opts.then) opts.then(); }
     el.querySelector('[data-go]').onclick = close;
