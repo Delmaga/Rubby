@@ -9,11 +9,13 @@
   let me = null;
   const store = { get: (k, d) => { try { const v = JSON.parse(LS.getItem('rubbyai.' + (uid || 'invite') + '.' + k)); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => { try { LS.setItem('rubbyai.' + (uid || 'invite') + '.' + k, JSON.stringify(v)); } catch (e) {} } };
   const cloud = RubbyCloud.create({ sb: () => sb, uid: () => me && me.id, url: C.url, anon: C.anon });
+  /* un lien à toucher (les téléphones bloquent les fenêtres ouvertes toutes seules) */
+  function linkMsg(label, url) { const d = document.createElement('div'); d.className = 'm a'; const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; a.style.cssText = 'color:#ff9cc6;font-weight:600'; d.appendChild(a); document.getElementById('log').appendChild(d); document.getElementById('log').scrollTop = 1e9; }
   const reminders = () => store.get('rappels', []);
   function arm() { reminders().forEach(r => { if (r.armed) return; r.armed = 1; setTimeout(() => { try { new Notification('⏰ Rubby te rappelle', { body: r.texte, icon: 'icon-180.png' }); } catch (e) { add('a', '⏰ N’oublie pas : ' + r.texte); } store.set('rappels', reminders().filter(x => x.id !== r.id)); }, Math.max(1000, r.at - Date.now())); }); }
   const TOOLS = {
-    recherche_web: { args: '{"texte"}', desc: 'ouvre une recherche sur Internet', run: async a => { window.open('https://www.google.com/search?q=' + encodeURIComponent(a.texte || ''), '_blank'); return 'Recherche ouverte.'; } },
-    ouvrir_site: { args: '{"url"}', desc: 'ouvre un site', run: async a => { let u = String(a.url || ''); if (!/^https?:\/\//.test(u)) u = 'https://' + u; window.open(u, '_blank'); return u; } },
+    recherche_web: { args: '{"texte"}', desc: 'ouvre une recherche sur Internet', run: async a => { linkMsg('🔍 Rechercher « ' + String(a.texte || '').slice(0, 80) + ' »', 'https://www.google.com/search?q=' + encodeURIComponent(a.texte || '')); return 'Lien de recherche affiché.'; } },
+    ouvrir_site: { args: '{"url"}', desc: 'ouvre un site', run: async a => { let u = String(a.url || ''); if (!/^https?:\/\//.test(u)) u = 'https://' + u; linkMsg('🌐 Ouvrir ' + u.replace(/^https?:\/\//, '').slice(0, 60), u); return u; } },
     calcul: { args: '{"expression"}', desc: 'calcule', run: async a => { const v = RubbyBrain.calc(a.expression); if (v == null) throw new Error('Calcul impossible.'); return v; } },
     rappel: { args: '{"minutes","texte"}', desc: 'rappel (tant que l’appli reste ouverte)', run: async a => { try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) {} const m = Math.max(1, Math.min(600, +a.minutes || 10)); const L = reminders(); L.push({ id: Date.now(), at: Date.now() + m * 60000, texte: String(a.texte || 'Rappel').slice(0, 200) }); store.set('rappels', L); arm(); return 'Rappel dans ' + m + ' min.'; } },
     note: { args: '{"texte"}', desc: 'note quelque chose', run: async a => { const L = store.get('notes', []); L.unshift({ t: String(a.texte || ''), at: Date.now() }); store.set('notes', L.slice(0, 300)); return 'Noté.'; } },
