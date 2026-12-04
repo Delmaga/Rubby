@@ -61,6 +61,11 @@
       try { const { data } = await s.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return { gemini: false, anthropic: false };
         const r = await fetch(o.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: o.anon, authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'status' }) });
         stC = r.ok ? await r.json() : { gemini: false, anthropic: false }; stAt = Date.now(); return stC; } catch (e) { return { gemini: false, anthropic: false }; } };
+    /* administrateur : brancher la clé du cerveau en ligne (testée par le serveur avant d'être gardée) */
+    C.setKey = async (provider, key) => { const s = sb(); if (!s || !o.url) throw new Error('Hors ligne');
+      const { data } = await s.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) throw new Error('Reconnecte-toi');
+      const r = await fetch(o.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: o.anon, authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'setkey', provider, key }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('Erreur ' + r.status)); stC = null; offUntil = 0; return j; };
     C.online = async () => { const s = await C.status(); return !!(s.gemini || s.anthropic); };
     /* demande qui concerne le PC (ouvrir, fichier, sécurité…) : c'est le PC qui doit répondre */
     C.wantsPc = t => /\b(pc|ordi|ordinateur)\b|\b(ouvre|lance|demarre|ferme|eteins|redemarre|verrouille)\b|fichier|dossier|securite|virus|musique|commande|fenetre|processus|telecharge/.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
