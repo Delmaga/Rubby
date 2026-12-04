@@ -180,7 +180,9 @@ let voice = null;
 function pickVoice() {
   try {
     const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
-    voice = vs.find(v => /female|femme|amélie|amelie|audrey|marie|julie|denise|google/i.test(v.name)) || vs[0] || null;
+    const FEM = /denise|eloise|vivienne|hortense|julie|amélie|amelie|audrey|marie|aurélie|aurelie|léa|lea\b|celine|céline|chantal|sylvie|female|femme|google fran/i, MALE = /paul|henri|thomas|claude|remi|rémi|antoine|guillaume|\bmale\b|homme/i;
+    const score = v => (FEM.test(v.name) ? 10 : 0) - (MALE.test(v.name) ? 20 : 0) + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 5 : 0) + (/fr-FR/i.test(v.lang) ? 2 : 0);
+    voice = vs.sort((a, b) => score(b) - score(a))[0] || null;
   } catch (e) {}
 }
 if (typeof speechSynthesis !== 'undefined') { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }

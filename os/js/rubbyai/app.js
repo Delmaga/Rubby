@@ -27,7 +27,11 @@
   const allowed = id => { try { return A().allowed ? A().allowed(id) : true; } catch (e) { return true; } };
   const uidKey = () => (A().profile && A().profile.id) || 'invite';
   const store = { get: (k, d) => { try { const v = JSON.parse(localStorage.getItem('rubbyai.' + uidKey() + '.' + k)); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem('rubbyai.' + uidKey() + '.' + k, JSON.stringify(v)); } catch (e) {} } };
-  function speak(t) { try { const u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/```[\s\S]*?```/g, '')); u.lang = 'fr-FR'; u.pitch = 1.15; u.rate = 1.05; const vs = speechSynthesis.getVoices(); const v = vs.find(v => /fr/i.test(v.lang) && /denise|julie|hortense|amelie|audrey|female|femme|marie|celine/i.test(v.name)) || vs.find(v => /fr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+/* voix de Rubby : une voix féminine française (la plus naturelle disponible) */
+  const FEM = /denise|eloise|vivienne|hortense|julie|amélie|amelie|audrey|marie|aurélie|aurelie|léa|lea\b|celine|céline|chantal|sylvie|female|femme|google fran/i, MALE = /paul|henri|thomas|claude|remi|rémi|antoine|guillaume|\bmale\b|homme/i;
+  let rbVoice = null; const pickRbVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), score = v => (FEM.test(v.name) ? 10 : 0) - (MALE.test(v.name) ? 20 : 0) + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 5 : 0) + (/fr-FR/i.test(v.lang) ? 2 : 0); rbVoice = vs.sort((a, b) => score(b) - score(a))[0] || null; } catch (e) {} };
+  try { pickRbVoice(); speechSynthesis.addEventListener('voiceschanged', pickRbVoice); } catch (e) {}
+  function speak(t) { try { const u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/```[\s\S]*?```/g, '')); u.lang = 'fr-FR'; if (rbVoice) u.voice = rbVoice; u.pitch = 1.15; u.rate = 1.05; const vs = speechSynthesis.getVoices(); const v = vs.find(v => /fr/i.test(v.lang) && /denise|julie|hortense|amelie|audrey|female|femme|marie|celine/i.test(v.name)) || vs.find(v => /fr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
 
   /* ---------------- outils ---------------- */
   const SPECIAL = { bureau: 'desktop', documents: 'documents', 'mes documents': 'documents', telechargements: 'downloads', images: 'pictures', photos: 'pictures', musique: 'music', videos: 'videos' };
