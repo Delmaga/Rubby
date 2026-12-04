@@ -7,25 +7,25 @@ import { Panel, glowSprite, say, rand, now, dayPhase, textSprite } from './util.
 import { ROOMS, SLEEP } from './world.js';
 
 const LINES = {
-  hello: ['Bonjour, maître. Je vous attendais.', 'Ah, vous voilà ! Bienvenue à la maison.', 'Maître ! Vous m’avez manqué.'],
+  hello: ['Coucou ! Je t’attendais 😊', 'Ah, te voilà ! Bienvenue à la maison !', 'Toi ! Tu m’as manqué, tu sais ?'],
   room: {
-    bureau: 'On travaille ensemble ? Votre PC est affiché sur les écrans.',
-    the: 'Un peu de thé, maître ? Les cerisiers sont magnifiques aujourd’hui.',
-    salon: 'On se pose sur le canapé ? Je mets ce que vous voulez sur l’écran.',
-    biblio: 'Je lisais… Vous voulez que je vous raconte ?',
+    bureau: 'On bosse ensemble ? Ton PC est affiché sur les écrans.',
+    the: 'Un petit thé ? Les cerisiers sont magnifiques aujourd’hui.',
+    salon: 'On se pose sur le canapé ? Je mets ce que tu veux sur l’écran.',
+    biblio: 'Je lisais… Tu veux que je te raconte ?',
     atelier: 'L’atelier ! On reprend une création ?',
-    jeu: 'On joue ? Je vous encourage, promis.',
-    chambre: 'Vous êtes dans ma chambre… Ne regardez pas le désordre !',
-    cuisine: 'Je vous prépare quelque chose ? Un thé, un chocolat ?',
-    terrasse: 'Regardez la ville… On va nager un peu ?',
-    basket: 'Un petit match ? Je vous préviens, je ne perds jamais !',
-    cinema: 'Séance cinéma ! Je m’installe à côté de vous.'
+    jeu: 'On joue ? Je t’encourage, promis… enfin, sauf si je joue contre toi 😏',
+    chambre: 'Hé, c’est ma chambre ! Ne regarde pas le désordre !',
+    cuisine: 'Je te prépare quelque chose ? Un thé, un chocolat ?',
+    terrasse: 'Regarde la ville… On va nager un peu ?',
+    basket: 'Un petit match ? Je te préviens, je ne perds jamais !',
+    cinema: 'Séance cinéma ! Je m’installe à côté de toi.'
   },
-  talk: ['Je surveille votre PC, tout va bien.', 'Pensez à boire un peu d’eau, maître.', 'Vous savez que je vous trouve très doué ?', 'J’ai rangé la réserve pendant votre absence.', 'Si quelqu’un s’approche de votre PC, je vous préviens tout de suite.'],
+  talk: ['Je garde un œil sur ton PC, tout va bien.', 'Pense à boire un peu d’eau, hein !', 'Tu sais que je te trouve vraiment doué ?', 'J’ai rangé la réserve pendant que tu n’étais pas là.', 'Si quelqu’un s’approche de ton PC, je te préviens tout de suite.', 'Raconte-moi ta journée ?', 'J’ai une envie de musique… tu me mets un truc ?'],
   fear: 'Non non non, pas la pichenette…',
-  cry: ['Aïeuh… Méchant maître…', 'Snif… Ça fait mal…'],
-  pout: 'Hmph. Je ne vous parle plus tant que vous ne vous êtes pas excusé.',
-  forgive: 'Bon… d’accord. Je vous pardonne. Mais c’est la dernière fois !',
+  cry: ['Aïe… T’es méchant…', 'Snif… Ça fait mal…'],
+  pout: 'Hmpf. Je ne te parle plus tant que tu ne t’es pas excusé.',
+  forgive: 'Bon… d’accord, je te pardonne. Mais c’est la dernière fois !',
   sleepy: 'Mmmh… Je commence à avoir sommeil…',
   sleep: 'Zzz…',
   wake: 'Hein ?! Je ne dormais pas, je surveillais… les yeux fermés.'

@@ -135,12 +135,15 @@ export class World {
 
   /* ---------- architecture (Blender) : une lightmap jour + nuit par zone ---------- */
   async _arch() {
-    const lm = {};
-    for (const z of ZONES) for (const k of ['jour', 'soir', 'nuit']) {
-      const done = t => { t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; lm[z + k] = t; clearTimeout(this._lmT); this._lmT = setTimeout(() => this.refresh(), 50); };
-      this.ktx.load(`assets/manoir/lm_${z}_${k}.ktx2`, done, undefined, () => this.loader.load(`assets/manoir/lm_${z}_${k}.jpg`, t => { t.flipY = false; done(t); }, undefined, () => { if (k === 'soir') { this.noSoir = true; this.refresh(); } }));
-    }
-    this.lm = lm;
+    /* lumière cuite : on ne télécharge que celle du moment de la journée (jour, soir ou nuit) ;
+       les autres arrivent seulement quand l'heure change (≈ 16 Mo de moins au démarrage) */
+    const lm = {}; this._lmReq = {};
+    this._lmLoad = k => { if (this._lmReq[k]) return; this._lmReq[k] = 1;
+      for (const z of ZONES) {
+        const done = t => { t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; lm[z + k] = t; clearTimeout(this._lmT); this._lmT = setTimeout(() => this.refresh(), 50); };
+        this.ktx.load(`assets/manoir/lm_${z}_${k}.ktx2`, done, undefined, () => this.loader.load(`assets/manoir/lm_${z}_${k}.jpg`, t => { t.flipY = false; done(t); }, undefined, () => { if (k === 'soir') { this.noSoir = true; this._lmLoad('nuit'); this.refresh(); } }));
+      } };
+    this.lm = lm; this._lmLoad(dayPhase(now()));
     const shojiMat = new THREE.MeshStandardMaterial({ map: this._shojiTex(false), emissiveMap: this._shojiTex(true), emissive: 0xffd9a8, emissiveIntensity: 0.8, roughness: 0.9 });
     const B = {
       floor_marble: () => this._pbr('MarbreOr', 1.4, { metalMap: true, nScale: 0.25 }),
@@ -709,9 +712,9 @@ export class World {
     this.city.material.map = ct; this.city.material.needsUpdate = true;
     if (this.cityBack) { this.cityBack.material.map = ct; this.cityBack.material.color.setHex(ph === 'nuit' ? 0x9a9aa8 : 0xc8c8c8); this.cityBack.material.needsUpdate = true; }
     if (this.towerMat) { this.towerMat.emissiveIntensity = ph === 'jour' ? 0.0 : ph === 'soir' ? 0.5 : 1.0; this.towerMat.color.setHex(ph === 'jour' ? 0x8a98aa : 0x2a3040); }
-    if (this.lm) { const lp = ph === 'soir' && this.noSoir ? 'nuit' : ph, k = ph === 'soir' && this.noSoir ? 1.15 : 1.0; const grade = { jour: [1, 1, 1, 1], soir: [1, 0.93, 0.82, 0.95], nuit: [1, 0.86, 0.66, 0.72] }[ph];   // nuit : plus sombre et dorée, comme les images
+    if (this.lm) { if (this._lmLoad) this._lmLoad(ph === 'soir' && this.noSoir ? 'nuit' : ph); const lp = ph === 'soir' && this.noSoir ? 'nuit' : ph, k = ph === 'soir' && this.noSoir ? 1.15 : 1.0; const grade = { jour: [1, 1, 1, 1], soir: [1, 0.93, 0.82, 0.95], nuit: [1, 0.86, 0.66, 0.72] }[ph];   // nuit : plus sombre et dorée, comme les images
       for (const m of this.archMats) {
-        m.lightMap = this.lm[m.userData.zone + lp] || this.lm[m.userData.zone + 'nuit'] || PH.lightMap; m.lightMapIntensity = LM_SCALE * k * Math.PI * grade[3];
+        m.lightMap = this.lm[m.userData.zone + lp] || m.lightMap || this.lm[m.userData.zone + 'nuit'] || PH.lightMap; m.lightMapIntensity = LM_SCALE * k * Math.PI * grade[3];
         if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).multiply(new THREE.Color(grade[0], grade[1], grade[2]));
       } }
     this.hemi.intensity = { jour: 0.6, soir: 0.5, nuit: 0.5 }[ph]; this.hemi.color.setHex(ph === 'jour' ? 0xfff6ea : 0xffd2a0); this.hemi.groundColor.setHex(ph === 'jour' ? 0x8a7a68 : 0x7a5a38);   // les objets 3D reçoivent la même lumière dorée que la pièce

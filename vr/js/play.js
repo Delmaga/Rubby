@@ -125,7 +125,7 @@ export class Play {
     const today = new Date().toDateString(); if (this.sips.day !== today) this.sips = { day: today, n: 0 };
     this.sips.n++; store.set('sips', this.sips); this.lastSip = Date.now();
     const R = this.app.rubby; R.idle = 0;
-    R.say(this.sips.n === 1 ? 'Vous buvez, maître. C’est parfait, continuez comme ça.' : `Gorgée n°${this.sips.n} aujourd’hui. Je suis fière de vous.`, { buttons: [] });
+    R.say(this.sips.n === 1 ? 'Tu bois, c’est parfait, continue comme ça !' : `Gorgée n°${this.sips.n} aujourd’hui. Je suis fière de toi.`, { buttons: [] });
   }
 
   /* ---------- livre : on l'ouvre et on tourne les pages ---------- */
@@ -153,7 +153,7 @@ export class Play {
     const cam = this.app.camera, h = cam.getWorldPosition(new THREE.Vector3()), d = new THREE.Vector3(); cam.getWorldDirection(d); d.y = 0; d.normalize();
     this.reader.position.copy(h).addScaledVector(d, 0.6); this.reader.position.y = h.y - 0.12;
     this.reader.lookAt(h.x, this.reader.position.y + 0.15, h.z); this.reader.visible = true; this._show();
-    this.app.rubby.say('Bonne lecture, maître. Je garde votre page.', { buttons: [] });
+    this.app.rubby.say('Bonne lecture ! Je garde ta page.', { buttons: [] });
   }
   closeBook() { this.reader.visible = false; }
   async _loadPages(id) {
@@ -256,17 +256,17 @@ export class Play {
   _scored() {
     this.streak++; this.score.total++; if (this.streak > this.score.best) this.score.best = this.streak; store.set('basket', this.score); this._drawScore(); this.netT = 1;
     const R = this.app.rubby; R.idle = 0; R.swayT = 4;
-    const lines = ['Panier ! Bravo, maître !', 'Encore un ! Vous êtes en feu.', 'Parfait, en plein dans le filet.', `${this.streak} d’affilée, impressionnant !`];
+    const lines = ['Panier ! Bravo !', 'Encore un ! T’es en feu !', 'Parfait, en plein dans le filet.', `${this.streak} d’affilée, impressionnant !`];
     R.say(this.streak > 3 ? lines[3] : lines[Math.min(this.streak - 1, 2)], { buttons: [] });
   }
 }
 
 // Le carnet de Rubby : mode d'emploi en attendant tes scans
 const CARNET = [
-  'Le carnet de Rubby\nBienvenue dans la bibliothèque, maître.\nTouchez la moitié droite du livre pour tourner la page, la moitié gauche pour revenir en arrière. La croix rose ferme le livre. Je retiens toujours la page où vous vous êtes arrêté.',
+  'Le carnet de Rubby\nBienvenue dans la bibliothèque !\nTouche la moitié droite du livre pour tourner la page, la moitié gauche pour revenir en arrière. La croix rose ferme le livre. Je retiens toujours la page où tu t’es arrêté.',
   'Vos propres livres\nPour lire vos scans ici, il suffit d’un dossier par livre dans assets/books, avec les images des pages dans l’ordre (001.jpg, 002.jpg…) et un petit fichier livre.json qui donne le titre et la liste des pages.\nDemandez-moi, je m’occupe de tout ranger.',
-  'Le panier de basket\nDans la salle de jeu, prenez la balle, dribblez en la frappant vers le sol, et tirez. Le panneau compte vos paniers d’affilée et garde votre record.',
-  'La gourde\nVotre gourde est sur le bureau. Posez la vraie gourde au même endroit et calez-la depuis la montre. Quand vous buvez en vrai, vous buvez aussi ici, et je compte vos gorgées de la journée.',
+  'Le panier de basket\nDans la salle de jeu, prends la balle, dribble en la frappant vers le sol, et tire. Le panneau compte tes paniers d’affilée et garde ton record.',
+  'La gourde\nTa gourde est sur le bureau. Pose ta vraie gourde au même endroit et cale-la depuis la montre. Quand tu bois en vrai, tu bois aussi ici, et je compte tes gorgées de la journée.',
   'Les objets\nLa tasse, les coussins, la manette, le casque, la sphère dorée… Presque tout ce qui est petit se prend en main, se lance et retombe. Si quelque chose tombe par terre, je ne dirai rien. Enfin presque.',
-  'À bientôt\nJe range ce carnet ici. Revenez me voir quand vous voulez, je suis toujours dans l’appartement.\n— Rubby'
+  'À bientôt\nJe range ce carnet ici. Reviens me voir quand tu veux, je suis toujours dans l’appartement.\n— Rubby'
 ];

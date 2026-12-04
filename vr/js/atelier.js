@@ -102,7 +102,7 @@ export class Atelier {
   toggleWrist() {
     this.onWrist = !this.onWrist;
     if (!this.onWrist) { this.app.scene.add(this.obj); this.obj.position.copy(this.home); this.obj.quaternion.identity(); this.obj.scale.setScalar(3.2); }
-    else { this.explodeGoal = 0; this.select(null); this.app.rubby.say('Il vous va très bien, maître !'); }
+    else { this.explodeGoal = 0; this.select(null); this.app.rubby.say('Il te va trop bien !'); }
     this.refreshPanel();
   }
   _wristAnchor() {
@@ -132,13 +132,13 @@ export class Atelier {
     const item = this.reserve().find(r => r.id === this.creationId); if (!item || item.versions.length < 2) return;
     const all = this.reserve(); const it = all.find(r => r.id === this.creationId); it.versions.pop(); store.set('reserve', all);
     this._loadState(it.versions[it.versions.length - 1]); this.saveBench(); this.renderReserve(); this.refreshPanel();
-    this.app.rubby.say('Je vous ressors la version d’avant.');
+    this.app.rubby.say('Je te ressors la version d’avant.');
   }
   takeOut(id) {
     const it = this.reserve().find(r => r.id === id); if (!it) return;
     if (this.onWrist) this.toggleWrist();
     this._loadState(it.versions[it.versions.length - 1]); this.saveBench(); this.refreshPanel();
-    this.app.rubby.say(`Voilà « ${it.name} », exactement comme vous l’aviez laissé.`);
+    this.app.rubby.say(`Voilà « ${it.name} », exactement comme tu l’avais laissé.`);
   }
   newCreation() { this.creationId = 'c' + Date.now(); this.name = 'Création ' + (this.reserve().length + 1); this.parts.forEach(m => { m.userData.part.style = m.userData.part.def.style; this.applyStyle(m); }); this.saveBench(); this.refreshPanel(); }
   renderReserve() {

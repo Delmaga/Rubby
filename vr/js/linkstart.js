@@ -1,4 +1,4 @@
-// Séquence de lancement Rubby : tunnel de lumière, pétales, gouttes rubis, logo, « Bienvenue, maître ».
+// Séquence de lancement Rubby : tunnel de lumière, pétales, gouttes rubis, logo, « Bienvenue à la maison ».
 // Séquence originale (inspirée de l'esprit « Link Start », sans reprendre les visuels d'un anime).
 import * as THREE from 'three';
 import { canvasTex, glowSprite, textSprite, say, rand } from './util.js';
@@ -43,7 +43,7 @@ export class LinkStart {
     const pop = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 8) : 1;
     this.logo.scale.setScalar(Math.max(0.001, pop * (1 - out)));
     this.gem.rotation.y = t * 1.4; this.halo.material.opacity = (0.5 + Math.sin(t * 6) * 0.2) * (1 - out);
-    if (t > 4.3 && !this.said) { this.said = true; say('Bienvenue, maître.', { pitch: 1.35, rate: 0.98 }); }
+    if (t > 4.3 && !this.said) { this.said = true; say('Bienvenue à la maison !', { pitch: 1.35, rate: 0.98 }); }
     // le rideau s'ouvre sur l'appartement
     if (t >= 5.6 && !this.opened) { this.opened = true; this.app.setWorldVisible(true); }
     this.curtain.material.opacity = t < 5.6 ? 0 : Math.max(0, 1 - (t - 5.6) / 1.4);

@@ -189,12 +189,12 @@ const vigTex = canvasTex(512, 512, (g, w, h) => { const r = g.createRadialGradie
 const vignette = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshBasicMaterial({ map: vigTex, transparent: true, depthTest: false, depthWrite: false, opacity: 0, fog: false }));
 vignette.position.z = -0.12; vignette.renderOrder = 1000; camera.add(vignette);
 let alertT = 0;
-app.triggerAlert = (msg = 'Maître ! Une connexion inconnue vient d’essayer d’accéder à votre PC. (Ceci est un test.)') => {
+app.triggerAlert = (msg = 'Attention ! Une connexion inconnue vient d’essayer d’accéder à ton PC. (Ceci est un test.)') => {
   alertT = 6; app.watch.alert(); R.alert(msg); toast('Alerte : ' + msg);
   I.xr.forEach(p => { if (p.active) { I.pulse(p, 1, 250); setTimeout(() => I.pulse(p, 1, 250), 450); } });
   sfx('alert');
 };
-app.callRubby = () => { R.urgent = 8; R.setMood('happy'); R.say('Me voilà, maître !'); };
+app.callRubby = () => { R.urgent = 8; R.setMood('happy'); R.say('Me voilà !'); };
 
 /* ---------- lien avec le PC (même liaison que Rubby Mobile) ---------- */
 function pcCfg() { try { return JSON.parse(localStorage.getItem('rubby.rc') || 'null'); } catch (e) { return null; } }
@@ -206,7 +206,7 @@ app.pollPC = async () => {
     W.drawScreen('main', ['Mon PC', on ? 'En ligne' : 'Hors ligne', on ? (info.name || 'Ton PC répond') : 'Allume-le depuis Rubby Mobile'], on ? '#23c56a' : '#ff3d6e');
   } catch (e) { app.pc.online = false; }
 };
-app.pcCmd = async type => { const c = pcCfg(); if (!c || !app.pc.online) { toast('PC hors ligne'); return; } try { await sb('rc_cmd', { method: 'POST', body: JSON.stringify({ device: c.device, type, payload: null }) }); R.say(type === 'lock' ? 'Je verrouille votre PC.' : 'Je mets votre PC en veille.'); } catch (e) { toast('Commande non envoyée'); } };
+app.pcCmd = async type => { const c = pcCfg(); if (!c || !app.pc.online) { toast('PC hors ligne'); return; } try { await sb('rc_cmd', { method: 'POST', body: JSON.stringify({ device: c.device, type, payload: null }) }); R.say(type === 'lock' ? 'Je verrouille ton PC.' : 'Je mets ton PC en veille.'); } catch (e) { toast('Commande non envoyée'); } };
 app.pollPC(); setInterval(app.pollPC, 10000);
 if (navigator.getBattery) navigator.getBattery().then(b => { const u = () => app.battery = Math.round(b.level * 100); u(); b.addEventListener('levelchange', u); }).catch(() => {});
 
