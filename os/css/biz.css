@@ -3,7 +3,7 @@
 .rbz nav{width:224px;flex:0 0 224px;padding:12px 10px;border-right:1px solid rgba(255,255,255,.08);overflow:auto;display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.12)}
 .rbz-brand{padding:6px 10px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}.rbz-brand b{display:block;font-size:16px;background:linear-gradient(90deg,var(--c),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}.rbz-brand small{opacity:.55;font-size:11.5px}
 .rbz nav h6{margin:12px 10px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
-.rbz nav button{display:flex;gap:9px;align-items:center;border:0;background:none;color:inherit;text-align:left;padding:8px 10px;border-radius:9px;font:500 13.5px inherit;cursor:pointer}.rbz nav button:hover{background:rgba(255,255,255,.06)}.rbz nav button.on{background:rgba(255,255,255,.11);font-weight:700}
+.rbz nav button{display:flex;gap:9px;align-items:center;border:0;background:none;color:inherit;text-align:left;padding:8px 10px;border-radius:9px;font-weight:500;font-size:13.5px;cursor:pointer}.rbz nav button:hover{background:rgba(255,255,255,.06)}.rbz nav button.on{background:rgba(255,255,255,.11);font-weight:700}
 .rbz nav button span{width:20px;text-align:center}
 .rbz main{flex:1;overflow:auto;padding:16px 20px;min-width:0}
 .rbz main h2{margin:0 10px 0 0;font-size:19px}.rbz main h3{margin:18px 0 8px;font-size:15px}

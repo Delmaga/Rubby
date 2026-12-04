@@ -116,7 +116,7 @@
 
   /* ---------------- l'appli : une discussion ---------------- */
   const CSS = `.rai{display:flex;flex-direction:column;height:100%;min-height:0;background:radial-gradient(130% 80% at 100% 0,#7c2d5e33,transparent 55%),radial-gradient(120% 80% at 0 100%,#4c1d9533,transparent 55%)}
-.rai header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #ffffff12}.rai .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff7eb3,#c026d3 60%,#7c3aed);display:grid;place-items:center;font:800 19px/1 inherit;color:#fff;box-shadow:0 0 0 3px #ff4d9433}
+.rai header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #ffffff12}.rai .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff7eb3,#c026d3 60%,#7c3aed);display:grid;place-items:center;font-weight:800;font-size:19px;line-height:1;color:#fff;box-shadow:0 0 0 3px #ff4d9433}
 .rai header b{display:block;font-size:16px}.rai header small{opacity:.65;font-size:12.5px}.rai header .sp{flex:1}.rai header button{background:#ffffff10;border:0;color:inherit;border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px}
 .rai .log{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .rai .m{max-width:74%;padding:10px 14px;border-radius:18px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;font-size:14.5px}.rai .m.u{align-self:flex-end;background:linear-gradient(135deg,#ff5e9a,#db2777);color:#fff;border-bottom-right-radius:6px}

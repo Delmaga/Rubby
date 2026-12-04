@@ -73,7 +73,7 @@
 .msg-c:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.msg-c.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .msg-c>div{flex:1;min-width:0}.msg-c b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-c small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .msg-c>span{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.msg-c time{font-size:11px;color:var(--mut)}
-.msg-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#22c55e;color:#fff;font:700 11px/20px inherit;font-style:normal;text-align:center}
+.msg-badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;font-size:11px;line-height:20px;font-style:normal;text-align:center}
 .msg-none{padding:20px;text-align:center}
 .msg-main{flex:1;min-width:0;display:flex;flex-direction:column;background:color-mix(in srgb,var(--ink) 2%,transparent)}
 .msg-empty{margin:auto;display:grid;justify-items:center;gap:8px;text-align:center;max-width:320px;color:var(--mut)}.msg-empty h3{color:var(--ink);margin:0}

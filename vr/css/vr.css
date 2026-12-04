@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0710;color:#fff;fon
 .brand{display:flex;align-items:center;gap:8px;background:rgba(20,12,24,.72);backdrop-filter:blur(14px);padding:8px 14px;border-radius:999px;box-shadow:0 0 0 1.5px rgba(255,61,110,.55),0 0 18px rgba(255,61,110,.25)}
 .brand svg{width:22px;height:22px}.brand b{font-weight:800;letter-spacing:.02em}.brand span{color:#c9bcc6;font-size:12px}
 .actions{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap}
-.pill{position:relative;border:0;cursor:pointer;font:800 14px inherit;font-family:inherit;color:#fff;padding:11px 18px;border-radius:999px 999px 999px 999px/70% 70% 90% 90%;background:linear-gradient(180deg,#ff8aa0,#ff3d6e 55%,#a3123b);box-shadow:0 6px 14px rgba(255,61,110,.45),inset 0 -3px 0 rgba(0,0,0,.15)}
+.pill{position:relative;border:0;cursor:pointer;font-weight:800;font-size:14px;font-family:inherit;color:#fff;padding:11px 18px;border-radius:999px 999px 999px 999px/70% 70% 90% 90%;background:linear-gradient(180deg,#ff8aa0,#ff3d6e 55%,#a3123b);box-shadow:0 6px 14px rgba(255,61,110,.45),inset 0 -3px 0 rgba(0,0,0,.15)}
 .pill::before{content:"";position:absolute;left:14%;top:4px;width:36%;height:5px;border-radius:9px;background:#fff;opacity:.5}
 .pill.ghost{background:rgba(30,18,36,.8);box-shadow:0 0 0 1.5px rgba(255,61,110,.6)}
 .pill.ghost::before{display:none}
@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0710;color:#fff;fon
 #watchPanel h3{margin:0 0 8px;font-size:16px;font-weight:800;color:#ff8aa0}
 #watchPanel p{margin:4px 0;font-size:14px;color:#efe6ee}
 #watchPanel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#watchPanel button{border:0;cursor:pointer;font:700 13px inherit;font-family:inherit;color:#fff;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+#watchPanel button{border:0;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;color:#fff;padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
 #watchPanel button.acc{background:linear-gradient(180deg,#ff8aa0,#ff3d6e 55%,#a3123b)}
 #watchPanel input[type=range]{width:100%;accent-color:#ff3d6e}
 #toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-140%);background:linear-gradient(170deg,rgba(48,18,34,.94),rgba(20,12,24,.96));box-shadow:0 0 0 1.5px #ff3d6e,0 0 16px rgba(255,61,110,.4);padding:11px 18px;border-radius:26px 32px 28px 22px/28px 24px 30px 26px;max-width:min(560px,90vw);text-align:center;font-size:14px;transition:transform .5s cubic-bezier(.25,1.6,.45,1);pointer-events:none}

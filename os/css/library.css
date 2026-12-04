@@ -266,7 +266,7 @@
 .lb-spine.photo{background-size:100% 100%!important;filter:none}
 .lb-sp.bk:has(.lb-spine.photo)::before,.lb-sp.bk:has(.lb-spine.photo)::after{display:none}
 .lb-sp.bk:has(.lb-spine.photo) .lb-shade{background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 15%,transparent 85%,rgba(0,0,0,.35))}
-.lbk-it{position:relative}.lbk-vol{position:absolute;top:10px;left:10px;padding:2px 6px;border-radius:6px;background:#000c;color:#fde68a;font:700 11px/1.3 inherit;font-style:normal}
+.lbk-it{position:relative}.lbk-vol{position:absolute;top:10px;left:10px;padding:2px 6px;border-radius:6px;background:#000c;color:#fde68a;font-weight:700;font-size:11px;line-height:1.3;font-style:normal}
 .lbk-more{display:flex;justify-content:center;padding:14px 0 4px}
 .lbk-serie{margin-top:8px;display:block}
 /* ==================== DOS IMPRIMÉ (comme un vrai livre) ==================== */

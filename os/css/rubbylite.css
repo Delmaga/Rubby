@@ -142,7 +142,7 @@
 .cx-head small{color:var(--mut)}.cx-head h2{margin:2px 0 6px;font-size:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cx-pill{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:8px;font-weight:700;font-size:13px}.cx-pill em{font-style:normal;opacity:.7;font-weight:500}
 .cx-tf,.cx-types{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--field);border:1px solid var(--line);align-items:center}
-.cx-tf button,.cx-types button[data-ctype]{border:0;background:none;color:var(--mut);font:600 12.5px inherit;padding:6px 10px;border-radius:7px;cursor:pointer}
+.cx-tf button,.cx-types button[data-ctype]{border:0;background:none;color:var(--mut);font-weight:600;font-size:12.5px;padding:6px 10px;border-radius:7px;cursor:pointer}
 .cx-tf button[aria-pressed="true"],.cx-types button[aria-pressed="true"]{background:var(--solid);color:var(--ink);box-shadow:0 1px 4px #0004}
 .cx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;border-radius:12px;overflow:hidden;background:var(--line);border:1px solid var(--line)}
 .cx-kpis div{padding:10px 14px;background:var(--field)}.cx-kpis small{display:block;color:var(--mut);font-size:11.5px}.cx-kpis b{font-size:15px;font-variant-numeric:tabular-nums}

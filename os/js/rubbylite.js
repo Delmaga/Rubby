@@ -425,5 +425,10 @@ N.app({ id: 'rubbylite', name: 'Rubby Lite', icon: 'star', color: '#e11d48', cat
   } });
 
 /* rappels au démarrage : tâches du jour, échéances proches, budgets */
-N.on('booted', () => !N.secondary && setTimeout(() => { const d = load(), t = TODAY(); const n = d.tasks.filter(x => x.s !== 'done' && x.d && x.d <= t).length; const s = d.subs.filter(x => x.next <= addDays(t, 3)); if (n) N.notify({ title: `Rubby Lite : ${n} tâche(s) pour aujourd’hui`, body: 'Ouvre Rubby Lite pour les voir.', app: 'rubbylite' }); if (s.length) N.notify({ title: `${s.length} prélèvement(s) dans les 3 jours`, body: s.map(x => x.n).join(', '), app: 'rubbylite' }); }, 2500));
+/* rappels du jour : seulement une fois connecté (rien ne s'affiche sur l'écran de connexion) */
+let rlReminded = false; const rlLogged = () => { const p = N.account && N.account.profile; return !!(p && p.active !== false && p.role !== 'guest'); };
+const rlRemind = () => { if (rlReminded || N.secondary || !rlLogged()) return; rlReminded = true; rlRemindNow(); };
+N.on('account', () => setTimeout(rlRemind, 2500));
+N.on('booted', () => setTimeout(rlRemind, 2500));
+const rlRemindNow = () => (() => { const d = load(), t = TODAY(); const n = d.tasks.filter(x => x.s !== 'done' && x.d && x.d <= t).length; const s = d.subs.filter(x => x.next <= addDays(t, 3)); if (n) N.notify({ title: `Rubby Lite : ${n} tâche(s) pour aujourd’hui`, body: 'Ouvre Rubby Lite pour les voir.', app: 'rubbylite' }); if (s.length) N.notify({ title: `${s.length} prélèvement(s) dans les 3 jours`, body: s.map(x => x.n).join(', '), app: 'rubbylite' }); })();
 }
