@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Panel, glowSprite, say, rand, now, dayPhase, textSprite } from './util.js';
 import { ROOMS, SLEEP } from './world.js';
+import { brainLink } from './brainlink.js';
 
 const LINES = {
   hello: ['Coucou ! Je t’attendais 😊', 'Ah, te voilà ! Bienvenue à la maison !', 'Toi ! Tu m’as manqué, tu sais ?'],
@@ -142,7 +143,31 @@ export class Rubby {
     this.idle = 0;
     if (this.mood === 'pout') return this.say(LINES.pout);
     if (this.mood === 'sleep') return this.wake();
-    this.setMood('happy'); this.wave(2); this.say(pick(LINES.talk));
+    this.setMood('happy'); this.wave(2);
+    brainLink().then(B => {
+      if (!B) return this.say(pick(LINES.talk));
+      this.brain = B;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const topics = [['Comment tu vas ?', 'Comment tu vas ?'], ['Raconte-moi un truc', 'Raconte-moi un truc sur toi ou une anecdote.'], ['Une blague !', 'Fais-moi rire avec une blague.'], ['Un conseil', 'Donne-moi un petit conseil pour ma journée.']];
+      const buttons = (SR ? [{ label: '🎤 Je te parle', primary: true, onClick: () => this.listen() }] : []).concat(topics.map(([l, q], i) => ({ label: l, primary: !SR && i === 0, onClick: () => this.chat(q) })));
+      this.say(pick(['Je t’écoute ! On parle de quoi ?', 'Oui ? Dis-moi tout 😊', 'Je suis toute à toi !']), { buttons });
+    });
+  }
+  /* vraie conversation : à la voix (si le casque le permet) ou par un sujet */
+  listen() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+    const r = new SR(); r.lang = 'fr-FR'; r.interimResults = false;
+    this.say('Je t’écoute… 👂', { buttons: [] });
+    r.onresult = e => this.chat(e.results[0][0].transcript); r.onerror = () => this.say('Je ne t’ai pas entendu… tu peux répéter ?');
+    try { r.start(); } catch (e) { this.say('Je ne peux pas t’entendre ici, choisis un sujet !'); }
+  }
+  async chat(text) {
+    if (!this.brain) return;
+    this.say('« ' + String(text).slice(0, 80) + ' » …', { buttons: [], voice: false });
+    let r = null; try { r = await this.brain.ask(text); } catch (e) {}
+    const dit = (r && r.dit) || 'Oups, j’ai perdu le fil… tu peux redire ?';
+    const m = r && r.humeur; this.setMood(m === 'vexee' ? 'pout' : m === 'fatiguee' ? 'tired' : 'happy');
+    this.say(dit.length > 280 ? dit.slice(0, 277) + '…' : dit, { buttons: [{ label: 'Continuer', primary: true, onClick: () => this.talk() }, { label: 'Fermer', onClick: () => { this.panel.mesh.visible = false; } }] });
   }
   flick() {
     if (this.mood === 'sleep') { this.wake(); }
