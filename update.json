@@ -1,19 +1,19 @@
 {
- "version": "1.8.13",
- "file": "RubbyOS-Setup-1.8.13.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.13.exe",
- "size": 80614097,
+ "version": "1.9.0",
+ "file": "RubbyOS-Setup-1.9.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.9.0.exe",
+ "size": 80643685,
  "mandatory": true,
  "notes": [
+  "Rubby : plusieurs discussions, avec la liste à gauche (nouvelle, renommer, supprimer). Elle se souvient de toi dans toutes",
+  "Rubby t’écrit d’elle-même de temps en temps (au plus une fois par jour, entre 10 h et 20 h) ; ses messages t’attendent dans la discussion. Désactivable dans ⋯ › Liberté",
+  "Rubby est plus humaine : sa propre vie, ses envies, elle sait dire « je ne sais pas » et reconnaît ses erreurs",
+  "Plus d’erreurs bizarres : une réponse abîmée est remise d’aplomb au lieu d’afficher du code",
   "Rubby parle avec une voix féminine française (la plus naturelle de ton PC, par exemple Denise ou Hortense sur Windows)",
   "Rubby répond tout de suite quand le PC demandé est éteint",
   "Sécurité renforcée : toutes les fenêtres de Rubby OS (bureau, notifications, appel, musique, capture…) ont maintenant une politique de sécurité du contenu. Même si un texte piégé (mail, nom de fichier, message) arrivait à se glisser dans une page, aucun code étranger ne pourrait s’y exécuter",
   "Écran de connexion plus net : logo lisible, bouton « Se connecter » propre, plus de cadre coupé",
-  "Confidentialité : les rappels Rubby Lite (tâches, prélèvements) ne s’affichent plus sur l’écran de connexion, seulement une fois connecté",
-  "Rubby : le bouton Envoyer est bien aligné avec la zone de texte",
-  "Les noms d’icônes ne sont plus coupés au milieu d’un mot (« Bibliothèque »)",
-  "Polices corrigées dans plusieurs applis (textes qui s’affichaient trop petits ou dans la mauvaise graisse)",
-  "Sécurité renforcée au cœur de Rubby OS : la fenêtre principale tourne dans un bac à sable, et seules les pages de Rubby elles-mêmes peuvent parler au système (jamais un site ou une page chargée par erreur)"
+  "Confidentialité : les rappels Rubby Lite (tâches, prélèvements) ne s’affichent plus sur l’écran de connexion, seulement une fois connecté"
  ],
- "sha256": "330aa64acaabd7d52e767d165bf46a8b9c9f051b902585d42864914285cc53c7"
+ "sha256": "ce66c9e1189bc07538ee456e138d0bd100fd7a4b567390de38fd4709ced21ecf"
 }
