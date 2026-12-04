@@ -1,19 +1,21 @@
 {
- "version": "1.8.10",
- "file": "RubbyOS-Setup-1.8.10.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.10.exe",
- "size": 80627614,
+ "version": "1.8.11",
+ "file": "RubbyOS-Setup-1.8.11.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.8.11.exe",
+ "size": 80616186,
  "mandatory": true,
  "notes": [
+  "Écran de connexion plus net : logo lisible, bouton « Se connecter » propre, plus de cadre coupé",
+  "Confidentialité : les rappels Rubby Lite (tâches, prélèvements) ne s’affichent plus sur l’écran de connexion, seulement une fois connecté",
+  "Rubby : le bouton Envoyer est bien aligné avec la zone de texte",
+  "Les noms d’icônes ne sont plus coupés au milieu d’un mot (« Bibliothèque »)",
+  "Polices corrigées dans plusieurs applis (textes qui s’affichaient trop petits ou dans la mauvaise graisse)",
   "Sécurité renforcée au cœur de Rubby OS : la fenêtre principale tourne dans un bac à sable, et seules les pages de Rubby elles-mêmes peuvent parler au système (jamais un site ou une page chargée par erreur)",
   "Sécurité : une fenêtre de Rubby ne peut plus être emmenée vers un fichier extérieur à Rubby",
   "Rubby : un administrateur branche son cerveau en ligne directement dans la discussion (clé Google gratuite, testée avant d’être gardée)",
   "Rubby discute mieux même sans son cerveau en ligne : elle retient ton âge et ta ville, te souhaite bonne nuit, te remonte le moral, et cherche sur Internet ce qu’elle ne sait pas",
   "Sécurité du serveur : code de prise en main tiré au hasard de façon sûre et bloqué après 5 essais faux, Rubby Mail limité à 60 messages par heure",
-  "Serveur plus rapide : règles de sécurité vérifiées une seule fois par demande et index sur toutes les tables liées",
-  "Plus de lumière bleue : aucun halo ni cadre lumineux autour des fenêtres, menus, icônes, appel et lecteur de musique",
-  "Appel vocal et lecteur de musique (Deezer, Spotify…) : déplace-les où tu veux en les faisant glisser, et replie-les en petite languette en haut de l’écran (bouton ▴) ; ils restent à leur place",
-  "Modérateur, staff, admin : de vrais fichiers qui fonctionnent (Bureau, Documents, Téléchargements, Images…) dans leur propre espace, totalement séparé des fichiers du PC — bloqué au cœur de Rubby OS"
+  "Serveur plus rapide : règles de sécurité vérifiées une seule fois par demande et index sur toutes les tables liées"
  ],
- "sha256": "0f642685bd17884e90d3f79ef8475209c45e446593b26772f9bd64c6fb8cdfd4"
+ "sha256": "f48a9df8eb89eb8b149a4ba7056615928d93d78737b5cdbcc16e39a893e46a3e"
 }
