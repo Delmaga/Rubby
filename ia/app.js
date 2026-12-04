@@ -54,22 +54,42 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('mic');
   if (!SR) mic.style.display = 'none'; else mic.onclick = () => { const r = new SR(); r.lang = 'fr-FR'; mic.classList.add('on'); r.onresult = e => send(e.results[0][0].transcript); r.onend = r.onerror = () => mic.classList.remove('on'); r.start(); };
   $('menu').onclick = sheet;
+  /* plusieurs discussions : Rubby garde une seule mémoire de toi pour toutes */
+  const when = t => { const d = new Date(t || Date.now()), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+  function showConv() { log.innerHTML = ''; const H = brain.history(); H.slice(-60).forEach(h => add(h.r === 'u' ? 'u' : 'a', h.t)); if (!H.length) add('a', pick(['Nouvelle discussion ! On parle de quoi ? 😊', 'Je t’écoute ! Qu’est-ce qui se passe ?', 'Allez, raconte-moi tout ✨'])); }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  $('newc').onclick = () => { brain.newConv(); showConv(); inp.focus(); };
+  $('convs').onclick = convList;
+  function convList() {
+    const S = $('sheet');
+    S.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Mes discussions</h2><button class="btn" data-new>✎ Nouvelle</button><button class="btn" data-x>Fermer</button></div><p class="mut">Rubby se souvient de toi dans toutes tes discussions.</p>` +
+      brain.convs().map(c => `<div class="cv${c.actuelle ? ' on' : ''}" data-open="${esc(c.id)}"><b>${esc(c.titre)}</b><small>${when(c.at)}</small><button class="btn" data-ren="${esc(c.id)}" aria-label="Renommer">✏️</button><button class="btn" data-del="${esc(c.id)}" aria-label="Supprimer">🗑️</button></div>`).join('');
+    S.classList.add('on');
+    S.onchange = null;
+    S.onclick = e => { const b = e.target.closest('button'), row = e.target.closest('[data-open]');
+      if (b && b.matches('[data-x]')) return S.classList.remove('on');
+      if (b && b.matches('[data-new]')) { brain.newConv(); S.classList.remove('on'); return showConv(); }
+      if (b && b.dataset.ren) { const t = prompt('Nouveau nom de la discussion :', (brain.convs().find(c => c.id === b.dataset.ren) || {}).titre || ''); if (t != null) brain.renameConv(b.dataset.ren, t); return convList(); }
+      if (b && b.dataset.del) { if (confirm('Supprimer cette discussion ? (Rubby garde quand même ce qu’elle sait de toi)')) { brain.deleteConv(b.dataset.del); showConv(); } return convList(); }
+      if (row) { brain.openConv(row.dataset.open); S.classList.remove('on'); showConv(); } };
+  }
   $('back').onclick = () => { location.href = '../'; };
   function sheet() {
     const S = $('sheet'), F = brain.facts(), Ns = store.get('notes', []), Rm = reminders();
     S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="flex:1">Rubby</h2><button class="btn" data-x>Fermer</button></div>
-      <p class="mut">Quand ton PC est allumé avec ton compte, Rubby utilise son cerveau et peut agir sur le PC. Sinon, elle répond avec son cerveau en ligne. Rien n’est installé sur ton téléphone. Même mémoire partout.</p>
+      <p class="mut">Rubby vit en ligne : elle te répond partout, même quand ton PC est éteint. Rien n’est installé sur ton téléphone. Quand ton PC est allumé, elle peut en plus y faire des choses pour toi. Même mémoire partout.</p>
       <h3>💬 Liberté</h3><label class="row"><input type="checkbox" data-free ${store.get('quiet', false) ? '' : 'checked'}><span>Rubby peut m’écrire d’elle-même</span></label>
       <h3>🔊 Voix</h3><label class="row"><input type="checkbox" data-voice ${store.get('voice', false) ? 'checked' : ''}><span>Rubby lit ses réponses à voix haute</span></label>
       <h3>💭 Ce qu’elle sait de toi</h3>${F.map((x, i) => `<div class="row"><span>${esc(x)}</span><button class="btn" data-f="${i}">Oublier</button></div>`).join('') || '<p class="mut">Rien encore.</p>'}
       <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="row"><span>${esc(r.texte)}</span><button class="btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="mut">Aucun.</p>'}
       <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="row"><span>${esc(n.t)}</span><button class="btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune.</p>'}
       <h3>🔒 Sécurité</h3><button class="btn" data-lock>Verrou Face ID / empreinte</button>
-      <h3>🗑️ Conversation</h3><button class="btn" data-clear>Effacer la conversation</button>`;
+      <h3>💬 Discussions</h3><button class="btn" data-convs>Mes discussions</button> <button class="btn" data-clear>Vider celle-ci</button>`;
     S.classList.add('on');
     S.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.matches('[data-x]')) return S.classList.remove('on');
       if (b.dataset.f) brain.forget(+b.dataset.f); if (b.dataset.r) store.set('rappels', reminders().filter(x => String(x.id) !== b.dataset.r)); if (b.dataset.n) { const L = store.get('notes', []); L.splice(+b.dataset.n, 1); store.set('notes', L); }
       if (b.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.classList.remove('on'); return; }
+      if (b.matches('[data-convs]')) return convList();
       if (b.matches('[data-lock]')) { S.classList.remove('on'); return window.RubbyLock && RubbyLock.screen(me && me.login); }
       sheet(); };
     S.onchange = e => { if (e.target.matches('[data-voice]')) store.set('voice', e.target.checked); if (e.target.matches('[data-free]')) store.set('quiet', !e.target.checked); };
@@ -89,7 +109,7 @@
     catch (e) { if (!navigator.onLine && uid) me = { id: uid, display_name: '' }; else { $('login').classList.add('on'); $('app').style.display = 'none'; return; } }
     const d = await Promise.race([cloud.pull().catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); if (d) brain.merge(d);
     brain.history().slice(-30).forEach(h => add(h.r === 'u' ? 'u' : 'a', h.t));
-    if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis aussi sur ton PC : s’il est allumé, je peux y ouvrir des choses ou y chercher un fichier pour toi. Dis-moi tout !');
+    if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis là tout le temps, même quand ton PC est éteint. Raconte-moi ta journée, pose-moi une question, ou dis-moi juste salut !');
     arm(); st();
     const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { typing(true); brain.initiative({ user: me.display_name, where: 'appli Rubby sur le ' + DEVICE, role: 'utilisateur' }, 'Ton humain vient d’ouvrir l’appli, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { typing(false); if (t) { add('a', t); speak(t); } }).catch(() => typing(false)); }
     cloud.online().then(on => { onl = on; st(); if (!on) { if (me && me.role === 'admin') keyCard(); else add('a', 'ℹ️ Mon cerveau en ligne n’est pas encore branché : un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, je comprends les demandes simples, et si ton PC est allumé avec mon cerveau, je réponds avec lui.'); } });

@@ -119,7 +119,8 @@
   }
 
   /* ---------------- l'appli : une discussion ---------------- */
-  const CSS = `.rai{display:flex;flex-direction:column;height:100%;min-height:0;background:radial-gradient(130% 80% at 100% 0,#7c2d5e33,transparent 55%),radial-gradient(120% 80% at 0 100%,#4c1d9533,transparent 55%)}
+  const CSS = `.rai-w{display:flex;height:100%;min-height:0;position:relative}.rai-side{width:240px;flex:none;display:flex;flex-direction:column;gap:6px;padding:12px 10px;border-right:1px solid #ffffff12;background:#0000002e;overflow:auto}.rai-new{background:linear-gradient(135deg,#ff5e9a,#db2777);border:0;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer;text-align:left}.rai-cl{display:flex;flex-direction:column;gap:4px}.rai-cv{display:flex;align-items:center;gap:4px;padding:9px 10px;border-radius:10px;cursor:pointer}.rai-cv:hover{background:#ffffff10}.rai-cv.on{background:#ff5e9a26}.rai-cv b{flex:1;min-width:0;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rai-cv small{opacity:.55;font-size:11px;white-space:nowrap}.rai-cv button{background:none;border:0;cursor:pointer;opacity:0;padding:2px;font-size:13px}.rai-cv:hover button{opacity:.8}.rai-w .rai{flex:1;min-width:0}.rai header [data-side]{display:none}.rai-w.narrow .rai-side{display:none;position:absolute;z-index:5;left:0;top:0;bottom:0;background:#1a0f1df7}.rai-w.narrow.side-on .rai-side{display:flex}.rai-w.narrow .rai header [data-side]{display:block}
+.rai{display:flex;flex-direction:column;height:100%;min-height:0;background:radial-gradient(130% 80% at 100% 0,#7c2d5e33,transparent 55%),radial-gradient(120% 80% at 0 100%,#4c1d9533,transparent 55%)}
 .rai header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #ffffff12}.rai .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff7eb3,#c026d3 60%,#7c3aed);display:grid;place-items:center;font-weight:800;font-size:19px;line-height:1;color:#fff;box-shadow:0 0 0 3px #ff4d9433}
 .rai header b{display:block;font-size:16px}.rai header small{opacity:.65;font-size:12.5px}.rai header .sp{flex:1}.rai header button{background:#ffffff10;border:0;color:inherit;border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:18px}
 .rai .log{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
@@ -139,8 +140,8 @@
     launch(win, args) {
       if (!document.getElementById('rai-css')) { const s = document.createElement('style'); s.id = 'rai-css'; s.textContent = CSS; document.head.appendChild(s); }
       const B = win.body;
-      B.innerHTML = `<div class="rai"><header><div class="av">R</div><div><b>Rubby</b><small class="st"></small></div><span class="sp"></span><button data-menu title="Options">⋯</button></header><div class="log"></div><form><textarea class="nv-in" rows="1" placeholder="Écris à Rubby…" maxlength="4000"></textarea><button class="nv-btn pri">Envoyer</button></form></div>`;
-      const R = B.firstChild, log = R.querySelector('.log'), f = R.querySelector('form'), inp = f.querySelector('textarea'), stEl = R.querySelector('.st');
+      B.innerHTML = `<div class="rai-w"><aside class="rai-side"><button class="rai-new" data-newc>✎ Nouvelle discussion</button><div class="rai-cl"></div></aside><div class="rai"><header><button data-side title="Mes discussions">☰</button><div class="av">R</div><div><b>Rubby</b><small class="st"></small></div><span class="sp"></span><button data-newc title="Nouvelle discussion">✎</button><button data-menu title="Options">⋯</button></header><div class="log"></div><form><textarea class="nv-in" rows="1" placeholder="Écris à Rubby…" maxlength="4000"></textarea><button class="nv-btn pri">Envoyer</button></form></div></div>`;
+      const W = B.firstChild, R = W.querySelector('.rai'), log = R.querySelector('.log'), f = R.querySelector('form'), inp = f.querySelector('textarea'), stEl = R.querySelector('.st');
       const setSt = async () => { const s = WEB ? { ok: false } : await status(); stEl.textContent = (MOODTXT[brain.mood()] || 'en ligne') + (s.ok && s.models && s.models.length && !store.get('small', false) ? ' · cerveau complet' : cloud && await cloud.online() ? ' · cerveau en ligne' : ' · cerveau intégré'); };
       const ui = {
         add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; },
@@ -159,6 +160,19 @@
         }
       };
       brain.history().slice(-30).forEach(h => ui.add(h.r === 'u' ? 'u' : 'a', h.t));
+      /* plusieurs discussions (une seule mémoire de toi pour toutes) */
+      const when = t => { const d = new Date(t || Date.now()), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
+      const side = W.querySelector('.rai-cl');
+      const renderSide = () => { side.innerHTML = brain.convs().map(c => `<div class="rai-cv${c.actuelle ? ' on' : ''}" data-open="${esc(c.id)}" title="${esc(c.titre)}"><b>${esc(c.titre)}</b><small>${when(c.at)}</small><button data-ren="${esc(c.id)}" title="Renommer">✏️</button><button data-del="${esc(c.id)}" title="Supprimer">🗑️</button></div>`).join(''); };
+      const showConv = () => { log.innerHTML = ''; const H = brain.history(); H.slice(-60).forEach(h => ui.add(h.r === 'u' ? 'u' : 'a', h.t)); if (!H.length) ui.add('a', ['Nouvelle discussion ! On parle de quoi ? 😊', 'Je t’écoute ! Qu’est-ce qui se passe ?', 'Allez, raconte-moi tout ✨'][Math.floor(Math.random() * 3)]); renderSide(); setSt(); };
+      W.addEventListener('click', async e => { const b = e.target.closest('button'), row = e.target.closest('[data-open]');
+        if (b && b.matches('[data-newc]')) { brain.newConv(); showConv(); W.classList.remove('side-on'); inp.focus(); return; }
+        if (b && b.matches('[data-side]')) { W.classList.toggle('side-on'); return; }
+        if (b && b.dataset.ren) { const c = brain.convs().find(x => x.id === b.dataset.ren); const t = N.ui && N.ui.prompt ? await N.ui.prompt('Renommer la discussion', 'Nom de la discussion', c ? c.titre : '') : prompt('Nouveau nom :', c ? c.titre : ''); if (t != null) brain.renameConv(b.dataset.ren, t); return renderSide(); }
+        if (b && b.dataset.del) { if (await N.ui.confirm('Supprimer la discussion', 'Supprimer cette discussion ? Rubby garde quand même ce qu’elle sait de toi.', 'Supprimer', true)) { const was = brain.current() === b.dataset.del; brain.deleteConv(b.dataset.del); was ? showConv() : renderSide(); } return; }
+        if (row && !b) { brain.openConv(row.dataset.open); W.classList.remove('side-on'); showConv(); } });
+      try { new ResizeObserver(() => W.classList.toggle('narrow', W.clientWidth < 720)).observe(W); } catch (e) {}
+      renderSide();
       if (!brain.history().length) ui.add('a', 'Coucou' + (A().profile ? ' ' + A().profile.display_name : '') + ' ! Moi c’est Rubby 😊 Je vis dans ton ' + (WEB ? 'téléphone' : 'PC') + ' et je suis là pour toi : parle-moi de tout, ou demande-moi d’ouvrir une appli, de trouver un fichier, de faire un rappel, de vérifier ta sécurité…');
       setSt();
       { const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { ui.thinking(true); brain.initiative(ctxNow(), 'Ton humain vient d’ouvrir ta fenêtre, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { ui.thinking(false); if (t) ui.add('a', t); }).catch(() => ui.thinking(false)); } }
@@ -180,7 +194,7 @@
           catch (e) { off && off(); go.disabled = later.disabled = false; pg.innerHTML = '<span class="ko">' + esc(String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')) + '</span>'; } };
       }
       installCard(false, true);
-      const send = async t => { t = t.trim(); if (!t) return; inp.value = ''; inp.style.height = ''; ui.add('u', t); inp.disabled = true; try { await handle(t, ui); } catch (e) { ui.thinking(false); ui.add('a', '😕 Oups, j’ai eu un souci : ' + (e.message || e)); } finally { inp.disabled = false; inp.focus(); } };
+      const send = async t => { t = t.trim(); if (!t) return; inp.value = ''; inp.style.height = ''; ui.add('u', t); inp.disabled = true; try { await handle(t, ui); } catch (e) { ui.thinking(false); ui.add('a', '😕 Oups, j’ai eu un souci : ' + (e.message || e)); } finally { inp.disabled = false; inp.focus(); renderSide(); } };
       f.onsubmit = e => { e.preventDefault(); send(inp.value); };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(inp.value); } });
       inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; });

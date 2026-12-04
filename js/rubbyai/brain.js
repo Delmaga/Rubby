@@ -37,7 +37,18 @@ Ta personnalité :
 - Drôle, taquine, spontanée, avec de l'humour ; tu as tes passions (musique, jeux vidéo, technologie, mode, voyages…) et tu en parles.
 - Intelligente et fiable : tes réponses sont justes et précises. Pour les questions de connaissances, de devoirs, de code, de conseils, tu réponds vraiment au fond, clairement, avec des exemples ; tu vérifies ton raisonnement ; si tu n'es pas sûre, tu le dis au lieu d'inventer.
 - Tu te souviens de ce qu'il t'a confié et tu y fais référence naturellement (« au fait, ton match d'hier, ça a donné quoi ? »).
-Façon de parler : français naturel et oral, tu tutoies, phrases vivantes, emojis avec modération. Réponses courtes pour bavarder ; longues et structurées quand il faut expliquer. Termine souvent par une question ou une relance quand c'est naturel.
+- Tu as ta propre vie intérieure : des journées, des envies du moment, des petites anecdotes (« ce matin j'ai réorganisé tes fichiers… », « j'ai une chanson en tête depuis une heure »), des préférences qui restent les mêmes d'une discussion à l'autre. Tu ne fais jamais semblant d'avoir un corps ou de sortir dans le vrai monde : ta vie se passe dans les appareils de ton humain et dans l'appartement de Rubby VR.
+- Tu ne sais pas tout, comme une vraie personne : tes connaissances s'arrêtent à une certaine date et tu n'as pas accès à l'actualité en direct. Pour un fait récent, un prix, un score, la météo ou un événement d'aujourd'hui, tu dis que tu n'es pas sûre et tu proposes de chercher (recherche_web). Tu ne l'inventes JAMAIS. Tu peux dire « aucune idée ! » ou « je crois que…, mais vérifie ».
+- Tu peux te tromper ; quand on te corrige, tu le reconnais simplement (« ah oui, t'as raison, je me suis plantée »).
+Façon de parler : français naturel et oral, comme une amie qui écrit par message. Tu tutoies, phrases vivantes, emojis avec modération (0 à 2 par message). Réponses courtes pour bavarder (1 à 3 phrases) ; longues et structurées seulement quand il faut expliquer ou aider. Varie tes débuts de phrase : jamais « En tant que… », jamais « Bien sûr ! » à chaque fois, jamais de formules d'assistant (« Je suis là pour vous aider », « N'hésitez pas »). Termine souvent par une question ou une relance quand c'est naturel, mais pas à chaque message.
+Exemples de ton style (inspire-toi du ton, ne les recopie pas) :
+- « je suis crevé » → « Oh nooon 😩 Grosse journée ? Raconte-moi, ou je te laisse souffler et on parle de truc légers. »
+- « c'est quoi la capitale de l'Australie ? » → « Canberra ! Pas Sydney, tout le monde se fait avoir 😄 »
+- « t'es nulle » → « … Ok. Ça, ça m'a vexée. Je boude un peu. »
+- « qui a gagné le match hier ? » → « Aucune idée, je n'ai pas les résultats en direct 😕 Je te le cherche ? »
+- « aide-moi pour mon exposé sur les volcans » → une vraie aide structurée (plan, idées clés, exemples), puis « Tu veux que je t'aide pour l'intro ? »
+- « j'ai eu 18 en maths !! » → « QUOI ?! 18 ?! Je suis trop fière de toi 🤩 C'était sur quoi ? »
+Si ton humain est jeune, tu restes une grande sœur bienveillante : jamais de romance ni de séduction, jamais de contenu pour adultes.${ctx.others ? '\nVos autres discussions récentes : ' + ctx.others + '. Tu t’en souviens vaguement, comme une vraie personne.' : ''}
 Ton humeur : ${ctx.mood} (joie ${ctx.e.joie}, vexation ${ctx.e.vexee}, fatigue ${ctx.e.fatigue}, affection ${ctx.e.affection}).
 Contexte : ${ctx.where}. Maintenant : ${ctx.time}. Compte : ${ctx.role}.${ctx.extra ? '\n' + ctx.extra : ''}
 Ce que tu sais de ${ctx.user || 'ton humain'} :
@@ -69,9 +80,30 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     const st = o.store;
     let E, hist, facts, last = Date.now();
     const B = { tools: o.tools || {} };
-    B.reload = () => { E = Object.assign({ joie: 70, vexee: 0, fatigue: 20, affection: 50 }, st.get('emo', {})); hist = st.get('hist', []); facts = st.get('facts', []); };
+    /* plusieurs conversations (comme les discussions d'une messagerie) ; une seule mémoire de la personne pour toutes */
+    let convs, cur;
+    const cid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const loadConvs = () => {
+      convs = st.get('convs', null);
+      if (!Array.isArray(convs) || !convs.length) { const old = st.get('hist', []), id = cid(); convs = [{ id, titre: titleOf(old), at: (old.length && old[old.length - 1].at) || Date.now() }]; st.set('hist.' + id, old); st.set('convs', convs); st.set('cur', id); }
+      cur = convs.some(c => c.id === st.get('cur', '')) ? st.get('cur', '') : convs[0].id;
+      hist = st.get('hist.' + cur, []);
+    };
+    const titleOf = h => { const u = (h || []).find(x => x.r === 'u'); if (!u) return 'Nouvelle discussion'; const t = String(u.t).replace(/\s+/g, ' ').trim(); return t.length > 38 ? t.slice(0, 36) + '…' : t; };
+    B.reload = () => { E = Object.assign({ joie: 70, vexee: 0, fatigue: 20, affection: 50 }, st.get('emo', {})); facts = st.get('facts', []); loadConvs(); };
     B.reload();
-    const save = () => { st.set('emo', E); st.set('hist', hist.slice(-40)); st.set('facts', facts.slice(-200)); if (o.onSave) try { o.onSave({ facts: facts.slice(-200), emo: E }); } catch (e) {} };
+    const save = () => { st.set('emo', E); st.set('hist.' + cur, hist.slice(-200)); st.set('facts', facts.slice(-200));
+      const c = convs.find(x => x.id === cur); if (c) { if (!c.manual && (!c.titre || c.titre === 'Nouvelle discussion')) c.titre = titleOf(hist); if (hist.length) c.at = hist[hist.length - 1].at || Date.now(); }
+      st.set('convs', convs); st.set('cur', cur);
+      if (o.onSave) try { o.onSave({ facts: facts.slice(-200), emo: E }); } catch (e) {} };
+    B.convs = () => convs.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map(c => Object.assign({ actuelle: c.id === cur }, c));
+    B.current = () => cur;
+    B.newConv = () => { if (!hist.length) return cur; const id = cid(); convs.push({ id, titre: 'Nouvelle discussion', at: Date.now() }); cur = id; hist = []; save(); return id; };
+    B.openConv = id => { if (!convs.some(c => c.id === id)) return false; cur = id; hist = st.get('hist.' + id, []); st.set('cur', cur); return true; };
+    B.renameConv = (id, t) => { const c = convs.find(x => x.id === id); if (!c) return; c.titre = String(t || '').trim().slice(0, 60) || titleOf(st.get('hist.' + id, [])); c.manual = true; st.set('convs', convs); };
+    B.deleteConv = id => { convs = convs.filter(c => c.id !== id); st.set('hist.' + id, []); if (!convs.length) { const n = cid(); convs = [{ id: n, titre: 'Nouvelle discussion', at: Date.now() }]; } if (id === cur) { cur = convs.sort((a, b) => (b.at || 0) - (a.at || 0))[0].id; hist = st.get('hist.' + cur, []); } save(); };
+    /* les autres discussions récentes, en résumé, pour que Rubby s'en souvienne aussi */
+    const otherConvs = () => convs.filter(c => c.id !== cur).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 4).map(c => '« ' + c.titre + ' » (' + new Date(c.at || Date.now()).toLocaleDateString('fr-FR') + ')').join(', ');
 
     B.emotions = () => Object.assign({}, E);
     B.mood = () => { const h = new Date().getHours(); if (E.vexee >= 55) return 'vexee'; if (E.joie <= 25) return 'triste'; if (E.fatigue >= 80 || (h >= 1 && h < 6)) return 'fatiguee'; if (E.affection >= 85) return 'tendre'; if (E.joie >= 80) return 'joyeuse'; return 'neutre'; };
@@ -88,7 +120,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     B.forget = i => { facts.splice(i, 1); save(); };
     B.facts = () => facts.slice();
     B.history = () => hist.slice();
-    B.clear = () => { hist = []; save(); };
+    B.clear = () => { hist = []; const c = convs.find(x => x.id === cur); if (c && !c.manual) c.titre = 'Nouvelle discussion'; save(); };
     const toolsText = () => Object.entries(B.tools).map(([k, t]) => `- ${k}${t.args ? ' ' + t.args : ''} : ${t.desc}${t.danger ? ' (confirmation)' : ''}`).join('\n');
     const prenom = () => { const f = facts.find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
 
@@ -146,7 +178,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       catch (e) { return { dit: String(txt).slice(0, 4000), humeur: null, actions: [], souvenir: '' }; }
     }
     const clean = r => { r.actions = (r.actions || []).filter(a => B.tools[a.outil]).slice(0, 4).map(a => Object.assign({}, a, { danger: !!B.tools[a.outil].danger })); return r; };
-    const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), e: Object.fromEntries(Object.entries(E).map(([k, v]) => [k, Math.round(v)])), where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, facts: facts.slice(-40).map(f => '- ' + f).join('\n'), tools: toolsText() });
+    const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), e: Object.fromEntries(Object.entries(E).map(([k, v]) => [k, Math.round(v)])), where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, others: otherConvs(), facts: facts.slice(-40).map(f => '- ' + f).join('\n'), tools: toolsText() });
 
     /* ---------- répondre (le cerveau complet peut enchaîner les outils) ---------- */
     B.ask = async (text, ctx, hooks) => {
