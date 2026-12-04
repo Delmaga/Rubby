@@ -9,8 +9,8 @@
      et agit avec des outils (ouvrir, chercher, lire un fichier, rappels…).
      Elle peut enchaîner plusieurs étapes (chercher puis ouvrir, lire puis
      résumer). Les actions risquées demandent TOUJOURS ton accord.
-   • Deux cerveaux : un modèle d'IA local (Ollama, rien ne part sur Internet)
-     ou, sans lui, un cerveau intégré pour les demandes simples.
+   • Deux cerveaux : son cerveau en ligne (fonction rubby-brain du serveur Rubby,
+     dispo 24 h/24 partout) ou, sans lui, un cerveau intégré pour les demandes simples.
    ========================================================================== */
 (function (G) {
   const clamp = v => Math.max(0, Math.min(100, v));
