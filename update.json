@@ -1,12 +1,12 @@
 {
- "version": "1.11.1",
- "file": "RubbyOS-Setup-1.11.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.11.1.exe",
- "size": 85751182,
+ "version": "1.11.2",
+ "file": "RubbyOS-Setup-1.11.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.11.2.exe",
+ "size": 85755761,
  "mandatory": true,
  "notes": [
-  "Rubby en 3D corrigée : elle reste face à toi, calme, sans tourner le dos ni la tête n’importe comment, avec de petits mouvements naturels quand elle parle, écoute ou réfléchit",
-  "Cadrage du visage amélioré"
+  "Rubby en 3D corrigée sur les écrans haute définition (zoom Windows 125 %, 150 %…) : bien au milieu, entière et nette",
+  "Elle reste face à toi, calme, avec de petits mouvements naturels"
  ],
- "sha256": "c740b5d4012c80560f1c54c2ee077a70a9244e7d997e3aa452af548f88b15453"
+ "sha256": "52253875b8ad5f81825c39622f4a8eae9e92deddf7abe703a8da003fbeb7b47f"
 }
