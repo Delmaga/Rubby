@@ -3,6 +3,14 @@
   const C = window.RUBBY_CLOUD || {}, LS = localStorage, $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const md = t => esc(t).replace(/```(\w*)\n?([\s\S]*?)```/g, (m, l, c) => '<pre>' + c + '</pre>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const CALL = { on: false };   /* appel vocal en cours */
+  /* la vraie Rubby en 3D, en haut de la discussion (touche son rond « R » pour la cacher ou la montrer) */
+  let STAGE = null;
+  const stageOn = () => !document.getElementById('stage').classList.contains('off');
+  async function showStage() { const el = document.getElementById('stage'); if (STAGE || !stageOn()) return;
+    for (let i = 0; i < 50 && !window.RubbyAvatar3D; i++) await new Promise(r => setTimeout(r, 100));
+    try { STAGE = window.RubbyAvatar3D ? await RubbyAvatar3D.best(el, { width: Math.min(420, innerWidth), height: 190, url: (location.pathname.startsWith('/harness') ? '/vr/assets/rubby.glb' : '../vr/assets/rubby.glb'), dist: 1.35, lower: .16 }) : RubbyAvatar.create(el, { size: 150 }); STAGE.setMood(brain ? brain.mood() : 'joyeuse'); } catch (e) { el.classList.add('off'); } }
+  const stageMood = m => { try { STAGE && STAGE.setMood(m); } catch (e) {} };
   const uid = LS.getItem('rubby.m.active');
   const sb = uid && window.supabase && C.url ? window.supabase.createClient(C.url, C.anon, { auth: { persistSession: true, storageKey: 'rubby-m-sb-' + uid, autoRefreshToken: true } }) : null;
   const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /OculusBrowser|Quest/i.test(navigator.userAgent) ? 'casque VR' : /Android/.test(navigator.userAgent) ? 'téléphone Android' : 'téléphone';
@@ -29,24 +37,24 @@
   const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
   const log = $('log'), inp = $('in');
   function add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; }
-  function typing(on) { let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; }
+  function typing(on) { try { STAGE && STAGE.thinking(on); } catch (e) {} let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; }
   let onl = false; const st = (pc) => { $('st').textContent = (MOODTXT[brain.mood()] || 'en ligne') + (pc ? ' · via ' + pc : onl ? ' · cerveau en ligne' : ''); };
 /* voix de Rubby : une voix féminine française (la plus naturelle disponible) */
   const FEM = /denise|eloise|vivienne|hortense|julie|amélie|amelie|audrey|marie|aurélie|aurelie|léa|lea\b|celine|céline|chantal|sylvie|female|femme|google fran/i, MALE = /paul|henri|thomas|claude|remi|rémi|antoine|guillaume|\bmale\b|homme/i;
   let rbVoice = null; const pickRbVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), score = v => (FEM.test(v.name) ? 10 : 0) - (MALE.test(v.name) ? 20 : 0) + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 5 : 0) + (/fr-FR/i.test(v.lang) ? 2 : 0); rbVoice = vs.sort((a, b) => score(b) - score(a))[0] || null; } catch (e) {} };
   try { pickRbVoice(); speechSynthesis.addEventListener('voiceschanged', pickRbVoice); } catch (e) {}
-  function speak(t) { if (!store.get('voice', false)) return; try { const u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/```[\s\S]*?```/g, '')); u.lang = 'fr-FR'; if (rbVoice) u.voice = rbVoice; u.pitch = 1.15; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+  function speak(t) { if (CALL.on) return; stageMood(brain.mood()); if (!store.get('voice', false)) return; try { const u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/```[\s\S]*?```/g, '')); u.lang = 'fr-FR'; if (rbVoice) u.voice = rbVoice; u.pitch = 1.15; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   function confirmCard(a) { const d = document.createElement('div'); d.className = 'm a'; d.innerHTML = `<b>Rubby demande ton accord :</b> ${esc(TOOLS[a.outil].desc)}<br><small>${esc(JSON.stringify(a.args || {})).slice(0, 300)}</small><div style="margin-top:8px;display:flex;gap:8px"><button class="btn" data-y>Oui, vas-y</button><button class="btn" data-n>Non</button></div>`; log.appendChild(d); log.scrollTop = 1e9;
     d.onclick = async e => { if (e.target.closest('[data-y]')) { d.remove(); const res = await brain.run(a, true); add('a', res.ok ? '✅ ' + (res.msg || 'C’est fait') : '😕 ' + res.msg); } if (e.target.closest('[data-n]')) { d.remove(); add('a', 'D’accord, je ne fais rien.'); } }; }
   let spont = 0, nextGap = (3 + Math.random() * 4) * 60000, openedAt = Date.now();
   async function send(t) {
     t = t.trim(); if (!t) return; spont = 0; inp.value = ''; inp.style.height = ''; add('u', t); typing(true);
     let rep = null; const forPc = cloud.wantsPc(t); if (forPc || !(await cloud.online())) { try { rep = await cloud.ask(t, DEVICE, 30000, forPc); } catch (e) {} }
-    if (rep && rep.dit) { typing(false); add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(confirmCard); speak(rep.dit); cloud.pull().then(d => d && brain.merge(d)).catch(() => {}); st(rep.pc); return; }
+    if (rep && rep.dit) { typing(false); add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(confirmCard); speak(rep.dit); cloud.pull().then(d => d && brain.merge(d)).catch(() => {}); st(rep.pc); return { dit: rep.dit, humeur: rep.humeur }; }
     const r = await brain.ask(t, { user: me && me.display_name, where: 'appli Rubby sur le ' + DEVICE + ' (le PC est éteint ou hors ligne : pas d’accès au PC)', role: 'utilisateur' }, { maxSteps: 4, exec: async a => { const res = await brain.run(a); return res.ok ? res.msg : { erreur: res.msg }; } });
-    typing(false); add('a', r.dit); speak(r.dit);
+    typing(false); add('a', r.dit); speak(r.dit); const out = { dit: r.dit, humeur: r.humeur, lang: r.contexte && r.contexte.lang };
     for (const a of r.actions) { if (a.danger) { if (TOOLS[a.outil]) confirmCard(a); else add('a', '🔒 Ça, il faut le faire devant le PC.'); continue; } const res = await brain.run(a); if (!res.ok && res.msg) add('a', '😕 ' + res.msg); else if (Array.isArray(res.msg) && a.outil === 'mails_non_lus') add('a', res.msg.length ? '📬 ' + res.msg.map(m => m.de + ' — ' + m.objet).join('\n') : 'Aucun message non lu 📭'); }
-    st();
+    st(); return out;
   }
   $('f').onsubmit = e => { e.preventDefault(); send(inp.value); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/iPhone|Android/.test(navigator.userAgent)) { e.preventDefault(); send(inp.value); } });
@@ -54,6 +62,32 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('mic');
   if (!SR) mic.style.display = 'none'; else mic.onclick = () => { const r = new SR(); r.lang = 'fr-FR'; mic.classList.add('on'); r.onresult = e => send(e.results[0][0].transcript); r.onend = r.onerror = () => mic.classList.remove('on'); r.start(); };
   $('menu').onclick = sheet;
+  /* ---------- appel vocal avec Rubby (mains libres, tu peux lui couper la parole) ---------- */
+  $('call').onclick = () => CALL.on ? hangUp() : callRubby();
+  function callRubby() {
+    if (!window.RubbyVoice || !RubbyVoice.supported()) return add('a', '😕 Ton téléphone ne permet pas l’appel vocal ici (reconnaissance vocale indisponible). Essaie avec Chrome sur Android ou Safari sur iPhone.');
+    const V = $('callv'); V.innerHTML = '<div class="cv-av"></div><div class="cv-st">Je t’écoute…</div><div class="cv-cap"></div><div class="cv-bt"><button data-mute aria-label="Couper le micro">🎙️</button><button data-stop aria-label="Lui couper la parole">✋</button><button data-hang class="hang" aria-label="Raccrocher">📞</button></div>';
+    V.classList.add('on'); CALL.on = true;
+    const stg = document.getElementById('stage'); stg.style.visibility = 'hidden';
+    const av = RubbyAvatar.create(V.querySelector('.cv-av'), { size: 10 }); av.el.style.display = 'none';   /* l'avatar 2D attend que la 3D soit prête */
+    const holder = { a: av }; if (window.RubbyAvatar3D) RubbyAvatar3D.best(V.querySelector('.cv-av'), { width: Math.min(360, innerWidth * .9), height: Math.min(420, innerHeight * .5), url: (location.pathname.startsWith('/harness') ? '/vr/assets/rubby.glb' : '../vr/assets/rubby.glb') }).then(a3 => { if (!CALL.on) return a3.destroy(); av.destroy(); holder.a = a3; a3.setMood(brain.mood()); a3.wave && a3.wave(); }).catch(() => { av.el.style.display = ''; });
+    else av.el.style.display = '';
+    const stEl = V.querySelector('.cv-st'), cap = V.querySelector('.cv-cap'), ST = { ecoute: 'Je t’écoute…', parle: 'Rubby parle…', muet: 'Micro coupé', reflechit: 'Rubby réfléchit…' };
+    let busy = false;
+    const voice = RubbyVoice.create({
+      onState: s => { if (ST[s]) stEl.textContent = ST[s]; holder.a.listening(s === 'ecoute'); },
+      onSpeak: on => holder.a.speaking(on), onWord: () => holder.a.word(),
+      onInterim: t => { cap.textContent = '« ' + t + ' »'; }, onInterrupt: () => { stEl.textContent = 'Je t’écoute…'; },
+      onError: m => { stEl.textContent = m; },
+      onFinal: async t => { if (busy) return; busy = true; cap.textContent = '« ' + t + ' »'; stEl.textContent = ST.reflechit; holder.a.thinking(true);
+        let r = null; try { r = await send(t); } catch (e) {} holder.a.thinking(false); busy = false;
+        if (!CALL.on || !r || !r.dit) return; holder.a.setMood(r.humeur || brain.mood()); if (r.lang) voice.setLang(r.lang); cap.textContent = r.dit.length > 160 ? r.dit.slice(0, 157) + '…' : r.dit; voice.say(r.dit, r.humeur); } });
+    CALL.voice = voice; CALL.holder = holder;
+    V.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.matches('[data-hang]')) hangUp(); if (b.matches('[data-stop]')) voice.hush(); if (b.matches('[data-mute]')) { CALL.muted = !CALL.muted; voice.mute(CALL.muted); b.textContent = CALL.muted ? '🔇' : '🎙️'; } };
+    try { voice.start(); } catch (e) { stEl.textContent = e.message; }
+    const hello = brain.history().length ? 'Allô ? Je t’écoute 😊' : 'Allô ! C’est Rubby. Vas-y, je t’écoute !'; voice.say(hello, 'joyeuse');
+  }
+  function hangUp() { CALL.on = false; try { CALL.voice && CALL.voice.stop(); } catch (e) {} try { CALL.holder && CALL.holder.a.destroy(); } catch (e) {} $('callv').classList.remove('on'); $('callv').innerHTML = ''; document.getElementById('stage').style.visibility = ''; }
   /* plusieurs discussions : Rubby garde une seule mémoire de toi pour toutes */
   const when = t => { const d = new Date(t || Date.now()), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
   function showConv() { log.innerHTML = ''; const H = brain.history(); H.slice(-60).forEach(h => add(h.r === 'u' ? 'u' : 'a', h.t)); if (!H.length) add('a', pick(['Nouvelle discussion ! On parle de quoi ? 😊', 'Je t’écoute ! Qu’est-ce qui se passe ?', 'Allez, raconte-moi tout ✨'])); }
@@ -123,6 +157,8 @@
     try { const seen = store.get('spontSeen', []); const { data: ns } = await sb.from('notices').select('id, body, created_at').eq('to_user', me.id).eq('title', 'Rubby 💗').gte('created_at', new Date(Date.now() - 3 * 864e5).toISOString()).order('created_at');
       (ns || []).filter(n => !seen.includes(n.id)).forEach(n => { brain.addAssistant(n.body, Date.parse(n.created_at)); seen.push(n.id); }); store.set('spontSeen', seen.slice(-100)); } catch (e) {}
     brain.history().slice(-30).forEach(h => add(h.r === 'u' ? 'u' : 'a', h.t));
+    if (store.get('stage', true) === false) $('stage').classList.add('off'); showStage();
+    document.querySelector('header .av').onclick = () => { const el = $('stage'), on = el.classList.toggle('off'); store.set('stage', !on); if (!on) showStage(); else if (STAGE) { STAGE.destroy(); STAGE = null; } };
     if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis là tout le temps, même quand ton PC est éteint. Raconte-moi ta journée, pose-moi une question, ou dis-moi juste salut !');
     arm(); st();
     const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { typing(true); brain.initiative({ user: me.display_name, where: 'appli Rubby sur le ' + DEVICE, role: 'utilisateur' }, 'Ton humain vient d’ouvrir l’appli, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { typing(false); if (t) { add('a', t); speak(t); } }).catch(() => typing(false)); }
