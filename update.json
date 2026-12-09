@@ -1,18 +1,12 @@
 {
- "version": "1.11.0",
- "file": "RubbyOS-Setup-1.11.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.11.0.exe",
- "size": 85756213,
+ "version": "1.11.1",
+ "file": "RubbyOS-Setup-1.11.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.11.1.exe",
+ "size": 85751182,
  "mandatory": true,
  "notes": [
-  "La vraie Rubby en 3D (la même que dans Rubby VR) vit maintenant dans sa fenêtre, en bas de la colonne des discussions : elle te regarde, réagit à son humeur, se balance de joie, se détourne quand elle boude",
-  "📞 Appel vocal avec Rubby (mains libres, tu lui coupes la parole, voix selon l’émotion) avec Rubby en 3D",
-  "Rubby peut faire plus de choses sur le PC : voir les programmes et fenêtres ouverts, afficher ou réduire une fenêtre, arrêter un programme, analyser et corriger la sécurité, verrouiller le PC, écrire et copier des fichiers. Tout ce qui est risqué ou irréversible t’est toujours demandé avant",
-  "Nouvelle Rubby : moteur émotionnel (15 émotions avec intensité, cause et retour au calme), elle peut bouder puis accepter tes excuses",
-  "Elle comprend le contexte : répétitions, ironie, mode code rigoureux, sujets sérieux, réponse dans ta langue",
-  "Mémoire à plusieurs niveaux (sûr / supposé, moments passés, projets) que tu peux voir, corriger ou effacer dans ⋯",
-  "Caractère réglable et évolutif (réversible), niveau d’autonomie au choix",
-  "Son cerveau en ligne passe en premier ; le cerveau installé sur le PC devient une option avancée"
+  "Rubby en 3D corrigée : elle reste face à toi, calme, sans tourner le dos ni la tête n’importe comment, avec de petits mouvements naturels quand elle parle, écoute ou réfléchit",
+  "Cadrage du visage amélioré"
  ],
- "sha256": "325cfc2324bef4e8fbfb832814ffca9b3505c8ad02a121d43fa25baa8a570d2e"
+ "sha256": "c740b5d4012c80560f1c54c2ee077a70a9244e7d997e3aa452af548f88b15453"
 }
