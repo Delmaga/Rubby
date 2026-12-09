@@ -27,8 +27,8 @@ export async function create(host, opt = {}) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
   catch (e) { wrap.remove(); throw new Error('3D indisponible'); }
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.domElement.style.cssText = 'position:relative;display:block'; wrap.appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1)); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.domElement.style.cssText = `position:relative;display:block;width:${W}px;height:${H}px`;   /* taille affichée fixe, même sur écran 3× (iPhone) */ wrap.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, W / H, .05, 20);
   scene.add(new THREE.HemisphereLight(0xfff2f7, 0x3a1830, 1.6));
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(1.2, 2.2, 2.4); scene.add(key);
