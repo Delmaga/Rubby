@@ -44,6 +44,13 @@ export async function create(host, opt = {}) {
   model.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .8; } });
   const bone = n => { let b = null; model.traverse(o => { if (!b && o.name.replace(/[^\w]/g, '') === 'mixamorig' + n) b = o; }); return b; };   /* three retire le « : » des noms */
   const head = bone('Head'), neck = bone('Neck'), spine = bone('Spine2');
+  /* Le visage et les cheveux de ce modèle se déforment dès que la tête bouge par rapport au cou ou au buste.
+     Donc : haut du buste + cou + tête + cheveux = un bloc rigide figé dans sa pose d'origine (visage parfait),
+     et la vie (respiration, regard, hochements, émotions) vient du bas du dos, hors champ. */
+  const rigid = []; const walk = o => { if (/Arm$/.test(o.name.replace(/[^\w]/g, ''))) return; if (o.isBone || o.type === 'Bone' || /^mixamorig/.test(o.name.replace(/[^\w]/g, ''))) rigid.push([o, o.quaternion.clone(), o.position.clone()]); o.children.forEach(walk); };
+  if (spine) walk(spine);
+  const base = opt.frame === 'corps' ? [] : ['Hips', 'Spine', 'Spine1'].map(bone).filter(Boolean).map(b => [b, b.quaternion.clone(), b.position.clone()]);   /* en buste : de face, comme dans sa pose d'origine */
+  const spine1 = bone('Spine1'), spine0 = bone('Spine');
 
   /* pose de repos (tête droite) : la tête et le cou sont pilotés par nous, en douceur, sans les à-coups de l'animation */
   const mixer = new THREE.AnimationMixer(model), clips = {};
@@ -73,7 +80,11 @@ export async function create(host, opt = {}) {
   cam.position.set(0, look.y + .05, dist); cam.lookAt(look);
 
   let mood = 'neutre', speak = false, listen = false, think = false, alive = true, wordKick = 0, gaze = { x: 0, y: 0 }, gazeT = { x: 0, y: 0 }, nextGaze = 0, P = [0, 0, 0, 0], listenW = 0, speakW = 0, thinkW = 0;
-  const q2 = new THREE.Quaternion();
+  const q2 = new THREE.Quaternion(); let framed = false;
+  /* centre réel du visage (le joint de la tête de ce modèle n'est pas pile au milieu) : milieu des points au-dessus du cou */
+  const headX = y0 => { let lo = Infinity, hi = -Infinity; const v = new THREE.Vector3();
+    model.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i += 7) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); if (v.y > y0 + .06) { if (v.x < lo) lo = v.x; if (v.x > hi) hi = v.x; } } });
+    return lo < hi ? (lo + hi) / 2 : 0; };
   const clock = new THREE.Clock(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const setAura = () => { aura.style.background = AURA[mood] || AURA.neutre; aura.style.opacity = speak ? .62 : listen ? .5 : .4; };
   setAura();
@@ -91,9 +102,12 @@ export async function create(host, opt = {}) {
     wordKick *= Math.pow(.05, dt);
     const nod = Math.sin(t * 1.9) * .022 * listenW, talk = (Math.sin(t * 5.2) * .01 + wordKick * .025) * speakW, sway = Math.sin(t * .9) * .04 * thinkW, breath = Math.sin(t * 1.3) * .012;
     for (const [b, r, w] of calm) b.quaternion.slerp(r, w);   /* elle reste face à toi, calme */
-    if (head && restHead) { e.set(-(P[1] + gaze.y + nod + talk + breath * .5), P[2] * .4 + gaze.x + sway, P[0] * .8); q.setFromEuler(e); q2.copy(head.quaternion).slerp(restHead, .93).multiply(q); head.quaternion.copy(q2); }
-    if (neck && restNeck) { e.set(-(P[1] * .35 + breath * .3), (P[2] * .3 + gaze.x * .35 + P[3] * .4), P[0] * .35); q.setFromEuler(e); q2.copy(neck.quaternion).slerp(restNeck, .93).multiply(q); neck.quaternion.copy(q2); }
-    if (spine && restSpine && opt.frame !== 'corps') { e.set(breath * .4, P[3], 0); q.setFromEuler(e); q2.copy(spine.quaternion).slerp(restSpine, .9).multiply(q); spine.quaternion.copy(q2); }
+    for (const [b, r, pos] of base) { b.quaternion.copy(r); b.position.copy(pos); }
+    for (const [b, r, pos] of rigid) { b.quaternion.copy(r); b.position.copy(pos); }   /* visage jamais déformé */
+    const pitch = -(P[1] * .55 + gaze.y * .6 + nod + talk + breath * .4), yaw = P[2] * .3 + gaze.x * .6 + sway * .6 + P[3] * .8, roll = P[0] * .45;
+    if (spine1) { e.set(pitch * .6, yaw * .6, roll * .6); q.setFromEuler(e); spine1.quaternion.multiply(q); }
+    if (spine0) { e.set(pitch * .4 + breath * .15, yaw * .4, roll * .4); q.setFromEuler(e); spine0.quaternion.multiply(q); }
+    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); }   /* visage au centre */
     renderer.render(scene, cam);
   }
   tick();
