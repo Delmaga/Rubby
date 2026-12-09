@@ -1,19 +1,18 @@
 {
- "version": "1.10.0",
- "file": "RubbyOS-Setup-1.10.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.10.0.exe",
- "size": 80659360,
+ "version": "1.11.0",
+ "file": "RubbyOS-Setup-1.11.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.11.0.exe",
+ "size": 85756213,
  "mandatory": true,
  "notes": [
+  "La vraie Rubby en 3D (la même que dans Rubby VR) vit maintenant dans sa fenêtre, en bas de la colonne des discussions : elle te regarde, réagit à son humeur, se balance de joie, se détourne quand elle boude",
+  "📞 Appel vocal avec Rubby (mains libres, tu lui coupes la parole, voix selon l’émotion) avec Rubby en 3D",
+  "Rubby peut faire plus de choses sur le PC : voir les programmes et fenêtres ouverts, afficher ou réduire une fenêtre, arrêter un programme, analyser et corriger la sécurité, verrouiller le PC, écrire et copier des fichiers. Tout ce qui est risqué ou irréversible te est toujours demandé avant",
   "Nouvelle Rubby : moteur émotionnel (15 émotions avec intensité, cause et retour au calme), elle peut bouder puis accepter tes excuses",
   "Elle comprend le contexte : répétitions, ironie, mode code rigoureux, sujets sérieux, réponse dans ta langue",
   "Mémoire à plusieurs niveaux (sûr / supposé, moments passés, projets) que tu peux voir, corriger ou effacer dans ⋯",
   "Caractère réglable et évolutif (réversible), niveau d’autonomie au choix",
-  "Son cerveau en ligne passe en premier ; le cerveau installé sur le PC devient une option avancée",
-  "Rubby : plusieurs discussions, avec la liste à gauche (nouvelle, renommer, supprimer). Elle se souvient de toi dans toutes",
-  "Rubby t’écrit d’elle-même de temps en temps (au plus une fois par jour, entre 10 h et 20 h) ; ses messages t’attendent dans la discussion. Désactivable dans ⋯ › Liberté",
-  "Rubby est plus humaine : sa propre vie, ses envies, elle sait dire « je ne sais pas » et reconnaît ses erreurs",
-  "Plus d’erreurs bizarres : une réponse abîmée est remise d’aplomb au lieu d’afficher du code"
+  "Son cerveau en ligne passe en premier ; le cerveau installé sur le PC devient une option avancée"
  ],
- "sha256": "4117969798d2ebc985d244850f84f3dd58bb1391e67b30da3612ad9f8cd91592"
+ "sha256": "325cfc2324bef4e8fbfb832814ffca9b3505c8ad02a121d43fa25baa8a570d2e"
 }
