@@ -10,7 +10,8 @@
 import * as THREE from './3d/three.module.js';
 import { GLTFLoader } from './3d/GLTFLoader.js';
 
-const CLIP_OF = { joyeuse: 'Happy_Sway_Standing', enthousiaste: 'Happy_Sway_Standing', tendre: 'Idle', vexee: 'Idle', triste: 'Idle', inquiete: 'Idle', fatiguee: 'Idle', concentree: 'Idle', neutre: 'Idle', surprise: 'Idle' };
+const CLIP_FULL = { joyeuse: 'Happy_Sway_Standing', enthousiaste: 'Happy_Sway_Standing' };
+const CLIP_OF = { joyeuse: 'Idle', enthousiaste: 'Idle', tendre: 'Idle', vexee: 'Idle', triste: 'Idle', inquiete: 'Idle', fatiguee: 'Idle', concentree: 'Idle', neutre: 'Idle', surprise: 'Idle' };
 /* attitude de la tête selon l'humeur : [inclinaison sur le côté, menton (haut/bas), rotation] en radians */
 const POSE = { joyeuse: [-.08, .04, 0], enthousiaste: [-.12, .08, 0], tendre: [.16, -.04, 0], vexee: [.05, .12, .32], triste: [.1, -.22, 0], inquiete: [.06, -.06, 0], fatiguee: [.18, -.16, 0], concentree: [0, -.05, 0], neutre: [0, 0, 0], surprise: [0, .1, 0] };
 const AURA = { joyeuse: '#ff7eb3', enthousiaste: '#ffb347', tendre: '#ff9ccc', vexee: '#ff4d6d', triste: '#6c8cff', inquiete: '#b48cff', fatiguee: '#8a7fa8', concentree: '#5ad1ff', neutre: '#ff7eb3', surprise: '#ffe066' };
@@ -41,24 +42,38 @@ export async function create(host, opt = {}) {
   model.scale.setScalar(1.62 / (size.y || 1));
   const b2 = new THREE.Box3().setFromObject(model), c2 = b2.getCenter(new THREE.Vector3()); model.position.set(-c2.x, -b2.min.y, -c2.z);
   model.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .8; } });
-  const head = model.getObjectByName('mixamorig:Head'), neck = model.getObjectByName('mixamorig:Neck'), spine = model.getObjectByName('mixamorig:Spine2');
+  const bone = n => { let b = null; model.traverse(o => { if (!b && o.name.replace(/[^\w]/g, '') === 'mixamorig' + n) b = o; }); return b; };   /* three retire le « : » des noms */
+  const head = bone('Head'), neck = bone('Neck'), spine = bone('Spine2');
 
+  /* pose de repos (tête droite) : la tête et le cou sont pilotés par nous, en douceur, sans les à-coups de l'animation */
   const mixer = new THREE.AnimationMixer(model), clips = {};
   for (const c of gltf.animations) { for (const tr of c.tracks) if (/Hips\.position$/.test(tr.name)) { const v = tr.values; for (let i = 0; i < v.length; i += 3) { v[i] = v[0]; v[i + 2] = v[2]; } } clips[c.name] = mixer.clipAction(c); }
   let current = clips.Idle || Object.values(clips)[0]; if (current) current.play();
+  /* pose « naturelle » : la moyenne de la tête, du cou et du buste dans son animation de repos */
+  const avgQ = re => { const c = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0]; const tr = c && c.tracks.find(x => re.test(x.name)); if (!tr) return null;
+    const v = tr.values, acc = new THREE.Vector4(), f = new THREE.Vector4(v[0], v[1], v[2], v[3]); for (let i = 0; i < v.length; i += 4) { const x = new THREE.Vector4(v[i], v[i + 1], v[i + 2], v[i + 3]); if (x.dot(f) < 0) x.multiplyScalar(-1); acc.add(x); }
+    acc.normalize(); return new THREE.Quaternion(acc.x, acc.y, acc.z, acc.w); };
+  /* en portrait, TOUT le squelette reste près de sa pose moyenne : plus de rotations du corps ni de tête qui part */
+  const calm = []; if (opt.frame !== 'corps') { const ic = gltf.animations.find(a => a.name === 'Idle') || gltf.animations[0];
+    for (const tr of (ic ? ic.tracks : [])) { const m = /^(.*)\.quaternion$/.exec(tr.name); if (!m || /Head$|Neck$|Spine2$/.test(m[1])) continue;
+      let b = null; model.traverse(o => { if (!b && o.name.replace(/[^\w]/g, '') === m[1].replace(/[^\w]/g, '')) b = o; });
+      const r = b && avgQ(new RegExp('^' + m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.quaternion$')); if (r) calm.push([b, r, /Hips$|Spine1?$/.test(m[1]) ? .95 : .8]); } }
+  const restHead = avgQ(/(^|[^p])Head\.quaternion$/), restNeck = avgQ(/Neck\.quaternion$/), restSpine = avgQ(/Spine2\.quaternion$/);
   const play = (name, once) => { const a = clips[name]; if (!a || a === current && !once) return a;
     a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = !!once; a.enabled = true; a.setEffectiveWeight(1);
     if (current) a.crossFadeFrom(current, .45, false); a.play(); current = a; return a; };
-  mixer.addEventListener('finished', () => play(CLIP_OF[mood] || 'Idle'));
+  const clipFor = m => (opt.frame === 'corps' && CLIP_FULL[m]) || CLIP_OF[m] || 'Idle';
+  mixer.addEventListener('finished', () => play(clipFor(mood)));
 
   /* cadrage : le buste, comme en appel vidéo */
   mixer.update(0); model.updateMatrixWorld(true);
   const hp = new THREE.Vector3(); (head || model).getWorldPosition(hp);
-  const top = new THREE.Box3().setFromObject(model).max.y || 1.62, faceY = (hp.y > top * .7 && hp.y < top) ? hp.y : top * .9;   /* position de la tête (repli : 90 % de sa taille) */
+  const top = new THREE.Box3().setFromObject(model).max.y || 1.62, faceY = (hp.y > top * .7 && hp.y < top) ? Math.max(hp.y + .1, top * .9) : top * .9;   /* position de la tête (repli : 90 % de sa taille) */
   const frame = opt.frame || 'buste', dist = frame === 'corps' ? 3.6 : (opt.dist || 1.75), look = new THREE.Vector3(0, frame === 'corps' ? .9 : faceY - (opt.lower || .1), 0);
   cam.position.set(0, look.y + .05, dist); cam.lookAt(look);
 
-  let mood = 'neutre', speak = false, listen = false, think = false, alive = true, wordKick = 0, gaze = { x: 0, y: 0 }, gazeT = { x: 0, y: 0 }, nextGaze = 0, P = [0, 0, 0];
+  let mood = 'neutre', speak = false, listen = false, think = false, alive = true, wordKick = 0, gaze = { x: 0, y: 0 }, gazeT = { x: 0, y: 0 }, nextGaze = 0, P = [0, 0, 0, 0], listenW = 0, speakW = 0, thinkW = 0;
+  const q2 = new THREE.Quaternion();
   const clock = new THREE.Clock(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const setAura = () => { aura.style.background = AURA[mood] || AURA.neutre; aura.style.opacity = speak ? .62 : listen ? .5 : .4; };
   setAura();
@@ -66,20 +81,25 @@ export async function create(host, opt = {}) {
     if (!alive) return; requestAnimationFrame(tick); if (document.hidden) return;
     const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime; mixer.update(dt);
     /* regard : petits mouvements vers toi ; vers le haut quand elle réfléchit */
-    if (t > nextGaze) { gazeT = think ? { x: .22, y: .16 } : { x: (Math.random() - .5) * .14, y: (Math.random() - .5) * .08 }; nextGaze = t + .6 + Math.random() * 2.2; }
-    gaze.x += (gazeT.x - gaze.x) * Math.min(1, dt * 6); gaze.y += (gazeT.y - gaze.y) * Math.min(1, dt * 6);
-    const tgt = POSE[mood] || POSE.neutre; for (let i = 0; i < 3; i++) P[i] += (tgt[i] - P[i]) * Math.min(1, dt * 2.5);
-    wordKick *= Math.pow(.02, dt);
-    const nod = listen ? Math.sin(t * 3.2) * .035 : 0, talk = speak ? Math.sin(t * 9) * .02 + wordKick * .06 : 0, sway = think ? Math.sin(t * 1.3) * .05 : 0;
-    if (head) { e.set(-(P[1] + gaze.y + nod + talk), P[2] * .4 + gaze.x + sway, P[0]); q.setFromEuler(e); head.quaternion.multiply(q); }
-    if (neck) { e.set(-P[1] * .3, P[2] * .3 + gaze.x * .4, P[0] * .4); q.setFromEuler(e); neck.quaternion.multiply(q); }
-    if (spine && mood === 'vexee') { e.set(0, .25, 0); q.setFromEuler(e); spine.quaternion.multiply(q); }   /* elle se détourne un peu quand elle boude */
+    /* regard : petits mouvements lents vers toi ; vers le haut et sur le côté quand elle réfléchit */
+    if (t > nextGaze) { gazeT = think ? { x: .16, y: .1 } : { x: (Math.random() - .5) * .1, y: (Math.random() - .5) * .05 }; nextGaze = t + 1.2 + Math.random() * 2.5; }
+    const k = 1 - Math.pow(.03, dt);   /* lissage indépendant de la vitesse de l'appareil */
+    gaze.x += (gazeT.x - gaze.x) * k * .6; gaze.y += (gazeT.y - gaze.y) * k * .6;
+    const tgt = POSE[mood] || POSE.neutre, twist = mood === 'vexee' ? .22 : 0;
+    for (let i = 0; i < 3; i++) P[i] += (tgt[i] - P[i]) * k * .35; P[3] += (twist - P[3]) * k * .3;
+    listenW += ((listen ? 1 : 0) - listenW) * k * .5; speakW += ((speak ? 1 : 0) - speakW) * k * .5; thinkW += ((think ? 1 : 0) - thinkW) * k * .5;
+    wordKick *= Math.pow(.05, dt);
+    const nod = Math.sin(t * 1.9) * .022 * listenW, talk = (Math.sin(t * 5.2) * .01 + wordKick * .025) * speakW, sway = Math.sin(t * .9) * .04 * thinkW, breath = Math.sin(t * 1.3) * .012;
+    for (const [b, r, w] of calm) b.quaternion.slerp(r, w);   /* elle reste face à toi, calme */
+    if (head && restHead) { e.set(-(P[1] + gaze.y + nod + talk + breath * .5), P[2] * .4 + gaze.x + sway, P[0] * .8); q.setFromEuler(e); q2.copy(head.quaternion).slerp(restHead, .93).multiply(q); head.quaternion.copy(q2); }
+    if (neck && restNeck) { e.set(-(P[1] * .35 + breath * .3), (P[2] * .3 + gaze.x * .35 + P[3] * .4), P[0] * .35); q.setFromEuler(e); q2.copy(neck.quaternion).slerp(restNeck, .93).multiply(q); neck.quaternion.copy(q2); }
+    if (spine && restSpine && opt.frame !== 'corps') { e.set(breath * .4, P[3], 0); q.setFromEuler(e); q2.copy(spine.quaternion).slerp(restSpine, .9).multiply(q); spine.quaternion.copy(q2); }
     renderer.render(scene, cam);
   }
   tick();
   const A = {
     el: wrap, is3D: true,
-    setMood(m) { mood = POSE[m] ? m : 'neutre'; play(CLIP_OF[mood] || 'Idle'); setAura(); },
+    setMood(m) { const n = POSE[m] ? m : 'neutre'; if (n === mood) return; mood = n; play(clipFor(mood)); setAura(); },
     mood: () => mood,
     speaking(on) { speak = !!on; setAura(); }, word() { wordKick = 1; },
     listening(on) { listen = !!on; setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },
