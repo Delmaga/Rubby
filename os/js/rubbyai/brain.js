@@ -153,7 +153,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     /* il se présente (prénom, âge, ville, goûts) : c'est la mémoire qui s'en occupe */
     const LEARN_Q = /\?\s*$|m[’' ]?appelle comment|appelle[- ]moi comment/i;
     const LEARN = /(je m[’']?appelle|mon (pr[ée]nom|nom) est|appelle[- ]moi|j[’' ]?ai\s+\d{1,2}\s+ans|j[’' ]?habite\s|^(j[’' ]?aime|j[’' ]?adore|je d[ée]teste|je joue [àa]|je travaille)\s)/i;
-    const CMD = /\b(ouvre|lance|demarre|ferme|cherche|recherche|trouve|rappelle|note|ecris|verrouille|eteins|eteindre|redemarre|mails?|calcule|combien (font|fait)|google|telecharge|supprime|copie|deplace)\b|^[\d\s+\-*/().,%x×÷=?]+$/;
+    const CMD = /\b(ouvre|lance|demarre|ferme|cherche|recherche|trouve|rappelle|note|ecris|verrouille|eteins|eteindre|redemarre|mails?|calcule|combien (font|fait)|google|telecharge|supprime|copie|deplace)\b|^(?=.*\d)[\d\s+\-*/().,%x×÷=?]+$/;
     const prenom = () => { const f = factsOf().find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
 
     /* ---------- cerveau intégré (sans modèle d'IA) ---------- */
@@ -175,7 +175,13 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       { const sk = Mind && !Mind.busy() && Mind.skills(t); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
       if (Mind && (Mind.busy() || (!CMD.test(n) && (!LEARN.test(t) || LEARN_Q.test(t))))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
         const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
-        if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr); return { dit: mr.dit ? (mr.humeur === 'vexee' || /^hmpf/i.test(mr.dit) ? mr.dit : v(mr.dit)) : '', humeur: mr.humeur || B.mood(), actions: [], keep: mr.keep, know: mr.know, meteo: mr.meteo, demain: mr.demain, mind: 1 }; } }
+        if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr);
+          /* ce que son cerveau a compris fait aussi bouger ses émotions (même si les mots-clés ne l'avaient pas vu) */
+          if (mr.feel === 'insult' && feel !== 'insult') { Emo.feel('insulte', '« ' + String(t).slice(0, 50) + ' »'); Per.nudge('douceur', -0.3); }
+          if (mr.feel === 'forgive' && feel !== 'forgive' && feel !== 'sorry') Emo.feel('excuse', 'il s’est excusé');
+          if (mr.feel === 'love' && feel !== 'love') Emo.feel('compliment', '« ' + String(t).slice(0, 40) + ' »');
+          if (mr.feel === 'bad' && feel !== 'bad') Emo.feel('mauvaise_nouvelle', String(t).slice(0, 60));
+          if (mr.feel === 'good' && feel !== 'good') Emo.feel('bonne_nouvelle', String(t).slice(0, 60)); return { dit: mr.dit ? (mr.humeur === 'vexee' || mr.feel === 'forgive' || /^hmpf/i.test(mr.dit) ? mr.dit : v(mr.dit)) : '', humeur: mr.humeur || B.mood(), actions: [], keep: mr.keep, know: mr.know, meteo: mr.meteo, demain: mr.demain, mind: 1 }; } }
       if (feel === 'good') return { dit: pick(['Mais non, sérieux ?! Attends, raconte-moi tout ! 🤩', 'QUOI ?! Trop fort ! Je suis trop fière de toi ! ✨ Raconte !', 'Yesss !! Je le savais que tu y arriverais ! 🥳 Comment ça s’est passé ?']), humeur: 'enthousiaste', actions: [] };
       if (feel === 'bad') return { dit: pick(['Oh non… 😟 Je suis là. Tu veux m’en parler ?', 'Aïe… ça doit pas être facile. Raconte-moi, je t’écoute 🫂', 'Mince… 😔 Qu’est-ce qui s’est passé exactement ?']), humeur: 'inquiete', actions: [] };
       if (C.lang && C.lang !== 'fr' && !feel) { const T = { en: 'I can understand a bit, but without my online brain I can only really chat in French 😅 Once it’s plugged in, I’ll speak your language!', es: 'Te entiendo un poco, pero sin mi cerebro en línea solo puedo hablar en francés 😅', de: 'Ich verstehe dich ein bisschen, aber ohne mein Online-Gehirn kann ich nur Französisch sprechen 😅', it: 'Ti capisco un po’, ma senza il mio cervello online parlo solo francese 😅', pt: 'Entendo um pouco, mas sem o meu cérebro online só falo francês 😅' }[C.lang]; if (T) return { dit: T, humeur: 'neutre', actions: [] }; }

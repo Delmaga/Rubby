@@ -110,3 +110,8 @@ I('devoirs', "tu peux m'aider pour mes devoirs|aide moi pour mes devoirs|j'ai de
 I('plainte', "c'est chiant les maths|c'est chiant|c'est nul|ça me saoule|ça me soule|j'en ai marre des cours|j'aime pas les maths|les cours c'est relou|c'est relou|le prof est nul|mon prof est chiant|c'est trop long|j'en ai marre de travailler|ça m'énerve|je suis énervé|je suis énervée|ça me gonfle|quelle galère|c'est la galère|j'ai horreur de ça")
 I('quiz', "fais moi réviser|on révise|interroge moi|un quiz|fais moi un quiz|teste mes connaissances|révise avec moi|on fait des révisions|tu peux m'interroger|pose moi des questions pour réviser")
 I('tu_fais_quoi', "tu as fait quoi aujourd'hui|et toi tu as fait quoi aujourd'hui|t'as fait quoi de ta journée|ta journée c'était comment|qu'est-ce que tu as fait aujourd'hui|tu as fait quoi de beau|raconte moi ta journée|et toi ta journée")
+I('salut', "wsh bien ou quoi|wesh bien ou quoi|bien ou quoi|wesh la famille|wsh ça dit quoi")
+I('insulte', "tu me saoules|tu me soules|tu m'énerves|t'es relou|tu me gaves|t'es chiante|t'es lourde|tu me fatigues")
+I('excuse', "dsl|désolé|dsl rubby|desolé|sorry rubby")
+I('oui', "c'est bon|ça marche|tkt|t'inquiète|pas de souci|pas de problème|ça roule|nickel|parfait|entendu")
+I('comprends', "tu comprends|tu comprends ?|tu me comprends|tu vois ce que je veux dire|tu captes|tu vois|t'as compris|tu as compris")
