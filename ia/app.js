@@ -58,8 +58,16 @@
     if (!CALL.on) { const wait = Math.min(2600, 450 + String(r.dit || '').length * 16) - (Date.now() - t0); if (wait > 0) await new Promise(z => setTimeout(z, wait)); }   /* elle « tape » sa réponse, comme une vraie personne (pas pendant un appel vocal) */
     typing(false); add('a', r.dit); speak(r.dit); const out = { dit: r.dit, humeur: r.humeur, lang: r.contexte && r.contexte.lang };
     for (const a of r.actions) { if (a.danger) { if (TOOLS[a.outil]) confirmCard(a); else add('a', '🔒 Ça, il faut le faire devant le PC.'); continue; } const res = await brain.run(a); if (!res.ok && res.msg) add('a', '😕 ' + res.msg); else if (Array.isArray(res.msg) && a.outil === 'mails_non_lus') add('a', res.msg.length ? '📬 ' + res.msg.map(m => m.de + ' — ' + m.objet).join('\n') : 'Aucun message non lu 📭'); }
-    st(); return out;
+    st(); chips(); return out;
   }
+  /* suggestions à toucher : répondre en un geste, et découvrir ce qu'elle sait faire */
+  const IDEES = [['😂 Une blague', 'raconte une blague'], ['🎮 On joue ?', 'on joue ?'], ['📚 Quiz', 'fais-moi réviser'], ['🌤️ Météo', 'quel temps il fait ?'], ['🧠 Tu sais faire quoi ?', 'tu sais faire quoi ?'], ['🎲 Pile ou face', 'pile ou face'], ['💡 Un fait étonnant', 'dis-moi un fun fact'], ['🎓 Lui apprendre', 'qu’est-ce que je t’ai appris ?']];
+  function chips() { const C = $('chips'); if (!C) return; const m = store.get('mind', {}) || {}, last = (brain.history().slice().reverse().find(h => h.r === 'a') || {}).t || '';
+    let L; if (m.game && m.game.type === 'quiz') L = [['⏹️ Stop', 'stop']]; else if (m.game) L = [['🤷 Je donne ma langue', 'je sais pas'], ['⏹️ Stop', 'stop']];
+    else if (m.offer || /(je continue|une autre|tu en veux un autre|je cherche pour toi|tu veux que je cherche|je t’en dis plus|on en refait une|tu veux un rappel)\s*\?/i.test(last)) L = [['👍 Oui', 'oui'], ['👎 Non merci', 'non merci']];
+    else { const I = IDEES.slice().sort(() => Math.random() - .5); L = I.slice(0, 4); }
+    C.innerHTML = L.map(([l, v]) => `<button type="button" data-say="${esc(v)}">${esc(l)}</button>`).join(''); }
+  $('chips') && ($('chips').onclick = e => { const b = e.target.closest('[data-say]'); if (b) send(b.dataset.say); });
   $('f').onsubmit = e => { e.preventDefault(); send(inp.value); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/iPhone|Android/.test(navigator.userAgent)) { e.preventDefault(); send(inp.value); } });
   inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; });
@@ -159,7 +167,7 @@
     if (store.get('stage', true) === false) $('stage').classList.add('off'); showStage();
     document.querySelector('header .av').onclick = () => { const el = $('stage'), on = el.classList.toggle('off'); store.set('stage', !on); if (!on) showStage(); else if (STAGE) { STAGE.destroy(); STAGE = null; } };
     if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis là tout le temps, même quand ton PC est éteint. Raconte-moi ta journée, pose-moi une question, ou dis-moi juste salut !');
-    arm(); st();
+    arm(); st(); chips();
     const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { typing(true); brain.initiative({ user: me.display_name, where: 'appli Rubby sur le ' + DEVICE, role: 'utilisateur' }, 'Ton humain vient d’ouvrir l’appli, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { typing(false); if (t) { add('a', t); speak(t); } }).catch(() => typing(false)); }
     cloud.online().then(on => { onl = on; st(); /* elle a son propre cerveau : plus aucun message de clé à brancher */ });
   }

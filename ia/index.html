@@ -15,6 +15,7 @@ header b{display:block;font-size:17px}header small{opacity:.65;font-size:12.5px}
 .m{max-width:85%;padding:10px 13px;border-radius:18px;line-height:1.45;font-size:16px;white-space:pre-wrap;word-wrap:break-word}.m.u{align-self:flex-end;background:linear-gradient(135deg,#ff5e9a,#db2777);border-bottom-right-radius:6px}
 .m.a{align-self:flex-start;background:#ffffff14;border-bottom-left-radius:6px}.m small{display:block;opacity:.5;font-size:11.5px;margin-top:4px}.m pre{background:#0009;padding:9px;border-radius:8px;overflow:auto;white-space:pre;font-size:13px}.m code{background:#0006;padding:1px 4px;border-radius:4px;font-size:14px}
 .typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:#ffffff14;border-radius:18px}.typing i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.4;animation:d 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes d{50%{opacity:1;transform:translateY(-3px)}}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}#chips::-webkit-scrollbar{display:none}#chips:empty{display:none}#chips button{flex:none;border:1px solid #ffffff22;background:#ffffff0d;color:#fff;border-radius:16px;padding:7px 12px;font:500 14px -apple-system,system-ui,sans-serif}
 form{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12}
 textarea{flex:1;min-width:0;resize:none;max-height:140px;padding:11px 14px;border-radius:22px;border:1px solid #ffffff22;background:#ffffff10;color:#fff;font:400 16px/1.35 -apple-system,system-ui,sans-serif;outline:none}
 form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff5e9a,#db2777);color:#fff;font-size:18px}form button.mic{background:#ffffff18}form button.mic.on{background:#ef4444}
@@ -25,7 +26,7 @@ input[type=range]{accent-color:#ff5e9a}#stage{flex:none;height:190px;display:fle
 </style></head>
 <body>
 <div id="app"><header><button id="back" aria-label="Retour à Rubby Mobile" style="font-size:24px;padding:0 6px">‹</button><div class="av">R</div><div><b>Rubby</b><small id="st">en ligne</small></div><span class="sp"></span><button id="call" aria-label="Appeler Rubby" title="Appeler Rubby" style="font-size:19px">📞</button><button id="newc" aria-label="Nouvelle discussion" title="Nouvelle discussion" style="font-size:20px">✎</button><button id="convs" aria-label="Mes discussions" title="Mes discussions" style="font-size:20px">☰</button><button id="menu" aria-label="Options">⋯</button></header>
-<div id="stage" aria-label="Rubby"></div><div id="log"></div>
+<div id="stage" aria-label="Rubby"></div><div id="log"></div><div id="chips" aria-label="Suggestions"></div>
 <form id="f"><button type="button" class="mic" id="mic" aria-label="Dicter">🎤</button><textarea id="in" rows="1" placeholder="Écris à Rubby…" maxlength="4000" enterkeyhint="send"></textarea><button aria-label="Envoyer">➤</button></form></div>
 <div id="sheet"></div><div id="callv"></div>
 <div id="login"><div class="av" style="width:72px;height:72px;font-size:32px">R</div><h2 style="margin:0">Rubby</h2><p class="mut">Connecte-toi d’abord à ton compte Rubby dans Rubby Mobile, puis reviens ici.</p><a href="../">‹ Retour à Rubby Mobile</a></div>
