@@ -512,6 +512,7 @@
     /* prendre des nouvelles plus tard (entre 3 h et 3 jours après un moment difficile) */
     M.followUp = () => { const f = S().suivi; if (!f || !f.t) return null; const age = Date.now() - f.at; if (age < 3 * 3600e3 || age > 3 * 864e5) return null; setS({ suivi: null }); return (age > 20 * 3600e3 ? 'Hier' : 'Tout à l’heure') + ' tu n’allais pas très bien (« ' + f.t.slice(0, 70) + (f.t.length > 70 ? '…' : '') + ' »). Ça va un peu mieux ? 💗'; };
     M.busy = () => !!S().game;
+    M.resetTransient = () => setS({ game: null, asked: null, offer: null, topic: null, miss: null, curieux: null, sujet: null });
     /* partage entre tes appareils (téléphone, PC…) : même compte = même apprentissage */
     M.exportLearn = () => ({ c: custom().map(x => ({ q: x.q, a: x.a, at: x.at || 0 })), l: learned().map(x => ({ t: x.t, i: x.i, at: x.at || 0, auto: x.auto ? 1 : 0 })) });
     M.mergeLearn = d => { if (!d || typeof d !== 'object') return; let ch = false;

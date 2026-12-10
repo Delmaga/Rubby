@@ -90,7 +90,10 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
 
   function create(o) {
     const st = o.store, CORE = G.RubbyCore;
-    const Mind = G.RubbyMind && G.RUBBY_MIND_DATA ? G.RubbyMind.create({ store: st, remember: (f, k) => B.remember(f, k) }) : null;
+    const Mind = G.RubbyMind && G.RUBBY_MIND_DATA ? G.RubbyMind.create({ store: st, remember: (f, k) => {
+      /* les petites activités du quotidien : on ne garde que les 5 plus récentes (sa mémoire reste claire) */
+      if (/^Activité récente : /.test(f)) { const A = Mem.all().filter(m => /^Activité récente : /.test(m.t)); A.slice(0, Math.max(0, A.length - 4)).forEach(m => Mem.remove(m.id)); }
+      return B.remember(f, k); } }) : null;
     let hist, last = Date.now();
     const B = { tools: o.tools || {} };
     /* moteurs : émotions, contexte, mémoire, personnalité, initiative (js/rubbyai/core.js) */
@@ -118,8 +121,8 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     B.convs = () => convs.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map(c => Object.assign({ actuelle: c.id === cur }, c));
     B.current = () => cur;
     const episode = () => { const c = convs.find(x => x.id === cur); if (c && hist.filter(h => h.r === 'u').length >= 3) Mem.add('Vous avez discuté de « ' + c.titre + ' »', 'episode', true); };
-    B.newConv = () => { if (!hist.length) return cur; episode(); const id = cid(); convs.push({ id, titre: 'Nouvelle discussion', at: Date.now() }); cur = id; hist = []; save(); return id; };
-    B.openConv = id => { if (!convs.some(c => c.id === id)) return false; if (id !== cur) episode(); cur = id; hist = st.get('hist.' + id, []); st.set('cur', cur); return true; };
+    B.newConv = () => { if (Mind) Mind.resetTransient(); if (!hist.length) return cur; episode(); const id = cid(); convs.push({ id, titre: 'Nouvelle discussion', at: Date.now() }); cur = id; hist = []; save(); return id; };
+    B.openConv = id => { if (Mind && id !== cur) Mind.resetTransient(); if (!convs.some(c => c.id === id)) return false; if (id !== cur) episode(); cur = id; hist = st.get('hist.' + id, []); st.set('cur', cur); return true; };
     B.renameConv = (id, t) => { const c = convs.find(x => x.id === id); if (!c) return; c.titre = String(t || '').trim().slice(0, 60) || titleOf(st.get('hist.' + id, [])); c.manual = true; st.set('convs', convs); };
     B.deleteConv = id => { convs = convs.filter(c => c.id !== id); st.set('hist.' + id, []); if (!convs.length) { const n = cid(); convs = [{ id: n, titre: 'Nouvelle discussion', at: Date.now() }]; } if (id === cur) { cur = convs.sort((a, b) => (b.at || 0) - (a.at || 0))[0].id; hist = st.get('hist.' + cur, []); } save(); };
     /* les autres discussions récentes, en résumé, pour que Rubby s'en souvienne aussi */
