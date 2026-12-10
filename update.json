@@ -1,13 +1,12 @@
 {
- "version": "1.24.0",
- "file": "RubbyOS-Setup-1.24.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.24.0.exe",
- "size": 85814121,
+ "version": "1.25.0",
+ "file": "RubbyOS-Setup-1.25.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.25.0.exe",
+ "size": 85804751,
  "mandatory": true,
  "notes": [
-  "Moments sensibles : Rubby reste à l’écoute, encourage les liens en vrai et donne les bons numéros d’aide",
-  "« Tu peux me rappeler à 9h45 de… » ; « ok merci, et un ROI ? »",
-  "Devoirs (aide, pas à ta place), gros mots refusés, sa petite chanson 🎶"
+  "Rubby agit sur ton PC avec son propre cerveau : programmes qui tournent, fermer un programme (avec ton accord), fenêtres, état du PC (processeur, mémoire, batterie), contenu de tes dossiers, notes, liste des applis",
+  "Résultats affichés lisiblement dans la discussion"
  ],
- "sha256": "b2c7f08ae0ce3f85b9b2091a77ebeefcbe25d11724c45972e0adb6e991f60090"
+ "sha256": "a446dc3f4dc82cb3060ec00f7ccbfccaf601af0e15aa499d7d022be84486b6fa"
 }
