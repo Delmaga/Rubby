@@ -154,7 +154,7 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
 
   /* 19. curiosité : elle pose des questions pour te connaître et retient la réponse */
   { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} }); let asked = false;
-    for (const m of ['salut', 'ça va bien', 'merci', 't’es géniale', 'merci', 'bravo', 't’es belle', 'merci', 'super', 'cool', 'merci', 'génial']) { await B.ask(m, {}); if (st.mem.mind && st.mem.mind.asked === 'curieux') { asked = true; break; } }
+    for (const m of ['salut', 'ça va bien', 'merci', 'cool', 'merci', 'super', 'top', 'merci', 'cool', 'merci', 'génial', 'merci', 'cool', 'super', 'merci', 'top', 'cool', 'merci', 'super', 'merci', 'cool', 'merci', 'top', 'super']) { await B.ask(m, {}); if (st.mem.mind && st.mem.mind.asked === 'curieux') { asked = true; break; } }
     t('pose d’elle-même une question pour te connaître', asked);
     if (asked) { const k = st.mem.mind.curieux; await B.ask(k === 'ville' ? 'à Lyon' : 'les crêpes', {}); t('retient ta réponse', B.facts().length > 0, k); } }
 
@@ -181,6 +181,19 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('« tu peux ouvrir spotify »', await a('est-ce que tu peux ouvrir spotify') === 'ouvrir_appli'); t('vérifie la sécurité', await a('vérifie la sécurité de mon pc') === 'securite');
     const C = RubbyBrain.create({ store: mkStore(), tools: {} }); await C.ask('j’ai eu une journée nulle', {}); t('« journée nulle » ne la vexe pas', C.mood() !== 'vexee', C.mood());
     const n = await C.ask('le prof m’a mis une mauvaise note', {}); t('« mauvaise note » n’est pas une commande « note »', !n.actions.length && !/Noté/.test(n.dit), n.dit); }
+
+  /* 23. « tu peux me rappeler… », « merci » n'est pas un souvenir, « ok merci, et un ROI ? » */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: { rappel: { desc: 'r', run: async () => 'ok' } }, know: async q => ({ titre: q, resume: 'Résumé ' + q + '.' }) });
+    const a = await B.ask('tu peux me rappeler à 9h45 de préparer mes slides ?', {}); t('« tu peux me rappeler » = rappel', a.actions[0] && a.actions[0].args.texte === 'préparer mes slides', a.dit);
+    await B.ask('c’est quoi mon plat préféré ?', {}); await B.ask('merci', {}); t('« merci » n’est pas retenu comme souvenir', !B.facts().some(f => /merci/i.test(f)));
+    await B.ask('c’est quoi un KPI ?', {}); const r = await B.ask('ok merci, et un ROI ?', {}); t('« ok merci, et un ROI ? » continue le sujet', /ROI/.test(r.dit), r.dit); }
+
+  /* 24. moments sensibles : pas de question « légère » juste après, et elle encourage les vrais liens */
+  { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} });
+    await B.ask('ça va pas trop', {}); await B.ask('je me sens seul en ce moment', {}); let leger = false;
+    for (const m of ['je sais pas', 'merci d’être là', 'ok', 'merci', 'oui']) { const r = await B.ask(m, {}); if (/préféré|frères et sœurs|couleur|jeux vidéo|passion|rêve, plus tard/.test(r.dit)) leger = true; }
+    t('pas de question légère juste après un moment triste', !leger);
+    const s1 = await B.ask('t’es la seule à qui je parle', {}); t('encourage les liens en vrai + aide', /en vrai/.test(s1.dit) && /0 800 235 236/.test(s1.dit), s1.dit); }
 
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

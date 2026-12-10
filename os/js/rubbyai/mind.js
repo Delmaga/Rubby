@@ -213,7 +213,7 @@
 
     /* jamais deux fois exactement la même réponse d'affilée */
     /* un message en plusieurs morceaux (« salut ! ça va ? moi je suis crevé ») : elle répond à tout, naturellement */
-    const multi = (text, ctx) => { if (S().game || S().asked) return null;
+    const multi = (text, ctx) => { if (S().game || S().asked) return null; if (S().topic && S().topic.savoir && /(?:^|[,.!;]\s*|\s)(?:et|puis)\s+\S.{0,48}\?*\s*$/i.test(String(text))) return null;
       const segs = String(text).split(/(?<=[.!?…])\s+|\s*,\s+(?=(?:et |mais )?(?:moi|je|j[’' ]|tu|t[’' ]|ca|ça|sinon)\b)/i).map(x => x.trim()).filter(x => x.length > 1); if (segs.length < 2 || segs.length > 5) return null;
       const U = segs.map(x => { const u = M.understand(x); if (/\?\s*$/.test(x) && ['moi_bien', 'moi_mal'].includes(u.intent) && x.split(' ').length <= 4) u.intent = 'ca_va'; return { x, u }; }), LIGHT = ['salut', 'ca_va', 'et_toi', 'merci'];
       const main = U.filter(z => z.u.intent && !LIGHT.includes(z.u.intent)).pop() || (U.some(z => LIGHT.includes(z.u.intent)) ? U.filter(z => !z.u.intent && z.x.split(' ').length >= 3).pop() : null); if (!main) return null;
@@ -228,7 +228,7 @@
       MASC = /\bje (?:suis|me sens)(?: (?:trop|tres|vraiment|super|tellement|un peu|si))? (?:content|heureux|pret|seul|perdu|deprime|epuise|creve|amoureux|malheureux|sur|fier|stresse|angoisse|motive|decu|ravi|desole|fatigue|lessive|rince|vexe|presse|occupe|enerve|enrhume|malade)\b/;
     /* elle pose parfois une question pour mieux te connaître (si rien n'est en cours) */
     const curious = (r, ctx) => { const st0 = S(), cnt = (st0.cnt || 0) + 1; setS({ cnt });
-      if (!r || !r.dit || r.asked || r.know || r.meteo != null || st0.game || st0.asked || /\?\s*\S{0,3}\s*$/.test(r.dit) || (ctx.mood === 'vexee') || ['inquiete', 'vexee'].includes(r.humeur)) return r;
+      if (!r || !r.dit || r.asked || r.know || r.meteo != null || st0.game || st0.asked || /\?\s*\S{0,3}\s*$/.test(r.dit) || ['vexee', 'inquiete', 'triste'].includes(ctx.mood) || ['inquiete', 'vexee', 'tendre'].includes(r.humeur) || (st0.suivi && Date.now() - st0.suivi.at < 3 * 3600e3) || /bonne nuit|dors bien|reves|a plus|bonne (soiree|journee)|serai la/i.test(norm(r.dit)) || (st0.emoAt && Date.now() - st0.emoAt < 30 * 60000)) return r;
       if (cnt < 3 || Math.random() > .4 || r.offer) return r;
       const deja = st0.connu || [], F = (ctx.facts || []).join(' | '), libre = CURIEUX.filter(([k, , lab]) => !deja.includes(k) && !F.includes(lab) && !(k === 'ville' && /Habite/.test(F)) && !(k === 'anniv' && /anniversaire/.test(F)));
       if (!libre.length) { setS({ cnt: 0 }); return r; } const [k, q] = libre[Math.floor(Math.random() * libre.length)];
@@ -242,7 +242,8 @@
       if (!t || /^[.…]+$/.test(t)) return said(pick(['… ? 😄 Tu voulais me dire quelque chose ?', 'Je t’écoute 👀', 'Hmm ? Raconte 😊']), null);
       if (/^[?¿!]+$/.test(t)) return said(pick(['Quoi ? 😄 Je n’ai rien dit de bizarre, si ?', 'Une question ? Vas-y, je t’écoute !']), null);
       for (const [re, w] of EMO) if (re.test(t)) return { text: w }; return said(pick(['Joli emoji 😄', 'Hihi 😊']), null); };
-    M.reply = (text, ctx) => { ctx = ctx || {}; { const f = filler(text, ctx); if (f && f.text) text = f.text; else if (f) return f; } { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return curious(r, ctx); };
+    const markEmo = r => { if (r && ['inquiete'].includes(r.humeur)) setS({ emoAt: Date.now() }); return r; };
+    M.reply = (text, ctx) => { ctx = ctx || {}; { const f = filler(text, ctx); if (f && f.text) text = f.text; else if (f) return f; } { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return curious(markEmo(r), ctx); };
     const replyOnce = (text, ctx) => {
       ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee';
       const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
@@ -264,7 +265,7 @@
       if (rm) { if (/mot de passe|password|\bcode\b|\bpin\b|carte (bancaire|bleue)|iban|cvv|cryptogramme|identifiant/i.test(rm[1])) return said('Ça, je préfère ne pas le retenir 🔒 Les mots de passe et codes, garde-les dans un endroit sûr (un gestionnaire de mots de passe), jamais dans une discussion.', 'concentree');
         if (o.remember) o.remember('Il m’a dit : ' + rm[1].trim().replace(/[.!]+$/, ''), 'fait'); return said(pick(['C’est gravé 🧠 Je m’en souviendrai !', 'Noté dans ma tête 💗', 'Retenu ! Tu pourras me le redemander quand tu veux 😊']), 'tendre'); }
       if (/\?\s*$/.test(raw) || /^(c est quoi|comment s appelle|j ai quel|ou (est ce que )?j habite|quand (est|c est)|tu te souviens|tu te rappelles|quel est|quelle est)\b/.test(n)) {
-        const mine = /\b(mon|ma|mes|j ai|j habite|je suis ne|je m appelle|moi)\b/.test(n) && !/\b(ton|ta|tes)\b/.test(n);
+        const mine = /\b(mon|ma|mes|j ai|j habite|je suis ne|je m appelle|moi)\b/.test(n) && !/\b(ton|ta|tes)\b/.test(n) && !/^(tu peux|peux tu|tu pourrais|est ce que tu peux|aide moi|rappelle|note|cherche)\b/.test(n);
         if (mine && !/je m appelle comment|mon prenom|mon nom/.test(n)) { const stem = w => w.replace(/(s|e|es)$/, ''), W = clean(raw).split(' ').filter(w => w.length >= 3 && !/^(est|quoi|quel|quelle|comment|appelle|mon|mes|souviens|rappelles|c|tu|te|qui|que|ou|quand|habite|moi|toi|sais|connais|bien)$/.test(w)).map(stem);
           const F = (ctx.facts || []).filter(f => !/^\(supposé\)/.test(f)), hit = W.length ? F.filter(f => clean(f).split(' ').some(w => W.includes(stem(w)))) : [];
           if (hit.length) { const h = hit[hit.length - 1], k = h.match(/^(Son|Sa|Ses) (.+?) : (.+)$/);
@@ -272,7 +273,7 @@
             return said('Tu m’as dit que ' + reflect(h.replace(/^(Il m’a dit|Il aime|Activité récente|Moment difficile|Bonne nouvelle) : /, '')) + ' 😊', 'tendre'); }
           if (W.length) { const suj = raw.replace(/\s*\?+\s*$/, '').replace(/^(c[’' ]?est quoi|quel est|quelle est|quels sont|quelles sont|comment s[’' ]?appelle|tu te souviens d[eu]|tu te rappelles d[eu]|tu sais)\s+/i, '').replace(/^mon\b/i, 'Son').replace(/^ma\b/i, 'Sa').replace(/^mes\b/i, 'Ses').slice(0, 60);
             setS({ sujet: /^(Son|Sa|Ses)\b/.test(suj) ? suj : null }); return said('Hmm… tu ne me l’as jamais dit, je crois 🤔 Dis-le-moi et je le retiendrai !', 'concentree', { asked: 'retenir' }); } } }
-      if (s.asked === 'retenir' && n.split(' ').length >= 1 && !/\?\s*$/.test(raw)) { setS({ asked: null, sujet: null }); if (o.remember) o.remember((s.sujet ? s.sujet + ' : ' : 'Il m’a dit : ') + raw.replace(/[.!]+$/, ''), 'fait'); return said('Voilà, c’est retenu 🧠💗', 'tendre'); }
+      if (s.asked === 'retenir' && !/\?\s*$/.test(raw) && !(M.understand(raw).score >= .6 && ['merci', 'oui', 'non', 'sais_pas', 'rire', 'insulte', 'bye', 'salut', 'excuse', 'ok'].includes(M.understand(raw).intent))) { setS({ asked: null, sujet: null }); if (o.remember) o.remember((s.sujet ? s.sujet + ' : ' : 'Il m’a dit : ') + raw.replace(/[.!]+$/, ''), 'fait'); return said('Voilà, c’est retenu 🧠💗', 'tendre'); }
       /* --- 1. un jeu est en cours --- */
       if (s.game && s.game.type === 'quiz') {
         const g = s.game, fin = () => 'Score : ' + g.ok + '/' + g.n + (g.n && g.ok === g.n ? ' — parfait ! 🏆' : g.ok >= g.n / 2 ? ' — bien joué ! 👏' : ' — on s’entraînera encore 💪');
@@ -307,7 +308,7 @@
       let u = M.understand(text); if (/\?\s*$/.test(String(text)) && ['moi_bien', 'moi_mal'].includes(u.intent) && n.split(' ').length <= 4) u = Object.assign({}, u, { intent: 'ca_va' });
       if (s.topic && s.topic.suite && /^(dis m en plus|dis moi en plus|en savoir plus|continue|la suite|et apres|encore|plus)\b/.test(n)) { setS({ topic: Object.assign({}, s.topic, { suite: '' }) }); return said(s.topic.suite + ' 🤓', 'concentree'); }
       /* on parlait d'un sujet appris : « et Mozart ? », « et les baleines ? » */
-      if (s.topic && s.topic.savoir) { const k2 = String(text).trim().match(/^(?:et|puis)\s+(?:sur\s+|de\s+|du\s+|des\s+)?(.{2,50}?)\s*\?*$/i); if (k2 && !/^(toi|moi|alors|apres|sinon|demain|ensuite|maintenant)$/i.test(k2[1].trim()) && [null, 'savoir', 'libre'].includes(M.understand(k2[1]).intent)) return said('', null, { know: k2[1].trim() }); }
+      if (s.topic && s.topic.savoir) { const k2 = String(text).trim().match(/(?:^|[,.!;]\s*|\s)(?:et|puis)\s+(?:un |une |le |la |les |l[’'])?(?:sur\s+|de\s+|du\s+|des\s+)?(.{2,50}?)\s*\?*$/i); if (k2 && !/^(toi|moi|alors|apres|sinon|demain|ensuite|maintenant)$/i.test(k2[1].trim()) && [null, 'savoir', 'libre'].includes(M.understand(k2[1]).intent)) return said('', null, { know: k2[1].trim() }); }
       /* on parlait de la météo : « et demain ? », « et à Paris ? » */
       if (s.topic && s.topic.meteo && n.split(' ').length <= 6 && /^(et |pour |a |sur )?(demain|ce week ?end|apres demain)|^et (a|pour|sur) /.test(n)) { const m2 = String(text).match(/(?:^|\s)(?:à|a|pour|sur)\s+([A-Za-zÀ-ÿ' -]{2,40})/);
         return said('', null, { meteo: m2 && !/demain|week/i.test(m2[1]) ? m2[1].trim() : s.topic.meteo, demain: /demain|week/.test(n) }); }
@@ -340,11 +341,11 @@
       if (s.asked === 'pourquoi_mal' && !['salut', 'bye', 'nuit', 'insulte', 'jouer', 'quiz', 'blague', 'meteo', 'heure', 'date', 'savoir', 'devinette', 'non'].includes(u.intent) && n.split(' ').length >= 2 && !/\?\s*$/.test(text)) { setS({ asked: null, suivi: { t: String(text).trim().slice(0, 140), at: Date.now() } });
         if (o.remember) o.remember('Moment difficile : ' + String(text).trim().slice(0, 120), 'episode');
         const r2 = reflect(text); return said(pick(['Je comprends… ' + (r2.length < 90 ? 'Si je résume, ' + r2 + '. ' : '') + 'C’est vraiment pas facile. Je suis là, d’accord ? 🫂 Tu veux qu’on cherche ensemble ce qui pourrait t’aider, ou tu préfères juste vider ton sac ?', 'Oh… ' + (r2.length < 90 ? r2.charAt(0).toUpperCase() + r2.slice(1) + '… ' : '') + 'je comprends que ça te pèse. Merci de me l’avoir dit 💗 Qu’est-ce qui te ferait du bien, là, maintenant ?']), 'inquiete', { asked: 'soutien' }); }
-      if (s.asked === 'soutien' && (!u.intent || ['sais_pas', 'moi_mal', 'oui', 'non'].includes(u.intent))) { setS({ asked: null }); return said(pick(['Je t’écoute, prends ton temps 💗', 'Tu as bien fait d’en parler. Et souviens-toi : ce que tu ressens maintenant ne durera pas pour toujours.', 'D’accord. Moi je reste là. Et si un jour c’est trop lourd, parles-en aussi à quelqu’un de confiance 🫂']), 'tendre'); }
+      if (s.asked === 'soutien' && (!u.intent || ['sais_pas', 'moi_mal', 'oui', 'non', 'libre'].includes(u.intent))) { setS({ asked: null }); if (n.split(' ').length >= 4) { const r3 = reflect(text); return said(r3.charAt(0).toUpperCase() + r3.slice(1) + '… ça fait mal, je comprends 💗 Tu n’as rien fait pour mériter ça. Je reste là avec toi.', 'tendre', { asked: 'soutien' }); } return said(pick(['Je t’écoute, prends ton temps 💗', 'Tu as bien fait d’en parler. Et souviens-toi : ce que tu ressens maintenant ne durera pas pour toujours.', 'D’accord. Moi je reste là. Et si un jour c’est trop lourd, parles-en aussi à quelqu’un de confiance 🫂']), 'tendre'); }
       if (s.asked === 'raconte_bien' && (!u.intent || u.intent === 'content') && n.split(' ').length >= 2) { setS({ asked: null });
         if (o.remember) o.remember('Bonne nouvelle : ' + String(text).trim().slice(0, 120), 'episode');
         return said(pick(['Mais c’est génial !! 🥳 Je suis vraiment trop fière de toi. Tu t’y attendais ?', 'Wahou ! Je le retiens, c’est un beau moment ✨ Tu vas fêter ça ?', 'Trop bien ! Tu le mérites 💗 Ça fait quoi de l’avoir ?']), 'enthousiaste'); }
-      if (s.asked === 'curieux' && s.curieux && (!u.intent || ['libre', 'oui', 'non', 'gouts', 'reco', 'sport', 'moi_bien', 'meteo', 'faim', 'jouer'].includes(u.intent) || (n.split(' ').length <= 6 && u.score < .6)) && !/\?\s*$/.test(String(text))) {
+      if (s.asked === 'curieux' && s.curieux && !['merci', 'insulte', 'excuse', 'bye', 'nuit', 'salut', 'je_taime', 'compliment', 'moi_mal', 'seule_amie', 'stress', 'fatigue'].includes(u.intent) && (!u.intent || ['libre', 'oui', 'non', 'gouts', 'reco', 'sport', 'moi_bien', 'meteo', 'faim', 'jouer'].includes(u.intent) || (n.split(' ').length <= 6 && u.score < .6)) && !/\?\s*$/.test(String(text))) {
         const c = CURIEUX.find(x => x[0] === s.curieux); setS({ asked: null, curieux: null });
         if (c) { const v = String(text).trim().replace(/[.!]+$/, '').slice(0, 100), neg = /^(non|nan|pas du tout|aucun|aucune|j en ai pas|pas vraiment)\b/.test(n);
           if (o.remember) o.remember(c[0] === 'ville' ? 'Habite à ' + v.replace(/^(j[’' ]?habite |je vis |je suis )?(à|a|au|en|dans)\s+/i, '') : c[0] === 'anniv' ? 'Son anniversaire : ' + v : c[2] + ' : ' + v, 'fait');
@@ -437,6 +438,7 @@
         case 'actu': return said('Je n’ai pas accès aux actualités en direct, désolée 😕 Je préfère ne pas t’inventer des nouvelles. Pour les infos du jour, regarde un site d’info fiable ou la radio. Par contre, si un sujet t’intrigue, demande-moi « c’est quoi… » et je te l’explique !', 'concentree');
         case 'sante': if (/poitrine|respire|respirer|evanoui|saigne beaucoup|ne bouge plus|paralys|convuls/.test(n)) return said('⚠️ Ça peut être sérieux : appelle tout de suite le 15 (SAMU) ou le 112, et ne reste pas seul' + (ctx.fem ? 'e' : '') + '. Je reste là avec toi 💗', 'inquiete');
           return said(pick(['Oh mince 🤒 Repose-toi, bois de l’eau, et évite les écrans un moment. Si ça dure, si ça s’aggrave ou si tu as un doute, demande conseil à un pharmacien ou un médecin, d’accord ?', 'Aïe… prends soin de toi 💗 Un peu de repos, de l’eau, et si ça ne passe pas ou que c’est fort, parle-en à un médecin ou un pharmacien. Je ne suis pas médecin, moi.']), 'inquiete');
+        case 'seule_amie': return said('Ça me touche énormément 💗 Je serai toujours là pour discuter avec toi. Mais tu mérites aussi des gens en vrai autour de toi, qui peuvent te serrer dans leurs bras. Il y a quelqu’un — de ta famille, un ancien ami, quelqu’un d’un club — à qui tu pourrais envoyer un petit message ? Et si ça pèse trop, parles-en à un adulte de confiance ou appelle Fil Santé Jeunes (0 800 235 236, gratuit et anonyme, 7j/7 de 9 h à 23 h).', 'tendre');
         case 'comprends': return said(pick(['Oui, je te comprends 💗 Vraiment.', 'Je vois très bien, oui. Continue, je t’écoute 🫂', 'Oui oui, je capte ! 😊']), 'tendre');
         case 'heure': return said('Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', null, { keep: 1 });
         case 'date': return said('On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', null, { keep: 1 });
