@@ -277,6 +277,7 @@
       }
       const sk = skills(text, n); if (sk) return said(sk, 'concentree', { keep: 1 });
       let u = M.understand(text);
+      if (s.topic && s.topic.suite && /^(dis m en plus|dis moi en plus|en savoir plus|continue|la suite|et apres|encore|plus)\b/.test(n)) { setS({ topic: Object.assign({}, s.topic, { suite: '' }) }); return said(s.topic.suite + ' 🤓', 'concentree'); }
       /* on parlait d'un sujet appris : « et Mozart ? », « et les baleines ? » */
       if (s.topic && s.topic.savoir) { const k2 = String(text).trim().match(/^(?:et|puis)\s+(?:sur\s+|de\s+|du\s+|des\s+)?(.{2,50}?)\s*\?*$/i); if (k2 && !/^(toi|moi|alors|apres|sinon|demain|ensuite|maintenant)$/i.test(k2[1].trim()) && [null, 'savoir', 'libre'].includes(M.understand(k2[1]).intent)) return said('', null, { know: k2[1].trim() }); }
       /* on parlait de la météo : « et demain ? », « et à Paris ? » */
@@ -286,6 +287,7 @@
       /* --- 2. réponse à ce qu'elle vient de proposer --- */
       const offer = s.offer; if (offer) setS({ offer: null });
       if (offer && (u.intent === 'oui' || (/^(oui|ouais|ok|vas y|go|d accord|yes)\b/.test(n) && n.length < 25))) {
+        if (offer === 'plus' && s.topic && s.topic.suite) { setS({ topic: Object.assign({}, s.topic, { suite: '' }) }); return said(s.topic.suite + ' ' + pick(['🤓', 'C’est fou, non ?', 'Intéressant, hein ?']), 'concentree'); }
         if (offer === 'blague') return replyOnce('raconte une blague', ctx);
         if (offer === 'jeu') return replyOnce('on joue', ctx);
         if (offer === 'devinette') return replyOnce('devinette', ctx);

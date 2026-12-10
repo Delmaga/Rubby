@@ -9,8 +9,11 @@
      et agit avec des outils (ouvrir, chercher, lire un fichier, rappels…).
      Elle peut enchaîner plusieurs étapes (chercher puis ouvrir, lire puis
      résumer). Les actions risquées demandent TOUJOURS ton accord.
-   • Deux cerveaux : son cerveau en ligne (fonction rubby-brain du serveur Rubby,
-     dispo 24 h/24 partout) ou, sans lui, un cerveau intégré pour les demandes simples.
+   • Son propre cerveau (mind.js, fait maison, sans clé ni service extérieur) :
+     elle comprend, suit la discussion, apprend, se souvient, joue, calcule,
+     et va chercher ce qu'elle ne sait pas (encyclopédie, météo) via le serveur
+     Rubby. Un cerveau avancé optionnel (modèle sur le PC ou clé côté serveur)
+     peut s'y ajouter, mais elle n'en a pas besoin pour vivre.
    ========================================================================== */
 (function (G) {
   const clamp = v => Math.max(0, Math.min(100, v));
@@ -276,7 +279,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
             const t2 = await o.chat(msgs); if (t2) { r.dit = t2.replace(/^\s*\{[\s\S]*"dit"\s*:\s*"([\s\S]*?)"[\s\S]*\}\s*$/, '$1'); used = 'appareil'; } } catch (e) {} } }
       /* elle ne sait pas : elle va chercher (encyclopédie, météo), comme une vraie personne */
       if (r.know) { const q = r.know; let k = null; try { k = o.know ? await o.know(q) : null; } catch (e) { k = null; }
-        if (k && k.resume) { const intro = pick(['Alors, ', 'Je me suis renseignée : ', 'D’après ce que je sais, ', '']); r.dit = intro + (intro && /^(Un|Une|Le|La|Les|L’|L'|Des|Du|De|En|Au|Aux|Dans|Selon|Pour|Chez|Sur|Il|Elle|Ils|Elles|C’est|Ce|Cette|On|Lors|Depuis) /.test(k.resume) ? k.resume.charAt(0).toLowerCase() + k.resume.slice(1) : k.resume) + (k.titre ? ' (source : Wikipédia, « ' + k.titre + ' »)' : ''); r.humeur = 'concentree'; r.source = k.url; if (Mind) Mind.after({ topic: { savoir: k.titre || q } }); }
+        if (k && k.resume) { const intro = pick(['Alors, ', 'Je me suis renseignée : ', 'D’après ce que je sais, ', '']); r.dit = intro + (intro && /^(Un|Une|Le|La|Les|L’|L'|Des|Du|De|En|Au|Aux|Dans|Selon|Pour|Chez|Sur|Il|Elle|Ils|Elles|C’est|Ce|Cette|On|Lors|Depuis) /.test(k.resume) ? k.resume.charAt(0).toLowerCase() + k.resume.slice(1) : k.resume) + (k.titre ? ' (source : Wikipédia, « ' + k.titre + ' »)' : ''); r.humeur = 'concentree'; r.source = k.url; if (k.suite) r.dit += ' ' + pick(['Tu veux en savoir plus ?', 'Je continue ?', 'Je t’en dis plus ?']); if (Mind) Mind.after(Object.assign({ topic: { savoir: k.titre || q, suite: k.suite || '' } }, k.suite ? { offer: 'plus' } : {})); }
         else { r.dit = pick(['Hmm, ça je ne sais pas, et je n’ai rien trouvé de fiable 😕', 'Je ne sais pas, je préfère te le dire plutôt que d’inventer.']) + (B.tools.recherche_web ? ' Je te lance une recherche sur Internet.' : ' Tu peux me le demander autrement ?'); if (B.tools.recherche_web) r.actions = clean({ actions: [{ outil: 'recherche_web', args: { texte: q } }] }).actions; } }
       if (r.meteo != null) { let w = null; if (r.meteo && o.meteo) { try { w = await o.meteo(r.meteo); } catch (e) { w = null; } }
         if (!r.meteo) { r.dit = 'Tu es dans quelle ville ? Je te dis le temps qu’il fait 🌤️'; if (Mind) Mind.after({ asked: 'ville' }); }
