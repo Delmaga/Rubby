@@ -125,3 +125,8 @@ I('provoc', "dis un gros mot|insulte moi|dis une grossièreté|dis putain|dis me
 I('reproche', "tu es méchante|t'es méchante|t'es pas gentille|tu es pas sympa|t'as été méchante|tu m'as blessé|tu m'as vexé|tu m'énerves un peu|t'es froide")
 I('chanter', "tu sais chanter|chante une chanson|chante moi quelque chose|tu peux chanter|chante pour moi|fais moi une chanson|invente une chanson|tu chantes bien")
 I('rubbyos', "comment je relie mon téléphone à mon pc|comment connecter mon téléphone au pc|comment activer les notifications|je reçois pas les notifications|c'est quoi rubby os|comment marche la prise en main|c'est quoi mon pc en ligne|comment je mets à jour rubby|c'est quoi les rôles|comment protéger mon pc avec rubby|c'est quoi rubby mail|comment activer le verrou face id")
+I('content', "j'ai décroché mon stage|j'ai décroché le job|j'ai eu le poste|j'ai été pris en stage|j'ai réussi mon permis|j'ai eu mon diplôme")
+I('fatigue', "quelle fatigue|quelle fatigue aujourd'hui|trop de fatigue|la fatigue me tue|je suis fatigué de cette journée")
+I('faim', "je mangerais bien quelque chose|je grignoterais bien|j'ai un petit creux|un petit creux|je mangerais bien un truc")
+I('amour', "comment je fais pour lui parler|comment l'aborder|comment lui dire que je l'aime|comment draguer quelqu'un|j'ose pas lui parler")
+I('sport', "je reviens de mon entraînement|je reviens de l'entraînement|j'ai entraînement ce soir|j'ai foot ce soir|entraînement de foot|j'ai fait un footing")
