@@ -159,7 +159,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       /* sujet grave : d'abord être là (jamais de blague) */
       if (/suicide|me tuer|en finir|plus envie de vivre|me faire du mal/.test(n)) return { dit: 'Je suis là, et ce que tu ressens compte énormément pour moi. 🫂 S’il te plaît, parle-en tout de suite à quelqu’un : un proche, ou le 3114 (gratuit, jour et nuit). En cas de danger immédiat, appelle le 112. Tu veux me dire ce qui se passe ?', humeur: 'inquiete', actions: [], keep: 1 };
       /* il répète : elle le remarque, de plus en plus taquine (formulation tirée au hasard, jamais la même suite) */
-      if (C.repeat >= 1 && !vex) { const k = Math.min(C.repeat, 3);
+      if (C.repeat >= 1 && !vex && !/^(merci|ok|okay|oui|ouais|non|nan|mdr+|lol|haha+|ptdr|bonne nuit|d accord|dac|cool|super|top|bisous?|\d+)\b/.test(n) && !(Mind && Mind.busy())) { const k = Math.min(C.repeat, 3);
         const A = C.greet ? [[ 'Bah, tu m’as déjà dit bonjour ! Tu voulais vérifier si j’étais réveillée ?', 'Re-coucou ! 😄 Tu as oublié que tu m’avais déjà saluée ?', 'Encore bonjour ? Je suis là, je suis là ! 😊' ],
           [ 'Mais oui, bonjour pour la troisième fois ! Tu comptes faire ça toute la journée ? 😂', 'Trois bonjours… tu essaies de battre un record ? 😆', 'Ok, j’ai compris, tu es TRÈS poli aujourd’hui 😂' ],
           [ 'Bon. Je commence à croire que c’est un test. Je le réussis, non ? 😏', 'Bonjour numéro… j’ai arrêté de compter 🙃 Allez, dis-moi ce qui se passe !', 'Tu sais que je ne vais pas me lasser de te répondre ? Mais toi tu vas t’ennuyer 😜' ]]

@@ -33,6 +33,12 @@
     const vec = f => { const v = new Map(); let s = 0; for (const [k, x] of f) { const y = (1 + Math.log(x)) * idf(k); v.set(k, y); s += y * y; } s = Math.sqrt(s) || 1; for (const k of v.keys()) v.set(k, v.get(k) / s); return v; };
     ex.forEach(e => { e.v = vec(e.f); });
     const inv = new Map(); ex.forEach((e, i) => { for (const [k, y] of e.v) { if (!inv.has(k)) inv.set(k, []); inv.get(k).push([i, y]); } });
+    /* 2e façon de comprendre : un modèle statistique (Bayes) qui apprend quels mots comptent pour chaque intention */
+    const CL = [...new Set(ex.map(e => e.intent))], cnt = new Map(), tot = new Map(), V = df.size || 1, A = .25;
+    for (const e of ex) { const c = cnt.get(e.intent) || new Map(); for (const [k, y] of e.v) c.set(k, (c.get(k) || 0) + y); cnt.set(e.intent, c); }
+    for (const [c, m] of cnt) { let t = 0; for (const y of m.values()) t += y; tot.set(c, t); }
+    const bayes = v => { const L = CL.map(c => { const m = cnt.get(c), t = tot.get(c); let s = 0; for (const [k, y] of v) if (df.has(k)) s += y * Math.log(((m.get(k) || 0) + A) / (t + A * V)); return [c, s]; });
+      const mx = Math.max(...L.map(x => x[1])); let z = 0; const P = L.map(([c, s]) => { const e = Math.exp((s - mx) * 6); z += e; return [c, e]; }); return new Map(P.map(([c, e]) => [c, e / z])); };
     return {
       size: N,
       /* les intentions les plus probables, avec un score de 0 à 1 */
@@ -40,7 +46,8 @@
         const q = vec(feats(text)), sc = new Float32Array(ex.length);
         for (const [k, y] of q) { const L = inv.get(k); if (L) for (const [i, z] of L) sc[i] += y * z; }
         const best = new Map(); ex.forEach((e, i) => { if (only && !only.includes(e.intent)) return; const s = sc[i]; if (s > (best.get(e.intent) || 0)) best.set(e.intent, s); });
-        return [...best].map(([intent, score]) => ({ intent, score })).sort((a, b) => b.score - a.score);
+        const nb = bayes(q), W = G.RUBBY_MIND_W == null ? .45 : G.RUBBY_MIND_W;
+        return CL.filter(c => !only || only.includes(c)).map(intent => ({ intent, score: (1 - W) * (best.get(intent) || 0) + W * (nb.get(intent) || 0) * Math.min(1, (best.get(intent) || 0) * 2.2) })).sort((a, b) => b.score - a.score);
       }
     };
   }
@@ -126,11 +133,13 @@
       [/\b(meteo|temperature|pleuvoir|pleut|neiger|neige|parapluie)\b|\bil (fait|fera|va faire) (beau|froid|chaud|combien|quel temps)|quel temps/, 'meteo'], [/\b(quelle heure|t as l heure|l heure (stp|svp)|^l heure)\b/, 'heure'], [/\b(quel jour|quelle date|on est le combien)\b/, 'date'],
       [/\b(blagues?)\b/, 'blague'], [/\b(devinettes?|enigmes?)\b/, 'devinette'], [/^(on (peut )?(joue|jouer)|(tu veux|j ai envie de|on va) jouer|jouons)\b/, 'jouer']];
     M.understand = text => { const cn = clean(text); for (const [re, it, ok] of ANCHOR) if (re.test(cn) && (!ok || ok(cn))) return { intent: it, score: 1, margin: 1, all: [] };
-      const r = IDX.classify(text); const a = r[0] || { intent: null, score: 0 }, b = r[1] || { score: 0 }; return { intent: a.score >= .38 ? a.intent : null, score: a.score, margin: a.score - b.score, all: r.slice(0, 3) }; };
+      const r = IDX.classify(text); const a = r[0] || { intent: null, score: 0 }, b = r[1] || { score: 0 }; return { intent: a.score >= (G.RUBBY_MIND_T || .38) && a.intent !== 'libre' ? a.intent : null, score: a.score, margin: a.score - b.score, all: r.slice(0, 3) }; };
     const lastQ = ctx => String(ctx.lastBot || '').trim();
     const name = ctx => ctx.prenom ? ' ' + ctx.prenom : '';
 
-    M.reply = (text, ctx) => {
+    /* jamais deux fois exactement la même réponse d'affilée */
+    M.reply = (text, ctx) => { let r = replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return r; };
+    const replyOnce = (text, ctx) => {
       ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee';
       const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
       /* --- 0. on lui apprend quelque chose --- */
@@ -173,11 +182,11 @@
       /* --- 2. réponse à ce qu'elle vient de proposer --- */
       const offer = s.offer; if (offer) setS({ offer: null });
       if (offer && (u.intent === 'oui' || (/^(oui|ouais|ok|vas y|go|d accord|yes)\b/.test(n) && n.length < 25))) {
-        if (offer === 'blague') return M.reply('raconte une blague', ctx);
-        if (offer === 'jeu') return M.reply('on joue', ctx);
-        if (offer === 'devinette') return M.reply('devinette', ctx);
-        if (offer === 'histoire') return M.reply('raconte moi une histoire', ctx);
-        if (offer === 'fait') return M.reply('dis moi un fun fact', ctx);
+        if (offer === 'blague') return replyOnce('raconte une blague', ctx);
+        if (offer === 'jeu') return replyOnce('on joue', ctx);
+        if (offer === 'devinette') return replyOnce('devinette', ctx);
+        if (offer === 'histoire') return replyOnce('raconte moi une histoire', ctx);
+        if (offer === 'fait') return replyOnce('dis moi un fun fact', ctx);
         if (offer.startsWith('cherche:')) return said('Je cherche ça !', null, { know: offer.slice(8) });
       }
       if (offer && (u.intent === 'non' || /^(non|nan|non merci|pas maintenant)\b/.test(n))) return said(pick(['Ok, pas de souci 😊 On parle de quoi alors ?', 'D’accord ! Dis-moi ce que tu veux faire.', 'Ça marche 😊']), null);
