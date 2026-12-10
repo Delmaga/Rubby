@@ -115,3 +115,6 @@ I('insulte', "tu me saoules|tu me soules|tu m'énerves|t'es relou|tu me gaves|t'
 I('excuse', "dsl|désolé|dsl rubby|desolé|sorry rubby")
 I('oui', "c'est bon|ça marche|tkt|t'inquiète|pas de souci|pas de problème|ça roule|nickel|parfait|entendu")
 I('comprends', "tu comprends|tu comprends ?|tu me comprends|tu vois ce que je veux dire|tu captes|tu vois|t'as compris|tu as compris")
+I('peux_pas', "envoie un message à maman|envoie un sms à|écris à mon père|appelle papa|appelle maman|appelle mon frère|téléphone à|commande une pizza|réserve un restaurant|achète moi|paye pour moi|poste sur instagram|publie sur tiktok|envoie un mail à|envoie un snap|réponds à mon message|appelle le médecin")
+I('appel_rubby', "tu peux m'appeler|on s'appelle|on peut s'appeler|appelle moi|on peut parler au téléphone|je peux t'appeler|on parle à voix haute|tu peux me parler|tu peux parler")
+I('libre', "il s'appelle Max|elle s'appelle Luna|il s'appelle comment déjà|mon chien s'appelle Rex|mon chat s'appelle Pixel|ma soeur s'appelle Léa|mon frère s'appelle Tom|elle s'appelle Lili")

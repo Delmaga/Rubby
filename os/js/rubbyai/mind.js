@@ -417,6 +417,8 @@
         case 'quiz': { const kind = /capital|pays/.test(n) ? 'capitales' : /anglais|vocabulaire|english/.test(n) ? 'anglais' : /table|multipli|calcul|math/.test(n) ? 'tables' : null;
           if (!kind) return said('On révise quoi ? 📚 Les tables de multiplication, les capitales, ou le vocabulaire d’anglais ?', 'concentree', { asked: 'quiz' });
           const g = { type: 'quiz', kind, n: 0, ok: 0, cur: quizQ(kind) }; setS({ game: g }); return said('C’est parti pour 10 questions ! (dis « stop » pour arrêter)\n' + g.cur.q, 'enthousiaste'); }
+        case 'peux_pas': return said(pick(['Ça, je ne peux pas encore le faire pour toi 😕 Je n’ai pas accès à tes SMS, tes appels ni tes achats, et c’est mieux comme ça pour ta sécurité. Par contre je peux te faire un rappel pour ne pas oublier ! Dis « rappelle-moi dans 10 minutes de… »', 'Je ne peux pas faire ça à ta place (pas d’accès à tes messages ou à ton argent, c’est voulu 🔒). Mais je peux te le rappeler ! Tu veux un rappel ?']), 'concentree');
+        case 'appel_rubby': return said('Oui ! Appuie sur le bouton 📞 en haut, et on se parle à voix haute 😊 Je t’écoute et je te réponds avec ma voix.', 'joyeuse');
         case 'comprends': return said(pick(['Oui, je te comprends 💗 Vraiment.', 'Je vois très bien, oui. Continue, je t’écoute 🫂', 'Oui oui, je capte ! 😊']), 'tendre');
         case 'heure': return said('Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', null, { keep: 1 });
         case 'date': return said('On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', null, { keep: 1 });

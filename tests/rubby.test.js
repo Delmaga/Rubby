@@ -158,5 +158,12 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('pose d’elle-même une question pour te connaître', asked);
     if (asked) { const k = st.mem.mind.curieux; await B.ask(k === 'ville' ? 'à Lyon' : 'les crêpes', {}); t('retient ta réponse', B.facts().length > 0, k); } }
 
+  /* 20. rappels à une heure précise ; « rappelle-moi » n'est jamais pris pour un prénom ; ce qu'elle ne peut pas faire */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: { rappel: { desc: 'r', run: async () => 'ok' } } });
+    const a = await B.ask('rappelle-moi à 18h d’appeler maman', {}); t('rappel à une heure', a.actions[0] && a.actions[0].outil === 'rappel' && /18:00/.test(a.dit) && /appeler maman/.test(a.actions[0].args.texte), a.dit);
+    t('« rappelle-moi » n’est pas un prénom', !B.facts().some(f => /^Son prénom/.test(f)));
+    const d = await B.ask('rappelle moi demain de prendre mes clés', {}); t('rappel demain (avec accents)', /demain/.test(d.dit) && d.actions[0].args.texte === 'prendre mes clés', d.dit);
+    const e = await B.ask('envoie un message à maman', {}); t('dit honnêtement ce qu’elle ne peut pas faire', /ne peux pas/.test(e.dit), e.dit); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
