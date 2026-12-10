@@ -81,9 +81,9 @@
   const WORDS = {
     fr: /\b(je|tu|est|les|des|pas|que|une|avec|pour|ca|c est|mais|bonjour|salut|merci|quoi)\b/g,
     en: /\b(the|you|is|are|what|how|and|with|for|hello|hi|thanks|please|this|that|i m|i am)\b/g,
-    es: /\b(el|la|los|que|como|esta|para|con|hola|gracias|por|pero|tengo|eres)\b/g,
-    de: /\b(der|die|das|und|ist|ich|du|nicht|mit|hallo|danke|wie|was)\b/g,
-    it: /\b(il|che|non|sono|come|ciao|grazie|per|questo|anche|perche)\b/g,
+    es: /\b(el|los|las|como|esta|estas|estoy|para|hola|gracias|pero|tengo|eres|muy|porque|donde|usted|bueno|buenos)\b/g,
+    de: /\b(der|die|das|und|ist|ich|nicht|mit|hallo|danke|wie|bin|geht|dir|mir|guten)\b/g,
+    it: /\b(che|sono|ciao|grazie|questo|anche|perche|sei|stai|molto|buongiorno|io)\b/g,
     pt: /\b(voce|nao|obrigad[oa]|ola|tudo|bem|com|para|isso|estou)\b/g
   };
   const LANG_NAME = { fr: 'français', en: 'anglais', es: 'espagnol', de: 'allemand', it: 'italien', pt: 'portugais', ja: 'japonais', ko: 'coréen', zh: 'chinois', ar: 'arabe', ru: 'russe' };

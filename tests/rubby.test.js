@@ -245,5 +245,20 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('dispute → écoute', /dispute|passé|arrivé/.test(await r('je me suis disputée avec ma meilleure amie')));
     t('explique les fractions', /dénominateur/.test(await r('je comprends rien aux fractions'))); }
 
+  /* 32. langage SMS, conversions dans une phrase, « déjà vu » → autre reco */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('« g rater mon bus » compris', !/pas sûre de bien comprendre|explique-moi|apprendre/i.test(await r('g rater mon bus')));
+    t('« t’as des amis ? »', /amis/.test(await r('t’as des amis ?')));
+    t('500 g de farine en kg', /0,5 kg/.test(await r('500 g de farine en kg')));
+    const a = await r('tu me conseilles un film ?'), b = await r('déjà vu'); t('déjà vu → autre film', /Ça te tente/.test(b) && a !== b, b); }
+
+  /* 33. stress d'un oral → astuces ; « tu es là ? » ; langue pas confondue */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('présentation demain → propose des astuces', /astuces/.test(await r('j’ai une présentation demain')));
+    t('… puis les donne', /Répète/.test(await r('oui vas-y')));
+    t('« tu es là ? »', /là|Présente/.test(await r('tu es là ?')));
+    t('« la pression toute la journée » reste du français', !/Perdón|Hola/.test(await r('mon chef m’a mis la pression toute la journée')));
+    t('aller se coucher → bonne nuit', /nuit|Dors/i.test(await r('je crois que je vais aller me coucher tôt'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
