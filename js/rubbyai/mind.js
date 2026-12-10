@@ -162,6 +162,13 @@
     [/\b(anniversaire|fete|soiree|noel|mariage)\b/, ['Une fête ! 🎉 C’est pour qui ?', 'Ooh, tu vas t’amuser ! Tu as prévu une tenue ?']],
     [/\b(voiture|moto|scooter|garage|panne|pneu|permis)\b/, ['Oh, un souci de véhicule ? 🚗 Ça vaudrait peut-être le coup de le faire vérifier au garage, non ?', 'Aïe… c’est grave ou ça roule quand même ?']],
     [/\b(achete|acheter|commande|shopping|magasin|vetements|chaussures|telephone)\b/, ['Ooh, du shopping ! 🛍️ Tu as craqué pour quoi ?', 'Montre ! 😄 Enfin… raconte, c’est quoi ?']]];
+  /* sa curiosité : ce qu'elle a envie de savoir sur toi (une question à la fois, jamais deux fois la même) */
+  const CURIEUX = [['animal', 'Au fait, tu as un animal de compagnie ? 🐾', 'Son animal'], ['musique', 'Dis, tu écoutes quoi comme musique en ce moment ? 🎶', 'Sa musique du moment'],
+    ['vie', 'Tu fais quoi dans la vie, au fait ? École, travail… ?', 'Ce qu’il fait dans la vie'], ['passion', 'C’est quoi ta passion, toi ? Le truc qui te fait vibrer ✨', 'Sa passion'],
+    ['plat', 'Question importante : c’est quoi ton plat préféré ? 😋', 'Son plat préféré'], ['film', 'C’est quoi ton film ou ta série préférée ? 🎬', 'Son film ou sa série préférée'],
+    ['reve', 'C’est quoi ton rêve, plus tard ? 🌠', 'Son rêve'], ['fratrie', 'Tu as des frères et sœurs ?', 'Ses frères et sœurs'], ['sport', 'Tu fais du sport ? 💪', 'Son sport'],
+    ['couleur', 'C’est quoi ta couleur préférée ? Moi c’est le rouge, tu t’en doutes 😄', 'Sa couleur préférée'], ['saison', 'Tu préfères l’été ou l’hiver ?', 'Sa saison préférée'],
+    ['jeu', 'Tu joues à des jeux vidéo ? Lesquels ?', 'Ses jeux vidéo'], ['ville', 'Tu habites où, au fait ? 🏡', 'Habite à'], ['anniv', 'C’est quand ton anniversaire ? Je veux pas le rater 🎂', 'Son anniversaire']];
   const topicReply = n => { for (const [re, L] of TOPICS) if (re.test(n)) return L[Math.floor(Math.random() * L.length)]; return null; };
 
   /* ---------------------------------------------------------------- répondre */
@@ -197,7 +204,14 @@
     const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
     const FEM = /\bje (?:suis|me sens)(?: (?:trop|tres|vraiment|super|tellement|un peu|si))? (?:[a-z]+ee|contente|heureuse|prete|seule|perdue|amoureuse|malheureuse|sure|fiere|decue|ravie|nulle|lessivee|rincee|vexee)\b/,
       MASC = /\bje (?:suis|me sens)(?: (?:trop|tres|vraiment|super|tellement|un peu|si))? (?:content|heureux|pret|seul|perdu|deprime|epuise|creve|amoureux|malheureux|sur|fier|stresse|angoisse|motive|decu|ravi|desole|fatigue|lessive|rince|vexe|presse|occupe|enerve|enrhume|malade)\b/;
-    M.reply = (text, ctx) => { ctx = ctx || {}; { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return r; };
+    /* elle pose parfois une question pour mieux te connaître (si rien n'est en cours) */
+    const curious = (r, ctx) => { const st0 = S(), cnt = (st0.cnt || 0) + 1; setS({ cnt });
+      if (!r || !r.dit || r.asked || r.know || r.meteo != null || st0.game || st0.asked || /\?\s*\S{0,3}\s*$/.test(r.dit) || (ctx.mood === 'vexee') || ['inquiete', 'vexee'].includes(r.humeur)) return r;
+      if (cnt < 3 || Math.random() > .4 || r.offer) return r;
+      const deja = st0.connu || [], F = (ctx.facts || []).join(' | '), libre = CURIEUX.filter(([k, , lab]) => !deja.includes(k) && !F.includes(lab) && !(k === 'ville' && /Habite/.test(F)) && !(k === 'anniv' && /anniversaire/.test(F)));
+      if (!libre.length) { setS({ cnt: 0 }); return r; } const [k, q] = libre[Math.floor(Math.random() * libre.length)];
+      setS({ cnt: 0, connu: deja.concat(k), curieux: k }); r.dit = r.dit + ' ' + q; r.asked = 'curieux'; return r; };
+    M.reply = (text, ctx) => { ctx = ctx || {}; { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return curious(r, ctx); };
     const replyOnce = (text, ctx) => {
       ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee';
       const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
@@ -280,7 +294,7 @@
         if (r && r.score > .3) u = { intent: /\b(bof|pas|mal|moyen|bof)\b/.test(n) ? 'moi_mal' : r.intent, score: r.score };
         if (/et toi|toi \?|et vous/.test(n) && u.intent === 'moi_bien') return said(pick(['Trop bien ! Moi aussi ça va, encore mieux maintenant que tu es là 😊', 'Ça me fait plaisir ! Moi ça va super, merci de demander 💗']) + ' Tu fais quoi de beau ?', 'joyeuse', { asked: 'activite' });
       }
-      if ((!u.intent || u.intent === 'libre' || M.classify(text)[0]?.intent === 'libre') && !/\?\s*$/.test(String(text)) && n.split(' ').length >= 4 && !['pourquoi_mal', 'soutien', 'raconte_bien', 'retenir', 'ville', 'quiz'].includes(s.asked)) { const tr = topicReply(n);
+      if ((!u.intent || u.intent === 'libre' || M.classify(text)[0]?.intent === 'libre') && !/\?\s*$/.test(String(text)) && n.split(' ').length >= 4 && !['pourquoi_mal', 'soutien', 'raconte_bien', 'retenir', 'ville', 'quiz', 'curieux'].includes(s.asked)) { const tr = topicReply(n);
         if (tr) { if (o.remember && /\b(je|j|mon|ma|mes|on)\b/.test(n) && n.split(' ').length <= 25) o.remember('Activité récente : ' + String(text).trim().slice(0, 120), 'episode'); return said(tr, 'joyeuse', { asked: 'suite' }); } }
       /* elle t'a demandé ce qui n'allait pas : elle écoute vraiment, reformule, retient, et reviendra prendre des nouvelles */
       if (s.asked === 'pourquoi_mal' && (!u.intent || ['moi_mal', 'stress', 'fatigue', 'amour'].includes(u.intent)) && n.split(' ').length >= 2 && !/\?\s*$/.test(text)) { setS({ asked: null, suivi: { t: String(text).trim().slice(0, 140), at: Date.now() } });
@@ -290,6 +304,11 @@
       if (s.asked === 'raconte_bien' && (!u.intent || u.intent === 'content') && n.split(' ').length >= 2) { setS({ asked: null });
         if (o.remember) o.remember('Bonne nouvelle : ' + String(text).trim().slice(0, 120), 'episode');
         return said(pick(['Mais c’est génial !! 🥳 Je suis vraiment trop fière de toi. Tu t’y attendais ?', 'Wahou ! Je le retiens, c’est un beau moment ✨ Tu vas fêter ça ?', 'Trop bien ! Tu le mérites 💗 Ça fait quoi de l’avoir ?']), 'enthousiaste'); }
+      if (s.asked === 'curieux' && s.curieux && (!u.intent || ['libre', 'oui', 'non', 'gouts', 'reco', 'sport', 'moi_bien'].includes(u.intent)) && !/\?\s*$/.test(String(text))) {
+        const c = CURIEUX.find(x => x[0] === s.curieux); setS({ asked: null, curieux: null });
+        if (c) { const v = String(text).trim().replace(/[.!]+$/, '').slice(0, 100), neg = /^(non|nan|pas du tout|aucun|aucune|j en ai pas|pas vraiment)\b/.test(n);
+          if (o.remember) o.remember(c[0] === 'ville' ? 'Habite à ' + v.replace(/^(j[’' ]?habite |je vis |je suis )?(à|a|au|en|dans)\s+/i, '') : c[0] === 'anniv' ? 'Son anniversaire : ' + v : c[2] + ' : ' + v, 'fait');
+          return said(neg ? pick(['Ah d’accord ! Je note 😊', 'Ok, c’est noté !']) : pick(['Ooh, je retiens ! 😊', 'Trop bien, je note ça dans ma tête 🧠💗', 'J’adore en apprendre plus sur toi 😄 C’est noté !', 'Haha, je m’en doutais un peu 😏 Noté !']), 'joyeuse'); } }
       if (s.asked === 'suite' && (!u.intent || u.intent === 'libre') && !/\?\s*$/.test(String(text))) { setS({ asked: null }); const nm = String(text).match(/(?:s[’' ]?appelle|son nom c[’' ]?est|c[’' ]?est)\s+([A-ZÀ-Ý][a-zà-ÿ]+)/) || String(text).trim().match(/^([A-ZÀ-Ý][a-zà-ÿ]+)[.!]*$/);
         const pos = /\b(bon|bien|super|trop|genial|cool|top|adore|kiffe|aime|beau|belle|incroyable|ouf|mortel|excellent|oui)\b/.test(n), neg = /\b(nul|pas|mal|horrible|nulle|deteste|chiant|triste|dommage|rate|non|pire|bof)\b/.test(n);
         return said(nm ? nm[1] + ' ! Trop joli comme nom 😍' : neg && !pos ? pick(['Oh mince… 😕', 'Ah zut, dommage…', 'Oh non 😔 Ça arrive, hein.']) : pos && !neg ? pick(['Trop bien ! 😄', 'Ahh, j’adore 😊', 'Ça me fait plaisir pour toi 💗', 'Génial ! Tu me raconteras ?']) : pick(['Ah oui, je vois ! 😊', 'D’accord ! Et toi, t’en penses quoi ?', 'Ah ouais ? Raconte-moi la suite 😄', 'Je note ! Merci de me raconter 💗']), pos && !neg ? 'joyeuse' : neg ? 'tendre' : null); }

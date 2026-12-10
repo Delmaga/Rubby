@@ -152,5 +152,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     const b = await B.ask('il s’appelle Max', {}); t('retient le fil (le nom)', /Max/.test(b.dit), b.dit);
     const c = await B.ask('finalement le film était nul', {}); t('réagit au ton', c.dit.length > 3); }
 
+  /* 19. curiosité : elle pose des questions pour te connaître et retient la réponse */
+  { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} }); let asked = false;
+    for (const m of ['salut', 'ça va bien', 'merci', 't’es géniale', 'merci', 'bravo', 't’es belle', 'merci', 'super', 'cool', 'merci', 'génial']) { await B.ask(m, {}); if (st.mem.mind && st.mem.mind.asked === 'curieux') { asked = true; break; } }
+    t('pose d’elle-même une question pour te connaître', asked);
+    if (asked) { const k = st.mem.mind.curieux; await B.ask(k === 'ville' ? 'à Lyon' : 'les crêpes', {}); t('retient ta réponse', B.facts().length > 0, k); } }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
