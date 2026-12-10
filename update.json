@@ -1,13 +1,12 @@
 {
- "version": "1.18.0",
- "file": "RubbyOS-Setup-1.18.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.18.0.exe",
- "size": 85805419,
+ "version": "1.19.0",
+ "file": "RubbyOS-Setup-1.19.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.19.0.exe",
+ "size": 85799336,
  "mandatory": true,
  "notes": [
-  "Rubby retient ce que tu lui dis (« retiens que… ») et te le redit ; elle refuse les mots de passe",
-  "Elle « écrit » sa réponse à un rythme naturel, répond à tout ton message, continue un sujet (« et Mozart ? »)",
-  "Mon PC en ligne répond avec son propre cerveau, sans attendre le PC"
+  "Rubby vit à ton rythme (matin, midi, soir, nuit) et accorde ses phrases au féminin si besoin",
+  "Quand tu racontes ta vie, elle s’intéresse au sujet, pose une vraie question et suit ta réponse"
  ],
- "sha256": "e78e960b3012aa05b36562a99b05b414226f8fad9ae377e74b33abd38155cbbf"
+ "sha256": "94ebe529c8f33f12f54de0e63df9d83208123b1ce6637309e5112cc8d7248605"
 }
