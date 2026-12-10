@@ -96,7 +96,7 @@
       /* analyse le message dans le fil de la discussion */
       analyze(text, hist) {
         const t = String(text || ''), n = norm(t), H = (hist || []).slice(-30), users = H.filter(h => h.r === 'u').map(h => norm(h.t));
-        const same = x => x === n || (GREET.test(n) && GREET.test(x));
+        const short = y => y.split(' ').length <= 3, same = x => x === n || (GREET.test(n) && GREET.test(x) && short(n) && short(x));
         let repeat = 0; for (let i = users.length - 1; i >= 0 && i >= users.length - 6; i--) { if (same(users[i])) repeat++; else break; }
         let lang = 'fr'; for (const [k, re] of LANGS) if (re.test(t)) { lang = k; break; }
         if (lang === 'fr') { let best = 0; for (const [k, re] of Object.entries(WORDS)) { const c = (n.match(re) || []).length; if (c > best + (k === 'fr' ? 0 : 1)) { best = c; lang = k; } } }

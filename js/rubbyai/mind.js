@@ -164,7 +164,19 @@
     const name = ctx => ctx.prenom ? ' ' + ctx.prenom : '';
 
     /* jamais deux fois exactement la même réponse d'affilée */
-    M.reply = (text, ctx) => { let r = replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return r; };
+    /* un message en plusieurs morceaux (« salut ! ça va ? moi je suis crevé ») : elle répond à tout, naturellement */
+    const multi = (text, ctx) => { if (S().game || S().asked) return null;
+      const segs = String(text).split(/(?<=[.!?…])\s+|\s*,\s+(?=(?:et |mais )?(?:moi|je|j[’' ]|tu|t[’' ]|ca|ça|sinon)\b)/i).map(x => x.trim()).filter(x => x.length > 1); if (segs.length < 2 || segs.length > 5) return null;
+      const U = segs.map(x => { const u = M.understand(x); if (/\?\s*$/.test(x) && ['moi_bien', 'moi_mal'].includes(u.intent) && x.split(' ').length <= 4) u.intent = 'ca_va'; return { x, u }; }), LIGHT = ['salut', 'ca_va', 'et_toi', 'merci'];
+      const main = U.filter(z => z.u.intent && !LIGHT.includes(z.u.intent)).pop() || (U.some(z => LIGHT.includes(z.u.intent)) ? U.filter(z => !z.u.intent && z.x.split(' ').length >= 3).pop() : null); if (!main) return null;
+      const pre = []; if (U.some(z => z.u.intent === 'salut')) pre.push(pick(['Coucou' + (ctx.prenom ? ' ' + ctx.prenom : '') + ' !', 'Hey !', 'Salut toi !']));
+      if (U.some(z => z.u.intent === 'ca_va' || z.u.intent === 'et_toi')) pre.push(ctx.mood === 'vexee' ? 'Bof, je suis encore un peu vexée.' : pick(['Moi ça va bien 😊', 'Ça va, merci !']));
+      if (U.some(z => z.u.intent === 'merci')) pre.push('Avec plaisir 😊');
+      if (!pre.length) return null;
+      const r = main.u.intent ? replyOnce(main.x, ctx) : said(pick(['Raconte-moi ça !', 'Ah oui ? Dis-m’en plus 😊']), null, { asked: 'activite' });
+      if (!r || (!r.dit && !r.know && r.meteo == null)) return null; r.dit = (pre.join(' ') + ' ' + (r.dit || '')).trim(); return r; };
+    const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
+    M.reply = (text, ctx) => { ctx = ctx || {}; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return r; };
     const replyOnce = (text, ctx) => {
       ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee';
       const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
@@ -223,6 +235,8 @@
       }
       const sk = skills(text, n); if (sk) return said(sk, 'concentree', { keep: 1 });
       let u = M.understand(text);
+      /* on parlait d'un sujet appris : « et Mozart ? », « et les baleines ? » */
+      if (s.topic && s.topic.savoir) { const k2 = String(text).trim().match(/^(?:et|puis)\s+(?:sur\s+|de\s+|du\s+|des\s+)?(.{2,50}?)\s*\?*$/i); if (k2 && !/^(toi|moi|alors|apres|sinon|demain|ensuite|maintenant)$/i.test(k2[1].trim()) && [null, 'savoir', 'libre'].includes(M.understand(k2[1]).intent)) return said('', null, { know: k2[1].trim() }); }
       /* on parlait de la météo : « et demain ? », « et à Paris ? » */
       if (s.topic && s.topic.meteo && n.split(' ').length <= 6 && /^(et |pour |a |sur )?(demain|ce week ?end|apres demain)|^et (a|pour|sur) /.test(n)) { const m2 = String(text).match(/(?:^|\s)(?:à|a|pour|sur)\s+([A-Za-zÀ-ÿ' -]{2,40})/);
         return said('', null, { meteo: m2 && !/demain|week/i.test(m2[1]) ? m2[1].trim() : s.topic.meteo, demain: /demain|week/.test(n) }); }
@@ -331,7 +345,7 @@
         case 'date': return said('On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', null, { keep: 1 });
         case 'meteo': { const m = String(text).match(/(?:^|\s)(?:à|a|sur|pour|en)\s+([A-ZÀ-Ý][\wÀ-ÿ'’ -]{1,40})/) || norm(text).match(/(?:meteo|temps|pleuvoir|neiger|beau|froid|chaud)\s+(?:a|sur|pour|en)\s+([a-z' -]{2,40})/);
           const ville = m ? m[1].replace(/\s+(demain|aujourd hui|ce soir|ce weekend|ce week-end).*$/i, '').trim() : ctx.ville || ''; return said('', null, { meteo: ville, demain: /demain|weekend|week end/.test(n) }); }
-        case 'savoir': return said('', null, { know: String(text).trim().replace(/^(rubby|dis[- ]moi|est[- ]ce que tu sais|tu sais|tu connais)\s*,?\s*/i, '').replace(/\s*\?+$/, '') });
+        case 'savoir': return said('', null, { know: String(text).trim().replace(/^(rubby|dis[- ]moi|est[- ]ce que tu sais|tu sais|tu connais|et|puis)\s*,?\s*/i, '').replace(/\s*\?+$/, '') });
       }
       return null;
     };

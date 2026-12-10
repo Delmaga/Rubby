@@ -141,5 +141,10 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     await B.ask('c’est quoi mon plat préféré ?', {}); await B.ask('les lasagnes', {}); t('demande puis retient la réponse', /Ton plat préféré, c’est les lasagnes/.test((await B.ask('c’est quoi mon plat préféré ?', {})).dit));
     const pw = await B.ask('retiens mon mot de passe c’est azerty', {}); t('refuse de retenir un mot de passe', /préfère ne pas/.test(pw.dit) && !B.facts().some(f => /azerty/.test(f))); }
 
+  /* 17. messages en plusieurs morceaux ; suite d'un sujet appris */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {}, know: async q => ({ titre: q, resume: 'Résumé de ' + q + '.' }) });
+    const m = await B.ask('salut ! ça va ? moi je suis trop crevé', {}); t('répond à tout le message', /ça va/i.test(m.dit) && /repose|pause|fatigu|lit/i.test(m.dit), m.dit);
+    await B.ask('qui était Molière ?', {}); const k = await B.ask('et Mozart ?', {}); t('« et Mozart ? » continue le sujet', /Mozart/.test(k.dit) && !/et Mozart/.test(k.dit), k.dit); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
