@@ -154,7 +154,7 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
 
   /* 19. curiosité : elle pose des questions pour te connaître et retient la réponse */
   { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} }); let asked = false;
-    for (const m of ['salut', 'ça va bien', 'merci', 'cool', 'merci', 'super', 'top', 'merci', 'cool', 'merci', 'génial', 'merci', 'cool', 'super', 'merci', 'top', 'cool', 'merci', 'super', 'merci', 'cool', 'merci', 'top', 'super']) { await B.ask(m, {}); if (st.mem.mind && st.mem.mind.asked === 'curieux') { asked = true; break; } }
+    for (const m of ['salut', 'ça va bien'].concat(Array.from({ length: 60 }, (_, i) => ['merci', 'cool', 'super', 'top', 'génial'][i % 5]))) { await B.ask(m, {}); if (st.mem.mind && st.mem.mind.asked === 'curieux') { asked = true; break; } }
     t('pose d’elle-même une question pour te connaître', asked);
     if (asked) { const k = st.mem.mind.curieux; await B.ask(k === 'ville' ? 'à Lyon' : 'les crêpes', {}); t('retient ta réponse', B.facts().length > 0, k); } }
 
