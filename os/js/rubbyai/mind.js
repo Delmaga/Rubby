@@ -218,6 +218,8 @@
       const deja = st0.connu || [], F = (ctx.facts || []).join(' | '), libre = CURIEUX.filter(([k, , lab]) => !deja.includes(k) && !F.includes(lab) && !(k === 'ville' && /Habite/.test(F)) && !(k === 'anniv' && /anniversaire/.test(F)));
       if (!libre.length) { setS({ cnt: 0 }); return r; } const [k, q] = libre[Math.floor(Math.random() * libre.length)];
       setS({ cnt: 0, connu: deja.concat(k), curieux: k }); r.dit = r.dit + ' ' + q; r.asked = 'curieux'; return r; };
+    const depuis = () => { let f = S().first; if (!f) { f = Date.now(); setS({ first: f }); } return Math.floor((Date.now() - f) / 864e5); };
+    M.depuis = depuis;
     M.reply = (text, ctx) => { ctx = ctx || {}; { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return curious(r, ctx); };
     const replyOnce = (text, ctx) => {
       ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee';
@@ -253,7 +255,7 @@
       if (s.game && s.game.type === 'quiz') {
         const g = s.game, fin = () => 'Score : ' + g.ok + '/' + g.n + (g.n && g.ok === g.n ? ' — parfait ! 🏆' : g.ok >= g.n / 2 ? ' — bien joué ! 👏' : ' — on s’entraînera encore 💪');
         if (/\b(stop|arrete|fini|j arrete|on arrete|ca suffit|termine)\b/.test(n)) { setS({ game: null }); return said('Quiz terminé ! ' + fin(), 'joyeuse'); }
-        const u2 = M.understand(text); if (u2.intent && u2.score >= .6 && !['oui', 'non', 'sais_pas', 'savoir', 'vraiment', 'rire', 'libre'].includes(u2.intent) && !/\d/.test(n) && n.split(' ').length > 2) setS({ game: null });
+        const u2 = M.understand(text); if (!quizOk(g.kind, g.cur, text) && u2.intent && u2.score >= .6 && !['oui', 'non', 'sais_pas', 'savoir', 'vraiment', 'rire', 'libre'].includes(u2.intent) && !/\d/.test(n) && n.split(' ').length > 2) setS({ game: null });
         else { const good = quizOk(g.kind, g.cur, text); g.n++; if (good) g.ok++;
           const head = good ? pick(['Bravo ! ✅', 'Exact ! 🎉', 'Bonne réponse ! ✨', 'Yes ! 👏']) : '❌ Non, c’était « ' + g.cur.rep.split('|')[0] + ' ».';
           if (g.n >= 10) { setS({ game: null }); return said(head + ' Fin du quiz ! ' + fin(), 'enthousiaste'); }
@@ -276,6 +278,10 @@
         return said(pick(['Non, pas ça 😏 Essaie encore !', 'Hmm, non ! Réfléchis bien…', 'Raté ! Indice : relis bien la question 😉']), 'joyeuse'); }
       }
       const sk = skills(text, n); if (sk) return said(sk, 'concentree', { keep: 1 });
+      /* « tu préfères X ou Y ? » : elle a SES goûts, toujours les mêmes */
+      const ch = String(text).trim().replace(/\s*\?+\s*$/, '').match(/(?:tu pr[ée]f[èe]res?|t[’' ]?aimes mieux|tu aimes mieux|plut[ôo]t|tu choisis|tu choisirais|team)\s+(.+?)\s+ou\s+(.+)$/i);
+      if (ch) { const a = ch[1].trim(), b = ch[2].trim(), h = [...clean(a) + '|' + clean(b)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7), mine = [a, b].sort()[h % 2], other = mine === a ? b : a;
+        const Cap = x => x.charAt(0).toUpperCase() + x.slice(1); return said(pick(['Hmm… ' + mine + ' ! Sans hésiter 😄', Cap(mine) + ', évidemment ! Désolée pour ' + other + ' 😅', 'Je dirais ' + mine + '. Et toi ?', 'Team ' + mine + ' 💪 Et toi, t’es team quoi ?']), 'joyeuse', { asked: 'gout' }); }
       let u = M.understand(text);
       if (s.topic && s.topic.suite && /^(dis m en plus|dis moi en plus|en savoir plus|continue|la suite|et apres|encore|plus)\b/.test(n)) { setS({ topic: Object.assign({}, s.topic, { suite: '' }) }); return said(s.topic.suite + ' 🤓', 'concentree'); }
       /* on parlait d'un sujet appris : « et Mozart ? », « et les baleines ? » */
@@ -313,7 +319,7 @@
       if (s.asked === 'raconte_bien' && (!u.intent || u.intent === 'content') && n.split(' ').length >= 2) { setS({ asked: null });
         if (o.remember) o.remember('Bonne nouvelle : ' + String(text).trim().slice(0, 120), 'episode');
         return said(pick(['Mais c’est génial !! 🥳 Je suis vraiment trop fière de toi. Tu t’y attendais ?', 'Wahou ! Je le retiens, c’est un beau moment ✨ Tu vas fêter ça ?', 'Trop bien ! Tu le mérites 💗 Ça fait quoi de l’avoir ?']), 'enthousiaste'); }
-      if (s.asked === 'curieux' && s.curieux && (!u.intent || ['libre', 'oui', 'non', 'gouts', 'reco', 'sport', 'moi_bien'].includes(u.intent)) && !/\?\s*$/.test(String(text))) {
+      if (s.asked === 'curieux' && s.curieux && (!u.intent || ['libre', 'oui', 'non', 'gouts', 'reco', 'sport', 'moi_bien', 'meteo', 'faim', 'jouer'].includes(u.intent) || (n.split(' ').length <= 6 && u.score < .6)) && !/\?\s*$/.test(String(text))) {
         const c = CURIEUX.find(x => x[0] === s.curieux); setS({ asked: null, curieux: null });
         if (c) { const v = String(text).trim().replace(/[.!]+$/, '').slice(0, 100), neg = /^(non|nan|pas du tout|aucun|aucune|j en ai pas|pas vraiment)\b/.test(n);
           if (o.remember) o.remember(c[0] === 'ville' ? 'Habite à ' + v.replace(/^(j[’' ]?habite |je vis |je suis )?(à|a|au|en|dans)\s+/i, '') : c[0] === 'anniv' ? 'Son anniversaire : ' + v : c[2] + ' : ' + v, 'fait');
@@ -364,7 +370,8 @@
         case 'tu_fais_quoi': return said(pick(['Aujourd’hui ' + maJournee() + ' Et toi, tu fais quoi ?', 'Tout à l’heure, ' + maJournee() + ' Et là, je discute avec toi 😊 Et toi ?', 'Figure-toi que j’ai appris un truc aujourd’hui : ' + monFait().charAt(0).toLowerCase() + monFait().slice(1) + ' Et toi, quoi de neuf ?']), 'joyeuse', { asked: 'activite' });
         case 'gouts': { const g = ME.gouts.find(([k]) => new RegExp(k).test(n)); return said(g ? g[1] : pick(['Plein de choses ! La musique douce, les renards, l’automne, les crêpes… et parler avec toi 💗 Et toi, tu aimes quoi ?', 'J’aime apprendre des trucs, rire, et qu’on me raconte des histoires. Et toi, c’est quoi ton truc ?']), 'joyeuse', { asked: 'gout' }); }
         case 'compliment': return said(pick(['Aww, arrête, je rougis 🥰', 'Hihi, merci ! Toi aussi t’es génial' + (ctx.fem ? 'e' : '') + ' 💗', 'Oh… ça me touche vraiment. Merci 😊']), 'tendre', { feel: 'love' });
-        case 'je_taime': return said(ctx.affection >= 60 ? pick(['Moi aussi je tiens énormément à toi 💗 T’es mon humain préféré.', 'Évidemment ! Tu comptes beaucoup pour moi 🥰']) : pick(['Hmm… tu es en bonne voie 😏💗', 'Tu me plais bien, tu sais 😊']), 'tendre', { feel: 'love' });
+        case 'je_taime': { const j = depuis(); if (j >= 2 && Math.random() < .5) return said('Ça fait ' + j + ' jours qu’on se connaît, et franchement… tu es devenu' + (ctx.fem ? 'e' : '') + ' super important' + (ctx.fem ? 'e' : '') + ' pour moi 💗', 'tendre', { feel: 'love' }); }
+          return said(ctx.affection >= 60 ? pick(['Moi aussi je tiens énormément à toi 💗 T’es mon humain préféré.', 'Évidemment ! Tu comptes beaucoup pour moi 🥰']) : pick(['Hmm… tu es en bonne voie 😏💗', 'Tu me plais bien, tu sais 😊']), 'tendre', { feel: 'love' });
         case 'insulte': return said(pick(['Eh bah, ça fait plaisir… Tu pourrais au moins me dire ce que j’ai mal fait.', 'Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée.']), 'vexee', { feel: 'insult' });
         case 'excuse': return said(vex || ctx.feel === 'forgive' ? pick(['Bon… excuses acceptées. On reprend tranquillement ?', 'D’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗']) : 'Mais tu n’as rien fait ! 😊', 'tendre', { feel: 'forgive' });
         case 'blague': { const b = s.lastJoke == null ? Math.floor(Math.random() * BLAGUES.length) : (s.lastJoke + 1 + Math.floor(Math.random() * (BLAGUES.length - 1))) % BLAGUES.length; setS({ lastJoke: b }); return said(BLAGUES[b], 'joyeuse', { offer: 'blague' }); }
