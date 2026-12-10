@@ -20,7 +20,8 @@
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').trim();
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const MOODS = ['neutre', 'joyeuse', 'tendre', 'vexee', 'triste', 'fatiguee', 'enthousiaste', 'concentree', 'inquiete'];
-  const INSULT = /\b(nulle?|idiote?|bete|debile|conne?|stupide|moche|tais[ -]toi|ta gueule|je te deteste|degage|inutile|imbecile|t es bete|ferme[ -]la|pute|salope|grosse)\b/;
+  /* une insulte, c'est quand c'est dit À ELLE (« t'es nulle »), pas « une journée nulle » */
+  const INSULT = /\b(ta gueule|tais[ -]toi|ferme[ -]la|je te deteste|je te hais|degage|tu sers a rien|tu comprends rien|pute|salope|connasse|va te faire)\b|\b(t es|tu es|t etais|tu etais|espece d|espece de|sale|quelle)\s+(?:(?:vraiment|trop|une?|qu une?|completement|grave|tellement|si)\s+)*(nulle?|idiote?|bete|debile|conne?|stupide|moche|inutile|imbecile|grosse|naze|pourrie?|lente|chiante|relou|lourde)\b/;
   const LOVE = /\b(je t aime|t es (trop )?(belle|adorable|gentille|la meilleure|geniale|forte)|bravo|bien joue|trop bien|super|genial|parfait|je t adore|merci)\b/;
   const SORRY = /\b(pardon|desole|excuse|je m excuse|pardonne)\b/;
 
@@ -155,7 +156,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     /* il se présente (prénom, âge, ville, goûts) : c'est la mémoire qui s'en occupe */
     const LEARN_Q = /\?\s*$|m[’' ]?appelle comment|appelle[- ]moi comment/i;
     const LEARN = /(je m[’']?appelle|mon (pr[ée]nom|nom) est|(?<![a-zà-ÿ])appelle[- ]moi\s+(?!à|a\b|demain|ce soir|dans|quand|plus tard)[A-ZÀ-Ýa-zà-ÿ]|j[’' ]?ai\s+\d{1,2}\s+ans|j[’' ]?habite\s|^(j[’' ]?aime|j[’' ]?adore|je d[ée]teste|je joue [àa]|je travaille)\s)/i;
-    const CMD = /\b(ouvre|lance|demarre|ferme|cherche|recherche|trouve|rappelle|reveille|reveil|alarme|note|ecris|verrouille|eteins|eteindre|redemarre|mails?|calcule|combien (font|fait)|google|telecharge|supprime|copie|deplace)\b|^(?=.*\d)[\d\s+\-*/().,%x×÷=?]+$/;
+    const CMD = /^(?:rubby\s*,?\s*)?(?:(?:est ce que |est-ce que )?(?:tu peux|peux tu|tu pourrais|pourrais tu|tu veux bien)\s+(?:me\s+|m\s+)?|stp\s+|svp\s+)?(?:note|prends note|ecris|cherche|recherche|trouve|google|calcule|rappelle|reveille|mets? (?:un|une|moi un|moi une) (?:rappel|reveil|alarme)|programme)\b|(?<!\b(?:je|j|il|elle|on|tu|ils|nous|vous) )\b(ouvre|ouvrir|lance|lancer|demarre|demarrer|verrouille|verrouiller|eteins|eteindre|redemarre|redemarrer)\b|\b(securite|virus|antivirus)\b|\b(mails?|courrier)\b.*\b(lis|montre|nouveaux?|non lus?|j ai|ai je|est ce|des|mes)\b|\b(lis|montre|nouveaux?|j ai des|ai je des)\b.*\b(mails?|courrier)\b|\b(musique|chanson|son)\b.*\b(pause|stop|arrete|suivante?|next|passe|remets|reprends|precedente?)\b|\b(mets|lance|joue|remets|coupe|arrete|pause|stop|suivante?|next|passe|precedente?)\b.*\b(musique|chanson|son)\b|combien (?:font|fait)|^(?=.*\d)[\d\s+\-*/().,%x×÷=?]+$/;
     const prenom = () => { const f = factsOf().find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
 
     /* ---------- cerveau intégré (sans modèle d'IA) ---------- */
@@ -191,7 +192,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       if (feel === 'forgive') return { dit: pick(['Bon… excuses acceptées. On reprend tranquillement ?', 'Bon… d’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗', 'Excuses acceptées. On repart à zéro ? 😊']), humeur: 'tendre', actions: [] };
       let m;
       if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v((/[a-z]/i.test(m[1]) ? 'Ça fait ' + String(val).replace('.', ',') + '.' : m[1].trim() + ' = ' + String(val).replace('.', ','))), humeur: 'concentree', actions: [], keep: 1 }; }
-      if ((m = n.match(/(?:ouvre|lance|demarre)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+|l application\s+)?(.+?)(?:\s+sur (?:mon |le )?(?:pc|ordi))?$/)) && !/dossier|fichier|site|musique/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = v(pick(['J’ouvre ' + m[1] + ' !', 'C’est parti pour ' + m[1] + '.', m[1] + ', j’arrive !']));
+      if ((m = n.match(/(?:ouvre|ouvrir|lance|lancer|demarre|demarrer)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+|l application\s+|le site\s+)?(.+?)(?:\s+sur (?:mon |le )?(?:pc|ordi))?\s*\??$/)) && !/dossier|fichier|site|musique/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = v(pick(['J’ouvre ' + m[1] + ' !', 'C’est parti pour ' + m[1] + '.', m[1] + ', j’arrive !']));
       else if ((m = n.match(/(?:ouvre|montre)\s+(?:le\s+|mes\s+|mon\s+)?dossier\s+(.+)|(?:ouvre|montre)\s+(?:mes\s+)?(documents|telechargements|images|musique|videos|bureau)$/))) r.actions.push({ outil: 'ouvrir_dossier', args: { nom: m[1] || m[2] } }), r.dit = v('Je t’ouvre ' + (m[1] || m[2]) + '.');
       else if ((m = n.match(/(?:cherche|trouve|ou est|ou sont)\s+(?:le |la |les |mon |ma |mes )?fichiers?\s+(.+)/))) r.actions.push({ outil: 'chercher_fichier', args: { texte: m[1] } }), r.dit = v('Je cherche dans tes dossiers… 🔍');
       else if ((m = n.match(/(?:cherche|recherche|google)\s+(?:sur internet\s+|sur le web\s+)?(.+)/))) r.actions.push({ outil: 'recherche_web', args: { texte: m[1] } }), r.dit = v('Je cherche « ' + m[1] + ' » sur Internet.');
@@ -207,10 +208,10 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       else if (/verrouille/.test(n)) r.actions.push({ outil: 'verrouiller', args: {} }), r.dit = 'Je verrouille ton PC 🔒';
       else if (/(eteins|eteindre|arrete) (le |l |mon )?(pc|ordi)/.test(n)) r.actions.push({ outil: 'eteindre', args: {} }), r.dit = 'Je te demande confirmation avant d’éteindre.';
       else if (/redemarre/.test(n)) r.actions.push({ outil: 'redemarrer', args: {} }), r.dit = 'Je redémarre si tu confirmes.';
-      else if (/securite|virus|protege|pirat|hack/.test(n)) r.actions.push({ outil: 'securite', args: {} }), r.dit = 'Je regarde la sécurité de ton PC tout de suite. 🛡️';
+      else if (/\b(securite|virus|antivirus|protege|pirat\w*|hack\w*)\b/.test(n) && !/\b(c est quoi|qu est ce|definition)\b/.test(n)) r.actions.push({ outil: 'securite', args: {} }), r.dit = 'Je regarde la sécurité de ton PC tout de suite. 🛡️';
       else if (/(musique|son|chanson)/.test(n) && /(pause|stop|arrete)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'pause' } }), r.dit = 'Pause ⏸️';
       else if (/(musique|chanson)/.test(n) && /(suivant|suivante|next|passe)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'next' } }), r.dit = 'Suivante ⏭️';
-      else if (/(mets|lance|joue).*(musique)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'play' } }), r.dit = 'Musique ! 🎶';
+      else if (/(mets|lance|joue|remets|reprends).*(musique|chanson|son)/.test(n)) r.actions.push({ outil: 'musique', args: { action: 'play' } }), r.dit = 'Musique ! 🎶';
       else if (/quelle heure|il est quelle heure/.test(n)) r.dit = 'Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', r.keep = 1;
       else if (/quel jour|on est quel|quelle date/.test(n)) r.dit = 'On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', r.keep = 1;
       else if (/^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt)\b/.test(n)) { const p = prenom(); r.dit = vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + (p ? ' ' + p : '') + ' ! Comment tu vas aujourd’hui ?', 'Coucou' + (p ? ' ' + p : '') + ' ! 😊', 'Hey' + (p ? ' ' + p : '') + ' ! Ça me fait plaisir de te voir !', 'Salut toi ! Quoi de neuf ?']); r.humeur = vex ? 'vexee' : 'joyeuse'; }

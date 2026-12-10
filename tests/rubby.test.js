@@ -174,5 +174,13 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('urgence santé → 15 / 112', /15/.test(await r('j’ai mal à la poitrine et du mal à respirer')));
     t('pas de taux de change inventé', /pas les taux/.test(await r('convertis 50 euros en dollars'))); }
 
+  /* 22. les commandes passent avant la conversation ; « journée nulle » n'est pas une insulte */
+  { const tools = { musique: { desc: 'm', run: async () => 'ok' }, ouvrir_appli: { desc: 'o', run: async () => 'ok' }, securite: { desc: 's', run: async () => 'ok' } };
+    const B = RubbyBrain.create({ store: mkStore(), tools }); const a = async x => (await B.ask(x, {})).actions.map(y => y.outil).join(',');
+    t('mets de la musique', await a('mets de la musique') === 'musique'); t('pause la musique', await a('pause la musique') === 'musique');
+    t('« tu peux ouvrir spotify »', await a('est-ce que tu peux ouvrir spotify') === 'ouvrir_appli'); t('vérifie la sécurité', await a('vérifie la sécurité de mon pc') === 'securite');
+    const C = RubbyBrain.create({ store: mkStore(), tools: {} }); await C.ask('j’ai eu une journée nulle', {}); t('« journée nulle » ne la vexe pas', C.mood() !== 'vexee', C.mood());
+    const n = await C.ask('le prof m’a mis une mauvaise note', {}); t('« mauvaise note » n’est pas une commande « note »', !n.actions.length && !/Noté/.test(n.dit), n.dit); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
