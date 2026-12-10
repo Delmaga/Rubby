@@ -1,13 +1,12 @@
 {
- "version": "1.16.0",
- "file": "RubbyOS-Setup-1.16.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.16.0.exe",
- "size": 85777434,
+ "version": "1.17.0",
+ "file": "RubbyOS-Setup-1.17.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.17.0.exe",
+ "size": 85765535,
  "mandatory": true,
  "notes": [
-  "Rubby écoute vraiment : quand ça ne va pas, elle reformule, retient et revient prendre de tes nouvelles",
-  "Elle comprend mieux le quotidien, aide aux devoirs, réagit quand tu râles",
-  "« Tu connais X ? » : elle va chercher"
+  "Révise avec Rubby : quiz tables de multiplication, capitales, anglais (10 questions, score)",
+  "Elle reformule mieux ce que tu lui confies"
  ],
- "sha256": "20babcc8734a7822afae0600005d401e51e9fe16474d1a245a906b440046cd37"
+ "sha256": "b61ea1e26b1ddbcafe8038091e34fbe64a6c4d507f31f6dafd9f696f244c214f"
 }
