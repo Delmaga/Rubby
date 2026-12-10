@@ -1,11 +1,12 @@
 {
- "version": "1.30.0",
- "file": "RubbyOS-Setup-1.30.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.30.0.exe",
- "size": 85801466,
+ "version": "1.31.0",
+ "file": "RubbyOS-Setup-1.31.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.31.0.exe",
+ "size": 85825943,
  "mandatory": true,
  "notes": [
-  "📔 Le journal de Rubby (menu ⋯ › Son journal) : ce qu’elle a vécu chaque jour et ce que vous avez partagé"
+  "Minuteur, « choisis pour moi », calcul d’âge, recettes simples",
+  "Rubby garde une mémoire claire (5 dernières activités) et repart à zéro quand tu changes de discussion"
  ],
- "sha256": "adfdbd9ee615695e3a52b2c0a8b8bba664666c4d14883be39ffc87291abc9e79"
+ "sha256": "70b53274685f669dee40af93358dab8d40d6be1fa97766f65baa2e1a69ebebf3"
 }
