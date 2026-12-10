@@ -1,13 +1,13 @@
 {
- "version": "1.27.0",
- "file": "RubbyOS-Setup-1.27.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.27.0.exe",
- "size": 85795760,
+ "version": "1.28.0",
+ "file": "RubbyOS-Setup-1.28.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.28.0.exe",
+ "size": 85804420,
  "mandatory": true,
  "notes": [
-  "Rubby parle un peu anglais et espagnol, et répond poliment dans les autres langues",
-  "En appel vocal, elle répond tout de suite",
-  "Vérifié : les 40 applis de Rubby OS s’ouvrent sans erreur"
+  "Rubby connaît Rubby : vraies réponses sur la liaison téléphone/PC, les notifications, Rubby Cloud, la prise en main, les mises à jour…",
+  "Quand elle te parle d’elle-même : météo du matin, anecdote, fait étonnant ou question pour te connaître",
+  "Elle comprend encore mieux (1 338 phrases apprises)"
  ],
- "sha256": "0fc11e28d72269db4f6eb0c7bd7644e7c5a18cdb5a7691bb4a41f12e5b564a95"
+ "sha256": "fa76111e92e80abd6002925c6eb451f27e749799d0a8e8a4a132bbd6f9f3ade8"
 }
