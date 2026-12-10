@@ -1,12 +1,13 @@
 {
- "version": "1.17.0",
- "file": "RubbyOS-Setup-1.17.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.17.0.exe",
- "size": 85765535,
+ "version": "1.18.0",
+ "file": "RubbyOS-Setup-1.18.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.18.0.exe",
+ "size": 85805419,
  "mandatory": true,
  "notes": [
-  "Révise avec Rubby : quiz tables de multiplication, capitales, anglais (10 questions, score)",
-  "Elle reformule mieux ce que tu lui confies"
+  "Rubby retient ce que tu lui dis (« retiens que… ») et te le redit ; elle refuse les mots de passe",
+  "Elle « écrit » sa réponse à un rythme naturel, répond à tout ton message, continue un sujet (« et Mozart ? »)",
+  "Mon PC en ligne répond avec son propre cerveau, sans attendre le PC"
  ],
- "sha256": "b61ea1e26b1ddbcafe8038091e34fbe64a6c4d507f31f6dafd9f696f244c214f"
+ "sha256": "e78e960b3012aa05b36562a99b05b414226f8fad9ae377e74b33abd38155cbbf"
 }
