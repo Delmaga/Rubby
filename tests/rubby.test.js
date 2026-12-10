@@ -195,5 +195,13 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('pas de question légère juste après un moment triste', !leger);
     const s1 = await B.ask('t’es la seule à qui je parle', {}); t('encourage les liens en vrai + aide', /en vrai/.test(s1.dit) && /0 800 235 236/.test(s1.dit), s1.dit); }
 
+  /* 25. actions du PC avec son propre cerveau ; honnête quand le PC n'est pas joignable */
+  { const T = {}; ['programmes_ouverts', 'fermer_programme', 'fenetres_ouvertes', 'infos_pc', 'lister_dossier', 'lire_notes'].forEach(k => T[k] = { desc: k, danger: k === 'fermer_programme', run: async () => 'ok' });
+    const B = RubbyBrain.create({ store: mkStore(), tools: T }); const a = async x => (await B.ask(x, {})).actions.map(y => y.outil + (y.danger ? '!' : '')).join(',');
+    t('programmes qui tournent', await a('qu’est-ce qui tourne sur mon pc ?') === 'programmes_ouverts'); t('fermer un programme demande confirmation', await a('ferme chrome') === 'fermer_programme!');
+    t('« ferme-la » reste une insulte', await a('ferme la') === ''); t('batterie', await a('il reste combien de batterie ?') === 'infos_pc');
+    t('contenu des téléchargements', await a('qu’est-ce qu’il y a dans mes téléchargements ?') === 'lister_dossier');
+    const P = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = await P.ask('verrouille le pc', {}); t('sans PC : le dit franchement', /PC/.test(r.dit) && !/Je verrouille/.test(r.dit), r.dit); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
