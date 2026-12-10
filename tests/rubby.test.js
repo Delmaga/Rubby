@@ -215,5 +215,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('prise en main : accord + 2 h', /accord/.test(await r('comment marche la prise en main ?')));
     t('notifications', /Notifications/.test(await r('je reçois pas les notifications'))); }
 
+  /* 28. minuteur, choix, âge, recettes */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: { rappel: { desc: 'r', run: async () => 'ok' } } });
+    const m = await B.ask('lance un minuteur de 10 minutes', {}); t('minuteur', m.actions[0] && m.actions[0].args.minutes === 10, m.dit);
+    t('choisis pour moi', /pizza|sushi/.test((await B.ask('choisis pour moi entre pizza ou sushi', {})).dit));
+    t('âge', /ans/.test((await B.ask('j’ai quel âge si je suis né en 2010 ?', {})).dit)); t('recette', /farine/.test((await B.ask('recette des crêpes', {})).dit)); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
