@@ -1,12 +1,12 @@
 {
- "version": "1.20.0",
- "file": "RubbyOS-Setup-1.20.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.20.0.exe",
- "size": 85789017,
+ "version": "1.21.0",
+ "file": "RubbyOS-Setup-1.21.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.21.0.exe",
+ "size": 85789124,
  "mandatory": true,
  "notes": [
-  "Rubby est curieuse : elle te pose des questions pour mieux te connaître et retient tes réponses",
-  "Elle a sa petite vie : une anecdote à elle chaque jour"
+  "Quand Rubby t’explique quelque chose, elle propose d’en dire plus et continue",
+  "Sous son nom, plus de mention technique du cerveau : juste son humeur"
  ],
- "sha256": "e99d4f059aeb9b1644f12b5097e02a41a969fd40ddc9d1cd9fad8dc4a8b76bd8"
+ "sha256": "55cdbea9a55d79b2e17dccc4610524e41732b6a3b05af5ec4908679f6a680d65"
 }
