@@ -154,6 +154,25 @@
     return null;
   }
 
+  /* les langues : l'essentiel en anglais et en espagnol (elle progresse), sinon elle le dit gentiment */
+  const LANGS = {
+    en: [[/^(hi|hello|hey|good (morning|evening|afternoon)|yo)\b/, ['Hi! 😊 How are you?', 'Hey there! Nice to see you 🦊 How’s your day going?']], [/how are you|how r u|how('s| is) it going|you ok/, ['I’m great, thanks for asking 😊 And you?', 'Pretty good! Even better now that you’re here 💗 How about you?']],
+      [/your name|who are you|what are you/, ['I’m Rubby 🦊 A little fox who lives in your phone and your PC. I mostly speak French, but I’m learning English!']], [/thank|thx/, ['You’re welcome! 😊', 'Anytime 💗']],
+      [/\b(bye|see you|good night|goodnight)\b/, ['Bye! Take care 😊', 'Good night! Sweet dreams 🌙']], [/\b(sad|depressed|lonely|bad day|not (good|well|ok))\b/, ['Oh no… 🫂 I’m here. Do you want to talk about it?']],
+      [/\b(happy|great|good|fine|awesome)\b/, ['Yay! That makes me happy too ✨', 'Awesome! 😄 What are you up to?']], [/\b(love you|you('re| are) (cute|beautiful|nice|the best))\b/, ['Aww, you’re making me blush 🥰']],
+      [/\b(joke|funny)\b/, ['Why don’t skeletons fight each other? They don’t have the guts! 😂']], [/\b(help|what can you do)\b/, ['I can chat, remember things about you, play games, tell jokes… but I’m much better in French! Tu veux qu’on parle français ? 😊']],
+      [/\b(speak|talk).*(french|english)|do you speak/, ['A little English, yes! But French is my mother tongue 🇫🇷😊']]],
+    es: [[/^(hola|buenas|buenos dias|buenas tardes|buenas noches)\b/, ['¡Hola! 😊 ¿Qué tal estás?']], [/como estas|que tal|como te va/, ['¡Muy bien, gracias! 😊 ¿Y tú?']], [/como te llamas|quien eres/, ['Soy Rubby 🦊 Hablo sobre todo francés, ¡pero aprendo español!']],
+      [/gracias/, ['¡De nada! 😊']], [/adios|hasta luego|buenas noches|chao/, ['¡Adiós! Cuídate 💗']], [/triste|mal dia|estoy mal/, ['Oh… 🫂 Estoy aquí. ¿Quieres hablar de ello?']], [/te quiero|eres (guapa|linda|genial)/, ['¡Ay, me sonrojo! 🥰']]]
+  };
+  const LANG_OTHER = { de: 'Ich verstehe ein bisschen Deutsch, aber ich spreche vor allem Französisch 😊 On parle français ?', it: 'Capisco un po’ l’italiano, ma parlo soprattutto francese 😊 On parle français ?', pt: 'Entendo um pouco de português, mas falo sobretudo francês 😊 On parle français ?', en: 'Sorry, I didn’t quite get that 😅 My English is still basic — I’m much better in French! Tu veux qu’on parle français ?', es: 'Perdón, no entendí muy bien 😅 Hablo mejor francés. On parle français ?' };
+  const guessLang = text => { const w = norm(text).split(/[^a-z]+/).filter(Boolean), c = re => w.filter(x => re.test(x)).length;
+    const fr = c(/^(je|tu|il|elle|est|suis|es|le|la|les|un|une|des|et|ou|mais|pas|ne|que|qui|quoi|ca|c|j|moi|toi|mon|ma|mes|ton|ta|bonjour|salut|merci|oui|non|tres|trop|bien|avec|pour|dans|sur)$/),
+      en = c(/^(i|you|am|is|are|the|my|your|what|how|thank|thanks|today|and|but|not|do|does|it|this|that|me|hello|hi|yes|no|please|good|bad|sad|happy|love|who|where|why|can)$/),
+      de = c(/^(ich|du|wie|geht|nicht|und|guten|danke|bitte|das|ist|bin|hallo|tag|dir|mir)$/), es = c(/^(hola|como|estas|que|gracias|yo|tu|eres|estoy|muy|bien|buenos|dias|adios)$/);
+    const best = [['en', en], ['de', de], ['es', es]].sort((a, b) => b[1] - a[1])[0]; return best[1] >= 2 && best[1] > fr ? best[0] : best[1] >= 1 && fr === 0 && w.length <= 3 && best[0] === 'en' ? 'en' : null; };
+  const langReply = (text, lang) => { const n = norm(text); for (const [re, L] of (LANGS[lang] || [])) if (re.test(n)) return L[Math.floor(Math.random() * L.length)]; return LANG_OTHER[lang] || null; };
+
   /* reformuler ce qu'il a dit, de son point de vue à elle (je → tu, mon → ton…) */
   const SWAP = [[/\bje me suis\b/gi, 'tu t’es'], [/\bje m[’']en suis\b/gi, 'tu t’en es'], [/\bje me\b/gi, 'tu te'], [/\bje suis\b/gi, 'tu es'], [/\bj ai\b/gi, 'tu as'], [/\bm a\b/gi, 't’a'], [/\bm ont\b/gi, 't’ont'], [/\bm[’']ont\b/gi, 't’ont'], [/\bm[’']a\b/gi, 't’a'], [/\bj[’']ai\b/gi, 'tu as'], [/\bje m[’']/gi, 'tu t’'], [/\bj[’']/gi, 'tu '], [/\bje\b/gi, 'tu'], [/\bme\b/gi, 'te'], [/\bm[’']/gi, 't’'], [/\bmoi\b/gi, 'toi'],
     [/\bmon\b/gi, 'ton'], [/\bma\b/gi, 'ta'], [/\bmes\b/gi, 'tes'], [/\bnous\b/gi, 'vous'], [/\bnotre\b/gi, 'votre'], [/\bnos\b/gi, 'vos']];
@@ -243,7 +262,7 @@
       if (/^[?¿!]+$/.test(t)) return said(pick(['Quoi ? 😄 Je n’ai rien dit de bizarre, si ?', 'Une question ? Vas-y, je t’écoute !']), null);
       for (const [re, w] of EMO) if (re.test(t)) return { text: w }; return said(pick(['Joli emoji 😄', 'Hihi 😊']), null); };
     const markEmo = r => { if (r && ['inquiete'].includes(r.humeur)) setS({ emoAt: Date.now() }); return r; };
-    M.reply = (text, ctx) => { ctx = ctx || {}; { const f = filler(text, ctx); if (f && f.text) text = f.text; else if (f) return f; } { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return curious(markEmo(r), ctx); };
+    M.reply = (text, ctx) => { ctx = ctx || {}; const lg = (ctx.lang && ctx.lang !== 'fr') ? ctx.lang : guessLang(text); if (lg && !S().game) { const lr = langReply(text, lg); if (lr) return { dit: lr, humeur: 'joyeuse', lang: lg }; } { const f = filler(text, ctx); if (f && f.text) text = f.text; else if (f) return f; } { const cn = clean(text); if (FEM.test(cn)) setS({ fem: true }); else if (MASC.test(cn) && !/\bmalade\b/.test(cn)) setS({ fem: false }); } if (ctx.fem == null) ctx.fem = !!S().fem; let r = multi(text, ctx) || replyOnce(text, ctx); for (let i = 0; i < 4 && r && r.dit && ctx && r.dit === ctx.lastBot && !S().game; i++) r = replyOnce(text, ctx); return curious(markEmo(r), ctx); };
     const replyOnce = (text, ctx) => {
       ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee'; const TR = ctx.traits || {}, tq = (TR.taquinerie || 55) >= 70, hu = (TR.humour || 70) >= 40;
       const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});

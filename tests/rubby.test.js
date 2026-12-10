@@ -203,5 +203,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('contenu des téléchargements', await a('qu’est-ce qu’il y a dans mes téléchargements ?') === 'lister_dossier');
     const P = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = await P.ask('verrouille le pc', {}); t('sans PC : le dit franchement', /PC/.test(r.dit) && !/Je verrouille/.test(r.dit), r.dit); }
 
+  /* 26. autres langues : l'essentiel en anglais / espagnol, jamais de « cerveau en ligne » */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('anglais', /Rubby/.test(await r('what is your name ?'))); t('anglais (triste)', /here/.test(await r('i am sad today')));
+    t('espagnol', /Hola|Qué tal/.test(await r('hola, ¿cómo estás?'))); const d = await r('guten tag, wie geht es dir?'); t('allemand : poli, sans parler de clé', /Deutsch/.test(d) && !/cerveau|brain|cerebro|Gehirn/i.test(d), d);
+    t('le français reste le français', /Coucou|Hey|Salut|Bonjour|Bonsoir/.test(await r('coucou'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
