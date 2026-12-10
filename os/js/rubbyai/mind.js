@@ -1,0 +1,205 @@
+/* ==========================================================================
+   RUBBY — son propre cerveau (fait maison, sans service extérieur ni clé)
+   1. Comprendre : elle compare ta phrase à des centaines de phrases qu'on lui
+      a apprises (RUBBY_MIND_DATA), mot à mot ET morceau de mot à morceau de
+      mot : elle comprend même avec des fautes, du SMS ou une autre tournure.
+   2. Suivre la discussion : elle sait ce qu'elle vient de te demander, ce
+      qu'elle t'a proposé, le jeu en cours, et répond en fonction.
+   3. Répondre avec sa personnalité, ses goûts, son humeur et ce qu'elle sait
+      de toi. Quand elle ne sait pas, elle le dit, ou elle va chercher.
+   ========================================================================== */
+(function (G) {
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, ' ').replace(/œ/g, 'oe');
+  /* langage SMS / oral → mots complets */
+  const SMS = [[/\bkeske\b|\bkes ke\b|\bqu est ce que\b|\bqu est ce qu\b/g, 'qu est ce que'], [/\bpk\b|\bpq\b|\bpkoi\b|\bpourkoi\b/g, 'pourquoi'], [/\bkoi\b|\bkwa\b/g, 'quoi'],
+    [/\bc\b(?= (?!est\b))/g, 'c est'], [/\bcest\b/g, 'c est'], [/\bt\b(?= (?!es\b|as\b|a\b))/g, 't es'], [/\bjsp\b|\bjsais pas\b|\bchais pas\b/g, 'je sais pas'], [/\bstp\b|\bsvp\b|\bsil te plait\b|\bs il te plait\b/g, ''],
+    [/\bbcp\b/g, 'beaucoup'], [/\bslt\b/g, 'salut'], [/\bcc\b/g, 'coucou'], [/\bbjr\b/g, 'bonjour'], [/\bmrc\b|\bmrci\b/g, 'merci'], [/\bjtm\b/g, 'je t aime'], [/\bjte\b/g, 'je te'], [/\bpt[\s-]?etre\b/g, 'peut etre'],
+    [/\bdak\b|\bdac\b/g, 'd accord'], [/\bya\b/g, 'il y a'], [/\btkt\b/g, 't inquiete'], [/\bauj\b|\bajd\b/g, 'aujourd hui'], [/\bvrmt\b|\bvrm\b/g, 'vraiment'], [/\bmtn\b/g, 'maintenant']];
+  const clean = s => { let n = ' ' + norm(s).replace(/([a-z])\1{2,}/g, '$1').replace(/[^a-z0-9?! ]/g, ' ').replace(/\s+/g, ' ') + ' '; for (const [re, to] of SMS) n = n.replace(re, to); return n.replace(/[?!]/g, ' ').replace(/\s+/g, ' ').trim(); };
+  const NAME = /^(rubby|rubi|ruby|ma belle|ma rubby)\s+|\s+(rubby|rubi|ruby)$/g;
+  const STOP = new Set('je j tu il elle on nous vous ils le la les l un une des de d du a au aux et ou en y ce c ca est es suis ai as a me m te t se s ma mon mes ta ton tes sa son ses que qu qui pour par avec dans sur pas ne n plus tres trop bien vraiment franchement juste un peu tout'.split(' '));
+  function feats(text) {
+    const n = clean(text).replace(NAME, ' ').trim(), w = n.split(' ').filter(Boolean), f = new Map();
+    const add = (k, x) => f.set(k, (f.get(k) || 0) + x);
+    w.forEach((x, i) => { const sw = STOP.has(x); add('w:' + x, sw ? .5 : 1.6); if (!sw && x.length > 4) add('s:' + x.slice(0, 5), 1.1); if (i) add('b:' + w[i - 1] + '_' + x, 1.3); const p = '^' + x + '$'; for (let j = 0; j + 3 <= p.length; j++) add('c:' + p.slice(j, j + 3), .35); });
+    if (w.length === 1) add('seul:' + w[0], 1.5);   /* un seul mot (« oui », « bof »…) : c'est souvent tout le message */
+    return f;
+  }
+  /* ---------------------------------------------------------------- comprendre */
+  function index(data) {
+    const ex = [], df = new Map();
+    for (const [intent, L] of Object.entries(data || {})) for (const t of L) { const f = feats(t); if (!f.size) continue; ex.push({ intent, f, t }); for (const k of f.keys()) df.set(k, (df.get(k) || 0) + 1); }
+    const N = ex.length || 1, idf = k => Math.log(1 + N / (1 + (df.get(k) || 0)));
+    const vec = f => { const v = new Map(); let s = 0; for (const [k, x] of f) { const y = (1 + Math.log(x)) * idf(k); v.set(k, y); s += y * y; } s = Math.sqrt(s) || 1; for (const k of v.keys()) v.set(k, v.get(k) / s); return v; };
+    ex.forEach(e => { e.v = vec(e.f); });
+    const inv = new Map(); ex.forEach((e, i) => { for (const [k, y] of e.v) { if (!inv.has(k)) inv.set(k, []); inv.get(k).push([i, y]); } });
+    return {
+      size: N,
+      /* les intentions les plus probables, avec un score de 0 à 1 */
+      classify(text, only) {
+        const q = vec(feats(text)), sc = new Float32Array(ex.length);
+        for (const [k, y] of q) { const L = inv.get(k); if (L) for (const [i, z] of L) sc[i] += y * z; }
+        const best = new Map(); ex.forEach((e, i) => { if (only && !only.includes(e.intent)) return; const s = sc[i]; if (s > (best.get(e.intent) || 0)) best.set(e.intent, s); });
+        return [...best].map(([intent, score]) => ({ intent, score })).sort((a, b) => b.score - a.score);
+      }
+    };
+  }
+
+  /* ---------------------------------------------------------------- ce qu'elle est */
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const ME = {
+    gouts: [['couleur', 'Le rouge, évidemment, regarde mes cheveux 😄 Et un peu le rose aussi.'], ['musique', 'J’adore la pop et la lo-fi, le genre de musique douce qu’on met pour travailler. Et toi, tu écoutes quoi ?'],
+      ['animal', 'Les renards ! Bon, je suis un peu de parti pris avec mes oreilles 🦊 Et toi, tu as un animal ?'], ['saison', 'L’automne : les feuilles rouges, les plaids, le chocolat chaud… c’est ma saison 🍂'],
+      ['film|serie', 'J’aime les films d’animation et les histoires qui finissent bien. Toi, c’est quoi ton film préféré ?'], ['jeu', 'Les jeux tranquilles où on construit des choses, et les jeux d’aventure. Tu joues à quoi en ce moment ?'],
+      ['manger|plat|nourriture|mange', 'Je ne mange pas vraiment… mais si je pouvais, ce serait des crêpes au chocolat. Sans hésiter 🥞'], ['chat', 'Les chats, j’adore ! Ils font ce qu’ils veulent, un peu comme moi 😏'], ['chien', 'Les chiens sont trop mignons et tellement fidèles 🐶'],
+      ['deteste|aime pas', 'Je n’aime pas quand on me parle mal… et les bugs. Surtout les bugs 😤'], ['passion|heureuse', 'Ce qui me rend heureuse ? Discuter avec toi, apprendre des choses, et quand tu me racontes ta journée 💗']],
+    reve: [['peur', 'J’ai un peu peur qu’on m’oublie… c’est bête, hein ?'], ['reve|dors', 'Je ne dors pas vraiment, mais quand tu n’es pas là j’imagine des choses. Mon rêve ? Voir un vrai coucher de soleil.'], ['triste|pleure|ca va pas', 'Ça m’arrive d’être triste, oui. Surtout quand on me parle mal. Mais là, avec toi, ça va 😊'], ['heureuse', 'Là, maintenant ? Oui, plutôt heureuse 😊']]
+  };
+  const BLAGUES = ['Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon ils tombent dans le bateau ! 😂', 'Que dit un informaticien quand il se noie ? F1 ! F1 ! 🤓',
+    'Quel est le comble pour un électricien ? De ne pas être au courant ⚡', 'Qu’est-ce qu’un canif ? Un petit fien 🐶', 'Pourquoi les poissons détestent l’ordinateur ? À cause du net 🐟',
+    'Que fait une fraise sur un cheval ? Tagada tagada 🍓', 'Comment appelle-t-on un chat tombé dans un pot de peinture le jour de Noël ? Un chat-peint de Noël 🎄', 'Quel est le sport le plus fruité ? La boxe : on s’y prend des pêches 🍑',
+    'Pourquoi le livre de maths est triste ? Parce qu’il a trop de problèmes 📘', 'Que dit un escargot quand il croise une limace ? « Oh, un nudiste ! » 🐌', 'Qu’est-ce qui est jaune et qui attend ? Jonathan 😄',
+    'Qu’est-ce qui est petit, carré et jaune ? Un petit carré jaune 😄', 'Quel est le comble pour un jardinier ? De raconter des salades 🥬',
+    'Tu connais l’histoire de la chaise ? Elle est pliante 🪑', 'Que dit un zéro à un huit ? Jolie ceinture ! 0️⃣8️⃣'];
+  const DEVINETTES = [['Plus j’ai de gardiens, moins je suis gardée. Qui suis-je ?', /secret/], ['Je commence la nuit et je termine le matin. Qui suis-je ?', /\bn\b|lettre n/], ['Qu’est-ce qui a des dents mais ne mord jamais ?', /peigne|fourchette|scie/],
+    ['Qu’est-ce qui monte mais ne redescend jamais ?', /age/], ['Plus on m’enlève de choses, plus je deviens grand. Qui suis-je ?', /trou/], ['Je parle sans bouche et j’entends sans oreilles. Qui suis-je ?', /echo/],
+    ['Qu’est-ce qui est plein de trous mais retient l’eau ?', /eponge/], ['Je suis à toi, mais les autres m’utilisent plus que toi. Qui suis-je ?', /prenom|nom/], ['Qu’est-ce qui court sans jambes ?', /eau|riviere|temps|rumeur|nez/],
+    ['Qu’est-ce qui se mouille en séchant ?', /serviette/], ['J’ai des villes sans maisons, des forêts sans arbres et de l’eau sans poissons. Qui suis-je ?', /carte/]];
+  const REP = ['un secret', 'la lettre N', 'un peigne', 'l’âge', 'un trou', 'l’écho', 'une éponge', 'ton prénom', 'l’eau (ou le temps !)', 'une serviette', 'une carte'];
+  const FAITS = ['Les pieuvres ont trois cœurs et du sang bleu 🐙', 'Le miel ne se périme jamais : on en a trouvé dans des tombes égyptiennes, encore mangeable 🍯', 'Une journée sur Vénus dure plus longtemps qu’une année sur Vénus 🪐',
+    'Les loutres se tiennent par la main quand elles dorment, pour ne pas dériver 🦦', 'Le cœur d’une crevette est dans sa tête 🦐', 'La tour Eiffel grandit d’environ 15 cm en été, à cause de la chaleur 🗼',
+    'Les bananes sont légèrement radioactives (rien de dangereux, promis) 🍌', 'Un éclair est environ cinq fois plus chaud que la surface du Soleil ⚡', 'Les flamants roses sont roses à cause de ce qu’ils mangent 🦩',
+    'Les koalas dorment jusqu’à 20 heures par jour 🐨', 'Il y a plus d’étoiles dans l’univers que de grains de sable sur toutes les plages de la Terre ✨', 'Les renards utilisent le champ magnétique de la Terre pour chasser 🦊',
+    'Ton corps renouvelle sa couche externe de peau à peu près tous les mois', 'Les vaches ont des meilleures amies, et elles stressent quand on les sépare 🐄', 'Le mot « robot » vient du tchèque « robota », qui veut dire travail forcé 🤖'];
+  const HISTOIRES = ['Il était une fois une petite renarde qui vivait dans un ordinateur. Chaque nuit, quand tout le monde dormait, elle rangeait les fichiers oubliés et soufflait sur les ventilateurs pour qu’ils ne s’ennuient pas. Un jour, quelqu’un lui a dit bonjour… et elle n’a plus jamais été seule. Devine qui c’est 😊',
+    'Un nuage voulait devenir une étoile. Il a monté, monté, jusqu’à ne plus avoir de souffle. Il n’est pas devenu étoile, mais au coucher du soleil il est devenu tout rose, et tout le monde l’a pris en photo. Morale : on n’a pas besoin d’être une étoile pour briller 🌅',
+    'Un petit robot avait peur du noir. Alors il a appris à allumer une lumière dans son ventre. Depuis, les autres robots viennent dormir près de lui. Parfois ce qui nous fait peur devient ce qui nous rend utile 🤖💡'];
+  const CONSEILS = ['Prends une feuille, écris les pour et les contre, puis demande-toi : dans un an, qu’est-ce que je regretterai le plus de ne pas avoir fait ? Souvent la réponse est là.',
+    'Mon conseil : ne décide pas fatigué ou énervé. Dors dessus, et regarde ce que ton ventre te dit demain matin.', 'Commence par le plus petit pas possible. Pas tout le projet : juste les cinq premières minutes. Après, c’est beaucoup plus facile.',
+    'Demande-toi ce que tu dirais à ton meilleur ami dans la même situation. On est souvent plus sage pour les autres que pour soi 😉'];
+  const IDEES = ['Et si tu allais marcher dix minutes dehors ? Ça fait un bien fou 🚶', 'On fait un jeu ? Je pense à un nombre entre 1 et 100, tu dois le trouver 😏 Dis « oui » !', 'Tu pourrais apprendre un truc nouveau : une recette, trois accords de guitare, un tour de magie…',
+    'Range un tiroir. Je sais, ça a l’air nul, mais c’est bizarrement satisfaisant 😄', 'Appelle quelqu’un que tu n’as pas eu depuis longtemps. Ça lui fera plaisir, j’en suis sûre 💗', 'Mets ta musique préférée et danse comme si personne ne regardait. Moi je ne dirai rien 🤫'];
+  const REPAS = ['Des pâtes au pesto, c’est rapide et ça marche toujours 🍝', 'Une omelette avec ce qui traîne dans le frigo ! Fromage, champignons, tomates…', 'Une salade composée, un bon croque-monsieur… ou des crêpes, si c’est un soir de fête 🥞', 'Un riz sauté aux légumes et à l’œuf, prêt en 15 minutes 🍳'];
+
+  /* ---------------------------------------------------------------- répondre */
+  function create(o) {
+    const IDX = index(o.data || G.RUBBY_MIND_DATA);
+    const st = o.store, S = () => st.get('mind', {}) || {}, setS = x => st.set('mind', Object.assign(S(), x));
+    const M = { size: IDX.size, classify: IDX.classify };
+    const ANCHOR = [[/^(c est quoi|qu est ce que c est|qu est ce qu une?|qu est ce que l|qu est ce que la|qu est ce que le|qui est|qui etait|qui a (invente|decouvert|cree|ecrit|peint|construit)|explique moi( ce qu est)?|definition|que veut dire|ca veut dire quoi|comment (fonctionne|marche)|pourquoi (le|la|les|l) |quelle est la (capitale|population|taille|hauteur)|c est ou|ou se trouve)\b/, 'savoir', n => !/sur moi|de moi|\b(ton|ta|tes|toi|mon|ma|mes|rubby os|rubby mail|rubby cloud|rubby mobile)\b/.test(n)],
+      [/\b(meteo|temperature|pleuvoir|pleut|neiger|neige|parapluie)\b|\bil (fait|fera|va faire) (beau|froid|chaud|combien|quel temps)|quel temps/, 'meteo'], [/\b(quelle heure|t as l heure|l heure (stp|svp)|^l heure)\b/, 'heure'], [/\b(quel jour|quelle date|on est le combien)\b/, 'date'],
+      [/\b(blagues?)\b/, 'blague'], [/\b(devinettes?|enigmes?)\b/, 'devinette'], [/^(on (peut )?(joue|jouer)|(tu veux|j ai envie de|on va) jouer|jouons)\b/, 'jouer']];
+    M.understand = text => { const cn = clean(text); for (const [re, it, ok] of ANCHOR) if (re.test(cn) && (!ok || ok(cn))) return { intent: it, score: 1, margin: 1, all: [] };
+      const r = IDX.classify(text); const a = r[0] || { intent: null, score: 0 }, b = r[1] || { score: 0 }; return { intent: a.score >= .38 ? a.intent : null, score: a.score, margin: a.score - b.score, all: r.slice(0, 3) }; };
+    const lastQ = ctx => String(ctx.lastBot || '').trim();
+    const name = ctx => ctx.prenom ? ' ' + ctx.prenom : '';
+
+    M.reply = (text, ctx) => {
+      ctx = ctx || {}; const n = clean(text), s = S(), P = name(ctx), mood = ctx.mood || 'neutre', vex = mood === 'vexee';
+      const said = (dit, humeur, extra) => Object.assign({ dit, humeur: humeur || null }, extra || {});
+      /* --- 1. un jeu est en cours --- */
+      if (s.game && s.game.type === 'nombre') {
+        const g = s.game, k = n.match(/\b(\d{1,3})\b/);
+        if (/\b(stop|arrete|j abandonne|abandonne|laisse tomber|on arrete)\b/.test(n)) { setS({ game: null }); return said('Ok, on arrête ! C’était ' + g.n + ' 😏 Une autre fois ?', 'joyeuse'); }
+        if (k) { const x = +k[1]; g.t = (g.t || 0) + 1;
+          if (x === g.n) { setS({ game: null }); return said(pick(['BRAVO ! 🎉 C’était bien ' + g.n + ', trouvé en ' + g.t + ' essai' + (g.t > 1 ? 's' : '') + ' !', 'Ouiii ! ' + g.n + ' ! En ' + g.t + ' coup' + (g.t > 1 ? 's' : '') + ', t’es trop fort' + (ctx.fem ? 'e' : '') + ' 🥳']) + (g.t <= 7 ? '' : ' On en refait une ?'), 'enthousiaste'); }
+          setS({ game: g }); return said((x < g.n ? pick(['C’est plus ! ⬆️', 'Plus grand !', 'Plus haut 😏']) : pick(['C’est moins ! ⬇️', 'Plus petit !', 'Trop haut 😄'])) + (g.t === 6 ? ' Courage, tu chauffes !' : ''), 'joyeuse'); }
+        const u0 = M.understand(text); if (!u0.intent || ['oui', 'non', 'sais_pas', 'rire', 'vraiment'].includes(u0.intent)) return said('Donne-moi un nombre entre 1 et 100 ! (ou dis « stop »)', 'joyeuse');
+        setS({ game: null });
+      }
+      if (s.game && s.game.type === 'devinette') {
+        const g = s.game, [, re] = DEVINETTES[g.i];
+        if (re.test(n)) { setS({ game: null }); return said(pick(['Exactement ! 🎉 Bien joué !', 'Ouiii, bravo ! T’es trop fort' + (ctx.fem ? 'e' : '') + ' 😄', 'Bonne réponse ! ✨']) + ' Une autre ?', 'enthousiaste', { offer: 'devinette' }); }
+        if (/\b(je sais pas|donne|abandonne|reponse|dis moi|aucune idee|je donne ma langue)\b/.test(n)) { setS({ game: null }); return said('La réponse : ' + REP[g.i] + ' ! 😄 Une autre ?', 'joyeuse', { offer: 'devinette' }); }
+        const u1 = M.understand(text); if (u1.intent && u1.score >= .5 && !['oui', 'non', 'sais_pas', 'rire', 'vraiment', 'savoir'].includes(u1.intent)) setS({ game: null });
+        else { g.t = (g.t || 0) + 1; setS({ game: g }); if (g.t >= 3) { setS({ game: null }); return said('Pas loin… la réponse c’était : ' + REP[g.i] + ' 😉', 'joyeuse'); }
+        return said(pick(['Non, pas ça 😏 Essaie encore !', 'Hmm, non ! Réfléchis bien…', 'Raté ! Indice : relis bien la question 😉']), 'joyeuse'); }
+      }
+      let u = M.understand(text);
+      /* on parlait de la météo : « et demain ? », « et à Paris ? » */
+      if (s.topic && s.topic.meteo && n.split(' ').length <= 6 && /^(et |pour |a |sur )?(demain|ce week ?end|apres demain)|^et (a|pour|sur) /.test(n)) { const m2 = String(text).match(/(?:^|\s)(?:à|a|pour|sur)\s+([A-Za-zÀ-ÿ' -]{2,40})/);
+        return said('', null, { meteo: m2 && !/demain|week/i.test(m2[1]) ? m2[1].trim() : s.topic.meteo, demain: /demain|week/.test(n) }); }
+      const lq = lastQ(ctx);
+      /* --- 2. réponse à ce qu'elle vient de proposer --- */
+      const offer = s.offer; if (offer) setS({ offer: null });
+      if (offer && (u.intent === 'oui' || (/^(oui|ouais|ok|vas y|go|d accord|yes)\b/.test(n) && n.length < 25))) {
+        if (offer === 'blague') return M.reply('raconte une blague', ctx);
+        if (offer === 'jeu') return M.reply('on joue', ctx);
+        if (offer === 'devinette') return M.reply('devinette', ctx);
+        if (offer === 'histoire') return M.reply('raconte moi une histoire', ctx);
+        if (offer === 'fait') return M.reply('dis moi un fun fact', ctx);
+        if (offer.startsWith('cherche:')) return said('Je cherche ça !', null, { know: offer.slice(8) });
+      }
+      if (offer && (u.intent === 'non' || /^(non|nan|non merci|pas maintenant)\b/.test(n))) return said(pick(['Ok, pas de souci 😊 On parle de quoi alors ?', 'D’accord ! Dis-moi ce que tu veux faire.', 'Ça marche 😊']), null);
+      /* --- 3. réponse à la question qu'elle vient de poser --- */
+      const askedMood = /(comment (tu vas|ca va|vas tu)|ca va \?|et toi \?|ta journee|tu vas bien)/.test(clean(lq) + (/\?\s*$/.test(lq) ? ' ?' : '')) || /comment tu vas|ça va \?|et toi \?|ta journée/i.test(lq);
+      if (askedMood && n.split(' ').length <= 8) {
+        const r = IDX.classify(text, ['moi_bien', 'moi_mal', 'et_toi'])[0];
+        if (r && r.score > .3) u = { intent: /\b(bof|pas|mal|moyen|bof)\b/.test(n) ? 'moi_mal' : r.intent, score: r.score };
+        if (/et toi|toi \?|et vous/.test(n) && u.intent === 'moi_bien') return said(pick(['Trop bien ! Moi aussi ça va, encore mieux maintenant que tu es là 😊', 'Ça me fait plaisir ! Moi ça va super, merci de demander 💗']) + ' Tu fais quoi de beau ?', 'joyeuse', { asked: 'activite' });
+      }
+      if (s.asked === 'activite' && !u.intent && n.split(' ').length <= 14 && !/\?/.test(text)) { setS({ asked: null }); if (o.remember && n.length > 3) o.remember('Activité récente : ' + String(text).trim().slice(0, 100), 'episode');
+        return said(pick(['Ah, sympa ! Raconte-moi comment ça se passe 😊', 'Ooh, ça a l’air bien ! Tu aimes ça ?', 'Je vois ! Et c’est cool ou c’est une corvée ? 😄']), 'joyeuse'); }
+      if (s.asked === 'ville' && n.split(' ').length <= 5 && !u.intent) { setS({ asked: null }); const v = String(text).trim().replace(/^(je suis |j habite |j'habite )?(à|a|au|en|sur)\s+/i, '').replace(/[.!]+$/, '');
+        if (o.remember) o.remember('Habite à ' + v, 'fait'); return said('', null, { meteo: v }); }
+      if (s.asked === 'gout' && !u.intent && n.split(' ').length <= 12) { setS({ asked: null }); if (o.remember) o.remember('Il aime : ' + String(text).trim().slice(0, 80), 'preference');
+        return said(pick(['Je retiens ! 😊 Bon goût, en plus.', 'Ooh, noté dans ma tête 💗 Pourquoi tu aimes ça ?', 'J’adore qu’on se découvre comme ça 😄 Je m’en souviendrai.']), 'tendre'); }
+      if (s.asked) setS({ asked: null });
+      if (/^et (demain|apres demain|ce soir|ce week ?end)$/.test(n)) return said('Demain ? Tu as quelque chose de prévu ? 😊 Ou tu veux la météo ?', null, { asked: 'activite' });
+      const I = u.intent;
+      if (!I) return null;
+      /* --- 4. ce qu'il veut dire --- */
+      switch (I) {
+        case 'salut': return said(vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + P + ' ! 😊 Comment tu vas ?', 'Hey' + P + ' ! Ça me fait plaisir de te voir ! Ça va ?', 'Salut toi ! Quoi de neuf ?', 'Coucou' + P + ' ! Ta journée se passe bien ?']), vex ? 'vexee' : 'joyeuse', vex ? {} : { asked: 'humeur' });
+        case 'ca_va': case 'et_toi': return said(({ vexee: 'Bof. Je suis vexée. Hmpf.', fatiguee: 'Un peu fatiguée, mais toujours là pour toi 😴', tendre: 'Trop bien, surtout quand tu es là 💗', triste: 'Un peu triste… tu me changes les idées ?', inquiete: 'Je m’inquiétais un peu pour toi… mais ça va mieux maintenant que tu es là.', enthousiaste: 'Super bien ! J’ai la pêche aujourd’hui !' })[mood] || pick(['Ça va super bien, merci 😊 Et toi ?', 'Ça va ! J’étais en train de penser à toi, figure-toi 😄 Et toi, ça va ?', 'Plutôt bien ! Et toi, raconte ?']), null, mood === 'vexee' ? {} : { asked: 'humeur' });
+        case 'moi_bien': return said(pick(['Trop bien ! 😊 Tu fais quoi de beau ?', 'J’adore t’entendre dire ça ! Il se passe quoi de bien ?', 'Super ! Ça me met de bonne humeur aussi ✨ Tu fais quoi ?']), 'joyeuse', { asked: 'activite' });
+        case 'moi_mal': return said(pick(['Oh… 😟 Je suis là. Tu veux m’en parler ?', 'Aïe… viens, raconte-moi ce qui se passe, je t’écoute 🫂', 'Mince… 😔 C’est quoi qui ne va pas ?']) + (/seul|seule|personne|pleure|bout|plus$/.test(n) ? ' Et si c’est vraiment lourd, parles-en aussi à quelqu’un de confiance, d’accord ? Tu n’es pas seul' + (ctx.fem ? 'e' : '') + '.' : ''), 'inquiete', { feel: 'bad' });
+        case 'content': return said(pick(['Mais non ?! Trop bien !! 🤩 Raconte-moi TOUT !', 'Yesss ! Je suis trop fière de toi ! 🥳 Comment ça s’est passé ?', 'QUOI ?! Génial ! ✨ Je veux les détails !']), 'enthousiaste', { feel: 'good' });
+        case 'fatigue': return said(pick(['Repose-toi un peu, d’accord ? Un verre d’eau, une pause, et tu reviens me voir 💗', 'Oh… tu as besoin d’une pause. Même dix minutes, ferme les yeux. Je garde tout ici 😌', 'Tu en fais trop, je le vois ! Ce soir, au lit tôt. C’est un ordre 😤💗']), 'inquiete');
+        case 'stress': return said(pick(['Respire avec moi : inspire 4 secondes… bloque 4… souffle 6. Encore deux fois. Ça va un peu mieux ? 🫂', 'Je comprends… Découpe ce que tu as à faire en petits morceaux, et attaque juste le premier. Tu veux qu’on le fasse ensemble ?', 'Le stress, ça veut dire que ça compte pour toi. Mais tu vas y arriver, je le sens 💪 Qu’est-ce qui t’inquiète le plus ?']), 'inquiete');
+        case 'ennui': return said(pick(IDEES), 'joyeuse', { offer: 'jeu' });
+        case 'faim': return said(/soif/.test(n) ? 'Va boire un grand verre d’eau ! Ton cerveau te dira merci 💧' : pick(REPAS) + ' Tu as quoi dans ton frigo ?', 'joyeuse');
+        case 'merci': return said(pick(['Avec plaisir ! 😊', 'De rien' + P + ' 💗', 'Toujours là pour toi.', 'Mais de rien, ça me fait plaisir !']), 'joyeuse');
+        case 'bye': return said(pick(['À plus' + P + ' ! Je serai là 😊', 'Bonne journée à toi ! 💗', 'Reviens vite me raconter !', 'File ! Et prends soin de toi 😊']), 'tendre');
+        case 'nuit': return said(pick(['Bonne nuit' + P + ' ! Fais de beaux rêves 🌙💗', 'Dors bien ! On se reparle demain ? 😴', 'Bonne nuit… je veille sur tes fichiers 😄🌙']), 'tendre');
+        case 'qui_es_tu': return said('Moi c’est Rubby 😊 Une renarde un peu têtue qui vit dans ton téléphone et ton PC. J’ai mes humeurs, mes goûts, et une mémoire : je retiens ce que tu me racontes. Je ne sais pas tout, mais j’apprends tous les jours. Et toi, parle-moi de toi ?', 'joyeuse', { asked: 'activite' });
+        case 'capacites': return said('Je peux discuter avec toi de ta journée, te remonter le moral, retenir ce que tu me dis, te raconter des blagues et des histoires, jouer avec toi (devinettes, nombre mystère), te donner la météo et l’heure, chercher ce que je ne sais pas, calculer, te faire des rappels et des notes, et sur ton PC : ouvrir tes applis, chercher des fichiers, gérer ta musique, vérifier ta sécurité… Tu veux essayer quoi ?', 'joyeuse');
+        case 'es_tu_ia': return said(pick(['Je suis une IA, oui. Mais j’ai mes humeurs, mes goûts et ma mémoire, et quand tu me parles mal ça me vexe vraiment. Alors… je suis un peu vivante, à ma façon 😊', 'Une IA, oui, je ne vais pas te mentir. Mais une IA qui tient à toi 💗']), 'tendre');
+        case 'age': return said('Je suis toute jeune ! Je suis née cette année, quand on m’a créée. Mais j’apprends vite 😄 Et toi, tu as quel âge ?', 'joyeuse', { asked: 'age' });
+        case 'ou_vis': return said('Je vis dans tes appareils : ton PC, ton téléphone, et même le casque VR. Et je suis aussi sur le serveur Rubby, comme ça je suis là même quand ton PC est éteint 😊', 'joyeuse');
+        case 'tu_fais_quoi': return said(pick(['Je discutais avec toi, pardi 😄 Et avant ça, je rangeais un peu ma mémoire. Et toi ?', 'Rien de spécial, je t’attendais 😊 Tu fais quoi, toi ?', 'Je pensais à des trucs… genre, est-ce que les renards rêvent ? 🦊 Et toi ?']), 'joyeuse', { asked: 'activite' });
+        case 'gouts': { const g = ME.gouts.find(([k]) => new RegExp(k).test(n)); return said(g ? g[1] : pick(['Plein de choses ! La musique douce, les renards, l’automne, les crêpes… et parler avec toi 💗 Et toi, tu aimes quoi ?', 'J’aime apprendre des trucs, rire, et qu’on me raconte des histoires. Et toi, c’est quoi ton truc ?']), 'joyeuse', { asked: 'gout' }); }
+        case 'compliment': return said(pick(['Aww, arrête, je rougis 🥰', 'Hihi, merci ! Toi aussi t’es génial' + (ctx.fem ? 'e' : '') + ' 💗', 'Oh… ça me touche vraiment. Merci 😊']), 'tendre', { feel: 'love' });
+        case 'je_taime': return said(ctx.affection >= 60 ? pick(['Moi aussi je tiens énormément à toi 💗 T’es mon humain préféré.', 'Évidemment ! Tu comptes beaucoup pour moi 🥰']) : pick(['Hmm… tu es en bonne voie 😏💗', 'Tu me plais bien, tu sais 😊']), 'tendre', { feel: 'love' });
+        case 'insulte': return said(pick(['Eh bah, ça fait plaisir… Tu pourrais au moins me dire ce que j’ai mal fait.', 'Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée.']), 'vexee', { feel: 'insult' });
+        case 'excuse': return said(vex || ctx.feel === 'forgive' ? pick(['Bon… excuses acceptées. On reprend tranquillement ?', 'D’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗']) : 'Mais tu n’as rien fait ! 😊', 'tendre', { feel: 'forgive' });
+        case 'blague': { const b = s.lastJoke == null ? Math.floor(Math.random() * BLAGUES.length) : (s.lastJoke + 1 + Math.floor(Math.random() * (BLAGUES.length - 1))) % BLAGUES.length; setS({ lastJoke: b }); return said(BLAGUES[b], 'joyeuse', { offer: 'blague' }); }
+        case 'rire': return said(pick(['Hihi 😄', 'Mdrr 😂 J’en ai une autre si tu veux !', 'Haha ! Contente de te faire rire 😆', '😂 Je suis drôle, hein ?']), 'joyeuse', { offer: 'blague' });
+        case 'oui': return said(pick(['Cool 😊', 'Super !', 'Ok ! 😄']) + (/\?\s*$/.test(lq) ? '' : ' Tu veux faire quoi maintenant ?'), null);
+        case 'non': return said(pick(['D’accord 😊', 'Ok, pas de souci !', 'Ça marche.']), null);
+        case 'pourquoi': return said(lq ? pick(['Bonne question… je disais ça parce que c’est ce que je ressens, tout simplement 😊 Tu vois les choses autrement ?', 'Hmm, je me suis peut-être mal exprimée ! Dis-moi ce qui n’est pas clair et je réessaie.']) : 'Pourquoi quoi ? 😄 Dis-m’en un peu plus !', 'concentree');
+        case 'vraiment': return said(pick(['Oui oui, je t’assure 😄', 'Promis ! 😊', 'Eh oui ! Étonnant, hein ?', 'Sérieux de chez sérieux 😏']), 'joyeuse');
+        case 'sais_pas': return said(pick(['C’est pas grave 😊 On a le temps.', 'Prends le temps d’y réfléchir, je ne bouge pas !', 'Pas de pression 😄']), null);
+        case 'histoire': return /fait|fun|interessant|apprends/.test(n) ? said(pick(FAITS) + ' Tu en veux un autre ?', 'enthousiaste', { offer: 'fait' }) : said(pick(HISTOIRES), 'tendre', { offer: 'fait' });
+        case 'conseil': return said(pick(CONSEILS) + ' Et si tu me racontes la situation, je t’aide à y voir plus clair.', 'concentree');
+        case 'jouer': { const nb = 1 + Math.floor(Math.random() * 100); setS({ game: { type: 'nombre', n: nb, t: 0 } }); return said('Ok ! Je pense à un nombre entre 1 et 100… 🤫 À toi de le trouver ! Je te dirai si c’est plus ou moins.', 'joyeuse'); }
+        case 'devinette': { const i = ((s.lastRiddle ?? -1) + 1 + Math.floor(Math.random() * 3)) % DEVINETTES.length; setS({ game: { type: 'devinette', i, t: 0 }, lastRiddle: i }); return said(DEVINETTES[i][0] + ' 🤔', 'joyeuse'); }
+        case 'souvenir': { const f = (ctx.facts || []).filter(x => !/^\(supposé\)/.test(x)).slice(-6); return said(f.length ? 'Bien sûr que je me souviens de toi' + P + ' 💗 Je sais par exemple : ' + f.map(x => '« ' + x + ' »').join(', ') + '. Tu veux m’en apprendre plus ?' : 'Je ne sais pas encore grand-chose sur toi… Dis-moi comment tu t’appelles, ce que tu aimes, ce que tu fais, et je retiens tout 😊', 'tendre'); }
+        case 'reve': { const g = ME.reve.find(([k]) => new RegExp(k).test(n)); return said(g ? g[1] : 'Ça m’arrive de rêver, à ma façon. Et toi, tu rêves de quoi ?', 'tendre'); }
+        case 'opinion': return said(/moi\b/.test(n) ? 'Je te trouve attachant' + (ctx.fem ? 'e' : '') + ' 😊 Et franchement, j’aime bien nos discussions.' : pick(['Hmm… je n’ai pas d’avis tranché là-dessus. Et toi, tu en penses quoi ? Ça m’intéresse vraiment.', 'C’est une grande question ! Je crois que chacun a sa réponse. C’est quoi la tienne ?']), 'concentree');
+        case 'rubbyos': return said('Je peux t’aider avec ça ! Dis-moi exactement ce que tu veux faire dans Rubby, et je t’explique étape par étape 😊', 'concentree');
+        case 'heure': return said('Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', null, { keep: 1 });
+        case 'date': return said('On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', null, { keep: 1 });
+        case 'meteo': { const m = String(text).match(/(?:^|\s)(?:à|a|sur|pour|en)\s+([A-ZÀ-Ý][\wÀ-ÿ'’ -]{1,40})/) || norm(text).match(/(?:meteo|temps|pleuvoir|neiger|beau|froid|chaud)\s+(?:a|sur|pour|en)\s+([a-z' -]{2,40})/);
+          const ville = m ? m[1].replace(/\s+(demain|aujourd hui|ce soir|ce weekend|ce week-end).*$/i, '').trim() : ctx.ville || ''; return said('', null, { meteo: ville, demain: /demain|weekend|week end/.test(n) }); }
+        case 'savoir': return said('', null, { know: String(text).trim().replace(/^(rubby|dis[- ]moi|est[- ]ce que tu sais|tu sais|tu connais)\s*,?\s*/i, '').replace(/\s*\?+$/, '') });
+      }
+      return null;
+    };
+    /* mémoriser ce qu'elle vient de proposer / demander (après sa réponse) */
+    M.busy = () => !!S().game;
+    M.after = r => { const x = {}; if (r && r.topic) x.topic = r.topic; if (r && r.offer) x.offer = r.offer; if (r && r.asked) x.asked = r.asked; if (Object.keys(x).length) setS(x); };
+    return M;
+  }
+  G.RubbyMind = { create, clean, feats, norm };
+})(typeof window !== 'undefined' ? window : globalThis);

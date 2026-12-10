@@ -110,7 +110,7 @@
   const DEVICE = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /OculusBrowser|Quest/i.test(navigator.userAgent) ? 'casque VR' : /Android/.test(navigator.userAgent) ? 'téléphone Android' : 'navigateur';
   let ST = null, stAt = 0;
   async function status() { if (!RN.ai) return { ok: false, models: [] }; if (ST && Date.now() - stAt < 30000) return ST; try { ST = await RN.ai.status(); } catch (e) { ST = { ok: false, models: [] }; } stAt = Date.now(); return ST; }
-  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => cloud && A().profile && cloud.push(d), llm: async msgs => { if (store.get('small', false)) return null; if (RN.ai) { const st = await status(); if (st.ok && st.models.length) return RN.ai.chat(msgs); } return cloud ? cloud.brain(msgs) : null; } });
+  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => cloud && A().profile && cloud.push(d), llm: async msgs => { if (store.get('small', false)) return null; if (RN.ai) { const st = await status(); if (st.ok && st.models.length) return RN.ai.chat(msgs); } return cloud ? cloud.brain(msgs) : null; }, know: q => cloud ? cloud.know(q) : null, meteo: v => cloud ? cloud.meteo(v) : null });
   /* résultat compact renvoyé au cerveau complet quand il enchaîne les outils */
   const compact = res => !res.ok ? { erreur: res.msg } : res.msg;
   const ctxNow = extra => ({ user: (A().profile && A().profile.display_name) || '', role: { user: 'utilisateur', helper: 'helpeur', moderator: 'modérateur (pas d’accès aux fichiers du PC)', staff: 'staff (pas d’accès aux fichiers du PC)', admin: 'administrateur (pas d’accès aux fichiers du PC)' }[role()] || 'invité', where: WEB ? 'PC Rubby en ligne (' + DEVICE + ') : pas d’accès au vrai PC' : 'Rubby OS sur le PC', extra });
@@ -196,10 +196,8 @@
       { const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { ui.thinking(true); brain.initiative(ctxNow(), 'Ton humain vient d’ouvrir ta fenêtre, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { ui.thinking(false); if (t) ui.add('a', t); }).catch(() => ui.thinking(false)); } }
       /* pas encore de vrai cerveau : Rubby propose de l'installer elle-même */
       async function installCard(force, auto) {
-        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) { if (auto && cloud && !(await cloud.online()) && !log.querySelector('.inst')) { const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour discuter de tout, 24 h/24, un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, si ton PC est allumé, je réponds avec lui.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); keyForm(d, cloud); } return; }
-        if (auto && !WEB) {   /* rien n'est installé sans qu'on le demande (menu ⋯ › Cerveau) */
-          const st0 = await status(); if ((st0.ok && st0.models.length) || !cloud || await cloud.online() || log.querySelector('.inst')) return;
-          const d = document.createElement('div'); d.className = 'card inst'; d.innerHTML = '<b>Mon cerveau en ligne n’est pas encore branché</b><br>Pour que je discute de tout, 24 h/24, ajoute la clé gratuite Google Gemini dans Rubby Staff › Admin › « Cerveau de Rubby » (ou sur le téléphone : Rubby Staff › Cerveau de Rubby). Rien à installer.<br><button class="nv-btn">OK</button>'; d.querySelector('button').onclick = () => d.remove(); log.appendChild(d); keyForm(d, cloud); return; }
+        if (WEB || !hasPC() || !RN.ai || !RN.ai.install) return;   /* elle a son propre cerveau : rien à brancher */
+        if (auto) return;   /* le cerveau avancé (optionnel) ne se propose que depuis le menu ⋯ › Cerveau */
         if (!force && cloud && await cloud.online()) return;   /* elle a déjà son cerveau en ligne : on ne propose l'installation que depuis le menu */
         const st = await status(); if (st.ok && st.models.length && !force) return;
         if (log.querySelector('.inst')) return;

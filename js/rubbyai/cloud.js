@@ -69,6 +69,13 @@
       const { data } = await s.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) throw new Error('Reconnecte-toi');
       const r = await fetch(o.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: o.anon, authorization: 'Bearer ' + tok }, body: JSON.stringify({ action: 'setkey', provider, key }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('Erreur ' + r.status)); stC = null; offUntil = 0; return j; };
+    /* ses connaissances à elle (encyclopédie, météo) : passent par le serveur Rubby, sans clé */
+    const fn = async body => { const s = sb(); if (!s || !uid() || !o.url) return null;
+      try { const { data } = await s.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return null;
+        const r = await fetch(o.url + '/functions/v1/rubby-brain', { method: 'POST', headers: { 'content-type': 'application/json', apikey: o.anon, authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => null); return r.ok && j && j.ok ? j : null; } catch (e) { return null; } };
+    C.know = q => fn({ action: 'savoir', q: String(q || '').slice(0, 120) });
+    C.meteo = v => fn({ action: 'meteo', q: String(v || '').slice(0, 80) });
     C.online = async () => { const s = await C.status(); return !!(s.gemini || s.anthropic); };
     /* demande qui concerne le PC (ouvrir, fichier, sécurité…) : c'est le PC qui doit répondre */
     C.wantsPc = t => /\b(pc|ordi|ordinateur)\b|\b(ouvre|lance|demarre|ferme|eteins|redemarre|verrouille)\b|fichier|dossier|securite|virus|musique|commande|fenetre|processus|telecharge/.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));

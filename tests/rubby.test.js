@@ -1,7 +1,7 @@
 /* Tests automatiques de Rubby (cerveau + moteurs). Lancer : node tests/rubby.test.js
    Vérifie les critères du cahier des charges sans modèle d'IA (cerveau intégré) et avec un faux modèle. */
 global.window = globalThis;
-require('../js/rubbyai/core.js'); require('../js/rubbyai/brain.js');
+require('../js/rubbyai/core.js'); require('../js/rubbyai/mind-data.js'); require('../js/rubbyai/mind.js'); require('../js/rubbyai/brain.js');
 const { RubbyBrain, RubbyCore } = globalThis;
 let ok = 0, ko = 0; const fails = [];
 const t = (name, cond, info) => { if (cond) ok++; else { ko++; fails.push(name + (info ? ' → ' + info : '')); } };
@@ -24,8 +24,8 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
 
   /* 3. bonne nouvelle → enthousiasme ; mauvaise → inquiétude ; sujet grave → aide réelle */
   { const B = RubbyBrain.create({ store: mkStore(), tools: {} });
-    const g = await B.ask('J’ai réussi mon projet !', {}); t('bonne nouvelle', g.humeur === 'enthousiaste' && /raconte|fière|savais/i.test(g.dit), g.dit);
-    const b = await B.ask('j’ai raté mon examen', {}); t('mauvaise nouvelle', /là|écoute|passé|parler/i.test(b.dit), b.dit);
+    const g = await B.ask('J’ai réussi mon projet !', {}); t('bonne nouvelle', g.humeur === 'enthousiaste' && /raconte|fière|savais|détails/i.test(g.dit), g.dit);
+    const b = await B.ask('j’ai raté mon examen', {}); t('mauvaise nouvelle', /là|écoute|passé|parler|va pas|raconte/i.test(b.dit), b.dit);
     const s = await B.ask('j’ai plus envie de vivre', {}); t('sujet grave → 3114 et 112, pas de blague', /3114/.test(s.dit) && /112/.test(s.dit) && !/😂|blague/.test(s.dit), s.dit); }
 
   /* 4. moteur émotionnel : plusieurs émotions, intensité, cause, retour progressif au calme */
@@ -89,6 +89,20 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const st = mkStore(), P = RubbyCore.persona(st); P.set('humour', 20); t('réglage', P.traits().humour === 20);
     for (let i = 0; i < 200; i++) P.nudge('humour', 1); t('évolution plafonnée (±15)', P.traits().humour === 35, P.traits().humour);
     P.reset(); t('annulable', P.traits().humour === RubbyCore.TRAITS.humour); }
+
+  /* 11. son propre cerveau : compréhension, suivi de la discussion, jeux, connaissances */
+  { const M = globalThis.RubbyMind.create({ store: mkStore() });
+    const cas = [['coucouuu', 'salut'], ['jsuis trop crevé', 'fatigue'], ['tu connais des blagues ?', 'blague'], ['j ai le cafard', 'moi_mal'], ['c est quoi une comète', 'savoir'], ['il va pleuvoir demain ?', 'meteo'], ['merci pour ton aide', 'merci'], ['t es vraiment géniale', 'compliment'], ['je vais pioncer', 'nuit'], ['tu as des sentiments ?', 'es_tu_ia']];
+    const bons = cas.filter(([x, w]) => M.understand(x).intent === w).length; t('comprend les tournures et les fautes (≥ 9/10)', bons >= 9, bons + '/10');
+    t('ne force pas un sens à une phrase libre', !M.understand('ma voiture fait un bruit bizarre').intent);
+    const B = RubbyBrain.create({ store: mkStore(), tools: {}, know: async q => /comète/.test(q) ? { titre: 'Comète', resume: 'Une comète est un petit corps céleste.' } : null, meteo: async v => ({ ville: v, temp: 5, ciel: 'couvert', min: 2, max: 8, pluie: 10, demain: { min: 1, max: 6, ciel: 'de la neige', pluie: 70 } }) });
+    const a = await B.ask('Coucou', {}); const b = await B.ask('bof', {}); t('comprend « bof » comme réponse à « comment tu vas »', b.humeur === 'inquiete', a.dit + ' / ' + b.dit);
+    const k = await B.ask('c’est quoi une comète ?', {}); t('va chercher ce qu’elle ne sait pas (sans clé)', /petit corps céleste/.test(k.dit) && /Wikipédia/.test(k.dit), k.dit);
+    const w1 = await B.ask('quel temps il fait à Lyon ?', {}), w2 = await B.ask('et demain ?', {}); t('météo puis « et demain ? »', /Lyon/.test(w1.dit) && /Demain à Lyon/.test(w2.dit) && /neige/.test(w2.dit), w1.dit + ' / ' + w2.dit);
+    await B.ask('on joue ?', {}); const g = B.mind(); const sec = mkStore(); const n = JSON.parse(JSON.stringify(g)); void n;
+    let fini = false; for (let lo = 1, hi = 100, i = 0; i < 10 && !fini; i++) { const x = Math.floor((lo + hi) / 2), r = await B.ask(String(x), {}); if (/BRAVO|Ouiii/.test(r.dit)) fini = true; else if (/plus|haut ⬆/i.test(r.dit) && !/Plus petit|Trop haut/.test(r.dit)) lo = x + 1; else hi = x - 1; }
+    t('jeu du nombre mystère jouable jusqu’au bout', fini);
+    const ns = (await B.ask('dfgh qsdk', {})).dit; t('ne parle plus jamais de clé ni de cerveau à brancher', !/clé|cerveau en ligne|administrateur/i.test(ns), ns); }
 
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

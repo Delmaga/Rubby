@@ -33,12 +33,12 @@
     envoyer_mail: { danger: 1, args: '{"a":["nom ou adresse"],"objet","texte"}', desc: 'envoie un message Rubby Mail', run: async a => { const { data: ppl } = await sb.rpc('mail_people'); const L = Array.isArray(a.a) ? a.a : String(a.a || '').split(/[,;]+/); const to = L.map(x => String(x).trim()).filter(Boolean).map(x => { if (/@/.test(x)) return x; const n = RubbyBrain.norm(x); const p = (ppl || []).find(q => RubbyBrain.norm(q.display_name) === n) || (ppl || []).find(q => RubbyBrain.norm(q.display_name).includes(n)); return p ? p.mail_id + '@rubby' : null; }); if (!to.length || to.some(x => !x)) throw new Error('Destinataire introuvable.'); const { error } = await sb.rpc('send_mail', { p_to: to, p_cc: [], p_subject: String(a.objet || ''), p_body: String(a.texte || ''), p_attachments: [] }); if (error) throw error; return 'Envoyé à ' + to.join(', '); } },
     pc_en_ligne: { desc: 'ouvre le PC Rubby en ligne', run: async () => { location.href = '../os/'; return 'OK'; } }
   };
-  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => me && cloud.push(d), llm: msgs => cloud.brain(msgs) });
+  const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => me && cloud.push(d), llm: msgs => cloud.brain(msgs), know: q => cloud.know(q), meteo: v => cloud.meteo(v) });
   const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
   const log = $('log'), inp = $('in');
   function add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; }
   function typing(on) { try { STAGE && STAGE.thinking(on); } catch (e) {} let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; }
-  let onl = false; const st = (pc) => { $('st').textContent = (MOODTXT[brain.mood()] || 'en ligne') + (pc ? ' · via ' + pc : onl ? ' · cerveau en ligne' : ''); };
+  let onl = false; const st = (pc) => { $('st').textContent = (MOODTXT[brain.mood()] || 'en ligne') + (pc ? ' · via ' + pc : ''); };
 /* voix de Rubby : une voix féminine française (la plus naturelle disponible) */
   const FEM = /denise|eloise|vivienne|hortense|julie|amélie|amelie|audrey|marie|aurélie|aurelie|léa|lea\b|celine|céline|chantal|sylvie|female|femme|google fran/i, MALE = /paul|henri|thomas|claude|remi|rémi|antoine|guillaume|\bmale\b|homme/i;
   let rbVoice = null; const pickRbVoice = () => { try { const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), score = v => (FEM.test(v.name) ? 10 : 0) - (MALE.test(v.name) ? 20 : 0) + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 5 : 0) + (/fr-FR/i.test(v.lang) ? 2 : 0); rbVoice = vs.sort((a, b) => score(b) - score(a))[0] || null; } catch (e) {} };
@@ -162,7 +162,7 @@
     if (!brain.history().length) add('a', 'Coucou' + (me.display_name ? ' ' + me.display_name : '') + ' ! C’est Rubby 😊 Je suis là tout le temps, même quand ton PC est éteint. Raconte-moi ta journée, pose-moi une question, ou dis-moi juste salut !');
     arm(); st();
     const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { typing(true); brain.initiative({ user: me.display_name, where: 'appli Rubby sur le ' + DEVICE, role: 'utilisateur' }, 'Ton humain vient d’ouvrir l’appli, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { typing(false); if (t) { add('a', t); speak(t); } }).catch(() => typing(false)); }
-    cloud.online().then(on => { onl = on; st(); if (!on) { if (me && me.role === 'admin') keyCard(); else add('a', 'ℹ️ Mon cerveau en ligne n’est pas encore branché : un administrateur doit ajouter la clé gratuite dans Rubby Staff › Cerveau de Rubby. En attendant, je comprends les demandes simples, et si ton PC est allumé avec mon cerveau, je réponds avec lui.'); } });
+    cloud.online().then(on => { onl = on; st(); /* elle a son propre cerveau : plus aucun message de clé à brancher */ });
   }
   /* elle prend la parole d'elle-même quand on ne lui écrit plus (au plus 2 fois d'affilée, appli ouverte) */
   /* moteur d'initiative : elle parle d'elle-même seulement quand ça ne dérange pas (heures, silence, niveau d'autonomie) */
