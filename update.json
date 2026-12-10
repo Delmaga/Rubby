@@ -1,12 +1,13 @@
 {
- "version": "1.31.0",
- "file": "RubbyOS-Setup-1.31.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.31.0.exe",
- "size": 85825943,
+ "version": "1.32.0",
+ "file": "RubbyOS-Setup-1.32.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.32.0.exe",
+ "size": 85797669,
  "mandatory": true,
  "notes": [
-  "Minuteur, « choisis pour moi », calcul d’âge, recettes simples",
-  "Rubby garde une mémoire claire (5 dernières activités) et repart à zéro quand tu changes de discussion"
+  "Rubby comprend les négations : « je suis pas fatigué » → « tant mieux ! », « j’ai pas réussi » → du réconfort",
+  "Mots justes en cas de deuil, bons gestes pour une petite blessure, « qui t’a créée ? » → l’équipe Rubby",
+  "Corrections de compréhension (« tu es un programme », « non non », « j’aime pas… »)"
  ],
- "sha256": "70b53274685f669dee40af93358dab8d40d6be1fa97766f65baa2e1a69ebebf3"
+ "sha256": "dcc78db51bd01217f764383447aae42137ae5ba0d81ed0ff342f2ec9089dc4fe"
 }
