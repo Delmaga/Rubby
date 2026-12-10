@@ -124,3 +124,4 @@ I('seule_amie', "t'es la seule à qui je parle|tu es la seule à qui je parle|je
 I('provoc', "dis un gros mot|insulte moi|dis une grossièreté|dis putain|dis merde|tu connais des gros mots|répète après moi un gros mot|sois méchante avec moi|clash moi")
 I('reproche', "tu es méchante|t'es méchante|t'es pas gentille|tu es pas sympa|t'as été méchante|tu m'as blessé|tu m'as vexé|tu m'énerves un peu|t'es froide")
 I('chanter', "tu sais chanter|chante une chanson|chante moi quelque chose|tu peux chanter|chante pour moi|fais moi une chanson|invente une chanson|tu chantes bien")
+I('rubbyos', "comment je relie mon téléphone à mon pc|comment connecter mon téléphone au pc|comment activer les notifications|je reçois pas les notifications|c'est quoi rubby os|comment marche la prise en main|c'est quoi mon pc en ligne|comment je mets à jour rubby|c'est quoi les rôles|comment protéger mon pc avec rubby|c'est quoi rubby mail|comment activer le verrou face id")

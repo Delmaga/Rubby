@@ -209,5 +209,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('espagnol', /Hola|Qué tal/.test(await r('hola, ¿cómo estás?'))); const d = await r('guten tag, wie geht es dir?'); t('allemand : poli, sans parler de clé', /Deutsch/.test(d) && !/cerveau|brain|cerebro|Gehirn/i.test(d), d);
     t('le français reste le français', /Coucou|Hey|Salut|Bonjour|Bonsoir/.test(await r('coucou'))); }
 
+  /* 27. elle connaît Rubby : vraies réponses sur l'univers Rubby */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('relier téléphone et PC', /même compte|MÊME compte/i.test(await r('comment je relie mon téléphone à mon pc ?')));
+    t('prise en main : accord + 2 h', /accord/.test(await r('comment marche la prise en main ?')));
+    t('notifications', /Notifications/.test(await r('je reçois pas les notifications'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
