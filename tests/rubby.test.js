@@ -128,5 +128,12 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('retient le moment difficile', B.facts().some(f => /disputé avec ma mère/.test(f)));
     st.mem.mind.suivi.at -= 22 * 3600e3; const f = await B.initiative({}); t('revient prendre des nouvelles le lendemain', /Hier.*mieux/.test(f || ''), f); }
 
+  /* 15. quiz pour réviser (les bonnes réponses sont reconnues) */
+  { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} }); await B.ask('quiz tables de multiplication', {});
+    let bons = 0; for (let i = 0; i < 9; i++) { const q = st.mem.mind.game.cur.q.match(/(\d+) × (\d+)/); const r = await B.ask(String(+q[1] * +q[2]), {}); if (/Bravo|Exact|Bonne réponse|Yes/.test(r.dit)) bons++; }
+    t('quiz des tables : bonnes réponses reconnues', bons === 9, bons + '/9');
+    await B.ask('stop', {}); await B.ask('quiz capitales', {}); const cap = st.mem.mind.game.cur.rep; const r2 = await B.ask(cap, {}); t('quiz capitales', /Bravo|Exact|Bonne réponse|Yes/.test(r2.dit), cap + ' → ' + r2.dit);
+    await B.ask('stop', {}); await B.ask('quiz anglais', {}); const en = st.mem.mind.game.cur.rep.split('|')[0]; const r3 = await B.ask('c\'est ' + en, {}); t('quiz anglais', /Bravo|Exact|Bonne réponse|Yes/.test(r3.dit), en + ' → ' + r3.dit); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

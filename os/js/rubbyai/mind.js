@@ -88,6 +88,25 @@
     'Range un tiroir. Je sais, ça a l’air nul, mais c’est bizarrement satisfaisant 😄', 'Appelle quelqu’un que tu n’as pas eu depuis longtemps. Ça lui fera plaisir, j’en suis sûre 💗', 'Mets ta musique préférée et danse comme si personne ne regardait. Moi je ne dirai rien 🤫'];
   const REPAS = ['Des pâtes au pesto, c’est rapide et ça marche toujours 🍝', 'Une omelette avec ce qui traîne dans le frigo ! Fromage, champignons, tomates…', 'Une salade composée, un bon croque-monsieur… ou des crêpes, si c’est un soir de fête 🥞', 'Un riz sauté aux légumes et à l’œuf, prêt en 15 minutes 🍳'];
 
+  /* ---------------------------------------------------------------- quiz pour réviser (réponses vérifiées) */
+  const CAPITALES = [['France', 'Paris'], ['Espagne', 'Madrid'], ['Italie', 'Rome'], ['Allemagne', 'Berlin'], ['Portugal', 'Lisbonne'], ['Belgique', 'Bruxelles'], ['Suisse', 'Berne'], ['Royaume-Uni', 'Londres'], ['Irlande', 'Dublin'],
+    ['Pays-Bas', 'Amsterdam'], ['Grèce', 'Athènes'], ['Pologne', 'Varsovie'], ['Suède', 'Stockholm'], ['Norvège', 'Oslo'], ['Danemark', 'Copenhague'], ['Finlande', 'Helsinki'], ['Autriche', 'Vienne'], ['Russie', 'Moscou'],
+    ['Japon', 'Tokyo'], ['Chine', 'Pékin'], ['Inde', 'New Delhi'], ['Corée du Sud', 'Séoul'], ['Thaïlande', 'Bangkok'], ['Turquie', 'Ankara'], ['Égypte', 'Le Caire'], ['Maroc', 'Rabat'], ['Algérie', 'Alger'], ['Tunisie', 'Tunis'],
+    ['Sénégal', 'Dakar'], ['Kenya', 'Nairobi'], ['États-Unis', 'Washington'], ['Canada', 'Ottawa'], ['Mexique', 'Mexico'], ['Brésil', 'Brasilia'], ['Argentine', 'Buenos Aires'], ['Pérou', 'Lima'], ['Chili', 'Santiago'], ['Australie', 'Canberra'],
+    ['Nouvelle-Zélande', 'Wellington'], ['Hongrie', 'Budapest'], ['République tchèque', 'Prague'], ['Roumanie', 'Bucarest'], ['Croatie', 'Zagreb'], ['Ukraine', 'Kiev'], ['Israël', 'Jérusalem'], ['Vietnam', 'Hanoï'], ['Colombie', 'Bogota'], ['Cuba', 'La Havane']];
+  const ANGLAIS = [['chat', 'cat'], ['chien', 'dog'], ['maison', 'house'], ['pomme', 'apple'], ['livre', 'book'], ['voiture', 'car'], ['eau', 'water'], ['rouge', 'red'], ['bleu', 'blue'], ['vert', 'green'], ['jaune', 'yellow'],
+    ['noir', 'black'], ['blanc', 'white'], ['grand', 'big|tall'], ['petit', 'small|little'], ['heureux', 'happy'], ['triste', 'sad'], ['manger', 'eat'], ['boire', 'drink'], ['dormir', 'sleep'], ['courir', 'run'], ['lire', 'read'],
+    ['écrire', 'write'], ['ami', 'friend'], ['école', 'school'], ['professeur', 'teacher'], ['soleil', 'sun'], ['lune', 'moon'], ['étoile', 'star'], ['arbre', 'tree'], ['fleur', 'flower'], ['oiseau', 'bird'], ['poisson', 'fish'],
+    ['cheval', 'horse'], ['fenêtre', 'window'], ['porte', 'door'], ['table', 'table'], ['chaise', 'chair'], ['lundi', 'monday'], ['dimanche', 'sunday'], ['hiver', 'winter'], ['été', 'summer'], ['bonjour', 'hello|good morning'], ['merci', 'thank you|thanks'], ['au revoir', 'goodbye|bye']];
+  /* une question = des données simples (gardées dans la mémoire du jeu), vérifiées par quizOk */
+  function quizQ(kind) {
+    if (kind === 'tables') { const a = 2 + Math.floor(Math.random() * 9), b = 2 + Math.floor(Math.random() * 9); return { q: 'Combien font ' + a + ' × ' + b + ' ?', rep: String(a * b) }; }
+    if (kind === 'capitales') { const [p, c] = CAPITALES[Math.floor(Math.random() * CAPITALES.length)]; return { q: 'Quelle est la capitale de ce pays : ' + p + ' ?', rep: c }; }
+    const [f, e] = ANGLAIS[Math.floor(Math.random() * ANGLAIS.length)]; return { q: 'Comment on dit « ' + f + ' » en anglais ?', rep: e };
+  }
+  const quizOk = (kind, cur, x) => { const n = norm(x); if (kind === 'tables') return /\d/.test(n) && +n.replace(/[^\d]/g, '') === +cur.rep;
+    return cur.rep.split('|').some(w => (' ' + n.replace(/[^a-z ]/g, ' ') + ' ').includes(' ' + norm(w) + ' ')); };
+
   /* ---------------------------------------------------------------- ce qu'elle sait calculer toute seule */
   const fr = x => (Math.round(x * 100) / 100).toLocaleString('fr-FR');
   const U = { km: ['l', 1000], m: ['l', 1], metre: ['l', 1], metres: ['l', 1], cm: ['l', .01], mm: ['l', .001], mile: ['l', 1609.344], miles: ['l', 1609.344], pied: ['l', .3048], pieds: ['l', .3048], pouce: ['l', .0254], pouces: ['l', .0254],
@@ -137,6 +156,7 @@
     const M = { get size() { return IDX.size; }, classify: (t, only) => IDX.classify(t, only) };
     const ANCHOR = [[/^(c est quoi|qu est ce que c est|qu est ce qu une?|qu est ce que l|qu est ce que la|qu est ce que le|qui est|qui etait|qui a (invente|decouvert|cree|ecrit|peint|construit)|explique moi( ce qu est)?|definition|que veut dire|ca veut dire quoi|comment (fonctionne|marche)|pourquoi (le|la|les|l) |quelle est la (capitale|population|taille|hauteur)|c est ou|ou se trouve)\b/, 'savoir', n => !/sur moi|de moi|\b(ton|ta|tes|toi|mon|ma|mes|rubby os|rubby mail|rubby cloud|rubby mobile)\b/.test(n)],
       [/\b(meteo|temperature|pleuvoir|pleut|neiger|neige|parapluie)\b|\bil (fait|fera|va faire) (beau|froid|chaud|combien|quel temps)|quel temps/, 'meteo'], [/\b(quelle heure|t as l heure|l heure (stp|svp)|^l heure)\b/, 'heure'], [/\b(quel jour|quelle date|on est le combien)\b/, 'date'],
+      [/\b(quiz|revise|reviser|revision|interroge moi|fais moi reviser|teste moi)\b.*\b(tables?|multiplication|capitales?|pays|anglais|vocabulaire)\b|\b(tables? de multiplication|quiz)\b/, 'quiz'],
       [/^(tu connais|tu sais ce qu est|tu sais qui est|tu sais qui etait)\s+(?!des blagues|une blague|des jeux|des devinettes|un bon|une bonne|moi\b|mon\b|ma\b)/, 'savoir'], [/\b(blagues?)\b/, 'blague'], [/\b(devinettes?|enigmes?)\b/, 'devinette'], [/^(on (peut )?(joue|jouer)|(tu veux|j ai envie de|on va) jouer|jouons)\b/, 'jouer']];
     M.understand = text => { const cn = clean(text); for (const [re, it, ok] of ANCHOR) if (re.test(cn) && (!ok || ok(cn))) return { intent: it, score: 1, margin: 1, all: [] };
       const r = IDX.classify(text); const a = r[0] || { intent: null, score: 0 }, b = r[1] || { score: 0 }; return { intent: a.score >= (G.RUBBY_MIND_T || .38) && a.intent !== 'libre' ? a.intent : null, score: a.score, margin: a.score - b.score, all: r.slice(0, 3) }; };
@@ -162,6 +182,14 @@
         return said('Ce que tu m’as appris 🧠 :\n' + T.reponses.map(x => '• « ' + x.q + ' » → ' + x.a).concat(T.phrases.map(x => '• « ' + x.t + ' » (' + (x.auto ? 'appris toute seule' : 'tu me l’as dit') + ')')).slice(-15).join('\n') + '\nPour tout effacer : « oublie ce que je t’ai appris ».', 'joyeuse'); }
       if (/^(oublie|efface) (tout )?ce que je t ai appris|^oublie tes nouvelles reponses/.test(n)) { st.set('mind.custom', []); st.set('mind.learn', []); rebuild(); return said('D’accord, j’ai oublié tout ce que tu m’avais appris. On repart de zéro 😊', null); }
       /* --- 1. un jeu est en cours --- */
+      if (s.game && s.game.type === 'quiz') {
+        const g = s.game, fin = () => 'Score : ' + g.ok + '/' + g.n + (g.n && g.ok === g.n ? ' — parfait ! 🏆' : g.ok >= g.n / 2 ? ' — bien joué ! 👏' : ' — on s’entraînera encore 💪');
+        if (/\b(stop|arrete|fini|j arrete|on arrete|ca suffit|termine)\b/.test(n)) { setS({ game: null }); return said('Quiz terminé ! ' + fin(), 'joyeuse'); }
+        const u2 = M.understand(text); if (u2.intent && u2.score >= .6 && !['oui', 'non', 'sais_pas', 'savoir', 'vraiment', 'rire', 'libre'].includes(u2.intent) && !/\d/.test(n) && n.split(' ').length > 2) setS({ game: null });
+        else { const good = quizOk(g.kind, g.cur, text); g.n++; if (good) g.ok++;
+          const head = good ? pick(['Bravo ! ✅', 'Exact ! 🎉', 'Bonne réponse ! ✨', 'Yes ! 👏']) : '❌ Non, c’était « ' + g.cur.rep.split('|')[0] + ' ».';
+          if (g.n >= 10) { setS({ game: null }); return said(head + ' Fin du quiz ! ' + fin(), 'enthousiaste'); }
+          g.cur = quizQ(g.kind); setS({ game: g }); return said(head + ' (' + g.ok + '/' + g.n + ')\n' + g.cur.q, good ? 'joyeuse' : 'concentree'); } }
       if (s.game && s.game.type === 'nombre') {
         const g = s.game, k = n.match(/\b(\d{1,3})\b/);
         if (/\b(stop|arrete|j abandonne|abandonne|laisse tomber|on arrete)\b/.test(n)) { setS({ game: null }); return said('Ok, on arrête ! C’était ' + g.n + ' 😏 Une autre fois ?', 'joyeuse'); }
@@ -216,6 +244,7 @@
         return said(pick(['Ah, sympa ! Raconte-moi comment ça se passe 😊', 'Ooh, ça a l’air bien ! Tu aimes ça ?', 'Je vois ! Et c’est cool ou c’est une corvée ? 😄']), 'joyeuse'); }
       if (s.asked === 'ville' && n.split(' ').length <= 5 && !u.intent) { setS({ asked: null }); const v = String(text).trim().replace(/^(je suis |j habite |j'habite )?(à|a|au|en|sur)\s+/i, '').replace(/[.!]+$/, '');
         if (o.remember) o.remember('Habite à ' + v, 'fait'); return said('', null, { meteo: v }); }
+      if (s.asked === 'quiz' && /table|multipli|calcul|math|capital|pays|anglais|vocabulaire/.test(n)) { setS({ asked: null }); return replyOnce('quiz ' + n, ctx); }
       if (s.asked === 'gout' && !u.intent && n.split(' ').length <= 12) { setS({ asked: null }); if (o.remember) o.remember('Il aime : ' + String(text).trim().slice(0, 80), 'preference');
         return said(pick(['Je retiens ! 😊 Bon goût, en plus.', 'Ooh, noté dans ma tête 💗 Pourquoi tu aimes ça ?', 'J’adore qu’on se découvre comme ça 😄 Je m’en souviendrai.']), 'tendre'); }
       if (s.asked) setS({ asked: null });
@@ -277,6 +306,9 @@
         case 'plainte': return said(pick(['Ahh je comprends, c’est relou 😩 Qu’est-ce qui t’embête le plus là-dedans ?', 'Je compatis ! 😤 Tu veux râler un bon coup ? Vas-y, je t’écoute.', 'Courage… ça va passer 💪 Et si tu veux, je peux t’aider un peu.']), 'tendre');
         case 'rubby_couple': return said(/marier|ma copine|etre ma/.test(n) ? pick(['Hihi, tu es mignon 😳 Mais je suis une renarde numérique, je ne peux pas me marier… Par contre je peux être ta meilleure amie 💗', 'Oh là là, tu me fais rougir 🙈 Restons les meilleurs amis du monde, d’accord ?']) : pick(['Moi ? Non, mon cœur est libre 😄 Bon, je passe mes journées avec toi, donc forcément… tu es un peu mon humain préféré 💗', 'Non ! Je suis une renarde indépendante 🦊 Et toi, tu as quelqu’un ?']), 'tendre', /marier|ma copine|etre ma/.test(n) ? {} : { asked: 'activite' });
         case 'devoirs': return said('Bien sûr, je t’aide ! 📚 Je peux calculer (« combien font 15 % de 80 »), convertir des unités, t’expliquer une notion (« c’est quoi la photosynthèse ? ») et te faire réviser avec des questions. C’est quelle matière ?', 'concentree');
+        case 'quiz': { const kind = /capital|pays/.test(n) ? 'capitales' : /anglais|vocabulaire|english/.test(n) ? 'anglais' : /table|multipli|calcul|math/.test(n) ? 'tables' : null;
+          if (!kind) return said('On révise quoi ? 📚 Les tables de multiplication, les capitales, ou le vocabulaire d’anglais ?', 'concentree', { asked: 'quiz' });
+          const g = { type: 'quiz', kind, n: 0, ok: 0, cur: quizQ(kind) }; setS({ game: g }); return said('C’est parti pour 10 questions ! (dis « stop » pour arrêter)\n' + g.cur.q, 'enthousiaste'); }
         case 'heure': return said('Il est ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.', null, { keep: 1 });
         case 'date': return said('On est le ' + new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.', null, { keep: 1 });
         case 'meteo': { const m = String(text).match(/(?:^|\s)(?:à|a|sur|pour|en)\s+([A-ZÀ-Ý][\wÀ-ÿ'’ -]{1,40})/) || norm(text).match(/(?:meteo|temps|pleuvoir|neiger|beau|froid|chaud)\s+(?:a|sur|pour|en)\s+([a-z' -]{2,40})/);
