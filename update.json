@@ -1,12 +1,13 @@
 {
- "version": "1.26.0",
- "file": "RubbyOS-Setup-1.26.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.26.0.exe",
- "size": 85801453,
+ "version": "1.27.0",
+ "file": "RubbyOS-Setup-1.27.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.27.0.exe",
+ "size": 85795760,
  "mandatory": true,
  "notes": [
-  "Menu ⋯ de Rubby sur PC : « Ce que tu lui as appris », avec un bouton Oublier",
-  "Son caractère (taquinerie, humour) influence vraiment ses réponses ; plus de variété"
+  "Rubby parle un peu anglais et espagnol, et répond poliment dans les autres langues",
+  "En appel vocal, elle répond tout de suite",
+  "Vérifié : les 40 applis de Rubby OS s’ouvrent sans erreur"
  ],
- "sha256": "9fff2186e0c06cc5c3805a24f6c852012e7d000456b852afc9d051e729c48f63"
+ "sha256": "0fc11e28d72269db4f6eb0c7bd7644e7c5a18cdb5a7691bb4a41f12e5b564a95"
 }
