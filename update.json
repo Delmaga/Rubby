@@ -1,13 +1,13 @@
 {
- "version": "1.15.0",
- "file": "RubbyOS-Setup-1.15.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.15.0.exe",
- "size": 85771074,
+ "version": "1.16.0",
+ "file": "RubbyOS-Setup-1.16.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.16.0.exe",
+ "size": 85777434,
  "mandatory": true,
  "notes": [
-  "Cerveau de Rubby amélioré : deux façons de comprendre combinées, environ 9 phrases nouvelles sur 10 comprises",
-  "Elle distingue une vraie demande d’une phrase de tous les jours, et relance",
-  "Plus de réponses identiques deux fois de suite"
+  "Rubby écoute vraiment : quand ça ne va pas, elle reformule, retient et revient prendre de tes nouvelles",
+  "Elle comprend mieux le quotidien, aide aux devoirs, réagit quand tu râles",
+  "« Tu connais X ? » : elle va chercher"
  ],
- "sha256": "64f529dce24f06d5b634672e90469aa243ce8151b2280a03a7e247e62b341e70"
+ "sha256": "20babcc8734a7822afae0600005d401e51e9fe16474d1a245a906b440046cd37"
 }
