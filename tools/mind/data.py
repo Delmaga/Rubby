@@ -69,7 +69,7 @@ I('excuse', "désolé pour tout à l'heure|pardon pour tout à l'heure|désolé 
 I('souvenir', "qu'est-ce que tu sais de moi|tu sais des choses sur moi|qu'est-ce que tu connais de moi|dis moi ce que tu sais sur moi")
 I('savoir', "qui était napoléon bonaparte|qui était louis xiv|qui est elon musk|c'est quoi le big bang|qu'est-ce que l'électricité|qui a inventé l'ampoule|comment marche un moteur|pourquoi le ciel est bleu|c'est quoi la mitose|qui a découvert l'amérique")
 I('moi_mal', "j'ai le cafard|je suis au fond du trou|ma copine m'a quitté|mon copain m'a quittée|je me suis disputé avec ma mère|je me suis fait larguer|j'ai perdu mon chien|mon chat est mort|je suis mal|je vais pas fort|ça va pas fort|j'ai le moral à zéro|je suis dégoûté de la vie|tout le monde me déteste|je me sens vide|je suis perdu|je suis perdue|j'ai raté mon exam|j'ai eu une mauvaise note|je me suis fait virer|je suis malade|j'ai mal à la tête|je suis déçu|je suis déçue")
-I('content', "j'ai eu une super nouvelle|j'ai été accepté|j'ai été acceptée|on m'a dit oui|j'ai réussi mon entretien|je pars en vacances|c'est mon anniversaire|j'ai acheté une voiture|je suis amoureux|je suis amoureuse|j'ai rencontré quelqu'un|je suis trop heureux aujourd'hui|tout se passe bien")
+I('content', "j'ai eu une super nouvelle|j'ai été accepté|j'ai été acceptée|on m'a dit oui|j'ai réussi mon entretien|je pars en vacances|j'ai acheté une voiture|je suis amoureux|je suis amoureuse|j'ai rencontré quelqu'un|je suis trop heureux aujourd'hui|tout se passe bien")
 I('stress', "j'ai trop de boulot|je vais pas y arriver|je vais jamais y arriver|j'ai trop de choses à faire|je panique|j'ai une présentation demain")
 I('faim', "qu'est-ce que je pourrais cuisiner|je cuisine quoi|une recette|donne moi une recette|j'ai une faim de loup|je crève de faim|on bouffe quoi|qu'est-ce que je fais à manger ce soir")
 I('merci', "merci pour ton aide|merci de m'avoir aidé|merci t'es top|merci c'est cool|merci pour tout|ça m'aide merci")
@@ -80,3 +80,11 @@ I('jouer', "on peut jouer|on peut faire un jeu|j'ai envie de jouer|j'ai envie de
 I('blague', "tu connais des blagues|t'as des blagues|une blague drôle|fais une blague|t'es drôle raconte une blague")
 I('bye', "allez à plus tard|à plus tard|à toute à l'heure|à tout à l'heure|je reviens tout à l'heure|à ce soir|je te parle plus tard")
 I('qui_es_tu', "c'est qui qui t'a programmée|qui t'a programmée|qui t'a codée|qui t'a inventée|c'est qui ton créateur|t'as été créée par qui")
+
+# --- nouveaux sujets ---
+I('motivation', "motive moi|j'ai besoin de motivation|j'ai pas la motivation|j'ai pas envie de travailler|j'ai la flemme de réviser|donne moi du courage|encourage moi|j'arrive pas à me motiver|dis moi un truc motivant|j'ai envie d'abandonner|je vais abandonner|booste moi")
+I('reco', "conseille moi un film|un film à regarder|tu me conseilles quel film|une série à regarder|tu connais une bonne série|conseille moi une série|un livre à lire|conseille moi un livre|une musique à écouter|conseille moi une chanson|un jeu à jouer|conseille moi un jeu|je regarde quoi ce soir|qu'est-ce que je regarde|une idée de film|recommande moi un truc")
+I('amour', "j'ai une crush|je suis amoureux de quelqu'un|comment draguer|comment parler à une fille|comment parler à un garçon|elle me répond plus|il me répond plus|je me suis disputé avec ma copine|je me suis disputée avec mon copain|comment savoir si elle m'aime|comment savoir s'il m'aime|j'ose pas lui dire|conseil d'amour|chagrin d'amour|comment la reconquérir")
+I('manque', "tu m'as manqué|je t'ai manqué|tu m'as manqué rubby|je pensais à toi|t'as pensé à moi|tu penses à moi|tu m'attendais|ça fait longtemps qu'on s'est pas parlé|je suis revenu|je suis revenue")
+I('anniv', "c'est mon anniversaire|aujourd'hui c'est mon anniversaire|j'ai mon anniversaire demain|souhaite moi bon anniversaire|j'ai pris un an|c'est mon anniv")
+I('sport', "je vais au sport|je reviens du sport|je fais du foot|j'ai fait du sport|je vais courir|je vais à la salle|tu fais du sport|j'ai musculation|j'ai un match|on a gagné le match|on a perdu le match")

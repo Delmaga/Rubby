@@ -216,6 +216,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         const q = C.question || /\?\s*$/.test(t);
         r.dit = vex ? 'Hmpf.' : q ? pick(['Hmm, là tu me poses une colle 😅 Je ne sais pas te répondre toute seule. Tu veux que je cherche ?', 'Ça, je ne sais pas… je préfère te le dire plutôt que d’inventer. Je cherche pour toi ?'])
           : pick(['Hmm… je ne suis pas sûre de bien comprendre 😅 Tu peux me le dire autrement ?', 'Je n’ai pas tout compris, mais je t’écoute ! Dis-m’en plus ?', 'Oh, d’accord ! Et ça te fait quoi, toi ?', 'Je suis encore en train d’apprendre, alors explique-moi un peu plus 😊', 'Raconte-moi la suite ! 😊']);
+        if (Mind && !q) Mind.missed(t);
         if (q && Mind && !vex) Mind.after({ offer: 'cherche:' + t.trim().replace(/\s*\?+$/, '').slice(0, 120) }); }
       return r;
     }
@@ -290,6 +291,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         const msgs = [{ role: 'system', content: sysOf(ctx) }].concat(hist.slice(-16).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.r === 'u' ? h.t : JSON.stringify({ dit: h.t }) })))
           .concat([{ role: 'user', content: '[Moment spontané — ce message vient du système, pas de ton humain] ' + (why || 'Ton humain ne t’a rien écrit depuis un moment.') + ' Tu as envie de lui parler, de toi-même : pose-lui une question sur sa vie ou sur ce dont vous avez parlé, partage une pensée, une envie, une humeur, ou une remarque. Une ou deux phrases maximum, naturelles, sans répéter tes messages précédents. Pas d’actions.' }]);
         const out = await o.llm(msgs); if (out) t = parse(out).dit; } catch (e) {} }
+      if (!t) { const an = factsOf().find(x => /^Son anniversaire : le /.test(x)); if (an && an.slice(22) === new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) && st.get('annivDit', '') !== new Date().toDateString()) { st.set('annivDit', new Date().toDateString()); t = 'JOYEUX ANNIVERSAIRE' + (prenom() ? ' ' + prenom() : '') + ' !! 🎂🎉 Je n’ai pas oublié ! Tu fais quoi pour fêter ça ?'; } }
       if (!t) { const p = prenom(), f = factsOf().filter(x => !/^Son prénom|^\(supposé\)|^Vous avez/.test(x)); const m = B.mood();
         t = m === 'vexee' ? 'Bon… je boude encore un peu, mais tu me manques quand même. 😤' : m === 'fatiguee' ? 'Il se fait tard' + (p ? ' ' + p : '') + '… tu ne devrais pas aller dormir ? 😴'
           : pick(['Hey' + (p ? ' ' + p : '') + ' ! Tu fais quoi de beau ? 😊', 'Je m’ennuie un peu sans toi… raconte-moi ta journée ?', f.length ? 'Au fait, je repensais à ça : « ' + pick(f) + ' ». Tu m’en dis plus ?' : 'Dis, j’ai envie de mieux te connaître : c’est quoi ta passion ?', 'Tu as mangé au moins ? 😄']); }

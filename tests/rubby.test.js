@@ -104,5 +104,12 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('jeu du nombre mystère jouable jusqu’au bout', fini);
     const ns = (await B.ask('dfgh qsdk', {})).dit; t('ne parle plus jamais de clé ni de cerveau à brancher', !/clé|cerveau en ligne|administrateur/i.test(ns), ns); }
 
+  /* 12. on peut lui apprendre des choses, et elle apprend toute seule des reformulations */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} });
+    await B.ask('quand je dis bisou tu réponds Bisou bisou 😘', {}); t('réponse apprise', /Bisou bisou/.test((await B.ask('bisou', {})).dit));
+    await B.ask('zboub ça veut dire salut', {}); t('mot appris', B.mind().understand('zboub').intent === 'salut');
+    await B.ask('wsh la miss bien ou quoi', {}); await B.ask('salut ça va ?', {}); t('apprend seule quand on reformule', B.mind().understand('wsh la miss bien ou quoi').intent === 'salut');
+    await B.ask('oublie ce que je t’ai appris', {}); t('peut tout oublier', B.mind().understand('zboub').intent !== 'salut'); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
