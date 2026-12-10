@@ -227,6 +227,13 @@
     };
     /* mémoriser ce qu'elle vient de proposer / demander (après sa réponse) */
     M.busy = () => !!S().game;
+    /* partage entre tes appareils (téléphone, PC…) : même compte = même apprentissage */
+    M.exportLearn = () => ({ c: custom().map(x => ({ q: x.q, a: x.a, at: x.at || 0 })), l: learned().map(x => ({ t: x.t, i: x.i, at: x.at || 0, auto: x.auto ? 1 : 0 })) });
+    M.mergeLearn = d => { if (!d || typeof d !== 'object') return; let ch = false;
+      const C = custom(), L = learned();
+      for (const x of (Array.isArray(d.c) ? d.c : []).slice(-200)) if (x && typeof x.q === 'string' && typeof x.a === 'string' && x.q.length <= 80 && x.a.length <= 300 && !C.some(y => clean(y.q) === clean(x.q))) { C.push({ q: x.q, a: x.a, at: +x.at || 0 }); ch = true; }
+      for (const x of (Array.isArray(d.l) ? d.l : []).slice(-300)) if (x && typeof x.t === 'string' && typeof x.i === 'string' && x.t.length <= 80 && (o.data || G.RUBBY_MIND_DATA || {})[x.i] && !L.some(y => clean(y.t) === clean(x.t))) { L.push({ t: x.t, i: x.i, at: +x.at || 0, auto: x.auto ? 1 : 0 }); ch = true; }
+      if (ch) { st.set('mind.custom', C.slice(-200)); st.set('mind.learn', L.slice(-300)); rebuild(); } };
     /* elle n'a pas compris : si tu reformules juste après, elle apprendra ta première phrase toute seule */
     M.missed = t => { t = String(t || '').trim(); const w = clean(t).split(' ').filter(x => /[a-z]/.test(x)); if (w.length >= 2 && w.length <= 8 && t.length <= 80) setS({ miss: { t, at: Date.now() } }); };
     M.taught = () => ({ reponses: custom().map(x => ({ q: x.q, a: x.a })), phrases: learned().map(x => ({ t: x.t, i: x.i, auto: !!x.auto })) });

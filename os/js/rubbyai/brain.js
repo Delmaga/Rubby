@@ -80,6 +80,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
 
   function create(o) {
     const st = o.store, CORE = G.RubbyCore;
+    const Mind = G.RubbyMind && G.RUBBY_MIND_DATA ? G.RubbyMind.create({ store: st, remember: (f, k) => B.remember(f, k) }) : null;
     let hist, last = Date.now();
     const B = { tools: o.tools || {} };
     /* moteurs : émotions, contexte, mémoire, personnalité, initiative (js/rubbyai/core.js) */
@@ -103,7 +104,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     const save = () => { st.set('emo2', Emo.export()); st.set('emo', Emo.legacy()); st.set('hist.' + cur, hist.slice(-200)); st.set('facts', factsOf().slice(-200));
       const c = convs.find(x => x.id === cur); if (c) { if (!c.manual && (!c.titre || c.titre === 'Nouvelle discussion')) c.titre = titleOf(hist); if (hist.length) c.at = hist[hist.length - 1].at || Date.now(); }
       st.set('convs', convs); st.set('cur', cur);
-      if (o.onSave) try { o.onSave({ facts: factsOf().slice(-200), emo: Emo.legacy() }); } catch (e) {} };
+      if (o.onSave) try { o.onSave(Object.assign({ facts: factsOf().slice(-200), emo: Emo.legacy() }, Mind ? { learn: Mind.exportLearn() } : {})); } catch (e) {} };
     B.convs = () => convs.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map(c => Object.assign({ actuelle: c.id === cur }, c));
     B.current = () => cur;
     const episode = () => { const c = convs.find(x => x.id === cur); if (c && hist.filter(h => h.r === 'u').length >= 3) Mem.add('Vous avez discuté de « ' + c.titre + ' »', 'episode', true); };
@@ -132,7 +133,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       if (c.question) Emo.feel('question', 'il me pose une question', 0.5);
       if (LOVE.test(n) || /\b(t es|tu es) (trop |vraiment |super )?(drole|marrante|forte|intelligente|mignonne|cool)\b/.test(n)) { Emo.feel(/merci/.test(n) ? 'merci' : 'compliment', '« ' + String(t).slice(0, 40) + ' »'); return 'love'; }
       return joke ? 'joke' : null; };
-    B.merge = d => { if (!d) return; Mem.merge(d.facts || []); st.set('facts', factsOf().slice(-200)); };
+    B.merge = d => { if (!d) return; Mem.merge(d.facts || []); st.set('facts', factsOf().slice(-200)); if (Mind && d.learn) Mind.mergeLearn(d.learn); };
     B.remember = (f, kind, sure = true) => { const m = Mem.add(f, kind, sure); if (m) save(); return !!m; };
     B.forget = i => { const m = Mem.all()[i]; if (m) { Mem.remove(m.id); save(); } };
     B.facts = () => factsOf();
@@ -140,7 +141,6 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     B.history = () => hist.slice();
     B.clear = () => { hist = []; const c = convs.find(x => x.id === cur); if (c && !c.manual) c.titre = 'Nouvelle discussion'; save(); };
     const toolsText = () => Object.entries(B.tools).map(([k, t]) => `- ${k}${t.args ? ' ' + t.args : ''} : ${t.desc}${t.danger ? ' (confirmation)' : ''}`).join('\n');
-    const Mind = G.RubbyMind && G.RUBBY_MIND_DATA ? G.RubbyMind.create({ store: st, remember: (f, k) => B.remember(f, k) }) : null;
     B.mind = () => Mind;
     /* une demande d'action (ouvrir, chercher, rappel, calcul…) : c'est le cerveau des commandes qui s'en occupe */
     /* il se présente (prénom, âge, ville, goûts) : c'est la mémoire qui s'en occupe */
