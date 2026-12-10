@@ -140,7 +140,7 @@
   }
 
   /* reformuler ce qu'il a dit, de son point de vue à elle (je → tu, mon → ton…) */
-  const SWAP = [[/\bje me suis\b/gi, 'tu t’es'], [/\bje m[’']en suis\b/gi, 'tu t’en es'], [/\bje me\b/gi, 'tu te'], [/\bje suis\b/gi, 'tu es'], [/\bj[’']ai\b/gi, 'tu as'], [/\bje m[’']/gi, 'tu t’'], [/\bj[’']/gi, 'tu '], [/\bje\b/gi, 'tu'], [/\bme\b/gi, 'te'], [/\bm[’']/gi, 't’'], [/\bmoi\b/gi, 'toi'],
+  const SWAP = [[/\bje me suis\b/gi, 'tu t’es'], [/\bje m[’']en suis\b/gi, 'tu t’en es'], [/\bje me\b/gi, 'tu te'], [/\bje suis\b/gi, 'tu es'], [/\bj ai\b/gi, 'tu as'], [/\bm a\b/gi, 't’a'], [/\bm ont\b/gi, 't’ont'], [/\bm[’']ont\b/gi, 't’ont'], [/\bm[’']a\b/gi, 't’a'], [/\bj[’']ai\b/gi, 'tu as'], [/\bje m[’']/gi, 'tu t’'], [/\bj[’']/gi, 'tu '], [/\bje\b/gi, 'tu'], [/\bme\b/gi, 'te'], [/\bm[’']/gi, 't’'], [/\bmoi\b/gi, 'toi'],
     [/\bmon\b/gi, 'ton'], [/\bma\b/gi, 'ta'], [/\bmes\b/gi, 'tes'], [/\bnous\b/gi, 'vous'], [/\bnotre\b/gi, 'votre'], [/\bnos\b/gi, 'vos']];
   const reflect = t => { let x = ' ' + String(t).trim().replace(/[.!…]+$/, '') + ' '; const tmp = []; SWAP.forEach(([re, to], i) => { x = x.replace(re, () => { tmp.push(to); return '§' + (tmp.length - 1) + '§'; }); });
     return x.replace(/§(\d+)§/g, (_, i) => tmp[+i]).replace(/\btu (as|es|vais|fais|peux|dois|sais|veux)\b/g, 'tu $1').replace(/\s+/g, ' ').trim(); };

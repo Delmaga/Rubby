@@ -139,15 +139,7 @@
       sheet(); };
     S.onchange = e => { if (e.target.dataset.trait) brain.persona().set(e.target.dataset.trait, e.target.value); if (e.target.matches('[data-auto]')) brain.autonomy().setLevel(e.target.value); if (e.target.matches('[data-voice]')) store.set('voice', e.target.checked); if (e.target.matches('[data-free]')) { store.set('quiet', !e.target.checked); if (sb && me) sb.from('ai_memory').update({ spontane: e.target.checked }).eq('owner', me.id).then(() => {}, () => {}); } };
   }
-  /* administrateur : brancher mon cerveau directement depuis la discussion */
-  function keyCard() {
-    const d = document.createElement('div'); d.className = 'm a';
-    d.innerHTML = `<b>🧠 Branche mon cerveau en ligne</b> (gratuit, 2 minutes) :<br>1. Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#ff9cc6">aistudio.google.com/apikey</a> et clique « Create API key ».<br>2. Copie la clé et colle-la ici :<div style="display:flex;gap:6px;margin-top:8px"><input data-k type="password" autocomplete="off" placeholder="Clé Google Gemini" style="flex:1;min-width:0;padding:9px 11px;border-radius:12px;border:1px solid #ffffff33;background:#0005;color:#fff;font-size:15px"><button class="btn" data-go>Brancher</button></div><small data-msg>La clé reste sur le serveur Rubby : elle n’est jamais envoyée aux appareils.</small>`;
-    log.appendChild(d); log.scrollTop = 1e9;
-    d.querySelector('[data-go]').onclick = async () => { const k = d.querySelector('[data-k]').value.trim(), m = d.querySelector('[data-msg]'); if (!k) return; m.textContent = 'Je teste la clé…';
-      try { await cloud.setKey('gemini', k); d.remove(); onl = true; st(); add('a', '✨ Ça y est, mon cerveau en ligne est branché ! Je peux enfin parler de tout avec toi, même quand ton PC est éteint 💗'); }
-      catch (e) { m.textContent = '😕 ' + (/double authentification/i.test(e.message) ? 'Il faut être connecté avec la double authentification : fais-le depuis Rubby Staff › Cerveau de Rubby sur le PC.' : e.message); } };
-  }
+
   async function start() {
     if (!sb) { $('login').classList.add('on'); $('app').style.display = 'none'; return; }
     try { const { data: s } = await sb.auth.getSession(); if (!s.session) throw 0; const { data: p } = await sb.from('accounts').select('id, display_name, login, role, active').eq('id', s.session.user.id).maybeSingle(); if (!p || p.role === 'guest' || p.active === false) throw 0; me = p; }
