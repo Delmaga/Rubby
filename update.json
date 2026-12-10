@@ -1,12 +1,12 @@
 {
- "version": "1.19.0",
- "file": "RubbyOS-Setup-1.19.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.19.0.exe",
- "size": 85799336,
+ "version": "1.20.0",
+ "file": "RubbyOS-Setup-1.20.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.20.0.exe",
+ "size": 85789017,
  "mandatory": true,
  "notes": [
-  "Rubby vit à ton rythme (matin, midi, soir, nuit) et accorde ses phrases au féminin si besoin",
-  "Quand tu racontes ta vie, elle s’intéresse au sujet, pose une vraie question et suit ta réponse"
+  "Rubby est curieuse : elle te pose des questions pour mieux te connaître et retient tes réponses",
+  "Elle a sa petite vie : une anecdote à elle chaque jour"
  ],
- "sha256": "94ebe529c8f33f12f54de0e63df9d83208123b1ce6637309e5112cc8d7248605"
+ "sha256": "e99d4f059aeb9b1644f12b5097e02a41a969fd40ddc9d1cd9fad8dc4a8b76bd8"
 }
