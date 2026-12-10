@@ -137,6 +137,7 @@
       <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="row"><span>${esc(r.texte)}<br><small style="opacity:.6">${new Date(r.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><button class="btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="mut">Aucun.</p>'}
       <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="row"><span>${esc(n.t)}</span><button class="btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune.</p>'}
       <h3>🔒 Sécurité</h3><button class="btn" data-lock>Verrou Face ID / empreinte</button>
+      <h3>📔 Son journal</h3><p class="mut">Ce qu’elle a vécu chaque jour, et ce que vous avez partagé.</p><button class="btn" data-journal>Lire son journal</button>
       <h3>💬 Discussions</h3><button class="btn" data-convs>Mes discussions</button> <button class="btn" data-clear>Vider celle-ci</button>`;
     S.classList.add('on');
     S.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.matches('[data-x]')) return S.classList.remove('on');
@@ -149,6 +150,9 @@
       if (b.dataset.tr || b.dataset.tp) { brain.mind().forgetTaught(b.dataset.tr ? 'r' : 'p', b.dataset.tr || b.dataset.tp); cloud.push && cloud.push({ learn: brain.mind().exportLearn() }); }
       if (b.dataset.msure || b.dataset.medit || b.dataset.mdel || b.matches('[data-madd]')) cloud.push && cloud.push({ facts: brain.facts() }); if (b.dataset.r) store.set('rappels', reminders().filter(x => String(x.id) !== b.dataset.r)); if (b.dataset.n) { const L = store.get('notes', []); L.splice(+b.dataset.n, 1); store.set('notes', L); }
       if (b.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.classList.remove('on'); return; }
+      if (b.matches('[data-journal]')) { const J = brain.mind ? brain.mind().journal(brain.memory().all(), 21) : [];
+        S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="flex:1">📔 Journal de Rubby</h2><button class="btn" data-back>‹ Retour</button></div>` + J.map(d => `<h3 style="text-transform:capitalize">${esc(d.date)}</h3>${d.lignes.map(l => `<p style="margin:4px 0">${esc(l)}</p>`).join('')}`).join('');
+        S.onclick = e2 => { if (e2.target.closest('[data-back]')) sheet(); }; return; }
       if (b.matches('[data-convs]')) return convList();
       if (b.matches('[data-lock]')) { S.classList.remove('on'); return window.RubbyLock && RubbyLock.screen(me && me.login); }
       sheet(); };

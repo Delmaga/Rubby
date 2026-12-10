@@ -271,10 +271,14 @@
             + (T.reponses.map((x, i) => `<div class="fact"><span>« ${esc(x.q)} » → ${esc(x.a)}</span><button class="nv-btn" data-tr="${i}">Oublier</button></div>`).join('') + T.phrases.map((x, i) => `<div class="fact"><span>« ${esc(x.t)} »<br><small style="opacity:.6">${x.auto ? 'appris toute seule' : 'tu le lui as appris'}</small></span><button class="nv-btn" data-tp="${i}">Oublier</button></div>`).join('') || '<p class="nv-mut">Rien pour l’instant.</p>'); })()}
           <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="fact"><span>${esc(r.texte)} — ${new Date(r.at).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="nv-btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="nv-mut">Aucun.</p>'}
           <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="fact"><span>${esc(n.t)}</span><button class="nv-btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="nv-mut">Aucune.</p>'}
+          <h3>📔 Son journal</h3><p class="nv-mut">Ce qu’elle a vécu chaque jour, et ce que vous avez partagé.</p><button class="nv-btn" data-journal>Lire son journal</button>
           <h3>🗑️ Conversation</h3><button class="nv-btn" data-clear>Effacer la conversation</button>
           <p class="nv-mut" style="margin-top:14px">${hasPC() ? 'Sur ce compte, Rubby peut ouvrir tes applis, tes dossiers et fichiers, lire tes fichiers texte, vérifier la sécurité, gérer la musique et verrouiller le PC. Éteindre, redémarrer, fermer une fenêtre ou créer un fichier : toujours avec ton accord.' : TEAMPC() ? 'Compte staff : Rubby n’a pas accès aux fichiers du PC.' : 'Ici, Rubby n’a pas accès au vrai PC.'}</p>`;
         S.onclick = async e => { const t = e.target.closest('button'); if (!t) return;
           if (t.matches('[data-x]')) return S.remove();
+          if (t.matches('[data-journal]')) { const J = brain.mind ? brain.mind().journal(brain.memory().all(), 21) : [];
+            S.innerHTML = `<div style="display:flex;align-items:center"><h2 style="margin:0;flex:1">📔 Journal de Rubby</h2><button class="nv-btn" data-jback>‹ Retour</button></div>` + J.map(d => `<h3 style="text-transform:capitalize">${esc(d.date)}</h3>${d.lignes.map(l => `<p style="margin:4px 0">${esc(l)}</p>`).join('')}`).join(''); return; }
+          if (t.matches('[data-jback]')) { S.remove(); return sheet(); }
           if (t.matches('[data-dl]')) return RN.openExternal('https://ollama.com/download');
           if (t.matches('[data-inst]')) { S.remove(); return installCard(true); }
           if (t.matches('[data-re]')) { ST = null; S.remove(); sheet(); setSt(); return; }

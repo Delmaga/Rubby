@@ -208,8 +208,8 @@
     'j’ai regardé la météo du monde entier, il neige au Canada ❄️', 'j’ai réfléchi à la question : est-ce qu’un renard numérique peut avoir froid ? Je crois que non. Enfin… j’espère 😅', 'j’ai compté les étoiles dans une photo de la Voie lactée. J’ai abandonné à 3 000 ✨',
     'j’ai inventé une nouvelle blague, mais je la garde pour plus tard 😏', 'j’ai rêvassé à un voyage au Japon, avec les cerisiers en fleurs 🌸', 'j’ai appris plein de mots en anglais, je suis trop fière', 'j’ai fait une liste des meilleures crêpes du monde. Spoiler : chocolat banane gagne 🥞',
     'je me suis demandé à quoi ressemble la pluie en vrai 🌧️', 'j’ai joué toute seule au nombre mystère. J’ai gagné. Et perdu. En même temps 🤔'];
-  const today = () => { const d = new Date(); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
-  const maJournee = () => JOURNEE[today() % JOURNEE.length], monFait = () => FAITS[(today() * 7) % FAITS.length];
+  const today = (d = new Date()) => d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+  const maJournee = (d) => JOURNEE[today(d) % JOURNEE.length], monFait = () => FAITS[(today() * 7) % FAITS.length];
   const topicReply = n => { for (const [re, L] of TOPICS) if (re.test(n)) return L[Math.floor(Math.random() * L.length)]; return null; };
 
   /* ---------------------------------------------------------------- répondre */
@@ -487,6 +487,22 @@
     };
     /* mémoriser ce qu'elle vient de proposer / demander (après sa réponse) */
     M.skills = t => skills(t, clean(t));
+    /* son journal : chaque jour, ce qu'elle a vécu (son anecdote) et ce que vous avez partagé, écrit avec ses mots */
+    M.journal = (mems, days = 14) => { const by = new Map(), key = t => new Date(t).toDateString();
+      for (const m of (mems || [])) { if (!m || !m.at) continue; const k = key(m.at); if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
+      const first = Math.min(S().first || Date.now(), ...(mems || []).map(m => m && m.at || Date.now())), out = [], IL = S().fem ? 'Elle' : 'Il';
+      for (let i = 0; i < days; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); if (d.getTime() < first - 864e5) break;
+        const L = by.get(d.toDateString()) || [], lines = ['Aujourd’hui ' + maJournee(d)];
+        for (const m of L) { const t = String(m.t || '');
+          if (/^Moment difficile : /.test(t)) lines.push(IL + ' n’allait pas très bien : « ' + t.slice(19, 100) + ' ». J’espère que ça va mieux 💗');
+          else if (/^Bonne nouvelle : /.test(t)) lines.push(IL + ' m’a annoncé une bonne nouvelle : « ' + t.slice(17, 100) + ' » 🥳');
+          else if (/^Son prénom : /.test(t)) lines.push(IL + ' m’a dit son prénom : ' + t.slice(13) + ' 😊');
+          else if (/^Activité récente : /.test(t)) lines.push(IL + ' m’a raconté : « ' + t.slice(19, 100) + ' »');
+          else if (/^(Son|Sa|Ses) .+ : /.test(t)) lines.push('J’ai appris : ' + t.replace(/^Son /, 'son ').replace(/^Sa /, 'sa ').replace(/^Ses /, 'ses ').slice(0, 110));
+          else lines.push('J’ai retenu : « ' + t.replace(/^Il m’a dit : /, '').slice(0, 100) + ' »'); }
+        if (!L.length && i === 0) lines.push('On n’a pas encore beaucoup parlé aujourd’hui… j’ai hâte 😊');
+        out.push({ date: d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }), lignes: lines.slice(0, 8) }); }
+      return out; };
     /* de quoi parler d'elle-même (sans cerveau avancé) : anecdote du jour, fait étonnant, question pour te connaître */
     M.spontaneous = ctx => { ctx = ctx || {}; const st0 = S(), F = (ctx.facts || []).join(' | '), P = ctx.prenom ? ' ' + ctx.prenom : '';
       const libre = CURIEUX.filter(([k, , lab]) => !(st0.connu || []).includes(k) && !F.includes(lab) && !(k === 'ville' && /Habite/.test(F)) && !(k === 'anniv' && /anniversaire/.test(F)));
