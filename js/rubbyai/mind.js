@@ -487,6 +487,12 @@
     };
     /* mémoriser ce qu'elle vient de proposer / demander (après sa réponse) */
     M.skills = t => skills(t, clean(t));
+    /* de quoi parler d'elle-même (sans cerveau avancé) : anecdote du jour, fait étonnant, question pour te connaître */
+    M.spontaneous = ctx => { ctx = ctx || {}; const st0 = S(), F = (ctx.facts || []).join(' | '), P = ctx.prenom ? ' ' + ctx.prenom : '';
+      const libre = CURIEUX.filter(([k, , lab]) => !(st0.connu || []).includes(k) && !F.includes(lab) && !(k === 'ville' && /Habite/.test(F)) && !(k === 'anniv' && /anniversaire/.test(F)));
+      const opts = [() => 'Tu sais quoi' + P + ' ? Aujourd’hui ' + maJournee(), () => { const used = st0.faits || [], L = FAITS.filter(f => !used.includes(f)), f = (L.length ? L : FAITS)[Math.floor(Math.random() * (L.length || FAITS.length))]; setS({ offer: 'fait', faits: used.concat(f).slice(-12) }); return 'Hey' + P + ' ! J’ai appris un truc fou : ' + f.charAt(0).toLowerCase() + f.slice(1) + ' Tu en veux un autre ?'; }];
+      if (libre.length) opts.push(() => { const [k, q] = libre[Math.floor(Math.random() * libre.length)]; setS({ connu: (st0.connu || []).concat(k), curieux: k, asked: 'curieux' }); return 'Coucou' + P + ' ! ' + q; });
+      return opts[Math.floor(Math.random() * opts.length)](); };
     /* prendre des nouvelles plus tard (entre 3 h et 3 jours après un moment difficile) */
     M.followUp = () => { const f = S().suivi; if (!f || !f.t) return null; const age = Date.now() - f.at; if (age < 3 * 3600e3 || age > 3 * 864e5) return null; setS({ suivi: null }); return (age > 20 * 3600e3 ? 'Hier' : 'Tout à l’heure') + ' tu n’allais pas très bien (« ' + f.t.slice(0, 70) + (f.t.length > 70 ? '…' : '') + ' »). Ça va un peu mieux ? 💗'; };
     M.busy = () => !!S().game;

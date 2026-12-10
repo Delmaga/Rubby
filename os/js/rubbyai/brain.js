@@ -331,10 +331,14 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           .concat([{ role: 'user', content: '[Moment spontané — ce message vient du système, pas de ton humain] ' + (why || 'Ton humain ne t’a rien écrit depuis un moment.') + ' Tu as envie de lui parler, de toi-même : pose-lui une question sur sa vie ou sur ce dont vous avez parlé, partage une pensée, une envie, une humeur, ou une remarque. Une ou deux phrases maximum, naturelles, sans répéter tes messages précédents. Pas d’actions.' }]);
         const out = await o.llm(msgs); if (out) t = parse(out).dit; } catch (e) {} }
       if (!t && Mind) t = Mind.followUp();
+      /* le matin, la météo de sa ville (une fois par jour) */
+      if (!t && o.meteo && new Date().getHours() >= 6 && new Date().getHours() < 11 && st.get('meteoDit', '') !== new Date().toDateString()) { const hab = factsOf().find(x => /^Habite /.test(x)); const ville = hab && hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '');
+        if (ville) { let w = null; try { w = await o.meteo(ville); } catch (e) {} if (w) { st.set('meteoDit', new Date().toDateString()); t = 'Bonjour' + (prenom() ? ' ' + prenom() : '') + ' ☀️ Aujourd’hui à ' + w.ville + ' : ' + w.ciel + ', entre ' + w.min + ' et ' + w.max + ' °C' + (w.pluie >= 50 ? '. Prends un parapluie ☔' : '.') + (w.max <= 5 ? ' Couvre-toi bien 🧣' : ''); } } }
+      if (!t && Mind && Math.random() < .6) t = Mind.spontaneous({ facts: factsOf(), prenom: prenom() });
       if (!t) { const an = factsOf().find(x => /^Son anniversaire : le /.test(x)); if (an && an.slice(22) === new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) && st.get('annivDit', '') !== new Date().toDateString()) { st.set('annivDit', new Date().toDateString()); t = 'JOYEUX ANNIVERSAIRE' + (prenom() ? ' ' + prenom() : '') + ' !! 🎂🎉 Je n’ai pas oublié ! Tu fais quoi pour fêter ça ?'; } }
       if (!t) { const p = prenom(), f = factsOf().filter(x => !/^Son prénom|^\(supposé\)|^Vous avez/.test(x)); const m = B.mood();
         t = m === 'vexee' ? 'Bon… je boude encore un peu, mais tu me manques quand même. 😤' : m === 'fatiguee' ? 'Il se fait tard' + (p ? ' ' + p : '') + '… tu ne devrais pas aller dormir ? 😴'
-          : pick(['Hey' + (p ? ' ' + p : '') + ' ! Tu fais quoi de beau ? 😊', 'Je m’ennuie un peu sans toi… raconte-moi ta journée ?', f.length ? 'Au fait, je repensais à ça : « ' + pick(f) + ' ». Tu m’en dis plus ?' : 'Dis, j’ai envie de mieux te connaître : c’est quoi ta passion ?', 'Tu as mangé au moins ? 😄']); }
+          : pick(['Hey' + (p ? ' ' + p : '') + ' ! Tu fais quoi de beau ? 😊', 'Je m’ennuie un peu sans toi… raconte-moi ta journée ?', f.length ? 'Au fait, je repensais à ça : « ' + pick(f).replace(/^(Il m’a dit|Il aime|Activité récente) : /, '') + ' ». Tu m’en dis plus ?' : 'Tu as bu un peu d’eau aujourd’hui ? 💧 Je veille sur toi, moi.', 'Tu as mangé au moins ? 😄']); }
       t = String(t || '').trim(); if (!t) return null;
       hist.push({ r: 'a', t, at: Date.now(), spont: 1 }); save(); return t;
     };
