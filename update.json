@@ -1,12 +1,14 @@
 {
- "version": "1.21.0",
- "file": "RubbyOS-Setup-1.21.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.21.0.exe",
- "size": 85789124,
+ "version": "1.22.0",
+ "file": "RubbyOS-Setup-1.22.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.22.0.exe",
+ "size": 85799798,
  "mandatory": true,
  "notes": [
-  "Quand Rubby t’explique quelque chose, elle propose d’en dire plus et continue",
-  "Sous son nom, plus de mention technique du cerveau : juste son humeur"
+  "Correction : « rappelle-moi à 18h… » n’est plus pris pour un prénom",
+  "Rappels à une heure précise (« à 18h », « demain », « réveil à 7h »)",
+  "Rubby comprend les emojis, les hésitations et le langage SMS ; elle compatit aux journées difficiles",
+  "Elle a ses goûts à elle (« tu préfères X ou Y ? »)"
  ],
- "sha256": "55cdbea9a55d79b2e17dccc4610524e41732b6a3b05af5ec4908679f6a680d65"
+ "sha256": "84ad0426042e04c148cf901bf11f1b18d80f3afbdd7c5e05ec01f6c9499e1660"
 }
