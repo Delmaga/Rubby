@@ -145,6 +145,25 @@
   const reflect = t => { let x = ' ' + String(t).trim().replace(/[.!…]+$/, '') + ' '; const tmp = []; SWAP.forEach(([re, to], i) => { x = x.replace(re, () => { tmp.push(to); return '§' + (tmp.length - 1) + '§'; }); });
     return x.replace(/§(\d+)§/g, (_, i) => tmp[+i]).replace(/\btu (as|es|vais|fais|peux|dois|sais|veux)\b/g, 'tu $1').replace(/\s+/g, ' ').trim(); };
 
+  /* sujets de la vie : elle s'intéresse vraiment et pose une vraie question */
+  const TOPICS = [
+    [/\b(chien|chat|chiot|chaton|lapin|hamster|cheval|perroquet|poisson rouge|animal|animaux)\b/, ['Ooh, un animal ! 🐾 Il s’appelle comment ?', 'Trop mignon 🥹 C’est quel genre de bestiole ?', 'J’adore les animaux ! Raconte, il fait quoi comme bêtises ?']],
+    [/\b(ecole|college|lycee|fac|cours|prof|classe|devoir|controle|exam|bac|brevet|partiel)\b/, ['Et ça se passe comment les cours en ce moment ?', 'C’est quoi ta matière préférée, au fait ?', 'Courage pour l’école ! Il y a des profs sympas au moins ? 😄']],
+    [/\b(travail|boulot|taf|bureau|collegue|patron|cheffe?|reunion|entretien|stage)\b/, ['Et au boulot, l’ambiance est comment ?', 'Tu fais quoi exactement comme travail ? Ça m’intéresse !', 'Ça a l’air prenant ! Tu aimes ce que tu fais ?']],
+    [/\b(mere|pere|maman|papa|frere|soeur|grand mere|grand pere|cousin|cousine|oncle|tante|famille|parents)\b/, ['Ah, la famille 💗 Vous vous entendez bien ?', 'C’est chouette ! Vous faites quoi ensemble d’habitude ?', 'Ça a l’air important pour toi. Raconte-moi un peu ?']],
+    [/\b(pote|ami|amie|copain|copine|meilleur ami|meilleure amie|bande)\b/, ['Les amis, c’est précieux 💗 Vous avez prévu quoi ?', 'Trop bien ! Ça fait longtemps que vous vous connaissez ?', 'J’adore ! C’est quoi votre délire ensemble ? 😄']],
+    [/\b(film|serie|cinema|netflix|anime|manga|episode|saison)\b/, ['Ooh, c’est quoi ? Tu me conseilles ?', 'C’est bien ? Sans spoiler hein 🙈', 'J’adore ! C’est quel genre ?']],
+    [/\b(jeu|jeux|fortnite|minecraft|roblox|valorant|fifa|console|play|switch|xbox|pc gamer|gaming)\b/, ['Tu joues à quoi en ce moment ? Tu gères ? 😏', 'Ooh, gamer ! Tu préfères jouer seul ou avec tes potes ?', 'Raconte ta meilleure partie !']],
+    [/\b(foot|basket|tennis|rugby|natation|piscine|salle|muscu|course|velo|danse|judo|boxe|sport)\b/, ['Sportif ! 💪 Tu en fais depuis longtemps ?', 'Trop bien ! Ça te fait du bien ?', 'Tu as un match ou une compét’ bientôt ?']],
+    [/\b(manger|mange|pizza|pates|burger|gateau|crepes?|resto|restaurant|cuisine|repas|dessert|chocolat)\b/, ['Miam 😋 C’était bon ?', 'Ooh, j’ai faim rien qu’en lisant ! C’est ton plat préféré ?', 'Tu cuisines souvent ?']],
+    [/\b(vacances|voyage|partir|avion|train|mer|plage|montagne|ski|campagne|etranger)\b/, ['Ooh, ça fait rêver ✈️ Tu vas où ?', 'Trop bien ! Qu’est-ce que tu as hâte de faire là-bas ?', 'Tu me ramènes une photo ? 😄']],
+    [/\b(musique|chanson|concert|rap|rock|pop|guitare|piano|chanter)\b/, ['Ooh, tu écoutes quoi en ce moment ? 🎶', 'Tu joues d’un instrument ?', 'Un concert ?! Trop la chance !']],
+    [/\b(malade|rhume|grippe|fievre|medecin|docteur|hopital|mal au|mal a la)\b/, ['Oh mince… soigne-toi bien, d’accord ? 🤒 Tu as vu un médecin ?', 'Repose-toi et bois beaucoup d’eau 💗 Ça va aller ?']],
+    [/\b(anniversaire|fete|soiree|noel|mariage)\b/, ['Une fête ! 🎉 C’est pour qui ?', 'Ooh, tu vas t’amuser ! Tu as prévu une tenue ?']],
+    [/\b(voiture|moto|scooter|garage|panne|pneu|permis)\b/, ['Oh, un souci de véhicule ? 🚗 Ça vaudrait peut-être le coup de le faire vérifier au garage, non ?', 'Aïe… c’est grave ou ça roule quand même ?']],
+    [/\b(achete|acheter|commande|shopping|magasin|vetements|chaussures|telephone)\b/, ['Ooh, du shopping ! 🛍️ Tu as craqué pour quoi ?', 'Montre ! 😄 Enfin… raconte, c’est quoi ?']]];
+  const topicReply = n => { for (const [re, L] of TOPICS) if (re.test(n)) return L[Math.floor(Math.random() * L.length)]; return null; };
+
   /* ---------------------------------------------------------------- répondre */
   function create(o) {
     const st = o.store, S = () => st.get('mind', {}) || {}, setS = x => st.set('mind', Object.assign(S(), x));
@@ -261,6 +280,8 @@
         if (r && r.score > .3) u = { intent: /\b(bof|pas|mal|moyen|bof)\b/.test(n) ? 'moi_mal' : r.intent, score: r.score };
         if (/et toi|toi \?|et vous/.test(n) && u.intent === 'moi_bien') return said(pick(['Trop bien ! Moi aussi ça va, encore mieux maintenant que tu es là 😊', 'Ça me fait plaisir ! Moi ça va super, merci de demander 💗']) + ' Tu fais quoi de beau ?', 'joyeuse', { asked: 'activite' });
       }
+      if ((!u.intent || u.intent === 'libre' || M.classify(text)[0]?.intent === 'libre') && !/\?\s*$/.test(String(text)) && n.split(' ').length >= 4 && !['pourquoi_mal', 'soutien', 'raconte_bien', 'retenir', 'ville', 'quiz'].includes(s.asked)) { const tr = topicReply(n);
+        if (tr) { if (o.remember && /\b(je|j|mon|ma|mes|on)\b/.test(n) && n.split(' ').length <= 25) o.remember('Activité récente : ' + String(text).trim().slice(0, 120), 'episode'); return said(tr, 'joyeuse', { asked: 'suite' }); } }
       /* elle t'a demandé ce qui n'allait pas : elle écoute vraiment, reformule, retient, et reviendra prendre des nouvelles */
       if (s.asked === 'pourquoi_mal' && (!u.intent || ['moi_mal', 'stress', 'fatigue', 'amour'].includes(u.intent)) && n.split(' ').length >= 2 && !/\?\s*$/.test(text)) { setS({ asked: null, suivi: { t: String(text).trim().slice(0, 140), at: Date.now() } });
         if (o.remember) o.remember('Moment difficile : ' + String(text).trim().slice(0, 120), 'episode');
@@ -269,6 +290,9 @@
       if (s.asked === 'raconte_bien' && (!u.intent || u.intent === 'content') && n.split(' ').length >= 2) { setS({ asked: null });
         if (o.remember) o.remember('Bonne nouvelle : ' + String(text).trim().slice(0, 120), 'episode');
         return said(pick(['Mais c’est génial !! 🥳 Je suis vraiment trop fière de toi. Tu t’y attendais ?', 'Wahou ! Je le retiens, c’est un beau moment ✨ Tu vas fêter ça ?', 'Trop bien ! Tu le mérites 💗 Ça fait quoi de l’avoir ?']), 'enthousiaste'); }
+      if (s.asked === 'suite' && (!u.intent || u.intent === 'libre') && !/\?\s*$/.test(String(text))) { setS({ asked: null }); const nm = String(text).match(/(?:s[’' ]?appelle|son nom c[’' ]?est|c[’' ]?est)\s+([A-ZÀ-Ý][a-zà-ÿ]+)/) || String(text).trim().match(/^([A-ZÀ-Ý][a-zà-ÿ]+)[.!]*$/);
+        const pos = /\b(bon|bien|super|trop|genial|cool|top|adore|kiffe|aime|beau|belle|incroyable|ouf|mortel|excellent|oui)\b/.test(n), neg = /\b(nul|pas|mal|horrible|nulle|deteste|chiant|triste|dommage|rate|non|pire|bof)\b/.test(n);
+        return said(nm ? nm[1] + ' ! Trop joli comme nom 😍' : neg && !pos ? pick(['Oh mince… 😕', 'Ah zut, dommage…', 'Oh non 😔 Ça arrive, hein.']) : pos && !neg ? pick(['Trop bien ! 😄', 'Ahh, j’adore 😊', 'Ça me fait plaisir pour toi 💗', 'Génial ! Tu me raconteras ?']) : pick(['Ah oui, je vois ! 😊', 'D’accord ! Et toi, t’en penses quoi ?', 'Ah ouais ? Raconte-moi la suite 😄', 'Je note ! Merci de me raconter 💗']), pos && !neg ? 'joyeuse' : neg ? 'tendre' : null); }
       if (s.asked === 'activite' && (!u.intent || (['moi_bien', 'jouer', 'reco'].includes(u.intent) && /\bje (suis|vais|regarde|joue|fais|travaille|mange|bosse|revise|lis|ecoute)\b/.test(n))) && n.split(' ').length <= 14 && !/\?/.test(text)) { setS({ asked: null });
         if (/\b(chiant|nul|nulle|saoule|relou|ennuyeux|galere|horrible|deteste)\b/.test(n)) return said(pick(['Aïe, courage ! 💪 Ça va passer plus vite que tu crois.', 'Oh non, je compatis 😩 Tiens bon, je suis avec toi !']), 'tendre'); if (o.remember && n.length > 3) o.remember('Activité récente : ' + String(text).trim().slice(0, 100), 'episode');
         return said(pick(['Ah, sympa ! Raconte-moi comment ça se passe 😊', 'Ooh, ça a l’air bien ! Tu aimes ça ?', 'Je vois ! Et c’est cool ou c’est une corvée ? 😄']), 'joyeuse'); }

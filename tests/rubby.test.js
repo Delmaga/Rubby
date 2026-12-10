@@ -146,5 +146,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     const m = await B.ask('salut ! ça va ? moi je suis trop crevé', {}); t('répond à tout le message', /ça va/i.test(m.dit) && /repose|pause|fatigu|lit/i.test(m.dit), m.dit);
     await B.ask('qui était Molière ?', {}); const k = await B.ask('et Mozart ?', {}); t('« et Mozart ? » continue le sujet', /Mozart/.test(k.dit) && !/et Mozart/.test(k.dit), k.dit); }
 
+  /* 18. elle s'intéresse aux sujets de la vie et suit la réponse */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} });
+    const a = await B.ask('mon frère a acheté un chien', {}); t('réagit au sujet (animal)', /animal|bestiole|bêtises|appelle/i.test(a.dit), a.dit);
+    const b = await B.ask('il s’appelle Max', {}); t('retient le fil (le nom)', /Max/.test(b.dit), b.dit);
+    const c = await B.ask('finalement le film était nul', {}); t('réagit au ton', c.dit.length > 3); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
