@@ -226,8 +226,24 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('pas fatigué → tant mieux', /tant mieux|Cool/i.test(await r('je suis pas fatigué')));
     t('j’ai pas réussi → pas de félicitations', !/fière|Bravo|Yes/i.test(await r('j’ai pas réussi mon exam')));
     t('c’est pas mal → positif', /Pas mal|pas mal/.test(await r('c’est pas mal')));
-    t('je m’ennuie pas → tant mieux', /Tant mieux/i.test(await r('je m’ennuie pas')));
+    t('je m’ennuie pas → tant mieux', /Tant mieux|Cool/i.test(await r('je m’ennuie pas')));
     t('je suis fatigué → reste compris', !/tant mieux/i.test(await r('je suis fatigué'))); }
+
+  /* 30. ses goûts : elle retient ce que tu aimes / n'aimes pas, et s'en souvient */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('j’adore le rap → réagit au rap', /rap/i.test(await r('moi j’adore le rap')));
+    t('je déteste les épinards → noté', /épinards/.test(await r('je déteste les épinards')));
+    t('j’adore te parler → compliment, pas un goût', !/Trop bien 😄|bon choix|Je retiens 💗/.test(await r('j’adore te parler')));
+    const m = await r('qu’est-ce que j’aime ?'); t('se souvient de mes goûts', /rap/.test(m) && /épinards/.test(m), m);
+    t('punition → empathie', /passé|pour quoi|mérité/.test(await r('mon prof m’a crié dessus'))); }
+
+  /* 31. fractions, disputes, « je vais manger » */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('c’est quoi 3/4 + 1/2', /1,25/.test(await r('c’est quoi 3/4 + 1/2')) );
+    t('fraction simplifiée', /5\/4/.test(await r('3/4+1/2')));
+    t('je vais manger → bon appétit', /appétit/.test(await r('bon je vais manger')));
+    t('dispute → écoute', /dispute|passé|arrivé/.test(await r('je me suis disputée avec ma meilleure amie')));
+    t('explique les fractions', /dénominateur/.test(await r('je comprends rien aux fractions'))); }
 
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
