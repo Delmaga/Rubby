@@ -221,5 +221,13 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('choisis pour moi', /pizza|sushi/.test((await B.ask('choisis pour moi entre pizza ou sushi', {})).dit));
     t('âge', /ans/.test((await B.ask('j’ai quel âge si je suis né en 2010 ?', {})).dit)); t('recette', /farine/.test((await B.ask('recette des crêpes', {})).dit)); }
 
+  /* 29. négations : « je suis pas fatigué » n'est pas « je suis fatigué » */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('pas fatigué → tant mieux', /tant mieux|Cool/i.test(await r('je suis pas fatigué')));
+    t('j’ai pas réussi → pas de félicitations', !/fière|Bravo|Yes/i.test(await r('j’ai pas réussi mon exam')));
+    t('c’est pas mal → positif', /Pas mal|pas mal/.test(await r('c’est pas mal')));
+    t('je m’ennuie pas → tant mieux', /Tant mieux/i.test(await r('je m’ennuie pas')));
+    t('je suis fatigué → reste compris', !/tant mieux/i.test(await r('je suis fatigué'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

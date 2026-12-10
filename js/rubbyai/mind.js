@@ -395,6 +395,13 @@
         return said(pick(['Je retiens ! 😊 Bon goût, en plus.', 'Ooh, noté dans ma tête 💗 Pourquoi tu aimes ça ?', 'J’adore qu’on se découvre comme ça 😄 Je m’en souviendrai.']), 'tendre'); }
       if (s.asked) setS({ asked: null });
       if (/^et (demain|apres demain|ce soir|ce week ?end)$/.test(n)) return said('Demain ? Tu as quelque chose de prévu ? 😊 Ou tu veux la météo ?', null, { asked: 'activite' });
+      /* négations : « je suis pas fatigué », « j'ai pas faim », « j'ai pas réussi » */
+      const NEGK = { fatigue: 'fatigu|creve|epuise|sommeil|lessive|crev', faim: 'faim|soif|dalle', stress: 'stress|angoiss|peur|flippe|anxieu', moi_mal: 'triste|deprim|seul|seule|malheureu', ennui: 'ennui|ennuie', sante: 'malade|fievre|mal a|mal au', content: 'content|contente|heureu|reussi|gagne|eu mon|eu ma|eu le|pris|prise|accepte', plainte: 'chiant|saoul|relou|enerv' };
+      if (/^(?:(?:ca|c) (?:est|etait) )?(?:vraiment |plutot )?pas mal\b(?! (?:a|au|aux|de)\b)/.test(n)) return said(pick(['Pas mal, c’est déjà bien ! 😊 Raconte ?', 'Ah, pas mal alors 😄 Qu’est-ce qui t’a plu ?']), 'joyeuse', { asked: 'raconte_bien' });
+      if (u.intent === 'ennui' && /\b(?:ennuie|ennuies|ennuyais) (?:pas|plus|jamais)\b/.test(n)) return said(pick(['Tant mieux ! 😊 Tu fais quoi de beau ?', 'Cool, tu es occupé·e alors 😄 Tu fais quoi ?']), 'joyeuse', { asked: 'activite' });
+      if (u.intent && NEGK[u.intent] && new RegExp('\\b(pas|plus|jamais)\\s+(?:\\w+\\s+)?(?:' + NEGK[u.intent] + ')').test(n) && !/\bpas mal\b/.test(n)) {
+        if (u.intent === 'content') return said(pick(['Oh mince… 😕 Ce sera pour la prochaine fois, j’en suis sûre. Tu veux m’en parler ?', 'Aïe… c’est frustrant, je comprends 💗 Raconte-moi ce qui s’est passé ?']), 'inquiete', { feel: 'bad', asked: 'pourquoi_mal' });
+        return said(pick(['Ah, tant mieux ! 😊', 'Ouf, tant mieux 😄', 'Cool alors 😊']) + ' ' + pick(['Et sinon, tu fais quoi de beau ?', 'Raconte-moi ta journée !', 'Ça me fait plaisir !']), 'joyeuse', { asked: 'activite' }); }
       const I = u.intent;
       if (I && s.miss && Date.now() - s.miss.at < 90000 && u.score >= .5 && !I.startsWith('perso:') && !['oui', 'non', 'sais_pas', 'rire', 'vraiment', 'pourquoi', 'savoir'].includes(I)) {
         const L = learned(); if (!L.some(x => clean(x.t) === clean(s.miss.t))) { L.push({ t: s.miss.t, i: I, at: Date.now(), auto: 1 }); st.set('mind.learn', L.slice(-300)); rebuild(); } }
