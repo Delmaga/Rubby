@@ -121,5 +121,12 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('jour de la semaine', /vendredi/.test(await r('quel jour sera le 1 janvier 2027')));
     t('dé (pas une appli)', /🎲/.test(await r('lance un dé'))); }
 
+  /* 14. elle écoute vraiment et prend des nouvelles plus tard */
+  { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} });
+    await B.ask('ça va pas', {}); const r = await B.ask('je me suis disputé avec ma mère', {});
+    t('reformule ce qu’il a vécu', /t’es disputé avec ta mère/i.test(r.dit), r.dit);
+    t('retient le moment difficile', B.facts().some(f => /disputé avec ma mère/.test(f)));
+    st.mem.mind.suivi.at -= 22 * 3600e3; const f = await B.initiative({}); t('revient prendre des nouvelles le lendemain', /Hier.*mieux/.test(f || ''), f); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

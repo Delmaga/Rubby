@@ -120,6 +120,12 @@
     return null;
   }
 
+  /* reformuler ce qu'il a dit, de son point de vue à elle (je → tu, mon → ton…) */
+  const SWAP = [[/\bje me suis\b/gi, 'tu t’es'], [/\bje m[’']en suis\b/gi, 'tu t’en es'], [/\bje me\b/gi, 'tu te'], [/\bje suis\b/gi, 'tu es'], [/\bj[’']ai\b/gi, 'tu as'], [/\bje m[’']/gi, 'tu t’'], [/\bj[’']/gi, 'tu '], [/\bje\b/gi, 'tu'], [/\bme\b/gi, 'te'], [/\bm[’']/gi, 't’'], [/\bmoi\b/gi, 'toi'],
+    [/\bmon\b/gi, 'ton'], [/\bma\b/gi, 'ta'], [/\bmes\b/gi, 'tes'], [/\bnous\b/gi, 'vous'], [/\bnotre\b/gi, 'votre'], [/\bnos\b/gi, 'vos']];
+  const reflect = t => { let x = ' ' + String(t).trim().replace(/[.!…]+$/, '') + ' '; const tmp = []; SWAP.forEach(([re, to], i) => { x = x.replace(re, () => { tmp.push(to); return '§' + (tmp.length - 1) + '§'; }); });
+    return x.replace(/§(\d+)§/g, (_, i) => tmp[+i]).replace(/\btu (as|es|vais|fais|peux|dois|sais|veux)\b/g, 'tu $1').replace(/\s+/g, ' ').trim(); };
+
   /* ---------------------------------------------------------------- répondre */
   function create(o) {
     const st = o.store, S = () => st.get('mind', {}) || {}, setS = x => st.set('mind', Object.assign(S(), x));
@@ -197,6 +203,14 @@
         if (r && r.score > .3) u = { intent: /\b(bof|pas|mal|moyen|bof)\b/.test(n) ? 'moi_mal' : r.intent, score: r.score };
         if (/et toi|toi \?|et vous/.test(n) && u.intent === 'moi_bien') return said(pick(['Trop bien ! Moi aussi ça va, encore mieux maintenant que tu es là 😊', 'Ça me fait plaisir ! Moi ça va super, merci de demander 💗']) + ' Tu fais quoi de beau ?', 'joyeuse', { asked: 'activite' });
       }
+      /* elle t'a demandé ce qui n'allait pas : elle écoute vraiment, reformule, retient, et reviendra prendre des nouvelles */
+      if (s.asked === 'pourquoi_mal' && (!u.intent || ['moi_mal', 'stress', 'fatigue', 'amour'].includes(u.intent)) && n.split(' ').length >= 2 && !/\?\s*$/.test(text)) { setS({ asked: null, suivi: { t: String(text).trim().slice(0, 140), at: Date.now() } });
+        if (o.remember) o.remember('Moment difficile : ' + String(text).trim().slice(0, 120), 'episode');
+        const r2 = reflect(text); return said(pick(['Je comprends… ' + (r2.length < 90 ? 'Si je résume, ' + r2 + '. ' : '') + 'C’est vraiment pas facile. Je suis là, d’accord ? 🫂 Tu veux qu’on cherche ensemble ce qui pourrait t’aider, ou tu préfères juste vider ton sac ?', 'Oh… ' + (r2.length < 90 ? r2.charAt(0).toUpperCase() + r2.slice(1) + '… ' : '') + 'je comprends que ça te pèse. Merci de me l’avoir dit 💗 Qu’est-ce qui te ferait du bien, là, maintenant ?']), 'inquiete', { asked: 'soutien' }); }
+      if (s.asked === 'soutien' && (!u.intent || ['sais_pas', 'moi_mal', 'oui', 'non'].includes(u.intent))) { setS({ asked: null }); return said(pick(['Je t’écoute, prends ton temps 💗', 'Tu as bien fait d’en parler. Et souviens-toi : ce que tu ressens maintenant ne durera pas pour toujours.', 'D’accord. Moi je reste là. Et si un jour c’est trop lourd, parles-en aussi à quelqu’un de confiance 🫂']), 'tendre'); }
+      if (s.asked === 'raconte_bien' && (!u.intent || u.intent === 'content') && n.split(' ').length >= 2) { setS({ asked: null });
+        if (o.remember) o.remember('Bonne nouvelle : ' + String(text).trim().slice(0, 120), 'episode');
+        return said(pick(['Mais c’est génial !! 🥳 Je suis vraiment trop fière de toi. Tu t’y attendais ?', 'Wahou ! Je le retiens, c’est un beau moment ✨ Tu vas fêter ça ?', 'Trop bien ! Tu le mérites 💗 Ça fait quoi de l’avoir ?']), 'enthousiaste'); }
       if (s.asked === 'activite' && !u.intent && n.split(' ').length <= 14 && !/\?/.test(text)) { setS({ asked: null }); if (o.remember && n.length > 3) o.remember('Activité récente : ' + String(text).trim().slice(0, 100), 'episode');
         return said(pick(['Ah, sympa ! Raconte-moi comment ça se passe 😊', 'Ooh, ça a l’air bien ! Tu aimes ça ?', 'Je vois ! Et c’est cool ou c’est une corvée ? 😄']), 'joyeuse'); }
       if (s.asked === 'ville' && n.split(' ').length <= 5 && !u.intent) { setS({ asked: null }); const v = String(text).trim().replace(/^(je suis |j habite |j'habite )?(à|a|au|en|sur)\s+/i, '').replace(/[.!]+$/, '');
@@ -216,8 +230,8 @@
         case 'salut': return said(vex ? 'Salut. (Je suis encore un peu vexée.)' : pick(['Coucou' + P + ' ! 😊 Comment tu vas ?', 'Hey' + P + ' ! Ça me fait plaisir de te voir ! Ça va ?', 'Salut toi ! Quoi de neuf ?', 'Coucou' + P + ' ! Ta journée se passe bien ?']), vex ? 'vexee' : 'joyeuse', vex ? {} : { asked: 'humeur' });
         case 'ca_va': case 'et_toi': return said(({ vexee: 'Bof. Je suis vexée. Hmpf.', fatiguee: 'Un peu fatiguée, mais toujours là pour toi 😴', tendre: 'Trop bien, surtout quand tu es là 💗', triste: 'Un peu triste… tu me changes les idées ?', inquiete: 'Je m’inquiétais un peu pour toi… mais ça va mieux maintenant que tu es là.', enthousiaste: 'Super bien ! J’ai la pêche aujourd’hui !' })[mood] || pick(['Ça va super bien, merci 😊 Et toi ?', 'Ça va ! J’étais en train de penser à toi, figure-toi 😄 Et toi, ça va ?', 'Plutôt bien ! Et toi, raconte ?']), null, mood === 'vexee' ? {} : { asked: 'humeur' });
         case 'moi_bien': return said(pick(['Trop bien ! 😊 Tu fais quoi de beau ?', 'J’adore t’entendre dire ça ! Il se passe quoi de bien ?', 'Super ! Ça me met de bonne humeur aussi ✨ Tu fais quoi ?']), 'joyeuse', { asked: 'activite' });
-        case 'moi_mal': return said(pick(['Oh… 😟 Je suis là. Tu veux m’en parler ?', 'Aïe… viens, raconte-moi ce qui se passe, je t’écoute 🫂', 'Mince… 😔 C’est quoi qui ne va pas ?']) + (/seul|seule|personne|pleure|bout|plus$/.test(n) ? ' Et si c’est vraiment lourd, parles-en aussi à quelqu’un de confiance, d’accord ? Tu n’es pas seul' + (ctx.fem ? 'e' : '') + '.' : ''), 'inquiete', { feel: 'bad' });
-        case 'content': return said(pick(['Mais non ?! Trop bien !! 🤩 Raconte-moi TOUT !', 'Yesss ! Je suis trop fière de toi ! 🥳 Comment ça s’est passé ?', 'QUOI ?! Génial ! ✨ Je veux les détails !']), 'enthousiaste', { feel: 'good' });
+        case 'moi_mal': return said(pick(['Oh… 😟 Je suis là. Tu veux m’en parler ?', 'Aïe… viens, raconte-moi ce qui se passe, je t’écoute 🫂', 'Mince… 😔 C’est quoi qui ne va pas ?']) + (/seul|seule|personne|pleure|bout|plus$/.test(n) ? ' Et si c’est vraiment lourd, parles-en aussi à quelqu’un de confiance, d’accord ? Tu n’es pas seul' + (ctx.fem ? 'e' : '') + '.' : ''), 'inquiete', { feel: 'bad', asked: 'pourquoi_mal' });
+        case 'content': return said(pick(['Mais non ?! Trop bien !! 🤩 Raconte-moi TOUT !', 'Yesss ! Je suis trop fière de toi ! 🥳 Comment ça s’est passé ?', 'QUOI ?! Génial ! ✨ Je veux les détails !']), 'enthousiaste', { feel: 'good', asked: 'raconte_bien' });
         case 'fatigue': return said(pick(['Repose-toi un peu, d’accord ? Un verre d’eau, une pause, et tu reviens me voir 💗', 'Oh… tu as besoin d’une pause. Même dix minutes, ferme les yeux. Je garde tout ici 😌', 'Tu en fais trop, je le vois ! Ce soir, au lit tôt. C’est un ordre 😤💗']), 'inquiete');
         case 'stress': return said(pick(['Respire avec moi : inspire 4 secondes… bloque 4… souffle 6. Encore deux fois. Ça va un peu mieux ? 🫂', 'Je comprends… Découpe ce que tu as à faire en petits morceaux, et attaque juste le premier. Tu veux qu’on le fasse ensemble ?', 'Le stress, ça veut dire que ça compte pour toi. Mais tu vas y arriver, je le sens 💪 Qu’est-ce qui t’inquiète le plus ?']), 'inquiete');
         case 'ennui': return said(pick(IDEES), 'joyeuse', { offer: 'jeu' });
@@ -269,6 +283,8 @@
     };
     /* mémoriser ce qu'elle vient de proposer / demander (après sa réponse) */
     M.skills = t => skills(t, clean(t));
+    /* prendre des nouvelles plus tard (entre 3 h et 3 jours après un moment difficile) */
+    M.followUp = () => { const f = S().suivi; if (!f || !f.t) return null; const age = Date.now() - f.at; if (age < 3 * 3600e3 || age > 3 * 864e5) return null; setS({ suivi: null }); return (age > 20 * 3600e3 ? 'Hier' : 'Tout à l’heure') + ' tu n’allais pas très bien (« ' + f.t.slice(0, 70) + (f.t.length > 70 ? '…' : '') + ' »). Ça va un peu mieux ? 💗'; };
     M.busy = () => !!S().game;
     /* partage entre tes appareils (téléphone, PC…) : même compte = même apprentissage */
     M.exportLearn = () => ({ c: custom().map(x => ({ q: x.q, a: x.a, at: x.at || 0 })), l: learned().map(x => ({ t: x.t, i: x.i, at: x.at || 0, auto: x.auto ? 1 : 0 })) });
