@@ -135,5 +135,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     await B.ask('stop', {}); await B.ask('quiz capitales', {}); const cap = st.mem.mind.game.cur.rep; const r2 = await B.ask(cap, {}); t('quiz capitales', /Bravo|Exact|Bonne réponse|Yes/.test(r2.dit), cap + ' → ' + r2.dit);
     await B.ask('stop', {}); await B.ask('quiz anglais', {}); const en = st.mem.mind.game.cur.rep.split('|')[0]; const r3 = await B.ask('c\'est ' + en, {}); t('quiz anglais', /Bravo|Exact|Bonne réponse|Yes/.test(r3.dit), en + ' → ' + r3.dit); }
 
+  /* 16. retenir et retrouver ce qu'il dit sur lui ; jamais de mot de passe */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} });
+    await B.ask('retiens que mon chien s’appelle Rex', {}); t('retrouve un souvenir', /ton chien s.appelle Rex/.test((await B.ask('comment s’appelle mon chien ?', {})).dit));
+    await B.ask('c’est quoi mon plat préféré ?', {}); await B.ask('les lasagnes', {}); t('demande puis retient la réponse', /Ton plat préféré, c’est les lasagnes/.test((await B.ask('c’est quoi mon plat préféré ?', {})).dit));
+    const pw = await B.ask('retiens mon mot de passe c’est azerty', {}); t('refuse de retenir un mot de passe', /préfère ne pas/.test(pw.dit) && !B.facts().some(f => /azerty/.test(f))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

@@ -148,6 +148,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     B.mind = () => Mind;
     /* une demande d'action (ouvrir, chercher, rappel, calcul…) : c'est le cerveau des commandes qui s'en occupe */
     /* il se présente (prénom, âge, ville, goûts) : c'est la mémoire qui s'en occupe */
+    const LEARN_Q = /\?\s*$|m[’' ]?appelle comment|appelle[- ]moi comment/i;
     const LEARN = /(je m[’']?appelle|mon (pr[ée]nom|nom) est|appelle[- ]moi|j[’' ]?ai\s+\d{1,2}\s+ans|j[’' ]?habite\s|^(j[’' ]?aime|j[’' ]?adore|je d[ée]teste|je joue [àa]|je travaille)\s)/i;
     const CMD = /\b(ouvre|lance|demarre|ferme|cherche|recherche|trouve|rappelle|note|ecris|verrouille|eteins|eteindre|redemarre|mails?|calcule|combien (font|fait)|google|telecharge|supprime|copie|deplace)\b|^[\d\s+\-*/().,%x×÷=?]+$/;
     const prenom = () => { const f = factsOf().find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
@@ -169,7 +170,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         return { dit: pick(A[k - 1]), humeur: 'joyeuse', actions: [] }; }
       /* son propre cerveau : comprend la phrase, suit la discussion, répond avec sa personnalité */
       { const sk = Mind && !Mind.busy() && Mind.skills(t); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
-      if (Mind && (Mind.busy() || (!CMD.test(n) && !LEARN.test(t)))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
+      if (Mind && (Mind.busy() || (!CMD.test(n) && (!LEARN.test(t) || LEARN_Q.test(t))))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
         const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
         if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr); return { dit: mr.dit ? (mr.humeur === 'vexee' || /^hmpf/i.test(mr.dit) ? mr.dit : v(mr.dit)) : '', humeur: mr.humeur || B.mood(), actions: [], keep: mr.keep, know: mr.know, meteo: mr.meteo, demain: mr.demain, mind: 1 }; } }
       if (feel === 'good') return { dit: pick(['Mais non, sérieux ?! Attends, raconte-moi tout ! 🤩', 'QUOI ?! Trop fort ! Je suis trop fière de toi ! ✨ Raconte !', 'Yesss !! Je le savais que tu y arriverais ! 🥳 Comment ça s’est passé ?']), humeur: 'enthousiaste', actions: [] };
@@ -200,7 +201,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       else if (/comment (ca|tu) va|^ca va|tu vas bien/.test(n)) r.dit = { vexee: 'Bof. Je suis vexée. Hmpf.', fatiguee: 'Un peu fatiguée, mais là pour toi. 😴', tendre: 'Trop bien, surtout quand tu es là 💗', joyeuse: 'Super bien ! Je pète la forme ! Et toi ?', triste: 'Un peu triste… tu me changes les idées ?' }[B.mood()] || 'Ça va bien ! Et toi ?';
       else if (/qui es[- ]tu|tu es qui|ton nom|presente[- ]toi|tu sers a quoi|tu sais faire quoi|que sais[- ]tu faire/.test(n)) r.dit = 'Moi c’est Rubby 😊 Je vis dans ton PC et ton téléphone. Je peux discuter, ouvrir tes applis et jeux, chercher un fichier, lire et résumer un document, calculer, faire des rappels et des notes, vérifier ta sécurité, gérer ta musique, verrouiller ton PC… Je ne sais pas tout, mais quand je ne sais pas, je cherche pour toi.';
       else if (/blague|fais[- ]moi rire/.test(n)) r.dit = pick(['Pourquoi les plongeurs plongent-ils en arrière ? Parce que sinon ils tombent dans le bateau ! 😂', 'Que dit un informaticien quand il se noie ? F1 ! F1 ! 🤓', 'Quel est le comble pour un électricien ? De ne pas être au courant ! ⚡']), r.humeur = 'joyeuse';
-      else if ((m = t.match(/(?:je m[’']?appelle|mon (?:pr[ée]nom|nom) est|appelle[- ]moi)\s+([\wÀ-ÿ-]+)/i))) { B.remember('Son prénom : ' + m[1]); r.dit = 'Enchantée ' + m[1] + ' ! Je retiens. 💗'; r.humeur = 'tendre'; }
+      else if (!LEARN_Q.test(t) && (m = t.match(/(?:je m[’']?appelle|mon (?:pr[ée]nom|nom) est|appelle[- ]moi)\s+([\wÀ-ÿ-]+)/i)) && !/^(comment|quoi|qui)$/i.test(m[1])) { B.remember('Son prénom : ' + m[1]); r.dit = 'Enchantée ' + m[1] + ' ! Je retiens. 💗'; r.humeur = 'tendre'; }
       else if (/^(j[’' ]?aime|j[’' ]?adore|je d[ée]teste|je joue [àa]|je travaille)\s+/i.test(t) && t.length < 140) { B.remember(t.trim().replace(/\.$/, '')); r.dit = pick(['Oh, je note ça dans ma tête ! 😊', 'Intéressant ! Je m’en souviendrai.']); }
       else if ((m = t.match(/j[’' ]?ai\s+(\d{1,2})\s+ans\b/i))) { B.remember('Son âge : ' + m[1] + ' ans'); r.dit = m[1] + ' ans ! Je retiens 😊 Et tu fais quoi de tes journées ?'; }
       else if ((m = t.match(/j[’' ]?habite\s+(?:a|à|au|en|dans)\s+([^.,!?]{2,40})/i))) { B.remember('Habite ' + m[0].replace(/^j[’' ]?habite\s+/i, '').trim()); r.dit = 'Oh, je note ! Il fait beau là-bas en ce moment ? ☀️'; }
