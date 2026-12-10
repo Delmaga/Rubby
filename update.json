@@ -1,13 +1,11 @@
 {
- "version": "1.28.0",
- "file": "RubbyOS-Setup-1.28.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.28.0.exe",
- "size": 85804420,
+ "version": "1.29.0",
+ "file": "RubbyOS-Setup-1.29.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.29.0.exe",
+ "size": 85811683,
  "mandatory": true,
  "notes": [
-  "Rubby connaît Rubby : vraies réponses sur la liaison téléphone/PC, les notifications, Rubby Cloud, la prise en main, les mises à jour…",
-  "Quand elle te parle d’elle-même : météo du matin, anecdote, fait étonnant ou question pour te connaître",
-  "Elle comprend encore mieux (1 338 phrases apprises)"
+  "Discussion avec Rubby : des suggestions à cliquer (blague, jeu, quiz, météo, état du PC, sécurité…), Oui/Non en un clic, Stop pendant un jeu"
  ],
- "sha256": "fa76111e92e80abd6002925c6eb451f27e749799d0a8e8a4a132bbd6f9f3ade8"
+ "sha256": "827158f2f8b170c4d316b0388f38aa08317e889e1bba51950fd1c016e2ec8688"
 }
