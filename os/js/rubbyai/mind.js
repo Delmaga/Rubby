@@ -81,6 +81,38 @@
     'Range un tiroir. Je sais, ça a l’air nul, mais c’est bizarrement satisfaisant 😄', 'Appelle quelqu’un que tu n’as pas eu depuis longtemps. Ça lui fera plaisir, j’en suis sûre 💗', 'Mets ta musique préférée et danse comme si personne ne regardait. Moi je ne dirai rien 🤫'];
   const REPAS = ['Des pâtes au pesto, c’est rapide et ça marche toujours 🍝', 'Une omelette avec ce qui traîne dans le frigo ! Fromage, champignons, tomates…', 'Une salade composée, un bon croque-monsieur… ou des crêpes, si c’est un soir de fête 🥞', 'Un riz sauté aux légumes et à l’œuf, prêt en 15 minutes 🍳'];
 
+  /* ---------------------------------------------------------------- ce qu'elle sait calculer toute seule */
+  const fr = x => (Math.round(x * 100) / 100).toLocaleString('fr-FR');
+  const U = { km: ['l', 1000], m: ['l', 1], metre: ['l', 1], metres: ['l', 1], cm: ['l', .01], mm: ['l', .001], mile: ['l', 1609.344], miles: ['l', 1609.344], pied: ['l', .3048], pieds: ['l', .3048], pouce: ['l', .0254], pouces: ['l', .0254],
+    kg: ['p', 1], kilo: ['p', 1], kilos: ['p', 1], g: ['p', .001], gramme: ['p', .001], grammes: ['p', .001], livre: ['p', .45359237], livres: ['p', .45359237], tonne: ['p', 1000], tonnes: ['p', 1000],
+    l: ['v', 1], litre: ['v', 1], litres: ['v', 1], cl: ['v', .01], ml: ['v', .001],
+    seconde: ['t', 1], secondes: ['t', 1], s: ['t', 1], minute: ['t', 60], minutes: ['t', 60], min: ['t', 60], heure: ['t', 3600], heures: ['t', 3600], h: ['t', 3600], jour: ['t', 86400], jours: ['t', 86400], semaine: ['t', 604800], semaines: ['t', 604800], an: ['t', 31557600], ans: ['t', 31557600], annee: ['t', 31557600], annees: ['t', 31557600],
+    go: ['d', 1e9], mo: ['d', 1e6], ko: ['d', 1e3], to: ['d', 1e12] };
+  const MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+  const FETES = { noel: [11, 25], 'nouvel an': [0, 1], 'jour de l an': [0, 1], halloween: [9, 31], 'saint valentin': [1, 14], 'la saint valentin': [1, 14], '14 juillet': [6, 14], 'fete nationale': [6, 14] };
+  function skills(text, n) {
+    const t = norm(text).replace(/,/g, '.');
+    let m = t.match(/(\d+(?:\.\d+)?)\s*(?:%|pour ?cent)\s*(?:de|sur)\s*(\d+(?:\.\d+)?)/);
+    if (m) return m[1] + ' % de ' + fr(+m[2]) + ', ça fait ' + fr(+m[1] * +m[2] / 100) + '.';
+    m = t.match(/(-?\d+(?:\.\d+)?)\s*(?:degres?|°)?\s*(celsius|c|fahrenheit|f)\b.*\ben\s+(celsius|c|fahrenheit|f)\b/);
+    if (m) { const v = +m[1], from = m[2][0], to = m[3][0]; if (from !== to) return from === 'c' ? v + ' °C, ça fait ' + fr(v * 9 / 5 + 32) + ' °F.' : v + ' °F, ça fait ' + fr((v - 32) * 5 / 9) + ' °C.'; }
+    m = t.match(/(\d+(?:\.\d+)?)\s*([a-z]+)\s+(?:en|=|vers|ca fait combien de|c est combien de|combien de)\s+([a-z]+)/) || t.match(/combien (?:de|d)\s*([a-z]+)\s+(?:dans|font|fait|y a t il dans|il y a dans)\s+(\d+(?:\.\d+)?)\s*([a-z]+)/);
+    if (m) { let v, a, b; if (/^combien/.test(m[0])) { v = +m[2]; a = m[3]; b = m[1]; } else { v = +m[1]; a = m[2]; b = m[3]; }
+      if (U[a] && U[b] && U[a][0] === U[b][0]) return fr(v) + ' ' + a + ' = ' + fr(v * U[a][1] / U[b][1]) + ' ' + b + '.'; }
+    m = n.match(/(?:dans combien de (?:jours|temps)|combien de jours (?:avant|jusqu a|reste t il avant|il reste avant)|c est dans combien de jours)\s*(?:c est |le |la |l |mon )?(.+)$/);
+    if (m) { const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()); let target = null, what = m[1].trim();
+      for (const [k, [mo, d]] of Object.entries(FETES)) if (what.includes(k)) { target = new Date(now.getFullYear(), mo, d); what = { noel: 'Noël', 'nouvel an': 'le Nouvel An', 'jour de l an': 'le jour de l’An', halloween: 'Halloween', 'saint valentin': 'la Saint-Valentin', 'la saint valentin': 'la Saint-Valentin', '14 juillet': 'le 14 juillet', 'fete nationale': 'la fête nationale' }[k]; }
+      const dm = what.match(/(\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)/); if (!target && dm) { target = new Date(now.getFullYear(), MOIS.indexOf(dm[2]), +dm[1]); what = 'le ' + dm[1] + ' ' + dm[2]; }
+      if (target) { if (target < today) target.setFullYear(target.getFullYear() + 1); const j = Math.round((target - today) / 864e5);
+        return j === 0 ? 'C’est aujourd’hui ! 🎉' : j === 1 ? 'C’est demain ! 🎉' : 'Encore ' + j + ' jours avant ' + what + ' ' + (j < 10 ? '🎉' : '😊') + ' (le ' + target.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ').'; } }
+    m = n.match(/quel jour (?:de la semaine )?(?:sera|tombe|etait|est|c est|ce sera)\s+(?:le )?(\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s*(\d{4})?/);
+    if (m) { const y = m[3] ? +m[3] : new Date().getFullYear(), d = new Date(y, MOIS.indexOf(m[2]), +m[1]); return 'Le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ', c’est un ' + d.toLocaleDateString('fr-FR', { weekday: 'long' }) + '.'; }
+    m = n.match(/(?:pile ou face|lance une piece)/); if (m) return pick(['Pile ! 🪙', 'Face ! 🪙']);
+    m = n.match(/(?:lance un de|lance le de|jette un de)/); if (m) return 'Ça fait… ' + (1 + Math.floor(Math.random() * 6)) + ' ! 🎲';
+    m = n.match(/(?:choisis|tire) (?:un nombre )?(?:au hasard )?entre (\d+) et (\d+)/); if (m) { const a = +m[1], b = +m[2]; return 'Je choisis… ' + (Math.min(a, b) + Math.floor(Math.random() * (Math.abs(b - a) + 1))) + ' ! 🎲'; }
+    return null;
+  }
+
   /* ---------------------------------------------------------------- répondre */
   function create(o) {
     const st = o.store, S = () => st.get('mind', {}) || {}, setS = x => st.set('mind', Object.assign(S(), x));
@@ -132,6 +164,7 @@
         else { g.t = (g.t || 0) + 1; setS({ game: g }); if (g.t >= 3) { setS({ game: null }); return said('Pas loin… la réponse c’était : ' + REP[g.i] + ' 😉', 'joyeuse'); }
         return said(pick(['Non, pas ça 😏 Essaie encore !', 'Hmm, non ! Réfléchis bien…', 'Raté ! Indice : relis bien la question 😉']), 'joyeuse'); }
       }
+      const sk = skills(text, n); if (sk) return said(sk, 'concentree', { keep: 1 });
       let u = M.understand(text);
       /* on parlait de la météo : « et demain ? », « et à Paris ? » */
       if (s.topic && s.topic.meteo && n.split(' ').length <= 6 && /^(et |pour |a |sur )?(demain|ce week ?end|apres demain)|^et (a|pour|sur) /.test(n)) { const m2 = String(text).match(/(?:^|\s)(?:à|a|pour|sur)\s+([A-Za-zÀ-ÿ' -]{2,40})/);
@@ -226,6 +259,7 @@
       return null;
     };
     /* mémoriser ce qu'elle vient de proposer / demander (après sa réponse) */
+    M.skills = t => skills(t, clean(t));
     M.busy = () => !!S().game;
     /* partage entre tes appareils (téléphone, PC…) : même compte = même apprentissage */
     M.exportLearn = () => ({ c: custom().map(x => ({ q: x.q, a: x.a, at: x.at || 0 })), l: learned().map(x => ({ t: x.t, i: x.i, at: x.at || 0, auto: x.auto ? 1 : 0 })) });

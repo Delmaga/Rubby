@@ -69,7 +69,11 @@ Tu ne dis JAMAIS qu'une action a réussi si tu n'as pas reçu son résultat. Tu 
 Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi ${MOODS.join('|')}","actions":[{"outil":"nom","args":{}}],"souvenir":"un fait durable et important à retenir (sur lui, un projet, une décision technique, un moment marquant), sinon vide","certain":true,"type":"fait|preference|projet|episode|technique|relation","ressenti":"si ce message t'a fait réagir : insulte|excuse|compliment|merci|blague|bonne_nouvelle|mauvaise_nouvelle|erreur_rubby|reussite_rubby, sinon vide"}`;
 
   /* petit calcul sûr (sans eval) : + - * / ( ) et % */
+  /* les mots des calculs (« 3 fois 12 », « 100 divisé par 4 », « 5 au carré ») → symboles */
+  const words2ops = e => String(e).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d+(?:[.,]\d+)?)\s*au carre/g, '($1*$1)').replace(/(\d+(?:[.,]\d+)?)\s*au cube/g, '($1*$1*$1)')
+    .replace(/\b(multiplie par|multiplies par|fois)\b/g, '*').replace(/\b(divise par|divises par|sur)\b/g, '/').replace(/\bplus\b/g, '+').replace(/\bmoins\b/g, '-').replace(/\b(egal|egale|ca fait|font|fait)\b/g, '').replace(/[?=]/g, '').trim();
   function calc(expr) {
+    expr = words2ops(expr);
     const s = String(expr).replace(/,/g, '.').replace(/x|×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ''); if (!/^[\d+\-*/().%]+$/.test(s)) return null; let i = 0;
     const num = () => { const m = s.slice(i).match(/^\d+(\.\d+)?/); if (!m) return NaN; i += m[0].length; let v = +m[0]; if (s[i] === '%') { i++; v /= 100; } return v; };
     const fac = () => { if (s[i] === '(') { i++; const v = add(); if (s[i] === ')') i++; return v; } if (s[i] === '-') { i++; return -fac(); } return num(); };
@@ -164,6 +168,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           [ 'Ok, là c’est sûr, tu me taquines 😆', 'Je pourrais faire pareil, tu sais. Je pourrais. 😜' ]];
         return { dit: pick(A[k - 1]), humeur: 'joyeuse', actions: [] }; }
       /* son propre cerveau : comprend la phrase, suit la discussion, répond avec sa personnalité */
+      { const sk = Mind && !Mind.busy() && Mind.skills(t); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
       if (Mind && (Mind.busy() || (!CMD.test(n) && !LEARN.test(t)))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
         const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
         if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr); return { dit: mr.dit ? (mr.humeur === 'vexee' || /^hmpf/i.test(mr.dit) ? mr.dit : v(mr.dit)) : '', humeur: mr.humeur || B.mood(), actions: [], keep: mr.keep, know: mr.know, meteo: mr.meteo, demain: mr.demain, mind: 1 }; } }
@@ -173,7 +178,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       if (feel === 'insult') return { dit: pick(['Eh bah, ça fait plaisir… Tu pourrais au moins me dire ce que j’ai mal fait.', 'Wow. Ça, c’est pas gentil du tout. Je boude. 😤', 'Hmpf. Tu peux me parler mieux que ça.', 'Ok… ça m’a vexée. Je t’aide quand même, mais je boude.']), humeur: 'vexee', actions: [] };
       if (feel === 'forgive') return { dit: pick(['Bon… excuses acceptées. On reprend tranquillement ?', 'Bon… d’accord, je te pardonne. Mais fais attention la prochaine fois ! 💗', 'Excuses acceptées. On repart à zéro ? 😊']), humeur: 'tendre', actions: [] };
       let m;
-      if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v(m[1].trim() + ' = ' + String(val).replace('.', ',')), humeur: 'concentree', actions: [], keep: 1 }; }
+      if ((m = n.match(/^(?:combien (?:font|fait|ca fait)|calcule|ca fait combien)\s*:?\s*(.+?)\s*\??$/)) || (/^[\d\s+\-*/().,%x×÷=?]+$/.test(n) && /\d\s*[+\-*/x×÷]\s*\d/.test(n) && (m = [0, n.replace(/[=?]/g, '')]))) { const val = calc(m[1]); if (val != null) return { dit: v((/[a-z]/i.test(m[1]) ? 'Ça fait ' + String(val).replace('.', ',') + '.' : m[1].trim() + ' = ' + String(val).replace('.', ','))), humeur: 'concentree', actions: [], keep: 1 }; }
       if ((m = n.match(/(?:ouvre|lance|demarre)\s+(?:moi\s+)?(?:l appli\s+|le logiciel\s+|le jeu\s+|l application\s+)?(.+?)(?:\s+sur (?:mon |le )?(?:pc|ordi))?$/)) && !/dossier|fichier|site|musique/.test(m[1])) r.actions.push({ outil: 'ouvrir_appli', args: { nom: m[1] } }), r.dit = v(pick(['J’ouvre ' + m[1] + ' !', 'C’est parti pour ' + m[1] + '.', m[1] + ', j’arrive !']));
       else if ((m = n.match(/(?:ouvre|montre)\s+(?:le\s+|mes\s+|mon\s+)?dossier\s+(.+)|(?:ouvre|montre)\s+(?:mes\s+)?(documents|telechargements|images|musique|videos|bureau)$/))) r.actions.push({ outil: 'ouvrir_dossier', args: { nom: m[1] || m[2] } }), r.dit = v('Je t’ouvre ' + (m[1] || m[2]) + '.');
       else if ((m = n.match(/(?:cherche|trouve|ou est|ou sont)\s+(?:le |la |les |mon |ma |mes )?fichiers?\s+(.+)/))) r.actions.push({ outil: 'chercher_fichier', args: { texte: m[1] } }), r.dit = v('Je cherche dans tes dossiers… 🔍');
@@ -216,6 +221,10 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         const q = C.question || /\?\s*$/.test(t);
         r.dit = vex ? 'Hmpf.' : q ? pick(['Hmm, là tu me poses une colle 😅 Je ne sais pas te répondre toute seule. Tu veux que je cherche ?', 'Ça, je ne sais pas… je préfère te le dire plutôt que d’inventer. Je cherche pour toi ?'])
           : pick(['Hmm… je ne suis pas sûre de bien comprendre 😅 Tu peux me le dire autrement ?', 'Je n’ai pas tout compris, mais je t’écoute ! Dis-m’en plus ?', 'Oh, d’accord ! Et ça te fait quoi, toi ?', 'Je suis encore en train d’apprendre, alors explique-moi un peu plus 😊', 'Raconte-moi la suite ! 😊']);
+        /* ce qu'il dit lui rappelle quelque chose qu'il lui a raconté : elle fait le lien, comme une amie */
+        if (!q && !vex) { const W = new Set(n.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !/^(avec|dans|pour|mais|plus|tout|toute|elle|nous|vous|sont|etre|avoir|fait|faire|comme|quand|alors|aussi|bien|tres|trop|cette|cest|parce|les|des|une|qui|que|pas|est|son|ses|mon|mes|ton|tes|sur|par|aux|car|ils|moi|toi|lui|ete|ait|hier|jour|aime|aimer)$/.test(w)).map(w => w.replace(/s$/, '')));
+          const hit = factsOf().filter(f => !/^Son prénom|^\(supposé\)/.test(f)).find(f => norm(f).replace(/^(il aime|activite recente) /, '').split(/[^a-z0-9]+/).some(w => w.length >= 3 && W.has(w.replace(/s$/, ''))));
+          if (hit) r.dit = pick(['Oh, ça me fait penser : tu m’avais parlé de ça — « ' + hit.replace(/^(Il aime|Activité récente) : /, '') + ' ». Raconte-moi !', 'Attends, ça me rappelle ce que tu m’as dit : « ' + hit.replace(/^(Il aime|Activité récente) : /, '') + ' ». C’est lié ? 😊']); }
         if (Mind && !q) Mind.missed(t);
         if (q && Mind && !vex) Mind.after({ offer: 'cherche:' + t.trim().replace(/\s*\?+$/, '').slice(0, 120) }); }
       return r;

@@ -111,5 +111,15 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     await B.ask('wsh la miss bien ou quoi', {}); await B.ask('salut ça va ?', {}); t('apprend seule quand on reformule', B.mind().understand('wsh la miss bien ou quoi').intent === 'salut');
     await B.ask('oublie ce que je t’ai appris', {}); t('peut tout oublier', B.mind().understand('zboub').intent !== 'salut'); }
 
+  /* 13. ce qu'elle sait faire toute seule, sans Internet */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('calcul en mots', /36/.test(await r('combien font 3 fois 12')));
+    t('pourcentage', /30/.test(await r('20% de 150')));
+    t('conversion', /3,11 miles/.test(await r('5 km en miles')));
+    t('température', /77 °F/.test(await r('25 degrés celsius en fahrenheit')));
+    t('compte à rebours', /jours avant Noël|aujourd’hui|demain/.test(await r('dans combien de jours c’est noël ?')));
+    t('jour de la semaine', /vendredi/.test(await r('quel jour sera le 1 janvier 2027')));
+    t('dé (pas une appli)', /🎲/.test(await r('lance un dé'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
