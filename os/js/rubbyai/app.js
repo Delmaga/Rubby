@@ -121,7 +121,7 @@
     if (WEB && cloud && cloud.wantsPc(text)) { const rep = await cloud.ask(text, DEVICE, undefined, cloud.wantsPc(text)).catch(() => null); if (rep && rep.dit) { ui && ui.thinking(false); ui && ui.add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(a => ui && ui.confirm(Object.assign({ danger: true }, a))); if (store.get('voice', false)) speak(rep.dit); return rep; } }
     const shown = [];
     const r = await brain.ask(text, ctxNow(), { maxSteps: store.get('auto', true) ? 6 : 2, exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
-    if (ui) { const wait = Math.min(2600, 450 + String(r.dit || '').length * 16) - (Date.now() - t0); if (wait > 0) await new Promise(z => setTimeout(z, wait)); }   /* elle « tape » sa réponse, comme une vraie personne */
+    if (ui && !ui.fast) { const wait = Math.min(2600, 450 + String(r.dit || '').length * 16) - (Date.now() - t0); if (wait > 0) await new Promise(z => setTimeout(z, wait)); }   /* elle « tape » sa réponse, comme une vraie personne */
     ui && ui.thinking(false);
     ui && ui.add('a', r.dit); if (store.get('voice', false)) speak(r.dit);
     shown.forEach(([a, res]) => ui && ui.result(a, res));
@@ -238,7 +238,7 @@
         const stEl = V.querySelector('.cv-st'), cap = V.querySelector('.cv-cap'), ST = { ecoute: 'Je t’écoute…', parle: 'Rubby parle…', muet: 'Micro coupé' }; let busy = false;
         const voice = RubbyVoice.create({ onState: x => { if (ST[x]) stEl.textContent = ST[x]; av.listening(x === 'ecoute'); }, onSpeak: on => av.speaking(on), onWord: () => av.word(), onInterim: t => { cap.textContent = '« ' + t + ' »'; }, onError: m => { stEl.textContent = m; },
           onFinal: async t => { if (busy) return; busy = true; cap.textContent = '« ' + t + ' »'; stEl.textContent = 'Rubby réfléchit…'; av.thinking(true); const n0 = log.querySelectorAll('.m.a').length;
-            ui.add('u', t); try { await handle(t, ui); } catch (e) {} av.thinking(false); busy = false; const A = log.querySelectorAll('.m.a'); if (!CALLD.on || A.length <= n0) return;
+            ui.add('u', t); try { await handle(t, Object.assign(Object.create(ui), { fast: true })); } catch (e) {} av.thinking(false); busy = false; const A = log.querySelectorAll('.m.a'); if (!CALLD.on || A.length <= n0) return;
             const dit = A[A.length - 1].textContent; av.setMood(brain.mood()); cap.textContent = dit.length > 160 ? dit.slice(0, 157) + '…' : dit; voice.say(dit, brain.mood()); } });
         CALLD.end = () => { CALLD.on = false; voice.stop(); av.destroy(); V.remove(); };
         V.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.matches('[data-hang]')) CALLD.end(); if (b.matches('[data-stop]')) voice.hush(); if (b.matches('[data-mute]')) { CALLD.muted = !CALLD.muted; voice.mute(CALLD.muted); b.textContent = CALLD.muted ? '🔇' : '🎙️'; } };
