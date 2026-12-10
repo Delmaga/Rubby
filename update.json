@@ -1,13 +1,13 @@
 {
- "version": "1.13.0",
- "file": "RubbyOS-Setup-1.13.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.13.0.exe",
- "size": 85785831,
+ "version": "1.14.0",
+ "file": "RubbyOS-Setup-1.14.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.14.0.exe",
+ "size": 85773765,
  "mandatory": true,
  "notes": [
-  "Tu peux apprendre des choses à Rubby (« quand je dis X, tu réponds Y », « X ça veut dire Y ») ; partagé avec ton téléphone",
-  "Elle apprend seule quand tu reformules",
-  "Nouveaux sujets : motivation, idées de films/séries/livres/jeux, conseils de cœur, sport, anniversaire"
+  "Rubby calcule toute seule : calculs en mots, pourcentages, conversions, comptes à rebours, jour d’une date",
+  "Pile ou face, dé, nombre au hasard",
+  "Elle fait le lien avec ce que tu lui as raconté"
  ],
- "sha256": "17660fd94c0fa5d96d6648887bd823acee79929ac81fadda322bbfb957977db7"
+ "sha256": "04d1ea814ad2c89a29910b71ef56cecdc062ac69b146e72e007a280b59f6b3c2"
 }
