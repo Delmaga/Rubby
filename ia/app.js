@@ -124,7 +124,9 @@
       <h3>🧠 Sa mémoire de toi</h3><p class="mut">Elle distingue ce qui est sûr de ce qu’elle suppose. Tu peux tout corriger ou effacer.</p>
       <button class="btn" data-madd>➕ Lui apprendre quelque chose</button>
       ${brain.memory().all().slice().reverse().map(m => `<div class="row"><span><small style="opacity:.6">${esc(brain.memory().KINDS[m.kind] || m.kind)}${m.sure ? '' : ' · ❔ supposé'}</small><br>${esc(m.t)}</span>${m.sure ? '' : `<button class="btn" data-msure="${m.id}" title="C’est vrai">✓</button>`}<button class="btn" data-medit="${m.id}" title="Modifier">✏️</button><button class="btn" data-mdel="${m.id}" title="Oublier">🗑️</button></div>`).join('') || '<p class="mut">Rien encore.</p>'}
-      <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="row"><span>${esc(r.texte)}</span><button class="btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="mut">Aucun.</p>'}
+      ${(() => { const T = brain.mind && brain.mind() ? brain.mind().taught() : { reponses: [], phrases: [] }; return `<h3>🎓 Ce que tu lui as appris</h3><p class="mut">Dis-lui « quand je dis bisou, tu réponds Bisou bisou 😘 » ou « wsh ça veut dire salut ». Elle apprend aussi seule quand tu reformules.</p>`
+        + (T.reponses.map((x, i) => `<div class="row"><span>« ${esc(x.q)} » → ${esc(x.a)}</span><button class="btn" data-tr="${i}">Oublier</button></div>`).join('') + T.phrases.map((x, i) => `<div class="row"><span>« ${esc(x.t)} »<br><small style="opacity:.6">${x.auto ? 'appris toute seule' : 'tu le lui as appris'}</small></span><button class="btn" data-tp="${i}">Oublier</button></div>`).join('') || '<p class="mut">Rien pour l’instant.</p>'); })()}
+      <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="row"><span>${esc(r.texte)}<br><small style="opacity:.6">${new Date(r.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><button class="btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="mut">Aucun.</p>'}
       <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="row"><span>${esc(n.t)}</span><button class="btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="mut">Aucune.</p>'}
       <h3>🔒 Sécurité</h3><button class="btn" data-lock>Verrou Face ID / empreinte</button>
       <h3>💬 Discussions</h3><button class="btn" data-convs>Mes discussions</button> <button class="btn" data-clear>Vider celle-ci</button>`;
@@ -136,6 +138,7 @@
       if (b.dataset.medit) { const m = MM.all().find(x => x.id === b.dataset.medit); const t = m && prompt('Corriger ce souvenir :', m.t); if (t != null && t.trim()) MM.edit(m.id, { t: t.trim() }); }
       if (b.dataset.mdel) MM.remove(b.dataset.mdel);
       if (b.matches('[data-treset]')) brain.persona().reset();
+      if (b.dataset.tr || b.dataset.tp) { brain.mind().forgetTaught(b.dataset.tr ? 'r' : 'p', b.dataset.tr || b.dataset.tp); cloud.push && cloud.push({ learn: brain.mind().exportLearn() }); }
       if (b.dataset.msure || b.dataset.medit || b.dataset.mdel || b.matches('[data-madd]')) cloud.push && cloud.push({ facts: brain.facts() }); if (b.dataset.r) store.set('rappels', reminders().filter(x => String(x.id) !== b.dataset.r)); if (b.dataset.n) { const L = store.get('notes', []); L.splice(+b.dataset.n, 1); store.set('notes', L); }
       if (b.matches('[data-clear]')) { brain.clear(); log.innerHTML = ''; S.classList.remove('on'); return; }
       if (b.matches('[data-convs]')) return convList();

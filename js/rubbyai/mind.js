@@ -460,6 +460,7 @@
       if (ch) { st.set('mind.custom', C.slice(-200)); st.set('mind.learn', L.slice(-300)); rebuild(); } };
     /* elle n'a pas compris : si tu reformules juste après, elle apprendra ta première phrase toute seule */
     M.missed = t => { t = String(t || '').trim(); const w = clean(t).split(' ').filter(x => /[a-z]/.test(x)); if (w.length >= 2 && w.length <= 8 && t.length <= 80) setS({ miss: { t, at: Date.now() } }); };
+    M.forgetTaught = (kind, i) => { if (kind === 'r') { const L = custom(); L.splice(+i, 1); st.set('mind.custom', L); } else { const L = learned(); L.splice(+i, 1); st.set('mind.learn', L); } rebuild(); };
     M.taught = () => ({ reponses: custom().map(x => ({ q: x.q, a: x.a })), phrases: learned().map(x => ({ t: x.t, i: x.i, auto: !!x.auto })) });
     M.after = r => { const x = {}; if (r && r.topic) x.topic = r.topic; if (r && r.offer) x.offer = r.offer; if (r && r.asked) x.asked = r.asked; if (Object.keys(x).length) setS(x); };
     return M;
