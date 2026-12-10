@@ -177,7 +177,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       /* son propre cerveau : comprend la phrase, suit la discussion, répond avec sa personnalité */
       { const sk = Mind && !Mind.busy() && Mind.skills(t); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
       if (Mind && (Mind.busy() || (!CMD.test(n) && (!LEARN.test(t) || LEARN_Q.test(t))))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
-        const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
+        const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, traits: Per.traits(), ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
         if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr);
           /* ce que son cerveau a compris fait aussi bouger ses émotions (même si les mots-clés ne l'avaient pas vu) */
           if (mr.feel === 'insult' && feel !== 'insult') { Emo.feel('insulte', '« ' + String(t).slice(0, 50) + ' »'); Per.nudge('douceur', -0.3); }

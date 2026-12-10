@@ -259,6 +259,8 @@
           <h3>🧭 Autonomie</h3><label class="fact"><span>Elle prend la parole d’elle-même</span><select class="nv-in" data-autonomie style="width:auto">${['Jamais', 'Rarement', 'Normalement', 'Souvent'].map((l, i) => `<option value="${i}"${brain.autonomy().level() === i ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
           <h3>🧠 Sa mémoire de toi</h3><p class="nv-mut">Elle distingue ce qui est sûr de ce qu’elle suppose. Tu peux tout corriger ou effacer.</p><button class="nv-btn" data-madd>➕ Lui apprendre quelque chose</button>
           ${brain.memory().all().slice().reverse().map(m => `<div class="fact"><span><small style="opacity:.6">${esc(brain.memory().KINDS[m.kind] || m.kind)}${m.sure ? '' : ' · ❔ supposé'}</small><br>${esc(m.t)}</span>${m.sure ? '' : `<button class="nv-btn" data-msure="${m.id}" title="C’est vrai">✓</button>`}<button class="nv-btn" data-medit="${m.id}" title="Modifier">✏️</button><button class="nv-btn" data-mdel="${m.id}" title="Oublier">🗑️</button></div>`).join('') || '<p class="nv-mut">Rien encore. Parle-lui de toi !</p>'}
+          ${(() => { const T = brain.mind && brain.mind() ? brain.mind().taught() : { reponses: [], phrases: [] }; return `<h3>🎓 Ce que tu lui as appris</h3><p class="nv-mut">Dis-lui « quand je dis bisou, tu réponds Bisou bisou 😘 » ou « wsh ça veut dire salut ». Elle apprend aussi seule quand tu reformules.</p>`
+            + (T.reponses.map((x, i) => `<div class="fact"><span>« ${esc(x.q)} » → ${esc(x.a)}</span><button class="nv-btn" data-tr="${i}">Oublier</button></div>`).join('') + T.phrases.map((x, i) => `<div class="fact"><span>« ${esc(x.t)} »<br><small style="opacity:.6">${x.auto ? 'appris toute seule' : 'tu le lui as appris'}</small></span><button class="nv-btn" data-tp="${i}">Oublier</button></div>`).join('') || '<p class="nv-mut">Rien pour l’instant.</p>'); })()}
           <h3>⏰ Rappels</h3>${Rm.map(r => `<div class="fact"><span>${esc(r.texte)} — ${new Date(r.at).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="nv-btn" data-r="${r.id}">Annuler</button></div>`).join('') || '<p class="nv-mut">Aucun.</p>'}
           <h3>📒 Notes</h3>${Ns.slice(0, 50).map((n, i) => `<div class="fact"><span>${esc(n.t)}</span><button class="nv-btn" data-n="${i}">Supprimer</button></div>`).join('') || '<p class="nv-mut">Aucune.</p>'}
           <h3>🗑️ Conversation</h3><button class="nv-btn" data-clear>Effacer la conversation</button>
@@ -273,6 +275,7 @@
           if (t.dataset.msure) { MM.edit(t.dataset.msure, { sure: true }); ch = true; }
           if (t.dataset.medit) { const m = MM.all().find(x => x.id === t.dataset.medit); const v = m && await N.ui.prompt('Corriger ce souvenir', 'Souvenir', m.t); if (v != null && v.trim()) { MM.edit(m.id, { t: v.trim() }); ch = true; } }
           if (t.dataset.mdel) { MM.remove(t.dataset.mdel); ch = true; }
+          if (t.dataset.tr || t.dataset.tp) { brain.mind().forgetTaught(t.dataset.tr ? 'r' : 'p', t.dataset.tr || t.dataset.tp); if (cloud && A().profile) cloud.push({ learn: brain.mind().exportLearn() }); S.remove(); return sheet(); }
           if (t.matches('[data-treset]')) brain.persona().reset();
           if (ch && cloud) cloud.push({ facts: brain.facts() });
           if (ch || t.matches('[data-treset]')) { S.remove(); sheet(); }
