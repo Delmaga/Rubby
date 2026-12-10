@@ -1,13 +1,13 @@
 {
- "version": "1.23.0",
- "file": "RubbyOS-Setup-1.23.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.23.0.exe",
- "size": 85792160,
+ "version": "1.24.0",
+ "file": "RubbyOS-Setup-1.24.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.24.0.exe",
+ "size": 85814121,
  "mandatory": true,
  "notes": [
-  "Correction importante : « journée nulle » ne vexe plus Rubby",
-  "Les commandes refonctionnent toutes (musique, « tu peux ouvrir… », sécurité du PC)",
-  "Heure dans le monde, petit traducteur anglais, santé prudente (15 / 112 en cas d’urgence), pas d’actu inventée"
+  "Moments sensibles : Rubby reste à l’écoute, encourage les liens en vrai et donne les bons numéros d’aide",
+  "« Tu peux me rappeler à 9h45 de… » ; « ok merci, et un ROI ? »",
+  "Devoirs (aide, pas à ta place), gros mots refusés, sa petite chanson 🎶"
  ],
- "sha256": "8f63bbcf9954839b1ee1a40e9493df85f9843051387b3b7c0dd00e36b0057a04"
+ "sha256": "b2c7f08ae0ce3f85b9b2091a77ebeefcbe25d11724c45972e0adb6e991f60090"
 }
