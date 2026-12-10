@@ -165,5 +165,14 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     const d = await B.ask('rappelle moi demain de prendre mes clés', {}); t('rappel demain (avec accents)', /demain/.test(d.dit) && d.actions[0].args.texte === 'prendre mes clés', d.dit);
     const e = await B.ask('envoie un message à maman', {}); t('dit honnêtement ce qu’elle ne peut pas faire', /ne peux pas/.test(e.dit), e.dit); }
 
+  /* 21. heure dans le monde, traduction, demain, actu et santé (honnête et prudente) */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = async x => (await B.ask(x, {})).dit;
+    t('heure à Tokyo', /Tokyo, il est \d\d:\d\d/.test(await r('il est quelle heure à Tokyo ?')));
+    t('traduction', /cat/.test(await r('comment on dit chat en anglais ?')));
+    t('quel jour demain', /Demain, on sera le/.test(await r('on est quel jour demain ?')));
+    t('pas d’actu inventée', /pas accès aux actualités/.test(await r('c’est quoi les infos aujourd’hui ?')));
+    t('urgence santé → 15 / 112', /15/.test(await r('j’ai mal à la poitrine et du mal à respirer')));
+    t('pas de taux de change inventé', /pas les taux/.test(await r('convertis 50 euros en dollars'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
