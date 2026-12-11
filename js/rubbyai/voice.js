@@ -7,7 +7,7 @@
    ========================================================================== */
 (function (G) {
   const SR = G.SpeechRecognition || G.webkitSpeechRecognition;
-  const PROSODY = { joyeuse: [1.18, 1.06], enthousiaste: [1.25, 1.12], tendre: [1.12, .95], vexee: [1.0, 1.0], triste: [.98, .88], inquiete: [1.08, 1.02], fatiguee: [.98, .86], concentree: [1.08, 1.0], neutre: [1.12, 1.0] };
+  const PROSODY = { joyeuse: [1.18, 1.06], enthousiaste: [1.25, 1.12], tendre: [1.12, .95], vexee: [1.0, 1.0], triste: [.98, .88], inquiete: [1.08, 1.02], fatiguee: [.98, .86], concentree: [1.08, 1.0], neutre: [1.12, 1.0], boude: [1.02, .92], colere: [1.0, 1.15], timide: [1.2, .92], amusee: [1.22, 1.1], surprise: [1.25, 1.1] };
   const FEM = /denise|eloise|vivienne|hortense|julie|amélie|amelie|audrey|marie|aurélie|aurelie|léa|lea\b|celine|céline|chantal|sylvie|female|femme|google fran|samantha|zira|jenny|aria|monica|paulina|elsa|alice|kyoko|yuna|ting/i, MALE = /paul|henri|thomas|claude|remi|rémi|antoine|guillaume|\bmale\b|homme|david|mark|george|daniel|jorge|diego/i;
   const pickVoice = lang => { try { const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(lang)); const sc = v => (FEM.test(v.name) ? 10 : 0) - (MALE.test(v.name) ? 20 : 0) + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 5 : 0); return vs.sort((a, b) => sc(b) - sc(a))[0] || null; } catch (e) { return null; } };
   const LOC = { fr: 'fr-FR', en: 'en-US', es: 'es-ES', de: 'de-DE', it: 'it-IT', pt: 'pt-PT', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN', ar: 'ar-SA', ru: 'ru-RU' };

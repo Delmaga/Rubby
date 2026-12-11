@@ -130,7 +130,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
 
     B.emotions = () => Emo.all();
     B.emotionText = () => Emo.describe();
-    B.mood = () => Emo.mood();
+    B.mood = () => { try { if (FA.lvl >= 2) return 'boude'; } catch (e) {} return Emo.mood(); };
     B.tick = () => { Emo.tick(); last = Date.now(); save(); return B.mood(); };
     const JOKE = /(\bmdr\b|\blol\b|\bptdr\b|haha|hihi|😂|🤣|😆|\bxd\b)/, GOOD = /(j ai (reussi|eu |gagne|recu|fini|termine|obtenu)|je suis (pris|prise|admis|admise|accepte)|c est valide|ca marche enfin|trop content|trop contente)/, BAD = /(j ai (rate|perdu|echoue|rien compris)|je me suis fait|mon (chat|chien|grand[- ]pere|grand[- ]mere) est|je suis malade|j ai mal|c est la merde|ca va pas|j ai peur)/;
     /* ce que le message lui fait ressentir (plusieurs émotions, avec la cause) */

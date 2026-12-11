@@ -159,7 +159,7 @@ export async function create(host, opt = {}) {
     react(text, humeur) { const nm = pickReaction('texte', text, humeur || mood); if (nm) startG(nm); },
     gestures: () => Object.keys(GESTES),
     mood: () => mood,
-    speaking(on) { speak = !!on; setAura(); }, word() { wordKick = 1; },
+    speaking(on) { speak = !!on; setAura(); }, word() { wordKick = 1; if (Math.random() < .1 && active.length < 2) startG(['hoche_vite', 'penche', 'hoche', 'balance', 'pas_cote', 'regarde_haut'][Math.floor(Math.random() * 6)], { a: .5 + Math.random() * .4, fx: 0 }); },   /* elle « parle avec le corps » */
     listening(on) { listen = !!on; setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },
     wave() { play('Wave_One_Hand', true); }, surprise() { wordKick = 1.5; },
     resize(w, h) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; },
