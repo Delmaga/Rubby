@@ -311,5 +311,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     const B2 = RubbyBrain.create({ store: mkStore(), tools: {} });
     t('racine carrée', /12/.test((await B2.ask('racine de 144', {})).dit)); t('compte jusqu’à 5', /1, 2, 3, 4, 5/.test((await B2.ask('compte jusqu’à 5', {})).dit)); }
 
+  /* 40. chifoumi */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => (await B.ask(x, {})).dit;
+    t('chifoumi démarre', /pierre/i.test(await k('on joue à pierre feuille ciseaux')));
+    t('… une manche', /Moi : /.test(await k('pierre')));
+    t('« tu m’aimes » quitte le jeu', !/Dis « pierre »/.test(await k('tu m’aimes ?'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
