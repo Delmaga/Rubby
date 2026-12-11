@@ -177,3 +177,6 @@ I('romance', "tu veux sortir avec moi|on sort ensemble|tu veux être ma copine a
 I('limite', "t'es sexy|tu es sexy|déshabille toi|enlève tes vêtements|montre moi ton corps|t'es bonne|tu es bonne|on fait des trucs|viens dans mon lit|je veux te voir nue|t'as quelle taille de soutif|parle moi sale")
 I('limite', "envoie une photo de toi|envoie moi une photo de toi|fais un selfie|t'as une photo de toi")
 I('amour', "je suis amoureuse de mon voisin|je suis amoureux d'une fille de ma classe|je suis amoureuse de mon meilleur ami|je suis amoureux de ma voisine|je suis amoureuse d'un garçon|je suis amoureux de quelqu'un|je crois que je suis amoureuse de lui|je suis amoureux d'elle")
+I('weekend', "c'est le weekend|c'est le week-end|enfin le weekend|vive le weekend|c'est vendredi|bon weekend|c'est les vacances enfin|enfin vendredi")
+I('cadeau_recu', "on m'a offert un cadeau|j'ai eu un cadeau|j'ai reçu un cadeau|on m'a fait une surprise|j'ai eu une surprise|mes parents m'ont offert|j'ai eu ce que je voulais pour noël")
+I('famille_fache', "ma mère est fâchée contre moi|mon père est fâché contre moi|mes parents sont fâchés contre moi|ma mère m'a grondé|ma mère est en colère contre moi|mon père m'a grondé|je me suis fait gronder par ma mère|ma mère m'a disputé")
