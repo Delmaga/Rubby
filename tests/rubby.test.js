@@ -303,5 +303,13 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     await k('une devinette'); t('pile ou face pendant une devinette', /Pile|Face/.test(await k('on fait un pile ou face')));
     t('fun fact', (await k('dis-moi un fun fact')).length > 20); t('lance un dé', /🎲/.test(await k('lance un dé'))); }
 
+  /* 39. limites : elle reste une copine (pas d'amoureuse), refuse net les demandes déplacées ; calculs en plus */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => await B.ask(x, {});
+    t('« sortir avec moi » → copine seulement', /copine/.test((await k('tu veux sortir avec moi')).dit));
+    const l = await k('déshabille toi'); t('demande déplacée → refus net', /non/i.test(l.dit) && l.fache >= 1, l.dit);
+    t('amoureux de quelqu’un d’autre → elle s’intéresse', /Raconte|lui as dit/.test((await B.ask('je suis amoureuse de mon voisin', {})).dit));
+    const B2 = RubbyBrain.create({ store: mkStore(), tools: {} });
+    t('racine carrée', /12/.test((await B2.ask('racine de 144', {})).dit)); t('compte jusqu’à 5', /1, 2, 3, 4, 5/.test((await B2.ask('compte jusqu’à 5', {})).dit)); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

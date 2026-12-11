@@ -1,1 +1,1 @@
-{"version": "2.70.0", "notes": ["Correction : « pile ou face » remarche (elle lance même la pièce 🪙)", "Tu peux quitter un jeu en demandant autre chose (une blague, l’heure, pile ou face…) sans devoir dire « stop »", "« Choisis un nombre entre 1 et 10 » : corrigé"]}
+{"version": "2.71.0", "notes": ["Elle sait poser ses limites : elle reste ta copine (pas ton amoureuse 😳) et refuse net les demandes déplacées", "Plus de calculs : racine carrée, puissances, « compte jusqu’à 10 », « combien de secondes dans une heure », un nombre au hasard, quel jour c’était hier"]}
