@@ -165,8 +165,8 @@ export class Rubby {
     if (!this.brain) return;
     this.say('« ' + String(text).slice(0, 80) + ' » …', { buttons: [], voice: false });
     let r = null; try { r = await this.brain.ask(text); } catch (e) {}
-    const dit = (r && r.dit) || 'Oups, j’ai perdu le fil… tu peux redire ?';
-    const m = r && r.humeur; this.setMood(m === 'vexee' ? 'pout' : m === 'fatiguee' ? 'tired' : 'happy');
+    const m = r && r.humeur; this.setMood(m === 'vexee' || m === 'boude' || m === 'colere' ? 'pout' : m === 'triste' ? 'cry' : m === 'fatiguee' ? 'tired' : 'happy');
+    const dit = r && r.silence ? '… (Rubby boude et te tourne le dos 😤 — il faudra t’excuser)' : (r && r.dit) || 'Oups, j’ai perdu le fil… tu peux redire ?';
     this.say(dit.length > 280 ? dit.slice(0, 277) + '…' : dit, { buttons: [{ label: 'Continuer', primary: true, onClick: () => this.talk() }, { label: 'Fermer', onClick: () => { this.panel.mesh.visible = false; } }] });
   }
   flick() {
@@ -176,7 +176,7 @@ export class Rubby {
     this.tears.forEach((t, i) => { t.life = -i * 0.12; t.d.visible = false; });
   }
   scared() { if (this.mood === 'happy' || this.mood === 'tired') { this.setMood('fear'); this.say(LINES.fear, { buttons: [] }); } }
-  forgive() { this.setMood('happy'); this.say(LINES.forgive); }
+  forgive() { if (this.brain) return this.chat('pardon Rubby, je suis désolé'); this.setMood('happy'); this.say(LINES.forgive); }
   wake() { this.setMood('happy'); this.idle = 0; this.say(LINES.wake); }
   // une alerte : elle vient devant le joueur
   alert(text) { this.urgent = 6; this.setMood('alert'); this.say(text, { buttons: [{ label: 'Compris', primary: true, onClick: () => { this.urgent = 0; this.setMood('happy'); this.panel.mesh.visible = false; } }] }); }

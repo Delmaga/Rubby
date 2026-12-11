@@ -26,7 +26,7 @@ export function brainLink() {
       mood: () => brain.mood(),
       async ask(text) {
         if (cloud.wantsPc(text)) { try { const rep = await cloud.ask(text, 'casque VR', 25000); if (rep && rep.dit) { brain.merge(await cloud.pull().catch(() => null)); return { dit: rep.dit, humeur: rep.humeur }; } } catch (e) {} }
-        const r = await brain.ask(text, ctx, {}); return { dit: r.dit, humeur: r.humeur };
+        const r = await brain.ask(text, ctx, {}); return { dit: r.dit, humeur: r.humeur, silence: r.silence, geste: r.geste };
       },
       async spontaneous() { return brain.initiative(ctx).catch(() => null); }
     };

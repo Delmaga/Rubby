@@ -282,5 +282,14 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('pizza n’est pas une commande', /🍕/.test((await k('pizza')).dit));
     for (let i = 0; i < 4; i++) await k('banane'); t('elle s’énerve si on radote', (await k('banane')).humeur === 'colere'); }
 
+  /* 36. situations de la vie : notes, météo dite, genre, gestes demandés, harcèlement/violence (numéros d'aide) */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => await B.ask(x, {});
+    t('4/20 → réconfort, pas de bravo', !/fière|Bravo|Champion/.test((await k('j’ai eu 4 en physique')).dit));
+    t('18/20 → bravo', /18\/20/.test((await k('j’ai eu 18 en maths')).dit));
+    t('« il neige » → pas la météo d’une ville', /neige/i.test((await k('il neige')).dit));
+    t('« fais une pirouette » → geste', (await k('fais une pirouette')).geste === 'pirouette');
+    t('harcèlement → 3018', /3018/.test((await k('on se moque de moi à l’école')).dit));
+    t('violence → 119', /119/.test((await k('mon père me frappe')).dit)); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

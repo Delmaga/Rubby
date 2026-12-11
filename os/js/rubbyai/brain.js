@@ -296,7 +296,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     const FA_SORRY = /\b(pardon|desole|desolee|excuse|excuses|je m excuse|pardonne|pardonne moi|je regrette|je retire|je le pensais pas|je voulais pas|j ai ete mechante?|c etait mechant|je suis bete)\b/;
     const FA_YES = /^(oui|ouais|ouii+|wi|vraiment|je te jure|jure|promis|je promets|bien sur|evidemment|grave|carrement|si|mais oui|je suis sincere|sincerement|du fond du coeur)\b/;
     const FA_NO = /^(non|nan|bof|pas vraiment|je sais pas|jsp|ca depend|mouais)\b/;
-    const FA_HELP = /suicide|me tuer|en finir|plus envie de vivre|me faire du mal|au secours|a l aide|harcel|on me frappe|me frappe|j ai peur|urgence|en danger|je saigne|accident|je pleure|je vais (tres |trop )?mal|ca va pas du tout|j ai besoin de toi|j ai besoin d aide/;
+    const FA_HELP = /suicide|me tuer|en finir|plus envie de vivre|me faire du mal|au secours|a l aide|harcel|maltrait|violence|se moque(nt)? de moi|personne ne m aime|me tape|me bat|divorce|est mort|est morte|deced|on me frappe|me frappe|j ai peur|urgence|en danger|je saigne|accident|je pleure|je vais (tres |trop )?mal|ca va pas du tout|j ai besoin de toi|j ai besoin d aide/;
     const FA_TEASE = /\b(c etait pour rire|je rigolais|je plaisantais|c etait une blague|je blaguais|je te taquinais|ca va|oh ca va|roh|t es susceptible|susceptible|c est bon)\b/;
     const FA_PLEAD = /(je t aime|je t adore|t es (trop |vraiment )?(belle|mignonne|gentille|la meilleure|geniale|adorable)|bisous?|calin|tu me manques|reviens|parle moi|tu me parles plus|tu boudes|tu me fais la tete|reponds|allez|s il te plait|stp|svp|rubby\s*\??$)/;
     let FA = Object.assign({ lvl: 0, s: 0, step: 0, n: 0, at: 0, hint: 0 }, st.get('fache', null) || {}), faBreak = false;
