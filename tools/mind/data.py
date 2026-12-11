@@ -203,3 +203,4 @@ I('telework', "je suis en télétravail|je bosse de chez moi|je travaille à la 
 I('augmentation', "j'ai demandé une augmentation|je vais demander une augmentation|j'ai un entretien annuel|j'attends une réponse pour une promotion")
 I('capture', "comment faire une capture d'écran|faire une capture d'écran|screenshot comment on fait|comment on fait un screen")
 I('pc_lent', "mon ordi rame|mon ordinateur est lent|mon pc rame|mon pc est lent|mon téléphone rame|mon portable est lent")
+I('devine_animal', "devine l'animal|on joue à devine l'animal|qui suis-je|jeu des animaux|fais moi deviner un animal|devine à quel animal je pense")
