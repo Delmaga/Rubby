@@ -1,12 +1,13 @@
 {
- "version": "1.42.0",
- "file": "RubbyOS-Setup-1.42.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.42.0.exe",
- "size": 85867132,
+ "version": "1.43.0",
+ "file": "RubbyOS-Setup-1.43.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.43.0.exe",
+ "size": 85861190,
  "mandatory": true,
  "notes": [
-  "Elle comprend les emojis tout seuls (🥺 🎉 🙄 🤗…)",
-  "Après 45 minutes de discussion, elle te conseille une petite pause 💧👀"
+  "123 gestes et 58 enchaînements (ninja, magicienne, princesse, robot, fantôme…), jamais deux fois pareil",
+  "Elle vit au rythme de la journée (s’étire le matin, bâille le soir)",
+  "Elle comprend l’écriture phonétique (« koi de 9 », « tu fé koi »…)"
  ],
- "sha256": "55fa957355b58176c0fd853d28492a9610cf665d62516816c55f5e96307e8430"
+ "sha256": "1e06c39a7beba01cd6b9bdfacdb13d88c2ff3eb139a73a328ca2a493d83945fb"
 }
