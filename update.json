@@ -1,13 +1,11 @@
 {
- "version": "1.43.0",
- "file": "RubbyOS-Setup-1.43.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.43.0.exe",
- "size": 85861190,
+ "version": "1.44.0",
+ "file": "RubbyOS-Setup-1.44.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.44.0.exe",
+ "size": 85844678,
  "mandatory": true,
  "notes": [
-  "123 gestes et 58 enchaînements (ninja, magicienne, princesse, robot, fantôme…), jamais deux fois pareil",
-  "Elle vit au rythme de la journée (s’étire le matin, bâille le soir)",
-  "Elle comprend l’écriture phonétique (« koi de 9 », « tu fé koi »…)"
+  "Rubby 3.0 sur le PC : nouveau jeu « devine l’animal » 🐾, elle te gronde si tu disparais plusieurs jours 😤🥺, son humeur s’affiche (timide, morte de rire, boude…)"
  ],
- "sha256": "1e06c39a7beba01cd6b9bdfacdb13d88c2ff3eb139a73a328ca2a493d83945fb"
+ "sha256": "6b42f14d7bdef7d3a7c80961707a0ef63b44c9573dfea16939de24b3cd5dcdac"
 }
