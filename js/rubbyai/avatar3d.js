@@ -141,16 +141,21 @@ export async function create(host, opt = {}) {
   const tearL = mk('width:4px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fd3ff;box-shadow:0 0 3px #bfeaff'), tearR = mk('width:4px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fd3ff;box-shadow:0 0 3px #bfeaff');
   const lidL = mk('width:13px;height:8px;border-radius:50% 50% 45% 45%;background:linear-gradient(#f0cfc9,#deafa8);border-bottom:2px solid #4a1a26;transform-origin:50% 0;opacity:1'), lidR = mk('width:13px;height:8px;border-radius:50% 50% 45% 45%;background:linear-gradient(#f0cfc9,#deafa8);border-bottom:2px solid #4a1a26;transform-origin:50% 0;opacity:1');
   const mouth = mk('width:7px;height:5px;border-radius:45% 45% 55% 55%;background:radial-gradient(ellipse at 50% 70%,#ff8aa0,#7a2234 70%);box-shadow:inset 0 1px 1px rgba(0,0,0,.35)');
+  /* expressions de la bouche (sourire, moue boudeuse, petit « o », bouche triste) dessinées sur son visage */
+  const expr = mk('width:20px;height:12px'); expr.innerHTML = '<svg viewBox="0 0 20 12" width="20" height="12"><path d="" fill="none" stroke="#7a2234" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="10" cy="6" rx="0" ry="0" fill="#7a2234"/></svg>';
+  const exPath = expr.querySelector('path'), exO = expr.querySelector('ellipse');
+  const EXPR = { joyeuse: 'M5 5 Q10 9.5 15 5', enthousiaste: 'M4.5 4.5 Q10 11 15.5 4.5', amusee: 'M5 5 Q10 9.5 15 5', tendre: 'M6 5.5 Q10 8.5 14 5.5', timide: 'M7 6 Q10 8 13 6', triste: 'M6 8 Q10 4.5 14 8', boude: 'M7 6.5 Q8.5 4.8 10 6.3 Q11.5 4.8 13 6.5', vexee: 'M6.5 6.5 L13.5 6', colere: 'M5.5 7.5 Q10 4 14.5 7.5', inquiete: 'M6 7 Q8 5.5 10 7 Q12 8.5 14 6.5', fatiguee: 'M7 6.5 Q10 7.2 13 6.5' };
   let mouthK = 0, mouthT = 0;
   let blinkT = 2 + Math.random() * 3, blinkK = 0;
   let blushK = 0, tearT = 0, faceDX = 0; const FO = window.__faceOff || [0, .095, .09], v3 = new THREE.Vector3();
-  const scr = (dx, dy, dz) => { v3.set(dx, dy, dz).applyQuaternion(model.quaternion); head.getWorldPosition(hp); v3.add(hp); v3.project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
+  const qH0 = new THREE.Quaternion(), qH = new THREE.Quaternion(); let qH0set = false;
+  const scr = (dx, dy, dz) => { head.getWorldQuaternion(qH); if (!qH0set) { qH0.copy(qH).invert(); qH0set = true; } qH.multiply(qH0); v3.set(dx, dy, dz).applyQuaternion(qH); head.getWorldPosition(hp); v3.add(hp); v3.project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
   function face(L) {
-    if (!head || !framed) return; const back = Math.abs(Math.atan2(Math.sin(model.rotation.y), Math.cos(model.rotation.y))) > 1.1;
+    if (!head || !framed) return; const ang = Math.abs(Math.atan2(Math.sin(model.rotation.y), Math.cos(model.rotation.y))) + Math.abs(window.__yawFx || 0), back = ang > 1.1, side = ang > .42;
     const [cx, cy] = scr(FO[0] + faceDX, FO[1], FO[2]), [ex, ] = scr(FO[0] + faceDX + .04, FO[1], FO[2]), sc = Math.max(.4, Math.min(2.5, Math.abs(ex - cx) / 13));
     const place = (el, x, y, o) => { el.style.left = (x - el.offsetWidth / 2) + 'px'; el.style.top = (y - el.offsetHeight / 2) + 'px'; el.style.transform = 'scale(' + sc.toFixed(2) + ')'; el.style.opacity = back ? 0 : o; };
     const bl = Math.max(blushK, mood === 'timide' ? .85 : mood === 'tendre' ? .55 : mood === 'joyeuse' || mood === 'amusee' ? .25 : mood === 'colere' ? .35 : 0); blushK *= .995;
-    const dx = 11 * sc; place(blushL, cx - dx, cy + 3 * sc, bl); place(blushR, cx + dx, cy + 4 * sc, bl);
+    const dx = 11 * sc; place(blushL, cx - dx, cy + 3 * sc, side ? 0 : bl); place(blushR, cx + dx, cy + 3 * sc, side ? 0 : bl);
     place(gloom, cx, cy - 9 * sc, mood === 'triste' ? .7 : mood === 'boude' ? .45 : mood === 'fatiguee' ? .25 : 0);
     place(vein, cx + 21 * sc, cy - 26 * sc, mood === 'colere' ? 1 : mood === 'boude' || mood === 'vexee' ? .85 : 0);
     place(sweat, cx - 21 * sc, cy - 14 * sc, mood === 'inquiete' ? .9 : 0);
@@ -158,11 +163,14 @@ export async function create(host, opt = {}) {
     blinkT -= 1 / 60; if (blinkT <= 0) { blinkK = 1; blinkT = window.__noBlink ? 1e9 : (Math.random() < .2 ? .25 : 2 + Math.random() * 4); }
     const bk0 = window.__blink != null ? window.__blink : blinkK > 0 ? Math.sin(Math.PI * blinkK) : 0, bk = asleep ? 1 : mood === 'fatiguee' ? Math.max(bk0, .4) : bk0; if (blinkK > 0) blinkK = Math.max(0, blinkK - 1 / 9);
     const EO = window.__eyeOff || [8.5, 9];
-    for (const [el, sx] of [[lidL, -1], [lidR, 1]]) { el.style.left = (cx + sx * EO[0] * sc - el.offsetWidth / 2) + 'px'; el.style.top = (cy + (EO[1] + 1.5) * sc) + 'px'; el.style.transform = 'scale(' + (sc * .9).toFixed(2) + ',' + (sc * .9 * bk).toFixed(2) + ')'; el.style.opacity = back || bk < .05 ? 0 : 1; el.style.transition = 'none'; }
+    for (const [el, sx] of [[lidL, -1], [lidR, 1]]) { el.style.left = (cx + sx * EO[0] * sc - el.offsetWidth / 2) + 'px'; el.style.top = (cy + (EO[1] + 1.5) * sc) + 'px'; el.style.transform = 'scale(' + (sc * .9).toFixed(2) + ',' + (sc * .9 * bk).toFixed(2) + ')'; el.style.opacity = side || bk < .05 ? 0 : 1; el.style.transition = 'none'; }
     /* bouche : elle s'ouvre au rythme des mots quand elle parle */
     { const MO = window.__mouthOff || [0, 31]; mouthT += 1 / 60; const target = speak ? Math.min(1, wordKick * .9 + .25 + .25 * Math.abs(Math.sin(mouthT * 13))) : 0; mouthK += (target - mouthK) * .35;
       mouth.style.left = (cx + MO[0] * sc - mouth.offsetWidth / 2) + 'px'; mouth.style.top = (cy + MO[1] * sc - mouth.offsetHeight / 2) + 'px'; mouth.style.transition = 'none';
-      mouth.style.transform = 'scale(' + (sc * (.8 + mouthK * .25)).toFixed(2) + ',' + (sc * mouthK).toFixed(2) + ')'; mouth.style.opacity = back || mouthK < .08 ? 0 : .92; }
+      mouth.style.transform = 'scale(' + (sc * (.8 + mouthK * .25)).toFixed(2) + ',' + (sc * mouthK).toFixed(2) + ')'; mouth.style.opacity = side || mouthK < .08 ? 0 : .92; }
+    { const MO = window.__mouthOff || [0, 31], d0 = EXPR[mood] || '', o = mood === 'surprise' && !speak; expr.style.left = (cx + MO[0] * sc - 10) + 'px'; expr.style.top = (cy + MO[1] * sc - 6) + 'px'; expr.style.transition = 'opacity .4s';
+      expr.style.transform = 'scale(' + (sc * .55).toFixed(2) + ')'; if (exPath.getAttribute('d') !== d0) exPath.setAttribute('d', d0); exO.setAttribute('rx', o ? 2.2 : 0); exO.setAttribute('ry', o ? 2.6 : 0);
+      expr.style.opacity = side || speak || window.__noExpr || (!d0 && !o) ? 0 : .95; }
     const crying = tearT > 0 || mood === 'triste'; if (tearT > 0) tearT -= 1 / 60; const ty = ((performance.now() / 900) % 1) * 22 * sc;
     place(tearL, cx - 9 * sc, cy + 4 * sc + ty, crying ? .9 * (1 - ty / (22 * sc)) : 0); place(tearR, cx + 9 * sc, cy + 4 * sc + ((ty + 9 * sc) % (22 * sc)), crying && mood !== 'triste' ? .9 : 0);
   }
