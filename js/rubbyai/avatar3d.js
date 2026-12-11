@@ -139,7 +139,9 @@ export async function create(host, opt = {}) {
   const vein = mk('font-size:18px;line-height:1'); vein.textContent = '💢';
   const sweat = mk('font-size:15px;line-height:1'); sweat.textContent = '💧';
   const tearL = mk('width:4px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fd3ff;box-shadow:0 0 3px #bfeaff'), tearR = mk('width:4px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fd3ff;box-shadow:0 0 3px #bfeaff');
-  const lidL = mk('width:13px;height:8px;border-radius:50% 50% 45% 45%;background:linear-gradient(#f3d6d2,#e8c2bd);border-bottom:1.5px solid #5a2430;transform-origin:50% 0;opacity:1'), lidR = mk('width:13px;height:8px;border-radius:50% 50% 45% 45%;background:linear-gradient(#f3d6d2,#e8c2bd);border-bottom:1.5px solid #5a2430;transform-origin:50% 0;opacity:1');
+  const lidL = mk('width:13px;height:8px;border-radius:50% 50% 45% 45%;background:linear-gradient(#f0cfc9,#deafa8);border-bottom:2px solid #4a1a26;transform-origin:50% 0;opacity:1'), lidR = mk('width:13px;height:8px;border-radius:50% 50% 45% 45%;background:linear-gradient(#f0cfc9,#deafa8);border-bottom:2px solid #4a1a26;transform-origin:50% 0;opacity:1');
+  const mouth = mk('width:7px;height:5px;border-radius:45% 45% 55% 55%;background:radial-gradient(ellipse at 50% 70%,#ff8aa0,#7a2234 70%);box-shadow:inset 0 1px 1px rgba(0,0,0,.35)');
+  let mouthK = 0, mouthT = 0;
   let blinkT = 2 + Math.random() * 3, blinkK = 0;
   let blushK = 0, tearT = 0, faceDX = 0; const FO = window.__faceOff || [0, .095, .09], v3 = new THREE.Vector3();
   const scr = (dx, dy, dz) => { v3.set(dx, dy, dz).applyQuaternion(model.quaternion); head.getWorldPosition(hp); v3.add(hp); v3.project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
@@ -156,7 +158,11 @@ export async function create(host, opt = {}) {
     blinkT -= 1 / 60; if (blinkT <= 0) { blinkK = 1; blinkT = window.__noBlink ? 1e9 : (Math.random() < .2 ? .25 : 2 + Math.random() * 4); }
     const bk0 = window.__blink != null ? window.__blink : blinkK > 0 ? Math.sin(Math.PI * blinkK) : 0, bk = asleep ? 1 : mood === 'fatiguee' ? Math.max(bk0, .4) : bk0; if (blinkK > 0) blinkK = Math.max(0, blinkK - 1 / 9);
     const EO = window.__eyeOff || [8.5, 9];
-    for (const [el, sx] of [[lidL, -1], [lidR, 1]]) { el.style.left = (cx + sx * EO[0] * sc - el.offsetWidth / 2) + 'px'; el.style.top = (cy + EO[1] * sc - 4) + 'px'; el.style.transform = 'scale(' + (sc * .9).toFixed(2) + ',' + (sc * .9 * bk).toFixed(2) + ')'; el.style.opacity = back || bk < .05 ? 0 : 1; el.style.transition = 'none'; }
+    for (const [el, sx] of [[lidL, -1], [lidR, 1]]) { el.style.left = (cx + sx * EO[0] * sc - el.offsetWidth / 2) + 'px'; el.style.top = (cy + (EO[1] + 1.5) * sc) + 'px'; el.style.transform = 'scale(' + (sc * .9).toFixed(2) + ',' + (sc * .9 * bk).toFixed(2) + ')'; el.style.opacity = back || bk < .05 ? 0 : 1; el.style.transition = 'none'; }
+    /* bouche : elle s'ouvre au rythme des mots quand elle parle */
+    { const MO = window.__mouthOff || [0, 31]; mouthT += 1 / 60; const target = speak ? Math.min(1, wordKick * .9 + .25 + .25 * Math.abs(Math.sin(mouthT * 13))) : 0; mouthK += (target - mouthK) * .35;
+      mouth.style.left = (cx + MO[0] * sc - mouth.offsetWidth / 2) + 'px'; mouth.style.top = (cy + MO[1] * sc - mouth.offsetHeight / 2) + 'px'; mouth.style.transition = 'none';
+      mouth.style.transform = 'scale(' + (sc * (.8 + mouthK * .25)).toFixed(2) + ',' + (sc * mouthK).toFixed(2) + ')'; mouth.style.opacity = back || mouthK < .08 ? 0 : .92; }
     const crying = tearT > 0 || mood === 'triste'; if (tearT > 0) tearT -= 1 / 60; const ty = ((performance.now() / 900) % 1) * 22 * sc;
     place(tearL, cx - 9 * sc, cy + 4 * sc + ty, crying ? .9 * (1 - ty / (22 * sc)) : 0); place(tearR, cx + 9 * sc, cy + 4 * sc + ((ty + 9 * sc) % (22 * sc)), crying && mood !== 'triste' ? .9 : 0);
   }
@@ -199,6 +205,8 @@ export async function create(host, opt = {}) {
       if (name === 'regard' && stance != null) { startG('regard_dos'); return true; } return play2(GESTES[name] ? name : pickReaction(name)); },
     react(text, humeur) { poke(); const nm = pickReaction('texte', text, humeur || mood); if (nm) play2(nm); },
     gestures: () => Object.keys(GESTES),
+    /* elle « dit » sa réponse même sans voix : la bouche bouge le temps de la phrase */
+    talk(ms) { clearInterval(A._tk); clearTimeout(A._te); speak = true; setAura(); poke(); A._tk = setInterval(() => { wordKick = .6 + Math.random() * .6; }, 140 + Math.random() * 90); A._te = setTimeout(() => { clearInterval(A._tk); speak = false; setAura(); }, Math.max(500, Math.min(5000, ms || 1500))); },
     mood: () => mood,
     speaking(on) { speak = !!on; if (on) poke(); setAura(); }, word() { wordKick = 1; if (Math.random() < .1 && active.length < 2) startG(['hoche_vite', 'penche', 'hoche', 'balance', 'pas_cote', 'regarde_haut'][Math.floor(Math.random() * 6)], { a: .5 + Math.random() * .4, fx: 0 }); },   /* elle « parle avec le corps » */
     listening(on) { listen = !!on; if (on) poke(); setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },

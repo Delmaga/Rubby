@@ -125,7 +125,7 @@
     ui && ui.thinking(false);
     try { const S0 = window.__rbStage && window.__rbStage(); if (S0) { S0.setMood(r.humeur || brain.mood()); if (r.geste && S0.gesture) S0.gesture(r.geste); else if (S0.react) S0.react(r.dit, r.humeur); } } catch (e) {}
     if (r.silence || !r.dit) { ui && ui.add('sys', ['Rubby boude et ne te répond pas… 😶', 'Rubby te tourne le dos. 😤', 'Rubby fait semblant de ne pas t’entendre. 🙉'][Math.floor(Math.random() * 3)]); ui && ui.mood(r); return r; }
-    ui && ui.add('a', r.dit); if (store.get('voice', false)) speak(r.dit);
+    ui && ui.add('a', r.dit); if (store.get('voice', false)) speak(r.dit); else try { const S1 = window.__rbStage && window.__rbStage(); S1 && S1.talk && S1.talk(String(r.dit).length * 45); } catch (e) {}
     shown.forEach(([a, res]) => ui && ui.result(a, res));
     for (const a of r.actions) { if (a.danger) { ui && ui.confirm(a); continue; } const res = await brain.run(a); ui && ui.result(a, res); }
     ui && ui.mood(r);

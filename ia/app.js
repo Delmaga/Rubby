@@ -59,7 +59,7 @@
     if (!CALL.on) { const wait = Math.min(2600, 450 + String(r.dit || '').length * 16) - (Date.now() - t0); if (wait > 0) await new Promise(z => setTimeout(z, wait)); }   /* elle « tape » sa réponse, comme une vraie personne (pas pendant un appel vocal) */
     typing(false); try { if (STAGE) { STAGE.setMood(r.humeur || brain.mood()); if (r.geste && STAGE.gesture) STAGE.gesture(r.geste); else if (STAGE.react) STAGE.react(r.dit, r.humeur); } } catch (e) {}
     if (r.silence || !r.dit) { const d = document.createElement('div'); d.className = 'm sys'; d.style.cssText = 'align-self:center;opacity:.6;font-size:12px;font-style:italic;background:none'; d.textContent = pick2(['Rubby boude et ne te répond pas… 😶', 'Rubby te tourne le dos. 😤', 'Rubby fait semblant de ne pas t’entendre. 🙉']); log.appendChild(d); log.scrollTop = 1e9; st(); chips(); return { dit: '', humeur: r.humeur }; }
-    add('a', r.dit); speak(r.dit); const out = { dit: r.dit, humeur: r.humeur, lang: r.contexte && r.contexte.lang };
+    add('a', r.dit); speak(r.dit); try { if (!store.get('voice', false) && STAGE && STAGE.talk) STAGE.talk(String(r.dit).length * 45); } catch (e) {} const out = { dit: r.dit, humeur: r.humeur, lang: r.contexte && r.contexte.lang };
     for (const a of r.actions) { if (a.danger) { if (TOOLS[a.outil]) confirmCard(a); else add('a', '🔒 Ça, il faut le faire devant le PC.'); continue; } const res = await brain.run(a); if (!res.ok && res.msg) add('a', '😕 ' + res.msg); else if (Array.isArray(res.msg) && a.outil === 'mails_non_lus') add('a', res.msg.length ? '📬 ' + res.msg.map(m => m.de + ' — ' + m.objet).join('\n') : 'Aucun message non lu 📭'); }
     st(); chips(); return out;
   }
