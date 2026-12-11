@@ -1,13 +1,13 @@
 {
- "version": "1.35.0",
- "file": "RubbyOS-Setup-1.35.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.35.0.exe",
- "size": 85824156,
+ "version": "1.36.0",
+ "file": "RubbyOS-Setup-1.36.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.36.0.exe",
+ "size": 85857526,
  "mandatory": true,
  "notes": [
-  "98 gestes (éternue, hoquet, chante, danse, colle son nez à l’écran…) et réponses plus variées",
-  "Elle sait réagir aux galères (vol, téléphone perdu, blessure), à tes notes, à la météo que tu lui dis",
-  "Situations difficiles : écoute et bons numéros d’aide (3018, 119, 3114)"
+  "Elle se souvient de tes évènements (contrôle, match, rendez-vous…) et t’en reparle le lendemain",
+  "Elle s’endort si personne ne lui parle et te fait coucou à l’ouverture (ou boude encore 😤)",
+  "Conseils de vie, traductions dans 7 langues, plus de méchancetés reconnues"
  ],
- "sha256": "c0d43adb9675118dd1c909c7060f05be75ca1d77fbf77b0dbbcbda3b36312358"
+ "sha256": "6da46d126135a1d79d4466f2552024c4e2b60f33f513f673bc00e1893467a646"
 }
