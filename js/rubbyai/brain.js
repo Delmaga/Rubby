@@ -21,7 +21,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const MOODS = ['neutre', 'joyeuse', 'tendre', 'vexee', 'triste', 'fatiguee', 'enthousiaste', 'concentree', 'inquiete', 'boude', 'colere', 'surprise', 'timide', 'amusee'];
   /* une insulte, c'est quand c'est dit À ELLE (« t'es nulle »), pas « une journée nulle » */
-  const INSULT = /\b(ta gueule|tais[ -]toi|ferme[ -]la|je te deteste|je te hais|degage|tu sers a rien|tu comprends rien|pute|salope|connasse|va te faire)\b|\b(t es|tu es|t etais|tu etais|espece d|espece de|sale|quelle)\s+(?:(?:vraiment|trop|une?|qu une?|completement|grave|tellement|si)\s+)*(nulle?|idiote?|bete|debile|conne?|stupide|moche|inutile|imbecile|grosse|naze|pourrie?|lente|chiante|relou|lourde)\b/;
+  const INSULT = /\b(ta gueule|tg|ftg|tais[ -]toi|ferme[ -]la|ferme ta (bouche|gueule)|je te deteste|je te hais|degage|casse[ -]toi|tu sers a rien|tu comprends rien|pute|salope|connasse|va te faire|va mourir|va crever|nique ta|ntm|fdp|tu pues|t es qu une merde|t es une merde|sale merde)\b|\b(t es|tu es|t etais|tu etais|espece d|espece de|sale|quelle)\s+(?:(?:vraiment|trop|une?|qu une?|completement|grave|tellement|si)\s+)*(nulle?|idiote?|bete|debile|conne?|stupide|moche|inutile|imbecile|grosse|naze|pourrie?|lente|chiante|relou|lourde|bouffonne?|cruche|abrutie?|teubee?|nase|clocharde?|laide|horrible|degueulasse|folle)\b/;
   const LOVE = /\b(je t aime|t es (trop )?(belle|adorable|gentille|la meilleure|geniale|forte)|bravo|bien joue|trop bien|super|genial|parfait|je t adore|merci)\b/;
   const SORRY = /\b(pardon|desole|excuse|je m excuse|pardonne)\b/;
 
@@ -292,7 +292,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
        3 → elle ne répond plus du tout, elle te tourne le dos… jusqu'à ce que tu t'excuses.
        Et même là, elle se fait un peu désirer : « Tu le penses vraiment ? », « Promis ? ».
        Exception : si tu vas mal ou si tu es en danger, elle oublie tout de suite sa bouderie. */
-    const FA_SEV = /\b(pute|salope|connasse|ta gueule|ferme la|je te deteste|je te hais|va te faire|degage|grosse merde|t es une merde|conne)\b/;
+    const FA_SEV = /\b(pute|salope|connasse|ta gueule|tg|ftg|ferme la|ferme ta gueule|je te deteste|je te hais|va te faire|degage|grosse merde|t es une merde|t es qu une merde|conne|va mourir|va crever|nique ta|ntm|fdp)\b/;
     const FA_SORRY = /\b(pardon|desole|desolee|excuse|excuses|je m excuse|pardonne|pardonne moi|je regrette|je retire|je le pensais pas|je voulais pas|j ai ete mechante?|c etait mechant|je suis bete)\b/;
     const FA_YES = /^(oui|ouais|ouii+|wi|vraiment|je te jure|jure|promis|je promets|bien sur|evidemment|grave|carrement|si|mais oui|je suis sincere|sincerement|du fond du coeur)\b/;
     const FA_NO = /^(non|nan|bof|pas vraiment|je sais pas|jsp|ca depend|mouais)\b/;
