@@ -402,6 +402,10 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         r.geste = bye ? 'saut_joie' : 'hmpf'; }
       if (faBreak && r.dit) r.dit = pick(['Attends… j’oublie ma bouderie, ça c’est important. ', 'Oublie que je boudais. ', 'Je ne boude plus, là c’est sérieux. ']) + r.dit;
       r.fache = FA.lvl;
+      /* longue discussion : elle te conseille une petite pause (pour ta santé) — une fois par session */
+      { const now0 = Date.now(), S0 = st.get('sess', { start: now0, last: now0, tip: 0 }); if (now0 - S0.last > 20 * 60000) { S0.start = now0; S0.tip = 0; } S0.last = now0;
+        if (!S0.tip && now0 - S0.start > 45 * 60000 && r.dit && !r.silence && !FA.lvl && !(Mind && Mind.busy())) { S0.tip = 1; r.dit += ' ' + pick(['(Au fait, ça fait un moment qu’on papote ! Pense à faire une petite pause : boire un verre d’eau, bouger un peu, reposer tes yeux 👀💧 Je serai là après !)', '(Psst… on parle depuis longtemps ! Une petite pause pour tes yeux et tes jambes, ça te dit ? Je t’attends 😊)']); }
+        st.set('sess', S0); }
       if (r.souvenir) Mem.add(r.souvenir, r.type, r.certain !== false);
       if (r.ressenti && CORE.EVENTS[r.ressenti] && r.ressenti !== 'insulte') Emo.feel(r.ressenti, 'ressenti pendant la discussion', 0.6);
       r.humeur = r.humeur || B.mood(); r.cerveau = used; r.contexte = C; r.emotions = Emo.active().slice(0, 3);
