@@ -95,7 +95,7 @@
     return {
       /* analyse le message dans le fil de la discussion */
       analyze(text, hist) {
-        const t = String(text || ''), n = norm(t), H = (hist || []).slice(-30), users = H.filter(h => h.r === 'u').map(h => norm(h.t));
+        const t = String(text || ''), n = norm(t), H = (hist || []).slice(-30), users = H.filter(h => h.r === 'u' && (!h.at || Date.now() - h.at < 20 * 60000)).map(h => norm(h.t));   /* une répétition, c'est dans les 20 dernières minutes (pas « bonjour » le lendemain) */
         const short = y => y.split(' ').length <= 3, same = x => x === n || (GREET.test(n) && GREET.test(x) && short(n) && short(x));
         let repeat = 0; for (let i = users.length - 1; i >= 0 && i >= users.length - 6; i--) { if (same(users[i])) repeat++; else break; }
         let lang = 'fr'; for (const [k, re] of LANGS) if (re.test(t)) { lang = k; break; }
