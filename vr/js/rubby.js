@@ -166,6 +166,7 @@ export class Rubby {
     this.say('« ' + String(text).slice(0, 80) + ' » …', { buttons: [], voice: false });
     let r = null; try { r = await this.brain.ask(text); } catch (e) {}
     const m = r && r.humeur; this.setMood(m === 'vexee' || m === 'boude' || m === 'colere' ? 'pout' : m === 'triste' ? 'cry' : m === 'fatiguee' ? 'tired' : 'happy');
+    try { const g = (r && r.geste) || ''; if (/salut|coucou/.test(g)) this.wave(2); else if (/saut_joie|danse|victoire|applaudit|pirouette|fou_rire|rire/.test(g) && this.actions && this.actions.Happy_Sway_Standing) { this.play('Happy_Sway_Standing'); clearTimeout(this._gT); this._gT = setTimeout(() => this.play('Idle'), 3200); } } catch (e) {}
     const dit = r && r.silence ? '… (Rubby boude et te tourne le dos 😤 — il faudra t’excuser)' : (r && r.dit) || 'Oups, j’ai perdu le fil… tu peux redire ?';
     this.say(dit.length > 280 ? dit.slice(0, 277) + '…' : dit, { buttons: [{ label: 'Continuer', primary: true, onClick: () => this.talk() }, { label: 'Fermer', onClick: () => { this.panel.mesh.visible = false; } }] });
   }
