@@ -10,6 +10,8 @@
   async function showStage() { const el = document.getElementById('stage'); if (STAGE || !stageOn()) return;
     for (let i = 0; i < 50 && !window.RubbyAvatar3D; i++) await new Promise(r => setTimeout(r, 100));
     try { STAGE = window.RubbyAvatar3D ? await RubbyAvatar3D.best(el, { width: Math.min(420, innerWidth), height: 190, url: (location.pathname.startsWith('/harness') ? '/vr/assets/rubby.glb' : '../vr/assets/rubby.glb'), dist: 1.35, lower: .16 }) : RubbyAvatar.create(el, { size: 150 }); STAGE.setMood(brain ? brain.mood() : 'joyeuse'); setTimeout(() => { try { const f = brain && brain.fache ? brain.fache() : 0; STAGE.gesture && STAGE.gesture(f >= 3 ? 'dos' : f === 2 ? 'boude' : 'salut'); } catch (e) {} }, 600); } catch (e) { el.classList.add('off'); } }   /* elle te dit coucou en arrivant (ou te tourne le dos si elle boude encore) */
+  const pick2 = a => a[Math.floor(Math.random() * a.length)];
+  document.addEventListener('rubbytouch', e => { const k = e.detail && e.detail.n || 0; const say = k >= 6 ? pick2(['Hé ! Arrête de me tapoter ! 😤', 'STOP les chatouilles !! 😤💢', 'Grrr… j’suis pas un bouton ! 😾']) : k === 4 ? pick2(['Euh… tu fais quoi, là ? 🤨', 'Hihi… ça chatouille 😳']) : k === 1 && Math.random() < .25 ? pick2(['Hihi ! 😳', 'Coucou toi 👋', 'Oui ? 😊']) : ''; if (say) { const d = document.createElement('div'); d.className = 'm a'; d.textContent = say; const L0 = document.getElementById('log'); if (L0) { L0.appendChild(d); L0.scrollTop = 1e9; } } });
   const stageMood = m => { try { STAGE && STAGE.setMood(m); } catch (e) {} };
   const uid = LS.getItem('rubby.m.active');
   const sb = uid && window.supabase && C.url ? window.supabase.createClient(C.url, C.anon, { auth: { persistSession: true, storageKey: 'rubby-m-sb-' + uid, autoRefreshToken: true } }) : null;
@@ -40,7 +42,6 @@
   const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', boude: 'boude 😤', colere: 'en colère 😡', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
   const log = $('log'), inp = $('in');
   function add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; }
-  const pick2 = a => a[Math.floor(Math.random() * a.length)];
   function typing(on) { try { STAGE && STAGE.thinking(on); } catch (e) {} let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; }
   let onl = false; const st = (pc) => { $('st').textContent = (MOODTXT[brain.mood()] || 'en ligne') + (pc ? ' · via ' + pc : ''); };
 /* voix de Rubby : une voix féminine française (la plus naturelle disponible) */
