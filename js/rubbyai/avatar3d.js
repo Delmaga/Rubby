@@ -146,7 +146,7 @@ export async function create(host, opt = {}) {
   const exPath = expr.querySelector('path'), exO = expr.querySelector('ellipse');
   const EXPR = { joyeuse: 'M5 5 Q10 9.5 15 5', enthousiaste: 'M4.5 4.5 Q10 11 15.5 4.5', amusee: 'M5 5 Q10 9.5 15 5', tendre: 'M6 5.5 Q10 8.5 14 5.5', timide: 'M7 6 Q10 8 13 6', triste: 'M6 8 Q10 4.5 14 8', boude: 'M7 6.5 Q8.5 4.8 10 6.3 Q11.5 4.8 13 6.5', vexee: 'M6.5 6.5 L13.5 6', colere: 'M5.5 7.5 Q10 4 14.5 7.5', inquiete: 'M6 7 Q8 5.5 10 7 Q12 8.5 14 6.5', fatiguee: 'M7 6.5 Q10 7.2 13 6.5' };
   let mouthK = 0, mouthT = 0;
-  let blinkT = 2 + Math.random() * 3, blinkK = 0;
+  let blinkT = 2 + Math.random() * 3, blinkK = 0, happyT = 0;
   let blushK = 0, tearT = 0, faceDX = 0; const FO = window.__faceOff || [0, .095, .09], v3 = new THREE.Vector3();
   const qH0 = new THREE.Quaternion(), qH = new THREE.Quaternion(); let qH0set = false;
   const scr = (dx, dy, dz) => { head.getWorldQuaternion(qH); if (!qH0set) { qH0.copy(qH).invert(); qH0set = true; } qH.multiply(qH0); v3.set(dx, dy, dz).applyQuaternion(qH); head.getWorldPosition(hp); v3.add(hp); v3.project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
@@ -161,9 +161,9 @@ export async function create(host, opt = {}) {
     place(sweat, cx - 21 * sc, cy - 14 * sc, mood === 'inquiete' ? .9 : 0);
     /* clignement des yeux (paupières dessinées) toutes les 2 à 6 secondes, parfois deux fois de suite */
     blinkT -= 1 / 60; if (blinkT <= 0) { blinkK = 1; blinkT = window.__noBlink ? 1e9 : (Math.random() < .2 ? .25 : 2 + Math.random() * 4); }
-    const bk0 = window.__blink != null ? window.__blink : blinkK > 0 ? Math.sin(Math.PI * blinkK) : 0, bk = asleep ? 1 : mood === 'fatiguee' ? Math.max(bk0, .4) : bk0; if (blinkK > 0) blinkK = Math.max(0, blinkK - 1 / 9);
+    if (happyT > 0) happyT -= 1 / 60; const hap = happyT > 0 || window.__happy; const bk0 = window.__blink != null ? window.__blink : blinkK > 0 ? Math.sin(Math.PI * blinkK) : 0, bk = asleep || hap ? 1 : mood === 'fatiguee' ? Math.max(bk0, .4) : bk0; if (blinkK > 0) blinkK = Math.max(0, blinkK - 1 / 9);
     const EO = window.__eyeOff || [8.5, 9];
-    for (const [el, sx] of [[lidL, -1], [lidR, 1]]) { el.style.left = (cx + sx * EO[0] * sc - el.offsetWidth / 2) + 'px'; el.style.top = (cy + (EO[1] + 1.5) * sc) + 'px'; el.style.transform = 'scale(' + (sc * .9).toFixed(2) + ',' + (sc * .9 * bk).toFixed(2) + ')'; el.style.opacity = side || bk < .05 ? 0 : 1; el.style.transition = 'none'; }
+    for (const [el, sx] of [[lidL, -1], [lidR, 1]]) { if (el._hap !== !!hap) { el._hap = !!hap; el.style.borderBottom = hap ? 'none' : '2px solid #4a1a26'; el.style.borderRadius = hap ? '50%' : '50% 50% 45% 45%'; el.innerHTML = hap ? '<svg viewBox="0 0 13 8" width="13" height="8" style="display:block"><path d="M1.5 6.5 Q6.5 0.5 11.5 6.5" fill="none" stroke="#4a1a26" stroke-width="1.8" stroke-linecap="round"/></svg>' : ''; } el.style.left = (cx + sx * EO[0] * sc - el.offsetWidth / 2) + 'px'; el.style.top = (cy + (EO[1] + 1.5) * sc) + 'px'; el.style.transform = 'scale(' + (sc * .9).toFixed(2) + ',' + (sc * .9 * bk).toFixed(2) + ')'; el.style.opacity = side || bk < .05 ? 0 : 1; el.style.transition = 'none'; }
     /* bouche : elle s'ouvre au rythme des mots quand elle parle */
     { const MO = window.__mouthOff || [0, 31]; mouthT += 1 / 60; const target = speak ? Math.min(1, wordKick * .9 + .25 + .25 * Math.abs(Math.sin(mouthT * 13))) : 0; mouthK += (target - mouthK) * .35;
       mouth.style.left = (cx + MO[0] * sc - mouth.offsetWidth / 2) + 'px'; mouth.style.top = (cy + MO[1] * sc - mouth.offsetHeight / 2) + 'px'; mouth.style.transition = 'none';
@@ -174,7 +174,7 @@ export async function create(host, opt = {}) {
     const crying = tearT > 0 || mood === 'triste'; if (tearT > 0) tearT -= 1 / 60; const ty = ((performance.now() / 900) % 1) * 22 * sc;
     place(tearL, cx - 9 * sc, cy + 4 * sc + ty, crying ? .9 * (1 - ty / (22 * sc)) : 0); place(tearR, cx + 9 * sc, cy + 4 * sc + ((ty + 9 * sc) % (22 * sc)), crying && mood !== 'triste' ? .9 : 0);
   }
-  const faceEvent = name => { if (/timide|gene|calin|coeur|bisou|pardon/.test(name)) blushK = 1; if (/pleure/.test(name)) tearT = 3; };
+  const faceEvent = name => { if (/timide|gene|calin|coeur|bisou|pardon/.test(name)) blushK = 1; if (/pleure/.test(name)) tearT = 3; if (/rire|fou_rire|saut_joie|pouffe|calin|victoire|frissonne_joie|rigole/.test(name)) happyT = 1.4; };
   const setAura = () => { aura.style.background = AURA[mood] || AURA.neutre; aura.style.opacity = speak ? .62 : listen ? .5 : .4; };
   setAura();
   function tick() {
