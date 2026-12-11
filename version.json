@@ -1,1 +1,1 @@
-{"version": "2.69.0", "notes": ["Elle reconnaît beaucoup plus de méchancetés (y compris en langage SMS) et boude en conséquence 😤 — les gros mots comptent double", "Elle ne boude pas quand tu dis du mal d’un film ou d’un jeu : seulement quand c’est contre elle"]}
+{"version": "2.70.0", "notes": ["Correction : « pile ou face » remarche (elle lance même la pièce 🪙)", "Tu peux quitter un jeu en demandant autre chose (une blague, l’heure, pile ou face…) sans devoir dire « stop »", "« Choisis un nombre entre 1 et 10 » : corrigé"]}

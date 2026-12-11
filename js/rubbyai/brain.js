@@ -185,7 +185,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           if (val != null) { let fv = Math.abs(val) >= 10000 ? val.toLocaleString('fr-FR') : String(val).replace('.', ',');
             if (/\d\s*\/\s*\d/.test(e) && !Number.isInteger(val)) for (let d = 2; d <= 1000; d++) { const k = val * d; if (Math.abs(k - Math.round(k)) < 1e-7) { fv += ' (soit ' + Math.round(k) + '/' + d + ')'; break; } }
             return { dit: v(e + ' = ' + fv), humeur: 'concentree', actions: [], keep: 1 }; } } }
-      { const sk = Mind && !Mind.busy() && Mind.skills(t); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
+      { const esc = /pile ou face|lance (un|le|les) de|choisis entre|minuteur|calcule|combien (font|fait)|quelle heure|quel jour|traduis/.test(n), sk = Mind && (!Mind.busy() || esc) && Mind.skills(t); if (sk && Mind.busy() && Mind.endGame) Mind.endGame(); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
       if (Mind && (Mind.busy() || (!CMD.test(n) && (!LEARN.test(t) || LEARN_Q.test(t))))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
         const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, traits: Per.traits(), lang: C.lang, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
         if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr);

@@ -297,5 +297,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     M.events.forEach(e => e.due -= 2 * 864e5); st.set('mind', M);
     const B2 = RubbyBrain.create({ store: st, tools: {} }); t('… et elle en reparle', /contrôle de maths/.test((await B2.ask('salut', {})).dit)); }
 
+  /* 38. les suggestions à toucher marchent toutes ; on peut quitter un jeu en demandant autre chose */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => (await B.ask(x, {})).dit;
+    t('pile ou face', /Pile|Face/.test(await k('pile ou face')));
+    await k('une devinette'); t('pile ou face pendant une devinette', /Pile|Face/.test(await k('on fait un pile ou face')));
+    t('fun fact', (await k('dis-moi un fun fact')).length > 20); t('lance un dé', /🎲/.test(await k('lance un dé'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

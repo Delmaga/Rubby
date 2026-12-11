@@ -162,7 +162,7 @@
         return j === 0 ? 'C’est aujourd’hui ! 🎉' : j === 1 ? 'C’est demain ! 🎉' : 'Encore ' + j + ' jours avant ' + what + ' ' + (j < 10 ? '🎉' : '😊') + ' (le ' + target.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ').'; } }
     m = n.match(/quel jour (?:de la semaine )?(?:sera|tombe|etait|est|c est|ce sera)\s+(?:le )?(\d{1,2})\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s*(\d{4})?/);
     if (m) { const y = m[3] ? +m[3] : new Date().getFullYear(), d = new Date(y, MOIS.indexOf(m[2]), +m[1]); return 'Le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ', c’est un ' + d.toLocaleDateString('fr-FR', { weekday: 'long' }) + '.'; }
-    m = String(text).trim().replace(/\s*\?+\s*$/, '').match(/(?:choisis|choisi|decide|décide)(?:[- ]moi)?(?: pour moi)?\s*(?:entre|:)?\s+(.+?)\s+(?:ou|et)\s+(.+)$/i);
+    m = /(nombre|chiffre)|entre \d+ et \d+/i.test(text) ? null : String(text).trim().replace(/\s*\?+\s*$/, '').match(/(?:choisis|choisi|decide|décide)(?:[- ]moi)?(?: pour moi)?\s*(?:entre|:)?\s+(.+?)\s+(?:ou|et)\s+(.+)$/i);
     if (m) { const L = (m[1] + ',' + m[2]).split(/\s*,\s*|\s+ou\s+/i).map(x => x.trim()).filter(Boolean); if (L.length >= 2) return pick(['Je choisis… ', 'Allez : ', 'Mon choix : ']) + L[Math.floor(Math.random() * L.length)] + ' ! 🎯 (Si tu es déçu' + ' en lisant ça, c’est que tu voulais l’autre 😉)'; }
     m = t.match(/(?:je suis ne|je suis nee|ne en|nee en|j ai quel age si je suis ne[e]? en)\s+(?:le\s+\d{1,2}\s+\w+\s+)?(\d{4})/);
     if (m && /quel age|j ai quel|age/.test(t)) { const y = +m[1], a = new Date().getFullYear() - y; if (a >= 0 && a < 130) return 'Si tu es né' + ' en ' + y + ', tu as ' + (a - 1) + ' ou ' + a + ' ans (ça dépend si ton anniversaire est déjà passé cette année) 🎂'; }
@@ -174,9 +174,10 @@
         pancake: '🥞 Pancakes : 250 g de farine, 1 sachet de levure, 2 c. à soupe de sucre, 2 œufs, 30 cl de lait, 50 g de beurre fondu. Mélange, laisse reposer 10 min, et cuis des petites louches dans une poêle chaude, 1 à 2 min par face.',
         'croque monsieur': '🥪 Croque-monsieur : beurre 2 tranches de pain de mie, mets une tranche de jambon et du fromage râpé entre les deux, un peu de fromage dessus, et 10 min au four à 200 °C (ou à la poêle). Facile et trop bon !',
         riz: '🍚 Riz : rince-le, puis 1 volume de riz pour 1,5 volume d’eau salée, à couvert, feu doux, 12 à 15 min, puis laisse reposer 5 min hors du feu. Pour un riz sauté : ajoute légumes, œuf brouillé et sauce soja !' };
-      return R[k] || R['pate carbonara']; } if (m) return pick(['Pile ! 🪙', 'Face ! 🪙']);
+      return R[k] || R['pate carbonara']; }
+    m = n.match(/pile ou face|lance (une|la) piece|tire a pile/); if (m) return pick(['Pile ! 🪙', 'Face ! 🪙', '*lance la pièce*… 🪙 … Pile !', '*lance la pièce*… 🪙 … Face !']);
     m = n.match(/(?:lance un de|lance le de|jette un de)/); if (m) return 'Ça fait… ' + (1 + Math.floor(Math.random() * 6)) + ' ! 🎲';
-    m = n.match(/(?:choisis|tire) (?:un nombre )?(?:au hasard )?entre (\d+) et (\d+)/); if (m) { const a = +m[1], b = +m[2]; return 'Je choisis… ' + (Math.min(a, b) + Math.floor(Math.random() * (Math.abs(b - a) + 1))) + ' ! 🎲'; }
+    m = n.match(/(?:choisis|tire|donne) (?:moi )?(?:un nombre |un chiffre )?(?:au hasard )?entre (\d+) et (\d+)/); if (m) { const a = +m[1], b = +m[2]; return 'Je choisis… ' + (Math.min(a, b) + Math.floor(Math.random() * (Math.abs(b - a) + 1))) + ' ! 🎲'; }
     return null;
   }
 
@@ -218,6 +219,7 @@
     if (!left.length) return { dit: 'Tu as déjà tout vu, dis donc 😄 Toi, tu me conseilles quoi ? Je suis curieuse !', humeur: 'joyeuse', topic: null, asked: 'gout' };
     const i = left[Math.floor(Math.random() * left.length)];
     return { dit: (vu.length ? pick(['Alors… ', 'Ok, autre idée : ', 'Hmm, et ']) + L[i] + '.' : 'Je te propose : ' + L[i] + '.') + (vu.length ? ' Ça te tente ?' : ' Tu me diras si ça t’a plu ?'), humeur: 'joyeuse', topic: { reco: k, vu: vu.concat(i), at: Date.now() } }; };
+  const GAME_ESC = /pile ou face|lance (un|le|les) de|choisis entre|rappelle|minuteur|reveil|calcule|combien (font|fait)|quelle heure|quel jour|traduis|meteo|on arrete|j arrete|change de sujet|autre chose/;
   const reflect = t => { let x = ' ' + smsFix(String(t).trim()).replace(/[.!…]+$/, '') + ' '; const tmp = []; SWAP.forEach(([re, to], i) => { x = x.replace(re, () => { tmp.push(to); return '§' + (tmp.length - 1) + '§'; }); });
     return x.replace(/§(\d+)§/g, (_, i) => tmp[+i]).replace(/\btu (as|es|vais|fais|peux|dois|sais|veux)\b/g, 'tu $1').replace(/\s+/g, ' ').trim(); };
 
@@ -346,6 +348,8 @@
           if (W.length) { const suj = raw.replace(/\s*\?+\s*$/, '').replace(/^(c[’' ]?est quoi|quel est|quelle est|quels sont|quelles sont|comment s[’' ]?appelle|tu te souviens d[eu]|tu te rappelles d[eu]|tu sais)\s+/i, '').replace(/^mon\b/i, 'Son').replace(/^ma\b/i, 'Sa').replace(/^mes\b/i, 'Ses').slice(0, 60);
             setS({ sujet: /^(Son|Sa|Ses)\b/.test(suj) ? suj : null }); return said('Hmm… tu ne me l’as jamais dit, je crois 🤔 Dis-le-moi et je le retiendrai !', 'concentree', { asked: 'retenir' }); } } }
       if (s.asked === 'retenir' && !/\?\s*$/.test(raw) && !(M.understand(raw).score >= .6 && M.understand(raw).intent !== 'libre')) { setS({ asked: null, sujet: null }); if (o.remember) o.remember((s.sujet ? s.sujet + ' : ' : 'Il m’a dit : ') + raw.replace(/[.!]+$/, ''), 'fait'); return said('Voilà, c’est retenu 🧠💗', 'tendre'); }
+      /* on peut quitter un jeu en demandant clairement autre chose (pile ou face, une blague, la météo…) */
+      if (s.game && s.game.type !== 'quiz' && (GAME_ESC.test(n) || ((u0g => u0g.intent && u0g.score >= .8 && ['blague', 'meteo', 'heure', 'date', 'reco', 'quiz', 'cache', 'histoire', 'bye', 'nuit', 'moi_mal', 'stress', 'serieux', 'seul', 'qui_es_tu', 'capacites'].includes(u0g.intent))(M.understand(text))))) { setS({ game: null }); return replyOnce(text, ctx); }
       /* --- 1. un jeu est en cours --- */
       if (s.game && s.game.type === 'quiz') {
         const g = s.game, fin = () => 'Score : ' + g.ok + '/' + g.n + (g.n && g.ok === g.n ? ' — parfait ! 🏆' : g.ok >= g.n / 2 ? ' — bien joué ! 👏' : ' — on s’entraînera encore 💪');
@@ -690,6 +694,7 @@
       return pick(['Au fait… ' + art + e.what + ', ça s’est passé comment ?! 😮 Raconte !', 'Alors alors ?! ' + art.charAt(0).toUpperCase() + art.slice(1) + e.what + ' ? Je veux tout savoir ! 🤩', 'Hé, je n’ai pas oublié : ' + art + e.what + ' ! Ça s’est bien passé ? 🥺']); };
     M.followUp = () => { const f = S().suivi; if (!f || !f.t) return null; const age = Date.now() - f.at; if (age < 3 * 3600e3 || age > 3 * 864e5) return null; setS({ suivi: null }); return (age > 20 * 3600e3 ? 'Hier' : 'Tout à l’heure') + ' tu n’allais pas très bien (« ' + f.t.slice(0, 70) + (f.t.length > 70 ? '…' : '') + ' »). Ça va un peu mieux ? 💗'; };
     M.busy = () => !!S().game;
+    M.endGame = () => setS({ game: null });
     M.resetTransient = () => setS({ game: null, asked: null, offer: null, topic: null, miss: null, curieux: null, sujet: null });
     /* partage entre tes appareils (téléphone, PC…) : même compte = même apprentissage */
     M.exportLearn = () => ({ c: custom().map(x => ({ q: x.q, a: x.a, at: x.at || 0 })), l: learned().map(x => ({ t: x.t, i: x.i, at: x.at || 0, auto: x.auto ? 1 : 0 })) });
