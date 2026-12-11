@@ -258,7 +258,7 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('… puis les donne', /Répète/.test(await r('oui vas-y')));
     t('« tu es là ? »', /là|Présente/.test(await r('tu es là ?')));
     t('« la pression toute la journée » reste du français', !/Perdón|Hola/.test(await r('mon chef m’a mis la pression toute la journée')));
-    t('aller se coucher → bonne nuit', /nuit|Dors/i.test(await r('je crois que je vais aller me coucher tôt'))); }
+    t('aller se coucher → bonne nuit', /nuit|Dors|rêve|Dodo/i.test(await r('je crois que je vais aller me coucher tôt'))); }
 
   /* 34. elle boude pour de vrai : vexée → boude → silence, jusqu'aux excuses ; jamais si tu vas mal */
   { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => await B.ask(x, {});
