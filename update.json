@@ -1,13 +1,13 @@
 {
- "version": "1.34.0",
- "file": "RubbyOS-Setup-1.34.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.34.0.exe",
- "size": 85858557,
+ "version": "1.35.0",
+ "file": "RubbyOS-Setup-1.35.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.35.0.exe",
+ "size": 85824156,
  "mandatory": true,
  "notes": [
-  "Son visage s’exprime : elle rougit, pleure, a la goutte de gêne ou la veine 💢 selon son humeur",
-  "Elle enchaîne ses gestes (surprise → saut de joie → fierté…) et bouge pendant qu’elle parle",
-  "Plus de caractère : jalouse des autres IA, câlins et chatouilles, cache-cache, Noël, elle s’énerve si tu radotes, elle te gronde si tu pars sans dire au revoir"
+  "98 gestes (éternue, hoquet, chante, danse, colle son nez à l’écran…) et réponses plus variées",
+  "Elle sait réagir aux galères (vol, téléphone perdu, blessure), à tes notes, à la météo que tu lui dis",
+  "Situations difficiles : écoute et bons numéros d’aide (3018, 119, 3114)"
  ],
- "sha256": "ca558a396ff568c4d2e54f7ca67ad5a57576a845779d08ad2480d37392eea8e7"
+ "sha256": "c0d43adb9675118dd1c909c7060f05be75ca1d77fbf77b0dbbcbda3b36312358"
 }
