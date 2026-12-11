@@ -1,13 +1,13 @@
 {
- "version": "1.32.0",
- "file": "RubbyOS-Setup-1.32.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.32.0.exe",
- "size": 85797669,
+ "version": "1.33.0",
+ "file": "RubbyOS-Setup-1.33.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.33.0.exe",
+ "size": 85837113,
  "mandatory": true,
  "notes": [
-  "Rubby comprend les négations : « je suis pas fatigué » → « tant mieux ! », « j’ai pas réussi » → du réconfort",
-  "Mots justes en cas de deuil, bons gestes pour une petite blessure, « qui t’a créée ? » → l’équipe Rubby",
-  "Corrections de compréhension (« tu es un programme », « non non », « j’aime pas… »)"
+  "Rubby boude pour de vrai 😤 : vexée, puis elle boude, puis elle te tourne le dos et ne répond plus jusqu’à tes excuses",
+  "Elle est vivante : 78 gestes rejoués différemment à chaque fois (joie, câlins, fou rire, colère, bâillements…) + petits effets",
+  "Tout le nouveau cerveau du téléphone : négations, goûts, mémoire, devoirs, langage SMS, conseils anti-trac"
  ],
- "sha256": "dcc78db51bd01217f764383447aae42137ae5ba0d81ed0ff342f2ec9089dc4fe"
+ "sha256": "fea44d457fe7e88ac83b03e5a22f80bd9e1757f782d93c5cba6d365378b6ef4c"
 }
