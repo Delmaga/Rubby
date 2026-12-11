@@ -43,6 +43,11 @@ export async function create(host, opt = {}) {
   const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
   model.scale.setScalar(1.62 / (size.y || 1));
   const b2 = new THREE.Box3().setFromObject(model), c2 = b2.getCenter(new THREE.Vector3()); model.position.set(-c2.x, -b2.min.y, -c2.z);
+  /* elle bouge d'un seul bloc (tête, cheveux, visage et corps ensemble) autour de sa poitrine :
+     on ne plie plus la colonne, sinon les mèches (accrochées ailleurs) traversaient son visage */
+  model.updateMatrixWorld(true); let hb = null; model.traverse(o => { if (!hb && o.name.replace(/[^\w]/g, '') === 'mixamorigHead') hb = o; }); const hw = new THREE.Vector3(); if (hb) hb.getWorldPosition(hw);
+  const PIV = new THREE.Vector3(hw.x || 0, 1.12, hw.z || 0), rig = new THREE.Group(); scene.remove(model); scene.add(rig); rig.add(model); rig.position.copy(PIV);   /* pivot sous sa tête : elle tourne sur elle-même sans sortir du cadre */
+  model.position.sub(PIV);
   const basePos = model.position.clone(), baseScale = model.scale.x;
   model.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .8; } });
   const bone = n => { let b = null; model.traverse(o => { if (!b && o.name.replace(/[^\w]/g, '') === 'mixamorig' + n) b = o; }); return b; };   /* three retire le « : » des noms */
@@ -157,7 +162,7 @@ export async function create(host, opt = {}) {
     if (!mk0) { head.updateWorldMatrix(true, false); head.getWorldPosition(hp); const w = new THREE.Vector3(dx, dy, dz).add(hp); mk0 = new THREE.Object3D(); head.add(mk0); mk0.position.copy(head.worldToLocal(w)); marks.set(key, mk0); }
     mk0.getWorldPosition(v3); v3.project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
   function face(L) {
-    if (!head || !framed) return; const ang = Math.abs(Math.atan2(Math.sin(model.rotation.y), Math.cos(model.rotation.y))) + Math.abs(window.__yawFx || 0), back = ang > 1.1; let side = ang > .42 || tilt() > (window.__tiltMax || .15);
+    if (!head || !framed) return; const ang = Math.abs(Math.atan2(Math.sin(rig.rotation.y), Math.cos(rig.rotation.y))) + Math.abs(window.__yawFx || 0), back = ang > 1.1; let side = ang > .42 || tilt() > (window.__tiltMax || .15);
     const [cx, cy] = scr(FO[0] + faceDX, FO[1], FO[2]), [ex, ] = scr(FO[0] + faceDX + .04, FO[1], FO[2]), sc = Math.max(.4, Math.min(2.5, Math.abs(ex - cx) / 13));
     const place = (el, x, y, o) => { el.style.left = (x - (el._w || (el._w = el.offsetWidth)) / 2) + 'px'; el.style.top = (y - (el._h || (el._h = el.offsetHeight)) / 2) + 'px'; el.style.transform = 'scale(' + sc.toFixed(2) + ')'; el.style.opacity = back ? 0 : o; };
     const bl = Math.max(blushK, mood === 'timide' ? .85 : mood === 'tendre' ? .55 : mood === 'joyeuse' || mood === 'amusee' ? .25 : mood === 'colere' ? .35 : 0); blushK *= .995;
@@ -210,13 +215,13 @@ export async function create(host, opt = {}) {
     for (const [b, r, pos] of base) { b.quaternion.copy(r); b.position.copy(pos); }
     for (const [b, r, pos] of rigid) { b.quaternion.copy(r); b.position.copy(pos); }   /* visage jamais déformé */
     const L = live(dt, t);
-    model.position.set(basePos.x + L.x, basePos.y + L.y, basePos.z + L.z); model.rotation.y = L.rot; model.scale.setScalar(baseScale * (1 + L.sc));
+    model.position.set(basePos.x + L.x, basePos.y + L.y, basePos.z + L.z); model.rotation.y = 0; model.scale.setScalar(baseScale * (1 + L.sc));
     const pitch = -(P[1] * .55 + gaze.y * .6 + nod + talk + breath * .4) + L.pitch, yaw = P[2] * .3 + gaze.x * .6 + sway * .6 + P[3] * .8 + L.yaw, roll = P[0] * .45 + L.roll;
-    if (spine1) { e.set(pitch * .6, yaw * .6, roll * .6); q.setFromEuler(e); spine1.quaternion.multiply(q); }
-    if (spine0) { e.set(pitch * .4 + breath * .15, yaw * .4, roll * .4); q.setFromEuler(e); spine0.quaternion.multiply(q); }
-    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); faceDX = look.x - hp.x; look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); camBase = cam.position.z; }   /* visage au centre */
+    const cl = (v, m) => Math.max(-m, Math.min(m, v));
+    rig.rotation.set(cl(-pitch, .16), cl(yaw, .32) + L.rot, cl(-roll, .16));
+    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); { const dX = look.x - rig.position.x; rig.position.x += dX; basePos.x -= dX; model.position.x -= dX; } faceDX = look.x - hp.x; look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); camBase = cam.position.z; }   /* visage au centre */
     if (framed && camBase) { cam.position.z = camBase + L.cam; }
-    face(L);
+    if (window.__faceDraw) face(L);   /* dessins sur le visage désactivés : ils se décalaient quand elle bougeait */
     renderer.render(scene, cam);
   }
   tick();
