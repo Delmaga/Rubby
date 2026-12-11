@@ -164,3 +164,16 @@ export function pickReaction(kind, text, humeur) {
   return R['humeur:' + humeur] ? choose(R['humeur:' + humeur]) : choose(['hoche', 'penche', 'balance', 'respire']);
 }
 export const COUNT = Object.keys(GESTES).length;
+
+/* enchaînements : parfois, au lieu d'un seul geste, elle en enchaîne deux ou trois (surprise → saut de joie → fierté…) */
+export const COMBOS = {
+  saut_joie: [['surprise', 'saut_joie'], ['sursaut', 'double_saut', 'fier'], ['saut_joie', 'pirouette'], ['applaudit', 'saut_joie', 'danse']],
+  victoire: [['victoire', 'danse'], ['encourage', 'victoire', 'fier']], applaudit: [['applaudit', 'double_saut']], pirouette: [['pirouette', 'fier'], ['danse', 'pirouette']],
+  calin: [['surprise', 'calin', 'timide'], ['coeur', 'calin'], ['calin', 'pardon_soulagee']], coeur: [['timide', 'coeur'], ['coeur', 'bisou']],
+  rire: [['pouffe', 'fou_rire'], ['rire', 'oups'], ['rire', 'balance_joyeuse']], fou_rire: [['fou_rire', 'ouf']],
+  triste: [['soupir', 'triste'], ['triste', 'pleure']], pleure: [['triste', 'pleure', 'soupir']],
+  vexee: [['sursaut', 'vexee', 'menton_haut'], ['vexee', 'hmpf']], hmpf: [['hmpf', 'tape_pied'], ['hmpf', 'menton_haut', 'regard_dos']], colere: [['grr', 'colere'], ['colere', 'tape_pied']], explose: [['grr', 'explose', 'tape_pied']],
+  surprise: [['surprise', 'recule', 'penche_curieux'], ['sursaut', 'surprise']], reflechit: [['regarde_haut', 'reflechit', 'idee'], ['reflechit', 'hoche_lent']],
+  timide: [['timide', 'gene'], ['timide_balance', 'timide']], salut: [['salut', 'sautille'], ['coucou_cote', 'salut']], danse: [['danse', 'danse_hanches', 'pirouette']],
+  baille: [['baille', 'etire'], ['somnole', 'reveil', 'baille']], pardon_soulagee: [['mefiante', 'pardon_soulagee', 'calin'], ['soupir', 'pardon_soulagee']]
+};

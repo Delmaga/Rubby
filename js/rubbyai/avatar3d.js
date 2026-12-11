@@ -9,7 +9,7 @@
    ========================================================================== */
 import * as THREE from './3d/three.module.js';
 import { GLTFLoader } from './3d/GLTFLoader.js';
-import { GESTES, POSTURE, IDLE, FX, pickReaction } from './gestes.js';
+import { GESTES, POSTURE, IDLE, FX, COMBOS, pickReaction } from './gestes.js';
 
 const CLIP_FULL = { joyeuse: 'Happy_Sway_Standing', enthousiaste: 'Happy_Sway_Standing' };
 const CLIP_OF = { joyeuse: 'Idle', enthousiaste: 'Idle', tendre: 'Idle', vexee: 'Idle', triste: 'Idle', inquiete: 'Idle', fatiguee: 'Idle', concentree: 'Idle', neutre: 'Idle', surprise: 'Idle' };
@@ -102,7 +102,13 @@ export async function create(host, opt = {}) {
     const a = opt.a || (.7 + Math.random() * .6), sp = opt.sp || (.8 + Math.random() * .45), m = opt.m || (Math.random() < .5 ? -1 : 1);
     if (g.clip && clips[g.clip]) play(g.clip, true);
     active = active.filter(x => !x.g.solo || !g.solo).slice(-2); active.push({ g, t: 0, d: g.d / sp, a, m });
-    if (g.fx && Math.random() < (opt.fx ?? .85)) fx(g.fx, g.n || 3); return true; };
+    if (g.fx && Math.random() < (opt.fx ?? .85)) fx(g.fx, g.n || 3); faceEvent(name); return true; };
+  /* parfois elle enchaîne plusieurs gestes (jamais deux fois le même enchaînement à la suite) */
+  let seqT = [], lastCombo = '';
+  const play2 = name => { seqT.forEach(clearTimeout); seqT = []; const C = COMBOS[name];
+    if (C && Math.random() < .4) { const L = C.filter(c => c.join() !== lastCombo), c = (L.length ? L : C)[Math.floor(Math.random() * (L.length || C.length))]; lastCombo = c.join(); let at = 0;
+      c.forEach((g, i) => { if (!GESTES[g]) return; if (i === 0) startG(g); else seqT.push(setTimeout(() => startG(g), at * 1000)); at += GESTES[g].d * .75; }); return true; }
+    return startG(name); };
   const moodFx = () => { const f = FX[mood]; if (f && Math.random() < .5) fx(f, 1 + Math.floor(Math.random() * 2)); };
   function live(dt, t) {
     /* posture de l'humeur (et « dos tourné » quand elle boude fort) */
@@ -121,6 +127,29 @@ export async function create(host, opt = {}) {
     if (frame !== 'corps') { c.y = c.y * .4 - 1.45 * c.sc; c.z *= .35; }   /* en buste, on garde le visage dans le cadre */
     if (c.shake) { shakeT += dt; c.x += Math.sin(shakeT * 61) * c.shake; c.roll += Math.sin(shakeT * 47) * c.shake * 2; }
     return c; }
+  /* ---------- son visage « dessiné » par-dessus (le modèle n'a pas d'expressions) : joues roses, larmes,
+     goutte de gêne, veine de colère, ombre de tristesse — placés sur son visage à chaque image ---------- */
+  const mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;transition:opacity .6s;opacity:0;' + css; wrap.appendChild(d); return d; };
+  const blushL = mk('width:22px;height:11px;border-radius:50%;background:radial-gradient(#ff6f9f,rgba(255,111,159,0) 70%);filter:blur(1.5px)'), blushR = mk('width:22px;height:11px;border-radius:50%;background:radial-gradient(#ff6f9f,rgba(255,111,159,0) 70%);filter:blur(1.5px)');
+  const gloom = mk('width:48px;height:26px;background:repeating-linear-gradient(90deg,rgba(40,30,120,.85) 0 2px,transparent 2px 6px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)');
+  const vein = mk('font-size:18px;line-height:1'); vein.textContent = '💢';
+  const sweat = mk('font-size:15px;line-height:1'); sweat.textContent = '💧';
+  const tearL = mk('width:4px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fd3ff;box-shadow:0 0 3px #bfeaff'), tearR = mk('width:4px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fd3ff;box-shadow:0 0 3px #bfeaff');
+  let blushK = 0, tearT = 0, faceDX = 0; const FO = window.__faceOff || [0, .095, .09], v3 = new THREE.Vector3();
+  const scr = (dx, dy, dz) => { v3.set(dx, dy, dz).applyQuaternion(model.quaternion); head.getWorldPosition(hp); v3.add(hp); v3.project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
+  function face(L) {
+    if (!head || !framed) return; const back = Math.abs(Math.atan2(Math.sin(model.rotation.y), Math.cos(model.rotation.y))) > 1.1;
+    const [cx, cy] = scr(FO[0] + faceDX, FO[1], FO[2]), [ex, ] = scr(FO[0] + faceDX + .04, FO[1], FO[2]), sc = Math.max(.4, Math.min(2.5, Math.abs(ex - cx) / 13));
+    const place = (el, x, y, o) => { el.style.left = (x - el.offsetWidth / 2) + 'px'; el.style.top = (y - el.offsetHeight / 2) + 'px'; el.style.transform = 'scale(' + sc.toFixed(2) + ')'; el.style.opacity = back ? 0 : o; };
+    const bl = Math.max(blushK, mood === 'timide' ? .85 : mood === 'tendre' ? .55 : mood === 'joyeuse' || mood === 'amusee' ? .25 : mood === 'colere' ? .35 : 0); blushK *= .995;
+    const dx = 11 * sc; place(blushL, cx - dx, cy + 3 * sc, bl); place(blushR, cx + dx, cy + 4 * sc, bl);
+    place(gloom, cx, cy - 9 * sc, mood === 'triste' ? .7 : mood === 'boude' ? .45 : mood === 'fatiguee' ? .25 : 0);
+    place(vein, cx + 21 * sc, cy - 26 * sc, mood === 'colere' ? 1 : mood === 'boude' || mood === 'vexee' ? .85 : 0);
+    place(sweat, cx - 21 * sc, cy - 14 * sc, mood === 'inquiete' ? .9 : 0);
+    const crying = tearT > 0 || mood === 'triste'; if (tearT > 0) tearT -= 1 / 60; const ty = ((performance.now() / 900) % 1) * 22 * sc;
+    place(tearL, cx - 9 * sc, cy + 4 * sc + ty, crying ? .9 * (1 - ty / (22 * sc)) : 0); place(tearR, cx + 9 * sc, cy + 4 * sc + ((ty + 9 * sc) % (22 * sc)), crying && mood !== 'triste' ? .9 : 0);
+  }
+  const faceEvent = name => { if (/timide|gene|calin|coeur|bisou|pardon/.test(name)) blushK = 1; if (/pleure/.test(name)) tearT = 3; };
   const setAura = () => { aura.style.background = AURA[mood] || AURA.neutre; aura.style.opacity = speak ? .62 : listen ? .5 : .4; };
   setAura();
   function tick() {
@@ -144,26 +173,27 @@ export async function create(host, opt = {}) {
     const pitch = -(P[1] * .55 + gaze.y * .6 + nod + talk + breath * .4) + L.pitch, yaw = P[2] * .3 + gaze.x * .6 + sway * .6 + P[3] * .8 + L.yaw, roll = P[0] * .45 + L.roll;
     if (spine1) { e.set(pitch * .6, yaw * .6, roll * .6); q.setFromEuler(e); spine1.quaternion.multiply(q); }
     if (spine0) { e.set(pitch * .4 + breath * .15, yaw * .4, roll * .4); q.setFromEuler(e); spine0.quaternion.multiply(q); }
-    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); camBase = cam.position.z; }   /* visage au centre */
+    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); faceDX = look.x - hp.x; look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); camBase = cam.position.z; }   /* visage au centre */
     if (framed && camBase) { cam.position.z = camBase + L.cam; }
+    face(L);
     renderer.render(scene, cam);
   }
   tick();
   const A = {
     el: wrap, is3D: true,
     setMood(m) { const n = POSE[m] ? m : 'neutre'; if (n === mood) return; const was = mood; mood = n; if (n !== 'boude') stance = null; play(clipFor(mood)); setAura();
-      const r = pickReaction('humeur:' + n); if (r && was !== n) startG(r); moodFx(); },
+      const r = pickReaction('humeur:' + n); if (r && was !== n) play2(r); moodFx(); },
     /* un geste précis (« saut_joie », « boude », « dos »…) ou une réaction à ce qu'elle vient de dire */
     gesture(name) { if (name === 'dos') { stance = Math.PI; fx(FX.boude, 2); return true; } if (name === 'boude') { stance = .95; startG('tape_pied'); return true; }
-      if (name === 'regard' && stance != null) { startG('regard_dos'); return true; } return startG(GESTES[name] ? name : pickReaction(name)); },
-    react(text, humeur) { const nm = pickReaction('texte', text, humeur || mood); if (nm) startG(nm); },
+      if (name === 'regard' && stance != null) { startG('regard_dos'); return true; } return play2(GESTES[name] ? name : pickReaction(name)); },
+    react(text, humeur) { const nm = pickReaction('texte', text, humeur || mood); if (nm) play2(nm); },
     gestures: () => Object.keys(GESTES),
     mood: () => mood,
     speaking(on) { speak = !!on; setAura(); }, word() { wordKick = 1; if (Math.random() < .1 && active.length < 2) startG(['hoche_vite', 'penche', 'hoche', 'balance', 'pas_cote', 'regarde_haut'][Math.floor(Math.random() * 6)], { a: .5 + Math.random() * .4, fx: 0 }); },   /* elle « parle avec le corps » */
     listening(on) { listen = !!on; setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },
     wave() { play('Wave_One_Hand', true); }, surprise() { wordKick = 1.5; },
     resize(w, h) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; },
-    destroy() { alive = false; mixer.stopAllAction(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); wrap.remove(); }
+    destroy() { alive = false; seqT.forEach(clearTimeout); mixer.stopAllAction(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); wrap.remove(); }
   };
   return A;
 }
