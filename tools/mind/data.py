@@ -184,3 +184,4 @@ I('pfc', "on joue à pierre feuille ciseaux|pierre feuille ciseaux|chifoumi|on f
 I('serieux', "ma grand-mère est à l'hôpital|mon grand-père est à l'hôpital|ma mère est à l'hôpital|mon père est à l'hôpital|ma grand-mère est malade|mon grand-père est malade|mon chat est malade|mon chien est malade|ma soeur est malade|mon frère est à l'hôpital")
 I('pendu', "on joue au pendu|le pendu|jeu du pendu|on fait un pendu|tu veux jouer au pendu|un pendu")
 I('emojis', "devine avec des emojis|jeu des emojis|devinette emoji|on joue aux emojis|devine le film|un rébus|rébus emoji")
+I('action_verite', "action ou vérité|on joue à action ou vérité|action vérité|tu veux jouer à action ou vérité")
