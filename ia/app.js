@@ -39,7 +39,7 @@
     pc_en_ligne: { desc: 'ouvre le PC Rubby en ligne', run: async () => { location.href = '../os/'; return 'OK'; } }
   };
   const brain = RubbyBrain.create({ store, tools: TOOLS, onSave: d => me && cloud.push(d), llm: msgs => cloud.brain(msgs), know: q => cloud.know(q), meteo: v => cloud.meteo(v) });
-  const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', boude: 'boude 😤', colere: 'en colère 😡', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
+  const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', boude: 'boude 😤', colere: 'en colère 😡', timide: 'toute timide 😳', amusee: 'morte de rire 😆', surprise: 'surprise 😮', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
   const log = $('log'), inp = $('in');
   function add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; }
   function typing(on) { try { STAGE && STAGE.thinking(on); } catch (e) {} let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; }
