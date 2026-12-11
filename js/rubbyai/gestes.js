@@ -99,6 +99,27 @@ export const GESTES = {
   explose: { d: 1.1, f: (p, a) => ({ y: .06 * a * quick(p), shake: .012 * bell(p), sc: .04 * quick(p), cam: .05 * quick(p) }), fx: ['💢', '💥', '😡', '🔥'], n: 6, solo: 1 },
   grr: { d: 1.2, f: (p, a) => ({ pitch: .1 * a * hold(p), shake: .005 * bell(p) }), fx: ['💢'], n: 2 },
   tourne_dos: { d: 1.6, f: (p, a, m) => ({ rot: PI * m * hold(p, .25, .85) }), fx: ['😤'], n: 1, solo: 1 },
+  /* --- petites manies de petite fille --- */
+  eternue: { d: 1.4, f: (p, a) => ({ pitch: p < .6 ? -.08 * a * ease(p / .6) : .14 * a * quick((p - .6) / .4), y: p > .6 ? -.01 : 0 }), fx: ['💨', '🤧'], n: 1 },
+  hoquet: { d: 1.6, f: (p, a) => ({ y: .03 * a * (Math.max(0, S(PI * Math.min(1, p * 6))) + Math.max(0, S(PI * Math.min(1, Math.max(0, p - .5) * 6)))), pitch: -.03 * bell(p) }), fx: ['💭'], n: 1 },
+  souffle_meche: { d: 1.4, f: (p, a, m) => ({ pitch: -.07 * a * bell(p), roll: .05 * m * bell(p) }), fx: ['💨'], n: 1 },
+  regarde_ecran: { d: 2.2, f: (p, a) => ({ z: .1 * a * hold(p), pitch: .05 * hold(p), yaw: .04 * osc(p, 1.5) * hold(p), cam: -.04 * hold(p) }), fx: ['👀'], n: 1 },
+  toc_toc: { d: 1.4, f: (p, a) => ({ z: .07 * a * A(osc(p, 1.5)) * bell(p), pitch: .05 * A(osc(p, 1.5)) }), fx: ['✊'], n: 1 },
+  boing: { d: .9, f: (p, a) => ({ y: .07 * a * bell(p), sc: (p < .2 ? -.03 : .02) * bell(p) }) },
+  marche_sur_place: { d: 2.4, f: (p, a) => ({ y: .012 * a * A(osc(p, 4)), roll: .03 * osc(p, 2), x: .01 * osc(p, 2) }) },
+  tete_rythme: { d: 2.6, f: (p, a, m) => ({ roll: .08 * a * osc(p, 3), y: .008 * A(osc(p, 6)) }), fx: ['🎵'], n: 2 },
+  cherche: { d: 2.6, f: (p, a) => ({ yaw: .2 * a * osc(p, 1) * bell(p), pitch: .04 * bell(p), z: .03 * bell(p) }), fx: ['🔍'], n: 1 },
+  frissonne_joie: { d: 1, f: (p, a) => ({ x: .008 * osc(p, 12) * bell(p), sc: .02 * bell(p), y: .02 * bell(p) }), fx: ['✨', '💖'], n: 3 },
+  balance_pieds: { d: 2.4, f: (p, a, m) => ({ rot: .12 * a * osc(p, 1.5) * bell(p), y: .006 * A(osc(p, 3)) }) },
+  hausse_sourcils: { d: .9, f: (p, a) => ({ pitch: -.06 * a * quick(p), y: .01 * quick(p) }), fx: ['❓'], n: 1 },
+  boude_mini: { d: 1.6, f: (p, a, m) => ({ rot: .4 * m * hold(p), pitch: -.06 * hold(p) }), fx: ['😤'], n: 1 },
+  coeur_battant: { d: 1.4, f: (p, a) => ({ sc: .02 * a * A(osc(p, 3)) * bell(p) }), fx: ['💓', '💗'], n: 3 },
+  chante: { d: 3, f: (p, a, m) => ({ roll: .07 * a * osc(p, 1.5), pitch: -.05 * bell(p), y: .01 * A(osc(p, 3)) }), fx: ['🎤', '🎵', '🎶'], n: 4 },
+  rigole_seule: { d: 1.6, f: (p, a) => ({ pitch: .06 * a * bell(p) + .02 * osc(p, 7) * bell(p) }), fx: ['🤭', '😆'], n: 1 },
+  attrape_mouche: { d: 1.2, f: (p, a, m) => ({ yaw: .15 * m * quick(p), z: .06 * quick(p), y: .02 * quick(p) }), fx: ['🦋'], n: 1 },
+  admire: { d: 2, f: (p, a) => ({ pitch: -.08 * a * hold(p), sc: .015 * hold(p) }), fx: ['🤩', '✨'], n: 2 },
+  frotte_yeux: { d: 1.6, f: (p, a) => ({ pitch: .1 * a * bell(p), roll: .03 * osc(p, 4) * bell(p) }), fx: ['🥱'], n: 1 },
+  danse_joyeuse: { d: 3, f: (p, a, m) => ({ rot: .25 * m * osc(p, 1.5) * bell(p), roll: .06 * osc(p, 3), y: .02 * A(osc(p, 3)), x: .03 * osc(p, 1.5) }), fx: ['🎶', '💃', '✨'], n: 4 },
   pardon_soulagee: { d: 1.6, f: (p, a) => ({ y: .04 * bell(p), sc: .02 * bell(p), pitch: .05 * bell(p) }), fx: ['💗', '🥺'], n: 3 }
 };
 
@@ -113,17 +134,17 @@ export const POSTURE = {
 
 /* petites manies de repos, par humeur */
 export const IDLE = {
-  neutre: ['respire', 'balance', 'regarde_autour', 'penche', 'pas_cote', 'fredonne', 'hoche_lent', 'regarde_haut', 'tapote', 'sautille', 'etire', 'clin', 'balance_joyeuse'],
-  joyeuse: ['sautille', 'balance_joyeuse', 'fredonne', 'danse', 'hop_cote', 'penche', 'clin', 'double_saut', 'glisse', 'respire', 'coucou_cote', 'pouffe', 'danse_hanches'],
-  enthousiaste: ['saut_joie', 'double_saut', 'triple_saut', 'danse', 'danse_hanches', 'victoire', 'hop_cote', 'applaudit', 'pirouette', 'glisse', 'encourage'],
-  tendre: ['timide', 'timide_balance', 'coeur', 'penche', 'balance', 'approche', 'respire', 'clin', 'bisou'],
+  neutre: ['respire', 'balance', 'regarde_autour', 'penche', 'pas_cote', 'fredonne', 'hoche_lent', 'regarde_haut', 'tapote', 'sautille', 'etire', 'clin', 'balance_joyeuse', 'eternue', 'hoquet', 'souffle_meche', 'regarde_ecran', 'toc_toc', 'marche_sur_place', 'tete_rythme', 'cherche', 'balance_pieds', 'attrape_mouche', 'rigole_seule'],
+  joyeuse: ['sautille', 'balance_joyeuse', 'fredonne', 'danse', 'hop_cote', 'penche', 'clin', 'double_saut', 'glisse', 'respire', 'coucou_cote', 'pouffe', 'danse_hanches', 'boing', 'tete_rythme', 'chante', 'danse_joyeuse', 'frissonne_joie', 'balance_pieds', 'regarde_ecran', 'rigole_seule'],
+  enthousiaste: ['saut_joie', 'double_saut', 'triple_saut', 'danse', 'danse_hanches', 'victoire', 'hop_cote', 'applaudit', 'pirouette', 'glisse', 'encourage', 'boing', 'danse_joyeuse', 'frissonne_joie', 'chante'],
+  tendre: ['timide', 'timide_balance', 'coeur', 'penche', 'balance', 'approche', 'respire', 'clin', 'bisou', 'coeur_battant', 'admire', 'balance_pieds'],
   timide: ['timide', 'timide_balance', 'gene', 'penche', 'regarde_autour', 'balance'],
   amusee: ['pouffe', 'rire', 'taquine', 'clin', 'sautille', 'balance_joyeuse'],
   vexee: ['menton_haut', 'hmpf', 'tape_pied', 'mefiante', 'soupir', 'regarde_autour'],
-  boude: ['tape_pied', 'hmpf', 'menton_haut', 'regard_dos', 'soupir', 'grr'],
+  boude: ['tape_pied', 'hmpf', 'menton_haut', 'regard_dos', 'soupir', 'grr', 'boude_mini'],
   colere: ['grr', 'tape_pied', 'colere', 'hmpf', 'menton_haut'],
   triste: ['triste', 'soupir', 'balance', 'regarde_autour', 'pleure', 'respire'],
-  fatiguee: ['baille', 'somnole', 'reveil', 'soupir', 'etire', 'balance', 'respire'],
+  fatiguee: ['baille', 'somnole', 'reveil', 'soupir', 'etire', 'balance', 'respire', 'frotte_yeux'],
   concentree: ['reflechit', 'reflechit_fort', 'regarde_haut', 'hoche_lent', 'tapote', 'penche_curieux'],
   inquiete: ['inquiete', 'regarde_autour', 'soupir', 'penche', 'ecoute', 'frisson'],
   surprise: ['surprise', 'regarde_autour', 'penche_curieux']
@@ -156,7 +177,7 @@ export function pickReaction(kind, text, humeur) {
     [/😤|hmpf|vexée|boude/, ['hmpf', 'menton_haut', 'tape_pied', 'vexee']], [/😡|💢|arrête|stop !/, ['colere', 'explose', 'grr']],
     [/😢|😔|😕|mince|oh non|aïe|désolée pour toi/, ['triste', 'soupir', 'inquiete']], [/😴|🥱|dormir|bonne nuit|fatigu/, ['baille', 'somnole', 'etire']],
     [/🤔|hmm|réfléchi|je sais pas|colle/, ['reflechit', 'reflechit_fort', 'regarde_haut', 'haussement']], [/😮|quoi ?!|sérieux|non ?!|wow|waouh/, ['surprise', 'sursaut', 'recule']],
-    [/😜|😏|😉|taquin|hihi/, ['taquine', 'clin']], [/🎵|🎶|chant|musique|danse/, ['danse', 'fredonne', 'danse_hanches']], [/coucou|salut|bonjour|hello|bonsoir|à plus|bisous/, ['salut', 'coucou_cote', 'sautille']],
+    [/😜|😏|😉|taquin|hihi/, ['taquine', 'clin']], [/🎵|🎶|chant|musique|danse/, ['danse', 'fredonne', 'danse_hanches', 'chante', 'danse_joyeuse', 'tete_rythme']], [/coucou|salut|bonjour|hello|bonsoir|à plus|bisous/, ['salut', 'coucou_cote', 'sautille']],
     [/💪|courage|tu vas assurer|tu peux le faire/, ['encourage', 'victoire']], [/😅|oups|pardon/, ['oups', 'gene']], [/\?\s*$/, ['penche', 'penche_curieux', 'hoche_lent']],
     [/^(oui|ok|d’accord|bien sûr|exactement)/, ['hoche', 'hoche_vite']], [/^(non|nan|pas du tout)/, ['non', 'non_non']], [/!/, ['sautille', 'hop_cote', 'hoche_vite']]
   ];
