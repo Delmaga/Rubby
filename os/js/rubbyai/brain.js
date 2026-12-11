@@ -163,6 +163,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     const prenom = () => { const f = factsOf().find(x => /^Son prénom : /.test(x)); return f ? f.slice(13) : ''; };
 
     /* ---------- cerveau intégré (sans modèle d'IA) ---------- */
+    let skRun = 0;
     function small(t, feel, C) {
       C = C || {}; const n = norm(t).replace(/^(?:rubby\s*,?\s*)?(?:est ce que |est-ce que )?(?:tu peux|peux tu|tu pourrais|pourrais tu|tu veux bien)\s+(?:me\s+|m\s+)?(rappeler|reveiller|noter|chercher|ouvrir|lancer|verrouiller|calculer)\b/, (x, v) => ({ rappeler: 'rappelle-moi', reveiller: 'reveille-moi', noter: 'note', chercher: 'cherche', ouvrir: 'ouvre', lancer: 'lance', verrouiller: 'verrouille', calculer: 'calcule' })[v]).replace(/\s*\?+\s*$/, ''), r = { dit: '', humeur: B.mood(), actions: [] }, vex = E.vexee >= 45 || FA.lvl >= 1;
       const v = s => vex ? 'Hmpf. ' + s : s, P = prenom();
@@ -184,8 +185,9 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         if (q !== n || /^[\d\s+\-*/().,%x×÷=]+$/.test(q)) if (/^[\d\s+\-*/().,%x×÷=]+$/.test(q) && /\d\s*[+\-*/x×÷]\s*\(?\d/.test(q)) { const e = q.replace(/=/g, '').trim(), val = calc(e);
           if (val != null) { let fv = Math.abs(val) >= 10000 ? val.toLocaleString('fr-FR') : String(val).replace('.', ',');
             if (/\d\s*\/\s*\d/.test(e) && !Number.isInteger(val)) for (let d = 2; d <= 1000; d++) { const k = val * d; if (Math.abs(k - Math.round(k)) < 1e-7) { fv += ' (soit ' + Math.round(k) + '/' + d + ')'; break; } }
+            skRun++; if (skRun >= 4 && Math.random() < .5) return { dit: pick(['Encore ?! 😩 Bon d’accord… ', 'Pfff, que des calculs aujourd’hui ! 🙄 ', 'J’ai mal à la tête avec tous ces chiffres 😵‍💫 … ', 'Ok ok… mais après on joue, hein ? 🥺 ']) + e + ' = ' + fv, humeur: 'amusee', geste: 'soupir', actions: [], keep: 1 };
             return { dit: v(e + ' = ' + fv), humeur: 'concentree', actions: [], keep: 1 }; } } }
-      { const esc = /pile ou face|lance (un|le|les) de|choisis entre|minuteur|calcule|combien (font|fait)|quelle heure|quel jour|traduis/.test(n), sk = Mind && (!Mind.busy() || esc) && Mind.skills(t); if (sk && Mind.busy() && Mind.endGame) Mind.endGame(); if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
+      { const esc = /pile ou face|lance (un|le|les) de|choisis entre|minuteur|calcule|combien (font|fait)|quelle heure|quel jour|traduis/.test(n), sk = Mind && (!Mind.busy() || esc) && Mind.skills(t); if (sk && Mind.busy() && Mind.endGame) Mind.endGame(); if (sk) { skRun++; } else skRun = 0; if (sk && skRun >= 4 && Math.random() < .5) { const w0 = pick(['Encore ?! 😩 Bon d’accord… ', 'Pfff, que des calculs aujourd’hui ! 🙄 ', 'J’ai mal à la tête avec tous ces trucs 😵‍💫 … ', 'Ok ok… mais après on joue, hein ? 🥺 ']); return { dit: w0 + sk, humeur: 'amusee', geste: 'soupir', actions: [], keep: 1 }; } if (sk) return { dit: v(sk), humeur: 'concentree', actions: [], keep: 1 }; }
       if (Mind && (Mind.busy() || (!CMD.test(n) && (!LEARN.test(t) || LEARN_Q.test(t))))) { const lastBot = (hist.slice().reverse().find(h => h.r === 'a') || {}).t || '', fa = factsOf(), hab = fa.find(x => /^Habite /.test(x));
         const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, traits: Per.traits(), lang: C.lang, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
         if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr);
@@ -349,6 +351,9 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     B.ask = async (text, ctx, hooks) => {
       ctx = Object.assign({}, ctx || {}); hooks = hooks || {}; Emo.tick();
       const C = Ctx.analyze(text, hist); lastCtx = C; lastQuery = String(text); ctx.query = String(text); ctx.ctxt = Ctx.describe(C);
+      /* comme une vraie personne, elle a son humeur du jour (pleine d'énergie, un peu fatiguée, toute douce, rigolote…) */
+      { const today = new Date().toDateString(), J = st.get('jour', null); if (!J || J.d !== today) { const r0 = Math.random(), m = r0 < .3 ? 'joyeuse' : r0 < .45 ? 'enthousiaste' : r0 < .6 ? 'tendre' : r0 < .72 ? 'amusee' : r0 < .85 ? 'fatiguee' : 'neutre'; st.set('jour', { d: today, m });
+        if (m === 'fatiguee') Emo.set('fatigue', 62); else if (m === 'enthousiaste') { Emo.set('excitation', 45); Emo.set('joie', 75); } else if (m === 'joyeuse') Emo.set('joie', 72); else if (m === 'tendre') Emo.set('affection', Math.max(60, Emo.level('affection'))); else if (m === 'amusee') Emo.set('amusement', 45); } }
       const feel = B.feel(text, C);
       { faBreak = false; const fx = faStep(text, feel);
         if (fx) { const r0 = { dit: fx.dit, humeur: fx.humeur, geste: fx.geste, silence: fx.silence, fache: FA.lvl, actions: [], cerveau: 'integre', contexte: C, emotions: Emo.active().slice(0, 3) };

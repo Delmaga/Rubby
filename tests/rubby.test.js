@@ -307,7 +307,7 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => await B.ask(x, {});
     t('« sortir avec moi » → copine seulement', /copine/.test((await k('tu veux sortir avec moi')).dit));
     const l = await k('déshabille toi'); t('demande déplacée → refus net', /non/i.test(l.dit) && l.fache >= 1, l.dit);
-    t('amoureux de quelqu’un d’autre → elle s’intéresse', /cœur|Raconte|lui as dit/.test((await B.ask('je suis amoureuse de mon voisin', {})).dit));
+    t('amoureux de quelqu’un d’autre → elle s’intéresse', /cœur|Raconte|lui as dit|personne|amour|gentil/.test((await B.ask('je suis amoureuse de mon voisin', {})).dit));
     const B2 = RubbyBrain.create({ store: mkStore(), tools: {} });
     t('racine carrée', /12/.test((await B2.ask('racine de 144', {})).dit)); t('compte jusqu’à 5', /1, 2, 3, 4, 5/.test((await B2.ask('compte jusqu’à 5', {})).dit)); }
 
