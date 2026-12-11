@@ -193,7 +193,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
           if (mr.feel === 'forgive' && feel !== 'forgive' && feel !== 'sorry') Emo.feel('excuse', 'il s’est excusé');
           if (mr.feel === 'love' && feel !== 'love') Emo.feel('compliment', '« ' + String(t).slice(0, 40) + ' »');
           if (mr.feel === 'bad' && feel !== 'bad') Emo.feel('mauvaise_nouvelle', String(t).slice(0, 60));
-          if (mr.feel === 'good' && feel !== 'good') Emo.feel('bonne_nouvelle', String(t).slice(0, 60)); return { dit: mr.dit ? (mr.humeur === 'vexee' || mr.feel === 'forgive' || /^hmpf/i.test(mr.dit) ? mr.dit : v(mr.dit)) : '', humeur: mr.humeur || B.mood(), actions: [], keep: mr.keep, know: mr.know, meteo: mr.meteo, demain: mr.demain, mind: 1 }; } }
+          if (mr.feel === 'good' && feel !== 'good') Emo.feel('bonne_nouvelle', String(t).slice(0, 60)); return { dit: mr.dit ? (mr.humeur === 'vexee' || mr.feel === 'forgive' || /^hmpf/i.test(mr.dit) ? mr.dit : v(mr.dit)) : '', humeur: mr.humeur || B.mood(), geste: mr.geste, actions: [], keep: mr.keep, know: mr.know, meteo: mr.meteo, demain: mr.demain, mind: 1 }; } }
       if (feel === 'good') return { dit: pick(['Mais non, sérieux ?! Attends, raconte-moi tout ! 🤩', 'QUOI ?! Trop fort ! Je suis trop fière de toi ! ✨ Raconte !', 'Yesss !! Je le savais que tu y arriverais ! 🥳 Comment ça s’est passé ?']), humeur: 'enthousiaste', actions: [] };
       if (feel === 'bad') return { dit: pick(['Oh non… 😟 Je suis là. Tu veux m’en parler ?', 'Aïe… ça doit pas être facile. Raconte-moi, je t’écoute 🫂', 'Mince… 😔 Qu’est-ce qui s’est passé exactement ?']), humeur: 'inquiete', actions: [] };
       /* autres langues : gérées par son cerveau (mind.js) */

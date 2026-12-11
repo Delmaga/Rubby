@@ -73,7 +73,7 @@
   $('chips') && ($('chips').onclick = e => { const b = e.target.closest('[data-say]'); if (b) send(b.dataset.say); });
   $('f').onsubmit = e => { e.preventDefault(); send(inp.value); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/iPhone|Android/.test(navigator.userAgent)) { e.preventDefault(); send(inp.value); } });
-  inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; });
+  let lt = 0; inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; try { STAGE && STAGE.listening(true); clearTimeout(lt); lt = setTimeout(() => { try { STAGE && STAGE.listening(false); } catch (e) {} }, 1600); } catch (e) {} });   /* elle t'écoute pendant que tu écris */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('mic');
   if (!SR) mic.style.display = 'none'; else mic.onclick = () => { const r = new SR(); r.lang = 'fr-FR'; mic.classList.add('on'); r.onresult = e => send(e.results[0][0].transcript); r.onend = r.onerror = () => mic.classList.remove('on'); r.start(); };
   $('menu').onclick = sheet;

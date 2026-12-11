@@ -150,6 +150,7 @@ export function pickReaction(kind, text, humeur) {
   if (kind !== 'texte') return R[kind] ? choose(R[kind]) : null;
   const t = String(text || '').toLowerCase();
   const rules = [
+    [/pirouette/, ['pirouette']], [/\*danse|je danse/, ['danse', 'danse_hanches']], [/câlin géant|serre fort/, ['calin']], [/remue les oreilles|ronronne/, ['timide', 'timide_balance']], [/fait la statue/, ['respire']],
     [/😂|🤣|haha|hihi|mdr|trop drôle/, ['rire', 'fou_rire', 'pouffe']], [/🎉|🥳|bravo|yes+s|trop fière|génial|incroyable|trop fort/, ['saut_joie', 'victoire', 'applaudit', 'double_saut', 'pirouette']],
     [/💗|💕|🫂|câlin|je t’aime|je t'aime|tu m’as manqué/, ['calin', 'coeur', 'timide', 'bisou']], [/😳|rougir|gênée|timide/, ['timide', 'gene', 'timide_balance']],
     [/😤|hmpf|vexée|boude/, ['hmpf', 'menton_haut', 'tape_pied', 'vexee']], [/😡|💢|arrête|stop !/, ['colere', 'explose', 'grr']],

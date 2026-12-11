@@ -234,7 +234,7 @@
       if (chipsEl) { chipsEl.onclick = e => { const b = e.target.closest('[data-say]'); if (b) send(b.dataset.say); }; chips(); }
       f.onsubmit = e => { e.preventDefault(); send(inp.value); };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(inp.value); } });
-      inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; });
+      let lt = 0; inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; try { ME && ME.listening(true); clearTimeout(lt); lt = setTimeout(() => { try { ME && ME.listening(false); } catch (e) {} }, 1600); } catch (e) {} });
       /* options : ce qu'elle sait, notes et rappels, cerveau, voix */
       R.querySelector('[data-menu]').onclick = () => sheet();
       /* appel vocal avec Rubby : avatar animé, écoute continue, tu peux lui couper la parole */
