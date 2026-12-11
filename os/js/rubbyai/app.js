@@ -123,6 +123,8 @@
     const r = await brain.ask(text, ctxNow(), { maxSteps: store.get('auto', true) ? 6 : 2, exec: async a => { const res = await brain.run(a); shown.push([a, res]); return compact(res); } });
     if (ui && !ui.fast) { const wait = Math.min(2600, 450 + String(r.dit || '').length * 16) - (Date.now() - t0); if (wait > 0) await new Promise(z => setTimeout(z, wait)); }   /* elle « tape » sa réponse, comme une vraie personne */
     ui && ui.thinking(false);
+    try { const S0 = window.__rbStage && window.__rbStage(); if (S0) { S0.setMood(r.humeur || brain.mood()); if (r.geste && S0.gesture) S0.gesture(r.geste); else if (S0.react) S0.react(r.dit, r.humeur); } } catch (e) {}
+    if (r.silence || !r.dit) { ui && ui.add('sys', ['Rubby boude et ne te répond pas… 😶', 'Rubby te tourne le dos. 😤', 'Rubby fait semblant de ne pas t’entendre. 🙉'][Math.floor(Math.random() * 3)]); ui && ui.mood(r); return r; }
     ui && ui.add('a', r.dit); if (store.get('voice', false)) speak(r.dit);
     shown.forEach(([a, res]) => ui && ui.result(a, res));
     for (const a of r.actions) { if (a.danger) { ui && ui.confirm(a); continue; } const res = await brain.run(a); ui && ui.result(a, res); }
@@ -145,7 +147,7 @@
 .rai form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #ffffff12;align-items:flex-end}.rai form textarea{flex:1;resize:none;max-height:160px;min-height:44px;font:inherit;padding:11px 14px;border-radius:14px}:root body .rai form .nv-btn.nv-btn{min-height:44px;height:44px;padding:0 18px;border-radius:14px!important;flex:none}:root body .rai form .nv-btn.nv-btn.pri::before,:root body .rai form .nv-btn.nv-btn.pri::after{display:none!important}
 .rai .sheet{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:#160c16f2;backdrop-filter:blur(14px);border-left:1px solid #ffffff18;overflow:auto;padding:18px;z-index:5}.rai{position:relative}
 .rai .sheet h3{margin:16px 0 8px}.rai .fact{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#ffffff0a;margin-bottom:6px}.rai .fact span{flex:1}.rai .ok{color:#34d399}.rai .ko{color:#fb7185}`;
-  const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
+  const MOODTXT = { neutre: 'en ligne', joyeuse: 'de très bonne humeur 😊', tendre: 'toute douce 💗', vexee: 'vexée 😤', boude: 'boude 😤', colere: 'en colère 😡', triste: 'un peu triste', fatiguee: 'fatiguée 😴', enthousiaste: 'surexcitée ✨', concentree: 'concentrée', inquiete: 'inquiète pour toi' };
   const md = t => esc(t).replace(/```(\w*)\n?([\s\S]*?)```/g, (m, l, c) => '<pre>' + c + '</pre>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   const baseIcon = N.appIcon; N.appIcon = (id, size) => id === 'rubbyia' ? `<i class="nv-ai" style="--c:#db2777;background:linear-gradient(135deg,#ff7eb3,#c026d3 60%,#7c3aed)${size ? `;width:${size}px;height:${size}px` : ''}" aria-hidden="true"><b style="color:#fff;font-weight:800;font-size:${size ? Math.round(size * .5) : 20}px;line-height:1">R</b></i>` : baseIcon(id, size);
 
@@ -157,7 +159,7 @@
       const W = B.firstChild, R = W.querySelector('.rai'), log = R.querySelector('.log'), f = R.querySelector('form'), inp = f.querySelector('textarea'), stEl = R.querySelector('.st');
       const setSt = async () => { const s = WEB ? { ok: false } : await status(); stEl.textContent = (MOODTXT[brain.mood()] || 'en ligne') + (s.ok && s.models && s.models.length && !store.get('small', false) ? ' · cerveau avancé' : ''); };
       const ui = {
-        add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; },
+        add(w, t, extra) { const d = document.createElement('div'); d.className = 'm ' + w; if (w === 'sys') d.style.cssText = 'align-self:center;opacity:.6;font-size:12px;font-style:italic;background:none;box-shadow:none'; d.innerHTML = md(t) + (extra ? `<small>${esc(extra)}</small>` : ''); log.appendChild(d); log.scrollTop = 1e9; },
         thinking(on) { let t = log.querySelector('.typing'); if (on && !t) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); } if (!on && t) t.remove(); log.scrollTop = 1e9; },
         mood() { setSt(); },
         confirm(a) { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<b>Rubby demande ton accord :</b> ${esc(TOOLS[a.outil].desc)}${a.args && Object.keys(a.args).length ? '<br><small>' + esc(JSON.stringify(a.args)).slice(0, 200) + '</small>' : ''}<br><button class="nv-btn pri">Oui, vas-y</button><button class="nv-btn">Non</button>`; log.appendChild(d); log.scrollTop = 1e9;
@@ -202,7 +204,7 @@
       const GLB = WEB ? '../vr/assets/rubby.glb' : 'assets/rubby.glb'; let ME = null;
       (async () => { for (let i = 0; i < 50 && !window.RubbyAvatar3D; i++) await new Promise(r => setTimeout(r, 100)); if (!window.RubbyAvatar3D || !B.isConnected) return;
         try { ME = await RubbyAvatar3D.best(W.querySelector('.rai-me'), { width: 220, height: 250, url: GLB, dist: 1.5, lower: .14 }); ME.setMood(brain.mood()); ME.wave && ME.wave(); } catch (e) {} })();
-      const meMood = () => { try { ME && ME.setMood(brain.mood()); } catch (e) {} };
+      const meMood = () => { try { ME && ME.setMood(brain.fache && brain.fache() >= 2 ? 'boude' : brain.mood()); } catch (e) {} }; window.__rbStage = () => ME;
       if (!brain.history().length) ui.add('a', 'Coucou' + (A().profile ? ' ' + A().profile.display_name : '') + ' ! Moi c’est Rubby 😊 Je vis dans ton ' + (WEB ? 'téléphone' : 'PC') + ' et je suis là pour toi : parle-moi de tout, ou demande-moi d’ouvrir une appli, de trouver un fichier, de faire un rappel, de vérifier ta sécurité…');
       setSt();
       { const away = Date.now() - brain.lastAt(); if (brain.history().length && away > 3 * 3600e3 && !store.get('quiet', false)) { ui.thinking(true); brain.initiative(ctxNow(), 'Ton humain vient d’ouvrir ta fenêtre, après ' + Math.round(away / 3600e3) + ' h sans vous parler. Accueille-le à ta façon.').then(t => { ui.thinking(false); if (t) ui.add('a', t); }).catch(() => ui.thinking(false)); } }

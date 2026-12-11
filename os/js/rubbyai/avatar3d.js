@@ -9,12 +9,13 @@
    ========================================================================== */
 import * as THREE from './3d/three.module.js';
 import { GLTFLoader } from './3d/GLTFLoader.js';
+import { GESTES, POSTURE, IDLE, FX, pickReaction } from './gestes.js';
 
 const CLIP_FULL = { joyeuse: 'Happy_Sway_Standing', enthousiaste: 'Happy_Sway_Standing' };
 const CLIP_OF = { joyeuse: 'Idle', enthousiaste: 'Idle', tendre: 'Idle', vexee: 'Idle', triste: 'Idle', inquiete: 'Idle', fatiguee: 'Idle', concentree: 'Idle', neutre: 'Idle', surprise: 'Idle' };
 /* attitude de la tête selon l'humeur : [inclinaison sur le côté, menton (haut/bas), rotation] en radians */
-const POSE = { joyeuse: [-.08, .04, 0], enthousiaste: [-.12, .08, 0], tendre: [.16, -.04, 0], vexee: [.05, .12, .32], triste: [.1, -.22, 0], inquiete: [.06, -.06, 0], fatiguee: [.18, -.16, 0], concentree: [0, -.05, 0], neutre: [0, 0, 0], surprise: [0, .1, 0] };
-const AURA = { joyeuse: '#ff7eb3', enthousiaste: '#ffb347', tendre: '#ff9ccc', vexee: '#ff4d6d', triste: '#6c8cff', inquiete: '#b48cff', fatiguee: '#8a7fa8', concentree: '#5ad1ff', neutre: '#ff7eb3', surprise: '#ffe066' };
+const POSE = { joyeuse: [-.08, .04, 0], enthousiaste: [-.12, .08, 0], tendre: [.16, -.04, 0], vexee: [.05, .12, .32], triste: [.1, -.22, 0], inquiete: [.06, -.06, 0], fatiguee: [.18, -.16, 0], concentree: [0, -.05, 0], neutre: [0, 0, 0], surprise: [0, .1, 0], boude: [.06, .14, .2], colere: [0, -.04, 0], timide: [.14, -.08, -.1], amusee: [-.1, .05, 0] };
+const AURA = { boude: '#ff4d6d', colere: '#ff2a2a', timide: '#ffb3d1', amusee: '#ffd166', joyeuse: '#ff7eb3', enthousiaste: '#ffb347', tendre: '#ff9ccc', vexee: '#ff4d6d', triste: '#6c8cff', inquiete: '#b48cff', fatiguee: '#8a7fa8', concentree: '#5ad1ff', neutre: '#ff7eb3', surprise: '#ffe066' };
 
 let gltfCache = null;
 const loadModel = url => gltfCache || (gltfCache = new GLTFLoader().loadAsync(url));
@@ -41,6 +42,7 @@ export async function create(host, opt = {}) {
   const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
   model.scale.setScalar(1.62 / (size.y || 1));
   const b2 = new THREE.Box3().setFromObject(model), c2 = b2.getCenter(new THREE.Vector3()); model.position.set(-c2.x, -b2.min.y, -c2.z);
+  const basePos = model.position.clone(), baseScale = model.scale.x;
   model.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .8; } });
   const bone = n => { let b = null; model.traverse(o => { if (!b && o.name.replace(/[^\w]/g, '') === 'mixamorig' + n) b = o; }); return b; };   /* three retire le « : » des noms */
   const head = bone('Head'), neck = bone('Neck'), spine = bone('Spine2');
@@ -80,12 +82,45 @@ export async function create(host, opt = {}) {
   cam.position.set(0, look.y + .05, dist); cam.lookAt(look);
 
   let mood = 'neutre', speak = false, listen = false, think = false, alive = true, wordKick = 0, gaze = { x: 0, y: 0 }, gazeT = { x: 0, y: 0 }, nextGaze = 0, P = [0, 0, 0, 0], listenW = 0, speakW = 0, thinkW = 0;
-  const q2 = new THREE.Quaternion(); let framed = false;
+  const q2 = new THREE.Quaternion(); let framed = false, camBase = 0;
   /* centre réel du visage (le joint de la tête de ce modèle n'est pas pile au milieu) : milieu des points au-dessus du cou */
   const headX = y0 => { let lo = Infinity, hi = -Infinity; const v = new THREE.Vector3();
     model.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i += 7) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); if (v.y > y0 + .06) { if (v.x < lo) lo = v.x; if (v.x > hi) hi = v.x; } } });
     return lo < hi ? (lo + hi) / 2 : 0; };
   const clock = new THREE.Clock(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  /* ---------- elle est vivante : postures selon l'humeur, gestes, petites manies, effets ----------
+     Chaque geste est rejoué avec une intensité, une vitesse et un côté tirés au hasard,
+     et les gestes de repos ne se répètent jamais à la suite : elle ne fait jamais deux fois exactement la même chose. */
+  const fxLayer = document.createElement('div'); fxLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden'; wrap.appendChild(fxLayer);
+  if (!document.getElementById('rb-fx-css')) { const cs = document.createElement('style'); cs.id = 'rb-fx-css'; cs.textContent = '@keyframes rbfx{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.2),-10px) scale(1) rotate(var(--r))}100%{transform:translate(var(--dx),var(--dy)) scale(.9) rotate(calc(var(--r)*2));opacity:0}}'; document.head.appendChild(cs); }
+  const fx = (list, n = 3) => { if (!list || !list.length || document.hidden) return; for (let i = 0; i < n; i++) setTimeout(() => { const sp = document.createElement('span'); const up = !/💧|💦/.test(list[0]);
+      sp.textContent = list[Math.floor(Math.random() * list.length)]; sp.style.cssText = `position:absolute;left:${Math.random() < .5 ? 6 + Math.random() * 24 : 68 + Math.random() * 24}%;top:${up ? 28 + Math.random() * 20 : 30}%;font-size:${14 + Math.random() * 12}px;--dx:${(Math.random() - .5) * 80}px;--dy:${up ? -60 - Math.random() * 60 : 50 + Math.random() * 30}px;--r:${(Math.random() - .5) * 40}deg;animation:rbfx ${1.4 + Math.random() * 1.2}s ease-out forwards`;
+      fxLayer.appendChild(sp); setTimeout(() => sp.remove(), 3000); }, i * (120 + Math.random() * 180)); };
+  const CH = () => ({ pitch: 0, yaw: 0, roll: 0, x: 0, y: 0, z: 0, rot: 0, sc: 0, cam: 0, shake: 0 });
+  let active = [], lastIdle = [], nextIdle = 2 + Math.random() * 3, stance = null, post = CH(), shakeT = 0;
+  const startG = (name, opt = {}) => { const g = GESTES[name]; if (!g) return false;
+    const a = opt.a || (.7 + Math.random() * .6), sp = opt.sp || (.8 + Math.random() * .45), m = opt.m || (Math.random() < .5 ? -1 : 1);
+    if (g.clip && clips[g.clip]) play(g.clip, true);
+    active = active.filter(x => !x.g.solo || !g.solo).slice(-2); active.push({ g, t: 0, d: g.d / sp, a, m });
+    if (g.fx && Math.random() < (opt.fx ?? .85)) fx(g.fx, g.n || 3); return true; };
+  const moodFx = () => { const f = FX[mood]; if (f && Math.random() < .5) fx(f, 1 + Math.floor(Math.random() * 2)); };
+  function live(dt, t) {
+    /* posture de l'humeur (et « dos tourné » quand elle boude fort) */
+    const P0 = Object.assign(CH(), POSTURE[mood] || {}); if (stance != null) P0.rot = stance;
+    const bob = (POSTURE[mood] || {}).bob, sw = (POSTURE[mood] || {}).sway;
+    const kk = 1 - Math.pow(.15, dt); for (const k in post) post[k] += ((P0[k] || 0) - post[k]) * kk;
+    const c = Object.assign({}, post); if (bob) c.y += Math.abs(Math.sin(t * bob[1] * Math.PI)) * bob[0]; if (sw) { c.roll += Math.sin(t * sw[1] * 2) * sw[0]; c.x += Math.sin(t * sw[1]) * sw[0] * .25; }
+    /* gestes en cours (ils s'additionnent) */
+    for (const g of active) { g.t += dt; const p = Math.min(1, g.t / g.d), o = g.g.f(p, g.a, g.m) || {}; for (const k in o) c[k] = (c[k] || 0) + o[k]; }
+    active = active.filter(g => g.t < g.d);
+    /* petites manies de repos : jamais immobile, jamais la même chose deux fois de suite */
+    nextIdle -= dt; if (nextIdle <= 0 && !speak) { const L = (IDLE[mood] || IDLE.neutre).filter(x => !lastIdle.includes(x)); const nm = L[Math.floor(Math.random() * L.length)];
+      if (nm && startG(nm, { fx: .5 })) { lastIdle = [nm].concat(lastIdle).slice(0, 4); } if (Math.random() < .35) moodFx();
+      nextIdle = (mood === 'enthousiaste' || mood === 'joyeuse' ? 2.2 : mood === 'fatiguee' || mood === 'triste' ? 4.5 : 3.2) + Math.random() * 3.5; }
+    if (listen && Math.random() < dt * .25 && !active.length) startG(pickReaction('ecoute'));
+    if (frame !== 'corps') { c.y = c.y * .4 - 1.45 * c.sc; c.z *= .35; }   /* en buste, on garde le visage dans le cadre */
+    if (c.shake) { shakeT += dt; c.x += Math.sin(shakeT * 61) * c.shake; c.roll += Math.sin(shakeT * 47) * c.shake * 2; }
+    return c; }
   const setAura = () => { aura.style.background = AURA[mood] || AURA.neutre; aura.style.opacity = speak ? .62 : listen ? .5 : .4; };
   setAura();
   function tick() {
@@ -104,16 +139,25 @@ export async function create(host, opt = {}) {
     for (const [b, r, w] of calm) b.quaternion.slerp(r, w);   /* elle reste face à toi, calme */
     for (const [b, r, pos] of base) { b.quaternion.copy(r); b.position.copy(pos); }
     for (const [b, r, pos] of rigid) { b.quaternion.copy(r); b.position.copy(pos); }   /* visage jamais déformé */
-    const pitch = -(P[1] * .55 + gaze.y * .6 + nod + talk + breath * .4), yaw = P[2] * .3 + gaze.x * .6 + sway * .6 + P[3] * .8, roll = P[0] * .45;
+    const L = live(dt, t);
+    model.position.set(basePos.x + L.x, basePos.y + L.y, basePos.z + L.z); model.rotation.y = L.rot; model.scale.setScalar(baseScale * (1 + L.sc));
+    const pitch = -(P[1] * .55 + gaze.y * .6 + nod + talk + breath * .4) + L.pitch, yaw = P[2] * .3 + gaze.x * .6 + sway * .6 + P[3] * .8 + L.yaw, roll = P[0] * .45 + L.roll;
     if (spine1) { e.set(pitch * .6, yaw * .6, roll * .6); q.setFromEuler(e); spine1.quaternion.multiply(q); }
     if (spine0) { e.set(pitch * .4 + breath * .15, yaw * .4, roll * .4); q.setFromEuler(e); spine0.quaternion.multiply(q); }
-    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); }   /* visage au centre */
+    if (!framed && frame !== 'corps' && head) { framed = true; model.updateMatrixWorld(true); head.getWorldPosition(hp); look.x = headX(hp.y); look.y = hp.y + .01 + ((opt.lower || .16) - .16); cam.position.set(hp.x, look.y + .05, hp.z + dist); cam.lookAt(look); camBase = cam.position.z; }   /* visage au centre */
+    if (framed && camBase) { cam.position.z = camBase + L.cam; }
     renderer.render(scene, cam);
   }
   tick();
   const A = {
     el: wrap, is3D: true,
-    setMood(m) { const n = POSE[m] ? m : 'neutre'; if (n === mood) return; mood = n; play(clipFor(mood)); setAura(); },
+    setMood(m) { const n = POSE[m] ? m : 'neutre'; if (n === mood) return; const was = mood; mood = n; if (n !== 'boude') stance = null; play(clipFor(mood)); setAura();
+      const r = pickReaction('humeur:' + n); if (r && was !== n) startG(r); moodFx(); },
+    /* un geste précis (« saut_joie », « boude », « dos »…) ou une réaction à ce qu'elle vient de dire */
+    gesture(name) { if (name === 'dos') { stance = Math.PI; fx(FX.boude, 2); return true; } if (name === 'boude') { stance = .95; startG('tape_pied'); return true; }
+      if (name === 'regard' && stance != null) { startG('regard_dos'); return true; } return startG(GESTES[name] ? name : pickReaction(name)); },
+    react(text, humeur) { const nm = pickReaction('texte', text, humeur || mood); if (nm) startG(nm); },
+    gestures: () => Object.keys(GESTES),
     mood: () => mood,
     speaking(on) { speak = !!on; setAura(); }, word() { wordKick = 1; },
     listening(on) { listen = !!on; setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },

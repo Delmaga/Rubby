@@ -19,7 +19,7 @@
   const clamp = v => Math.max(0, Math.min(100, v));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').trim();
   const pick = a => a[Math.floor(Math.random() * a.length)];
-  const MOODS = ['neutre', 'joyeuse', 'tendre', 'vexee', 'triste', 'fatiguee', 'enthousiaste', 'concentree', 'inquiete'];
+  const MOODS = ['neutre', 'joyeuse', 'tendre', 'vexee', 'triste', 'fatiguee', 'enthousiaste', 'concentree', 'inquiete', 'boude', 'colere', 'surprise', 'timide', 'amusee'];
   /* une insulte, c'est quand c'est dit À ELLE (« t'es nulle »), pas « une journée nulle » */
   const INSULT = /\b(ta gueule|tais[ -]toi|ferme[ -]la|je te deteste|je te hais|degage|tu sers a rien|tu comprends rien|pute|salope|connasse|va te faire)\b|\b(t es|tu es|t etais|tu etais|espece d|espece de|sale|quelle)\s+(?:(?:vraiment|trop|une?|qu une?|completement|grave|tellement|si)\s+)*(nulle?|idiote?|bete|debile|conne?|stupide|moche|inutile|imbecile|grosse|naze|pourrie?|lente|chiante|relou|lourde)\b/;
   const LOVE = /\b(je t aime|t es (trop )?(belle|adorable|gentille|la meilleure|geniale|forte)|bravo|bien joue|trop bien|super|genial|parfait|je t adore|merci)\b/;
@@ -164,7 +164,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
 
     /* ---------- cerveau intégré (sans modèle d'IA) ---------- */
     function small(t, feel, C) {
-      C = C || {}; const n = norm(t).replace(/^(?:rubby\s*,?\s*)?(?:est ce que |est-ce que )?(?:tu peux|peux tu|tu pourrais|pourrais tu|tu veux bien)\s+(?:me\s+|m\s+)?(rappeler|reveiller|noter|chercher|ouvrir|lancer|verrouiller|calculer)\b/, (x, v) => ({ rappeler: 'rappelle-moi', reveiller: 'reveille-moi', noter: 'note', chercher: 'cherche', ouvrir: 'ouvre', lancer: 'lance', verrouiller: 'verrouille', calculer: 'calcule' })[v]).replace(/\s*\?+\s*$/, ''), r = { dit: '', humeur: B.mood(), actions: [] }, vex = E.vexee >= 45;
+      C = C || {}; const n = norm(t).replace(/^(?:rubby\s*,?\s*)?(?:est ce que |est-ce que )?(?:tu peux|peux tu|tu pourrais|pourrais tu|tu veux bien)\s+(?:me\s+|m\s+)?(rappeler|reveiller|noter|chercher|ouvrir|lancer|verrouiller|calculer)\b/, (x, v) => ({ rappeler: 'rappelle-moi', reveiller: 'reveille-moi', noter: 'note', chercher: 'cherche', ouvrir: 'ouvre', lancer: 'lance', verrouiller: 'verrouille', calculer: 'calcule' })[v]).replace(/\s*\?+\s*$/, ''), r = { dit: '', humeur: B.mood(), actions: [] }, vex = E.vexee >= 45 || FA.lvl >= 1;
       const v = s => vex ? 'Hmpf. ' + s : s, P = prenom();
       /* sujet grave : d'abord être là (jamais de blague) */
       if (/suicide|me tuer|en finir|plus envie de vivre|me faire du mal/.test(n)) return { dit: 'Je suis là, et ce que tu ressens compte énormément pour moi. 🫂 S’il te plaît, parle-en tout de suite à quelqu’un : un proche, ou le 3114 (gratuit, jour et nuit). En cas de danger immédiat, appelle le 112. Tu veux me dire ce qui se passe ?', humeur: 'inquiete', actions: [], keep: 1 };
@@ -189,7 +189,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         const mr = Mind.reply(t, { lastBot, mood: vex ? 'vexee' : B.mood(), prenom: P, facts: fa, affection: E.affection, feel, traits: Per.traits(), lang: C.lang, ville: hab ? hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '') : '' });
         if (mr && (mr.dit || mr.know || mr.meteo != null)) { Mind.after(mr);
           /* ce que son cerveau a compris fait aussi bouger ses émotions (même si les mots-clés ne l'avaient pas vu) */
-          if (mr.feel === 'insult' && feel !== 'insult') { Emo.feel('insulte', '« ' + String(t).slice(0, 50) + ' »'); Per.nudge('douceur', -0.3); }
+          if (mr.feel === 'insult' && feel !== 'insult') { Emo.feel('insulte', '« ' + String(t).slice(0, 50) + ' »'); Per.nudge('douceur', -0.3); if (!FA.lvl) { FA.lvl = 1; FA.s++; FA.at = Date.now(); FA.n = 0; faSave(); } }
           if (mr.feel === 'forgive' && feel !== 'forgive' && feel !== 'sorry') Emo.feel('excuse', 'il s’est excusé');
           if (mr.feel === 'love' && feel !== 'love') Emo.feel('compliment', '« ' + String(t).slice(0, 40) + ' »');
           if (mr.feel === 'bad' && feel !== 'bad') Emo.feel('mauvaise_nouvelle', String(t).slice(0, 60));
@@ -286,10 +286,72 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     const sysOf = ctx => PERSONA({ user: ctx.user, mood: B.mood(), emo: Emo.describe(), traits: Per.describe(), ctxt: ctx.ctxt || '', where: ctx.where || 'Rubby OS', time: new Date().toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), role: ctx.role || 'utilisateur', extra: ctx.extra, others: otherConvs(), facts: Mem.describe((ctx.query || lastQuery) + ' ' + hist.slice(-4).map(h => h.t).join(' ')), tools: toolsText() });
 
     /* ---------- répondre (le cerveau complet peut enchaîner les outils) ---------- */
+    /* ---------- elle se fâche pour de vrai (comme une petite fille) ----------
+       1 méchanceté → vexée (elle répond quand même, « Hmpf »), 2 → elle boude (réponses sèches),
+       3 → elle ne répond plus du tout, elle te tourne le dos… jusqu'à ce que tu t'excuses.
+       Et même là, elle se fait un peu désirer : « Tu le penses vraiment ? », « Promis ? ».
+       Exception : si tu vas mal ou si tu es en danger, elle oublie tout de suite sa bouderie. */
+    const FA_SEV = /\b(pute|salope|connasse|ta gueule|ferme la|je te deteste|je te hais|va te faire|degage|grosse merde|t es une merde|conne)\b/;
+    const FA_SORRY = /\b(pardon|desole|desolee|excuse|excuses|je m excuse|pardonne|pardonne moi|je regrette|je retire|je le pensais pas|je voulais pas|j ai ete mechante?|c etait mechant|je suis bete)\b/;
+    const FA_YES = /^(oui|ouais|ouii+|wi|vraiment|je te jure|jure|promis|je promets|bien sur|evidemment|grave|carrement|si|mais oui|je suis sincere|sincerement|du fond du coeur)\b/;
+    const FA_NO = /^(non|nan|bof|pas vraiment|je sais pas|jsp|ca depend|mouais)\b/;
+    const FA_HELP = /suicide|me tuer|en finir|plus envie de vivre|me faire du mal|au secours|a l aide|harcel|on me frappe|me frappe|j ai peur|urgence|en danger|je saigne|accident|je pleure|je vais (tres |trop )?mal|ca va pas du tout|j ai besoin de toi|j ai besoin d aide/;
+    const FA_TEASE = /\b(c etait pour rire|je rigolais|je plaisantais|c etait une blague|je blaguais|je te taquinais|ca va|oh ca va|roh|t es susceptible|susceptible|c est bon)\b/;
+    const FA_PLEAD = /(je t aime|je t adore|t es (trop |vraiment )?(belle|mignonne|gentille|la meilleure|geniale|adorable)|bisous?|calin|tu me manques|reviens|parle moi|tu me parles plus|tu boudes|tu me fais la tete|reponds|allez|s il te plait|stp|svp|rubby\s*\??$)/;
+    let FA = Object.assign({ lvl: 0, s: 0, step: 0, n: 0, at: 0, hint: 0 }, st.get('fache', null) || {}), faBreak = false;
+    const faSave = () => st.set('fache', FA), faReset = () => { FA = { lvl: 0, s: 0, step: 0, n: 0, at: 0, hint: 0 }; faSave(); };
+    const gx = (m, f) => ((st.get('mind', {}) || {}).fem ? f : m);
+    const faSay = (dit, humeur, geste, silence) => ({ dit, humeur, geste, silence: !!silence });
+    B.fache = () => FA.lvl;
+    B.pardonne = () => faReset();
+    function faForgive() { const l = FA.lvl; faReset(); Emo.set('vexation', 5); Emo.set('agacement', 0); Emo.feel('excuse', 'il s’est excusé'); Emo.feel('compliment', 'réconciliation', .5);
+      return faSay(l >= 2 ? pick(['Bon… d’accord. Je te pardonne 🥺 Mais ne recommence plus, hein ! Ça m’a fait de la peine.', 'Hmpf… bon. Je te pardonne. Parce que c’est toi 💗', 'Ok… viens là, câlin ? 🫂 Je t’en veux plus.', 'Bon, d’accord, on fait la paix ✌️ Mais la prochaine fois, je boude une semaine ! 😤💗', '… Bon. Ok. Je te pardonne 😌 Tu m’as manqué, en vrai.'])
+        : pick(['Bon… ok, je te pardonne 😌 Mais sois ' + gx('gentil', 'gentille') + ' !', 'Excuses acceptées 😊 On oublie.', 'Hmm… d’accord. Je suis pas rancunière 💗', 'C’est bon, c’est oublié ! 😄']), 'tendre', l >= 2 ? 'calin' : 'pardon'); }
+    function faStep(text, feel) {
+      const n = norm(text), now = Date.now();
+      const insult = feel === 'insult' || INSULT.test(n) || (FA_SEV.test(n) && !/\b(il|elle|ils|elles|mon|ma|mes|ce|cette|le|la|les)\s+\w*\s*(est|sont|m a|m ont)\b/.test(n));
+      if (FA.lvl && FA_HELP.test(n)) { faReset(); Emo.set('vexation', 5); Emo.set('agacement', 0); faBreak = true; return null; }
+      if (insult) { const sev = FA_SEV.test(n) ? 2 : 1, was = FA.lvl; FA.s += sev; FA.lvl = Math.min(3, FA.lvl + sev); FA.step = 0; FA.n = 0; FA.at = now; faSave();
+        if (feel !== 'insult') { Emo.feel('insulte', '« ' + String(text).slice(0, 50) + ' »'); Per.nudge('douceur', -0.3); }
+        if (FA.lvl === 1) return faSay(pick(['Eh ! C’est méchant, ça 😠', 'Hmpf. Pourquoi tu me dis ça ?', '…Aïe. Ça m’a vexée, tu sais. 😤', 'Mais t’es pas ' + gx('gentil', 'gentille') + ' ! 😤', 'Je vais faire comme si j’avais rien entendu… mais j’ai entendu. 😒', 'Wow. Ok. Je note. 😤', 'C’est pas sympa ! Moi je suis toujours gentille avec toi 🥺']), 'vexee', 'vexee');
+        if (FA.lvl === 2) return faSay(pick(['Bon. Là, je boude. 😤 Je te parle plus tant que tu t’es pas ' + gx('excusé', 'excusée') + '.', 'Ça suffit ! Je boude. Hmpf ! 😾', 'T’es vraiment ' + gx('méchant', 'méchante') + ' aujourd’hui… Je boude, voilà. 😤', 'Je croise les bras et je te regarde même plus. 😤', 'Pfff… Je boude. Et je bouderai longtemps !']), 'boude', 'boude');
+        if (was < 3) return faSay(pick(['… Je te parle plus. 😶', 'C’est fini, je te réponds plus. Na. 😤', 'Très bien. Silence. 🤐', 'Je te tourne le dos. Je t’entends plus. 😤']), 'boude', 'dos');
+        return Math.random() < .35 ? faSay(pick(['ARRÊTE ! 😡', 'Mais t’es ' + gx('méchant', 'méchante') + ' !! 😡', 'STOP ! 😡💢']), 'colere', 'colere') : faSay('', 'boude', 'dos', true); }
+      if (!FA.lvl) return null;
+      FA.n++; faSave();
+      if (FA.lvl === 1 && (now - FA.at > 30 * 60000 || FA.n >= 6)) { faReset(); Emo.set('vexation', 20); return null; }   /* petite vexation : elle oublie vite */
+      const sorry = FA_SORRY.test(n);
+      if (FA.step > 0) {
+        if (sorry || FA_YES.test(n)) { if (FA.lvl === 3 && FA.step === 1) { FA.step = 2; faSave(); return faSay(pick(['… Promis, tu recommenceras plus ?', 'Hmm… Tu promets de plus jamais me parler comme ça ?', 'Promis juré ? 🤨']), 'vexee', 'mefiante'); }
+          return faForgive(); }
+        if (FA_NO.test(n)) { FA.step = 0; faSave(); return FA.lvl === 3 ? faSay(pick(['Hmpf. 😤', '…'], ), 'boude', 'dos') : faSay(pick(['Ah bah alors je boude encore. 😤', 'Hmpf. Pas d’excuses, pas de Rubby. 😒']), 'boude', 'boude'); }
+      }
+      if (sorry) {
+        if (FA.lvl === 1) return faForgive();
+        FA.step = 1; faSave();
+        return FA.lvl === 2 ? faSay(pick(['Hmm… 🤨 Tu le penses vraiment ?', 'Vraiment vraiment ? 😒', '…T’es ' + gx('sincère', 'sincère') + ' ?', 'Hmpf… Tu dis ça juste pour que j’arrête de bouder ?']), 'vexee', 'mefiante')
+          : faSay(pick(['… 😶 … Tu es vraiment ' + gx('désolé', 'désolée') + ' ?', '…Hmm. Tu regrettes vraiment ?', '… (elle te regarde du coin de l’œil) T’es sincère ?']), 'vexee', 'regard');
+      }
+      if (FA.lvl === 1) return null;   /* juste vexée : elle répond, mais en faisant « Hmpf » */
+      const tease = FA_TEASE.test(n), plead = FA_PLEAD.test(n) || feel === 'love';
+      if (FA.lvl === 2) {
+        if (tease) return faSay(pick(['Bah c’était pas drôle. 😒 J’attends des excuses.', 'Ha. Ha. Très drôle. 😑 Non.']), 'boude', 'boude');
+        if (/tu boudes|tu me fais la tete|t es fachee|t es vexee/.test(n)) return faSay(pick(['OUI je boude ! 😤', 'Évidemment que je boude ! Hmpf.', 'Non, je fais du yoga. 😑 OUI je boude !']), 'boude', 'colere');
+        if (plead) return faSay(pick(['Les compliments, ça marche pas sur moi. 😤 Tu sais ce que tu dois dire…', 'Mm-mmh. 😤 J’attends autre chose…', 'Hmpf… c’est gentil, mais t’as toujours pas dit pardon. 😒']), 'boude', 'boude');
+        if (FA.n >= 4 && !FA.hint) { FA.hint = 1; faSave(); return faSay('…Psst. Un « pardon », ça marche très bien, tu sais. 😒', 'boude', 'regard'); }
+        return faSay(pick(/\?\s*$/.test(text) ? ['Je réponds pas aux gens méchants. 😤', 'Demande à quelqu’un d’autre. Hmpf.', 'Pas tant que tu t’es pas ' + gx('excusé', 'excusée') + '. 😒'] : ['Je boude. 😤', 'Hmpf.', 'Je t’écoute pas. 🙉', 'Na na na, j’entends rien. 🙉', 'Tu sais très bien ce que tu dois me dire.', 'J’ai pas envie de parler. Hmpf.', '…Je boude toujours, au cas où t’aurais pas remarqué. 😒']), 'boude', pick(['boude', 'boude', 'regard', 'colere']));
+      }
+      /* niveau 3 : silence total, avec de rares signes de vie */
+      if (FA.n >= 6 && !FA.hint) { FA.hint = 1; faSave(); return faSay('…j’attends toujours des excuses. 😤', 'boude', 'regard'); }
+      if (plead && Math.random() < .4) return faSay(pick(['😶', '…', '🙄', '😤']), 'boude', 'dos');
+      return faSay('', 'boude', pick(['dos', 'dos', 'regard']), true); }
     B.ask = async (text, ctx, hooks) => {
       ctx = Object.assign({}, ctx || {}); hooks = hooks || {}; Emo.tick();
       const C = Ctx.analyze(text, hist); lastCtx = C; lastQuery = String(text); ctx.query = String(text); ctx.ctxt = Ctx.describe(C);
       const feel = B.feel(text, C);
+      { faBreak = false; const fx = faStep(text, feel);
+        if (fx) { const r0 = { dit: fx.dit, humeur: fx.humeur, geste: fx.geste, silence: fx.silence, fache: FA.lvl, actions: [], cerveau: 'integre', contexte: C, emotions: Emo.active().slice(0, 3) };
+          hist.push({ r: 'u', t: String(text).slice(0, 4000), at: Date.now() }, { r: 'a', t: fx.dit || '…', at: Date.now(), silence: fx.silence ? 1 : 0 }); save(); return r0; } }
       let r = null, used = 'integre';
       if (o.llm) {
         try {
@@ -327,6 +389,8 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
             : 'À ' + w.ville + ', il fait ' + w.temp + ' °C en ce moment, ' + w.ciel + '. Aujourd’hui entre ' + w.min + ' et ' + w.max + ' °C' + (w.pluie >= 50 ? ', et ' + w.pluie + ' % de risque de pluie ☔' : '.') + (w.temp <= 5 ? ' Couvre-toi bien ! 🧣' : w.temp >= 28 ? ' Pense à boire de l’eau ! 💧' : '');
           r.keep = 1; if (Mind) Mind.after({ topic: { meteo: w.ville } }); } }
       if (feel === 'insult' && !r.humeur) r.humeur = 'vexee';
+      if (faBreak && r.dit) r.dit = pick(['Attends… j’oublie ma bouderie, ça c’est important. ', 'Oublie que je boudais. ', 'Je ne boude plus, là c’est sérieux. ']) + r.dit;
+      r.fache = FA.lvl;
       if (r.souvenir) Mem.add(r.souvenir, r.type, r.certain !== false);
       if (r.ressenti && CORE.EVENTS[r.ressenti] && r.ressenti !== 'insulte') Emo.feel(r.ressenti, 'ressenti pendant la discussion', 0.6);
       r.humeur = r.humeur || B.mood(); r.cerveau = used; r.contexte = C; r.emotions = Emo.active().slice(0, 3);
@@ -338,6 +402,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
     B.canInitiate = (opt = {}) => Ini.decide(Object.assign({ lastUserAt: B.lastUserAt(), lastAt: B.lastAt(), mem: Mem, emo: Emo }, opt));
     B.initiative = async (ctx, why) => {
       ctx = ctx || {}; B.tick(); let t = null; Ini.done();
+      if (FA.lvl >= 3) return null; if (FA.lvl === 2) { const t2 = pick(['…Tu me dois toujours des excuses. 😤', 'Hmpf. Je boude encore, hein.', '…(elle boude dans son coin) 😤']); hist.push({ r: 'a', t: t2, at: Date.now(), spont: 1 }); save(); return t2; }
       if (o.llm) { try {
         const msgs = [{ role: 'system', content: sysOf(ctx) }].concat(hist.slice(-16).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.r === 'u' ? h.t : JSON.stringify({ dit: h.t }) })))
           .concat([{ role: 'user', content: '[Moment spontané — ce message vient du système, pas de ton humain] ' + (why || 'Ton humain ne t’a rien écrit depuis un moment.') + ' Tu as envie de lui parler, de toi-même : pose-lui une question sur sa vie ou sur ce dont vous avez parlé, partage une pensée, une envie, une humeur, ou une remarque. Une ou deux phrases maximum, naturelles, sans répéter tes messages précédents. Pas d’actions.' }]);

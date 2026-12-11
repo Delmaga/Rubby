@@ -20,7 +20,7 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} });
     const r1 = await B.ask('T’es vraiment nulle', {}); t('insulte → vexée', r1.humeur === 'vexee' && B.mood() === 'vexee', r1.humeur + '/' + B.mood());
     const r2 = await B.ask('Tu fais quoi ?', {}); t('la vexation ne disparaît pas après un message', B.mood() === 'vexee' && /hmpf/i.test(r2.dit), r2.dit);
-    const r3 = await B.ask('Désolé de t’avoir mal parlé', {}); t('excuses acceptées', /accept|pardonne/i.test(r3.dit) && B.mood() !== 'vexee', r3.dit + ' / ' + B.mood()); }
+    const r3 = await B.ask('Désolé de t’avoir mal parlé', {}); t('excuses acceptées', /accept|pardonne|rancunière|oublié/i.test(r3.dit) && B.mood() !== 'vexee', r3.dit + ' / ' + B.mood()); }
 
   /* 3. bonne nouvelle → enthousiasme ; mauvaise → inquiétude ; sujet grave → aide réelle */
   { const B = RubbyBrain.create({ store: mkStore(), tools: {} });
@@ -199,7 +199,7 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const T = {}; ['programmes_ouverts', 'fermer_programme', 'fenetres_ouvertes', 'infos_pc', 'lister_dossier', 'lire_notes'].forEach(k => T[k] = { desc: k, danger: k === 'fermer_programme', run: async () => 'ok' });
     const B = RubbyBrain.create({ store: mkStore(), tools: T }); const a = async x => (await B.ask(x, {})).actions.map(y => y.outil + (y.danger ? '!' : '')).join(',');
     t('programmes qui tournent', await a('qu’est-ce qui tourne sur mon pc ?') === 'programmes_ouverts'); t('fermer un programme demande confirmation', await a('ferme chrome') === 'fermer_programme!');
-    t('« ferme-la » reste une insulte', await a('ferme la') === ''); t('batterie', await a('il reste combien de batterie ?') === 'infos_pc');
+    t('« ferme-la » reste une insulte', await a('ferme la') === ''); B.pardonne(); t('batterie', await a('il reste combien de batterie ?') === 'infos_pc');
     t('contenu des téléchargements', await a('qu’est-ce qu’il y a dans mes téléchargements ?') === 'lister_dossier');
     const P = RubbyBrain.create({ store: mkStore(), tools: {} }); const r = await P.ask('verrouille le pc', {}); t('sans PC : le dit franchement', /PC/.test(r.dit) && !/Je verrouille/.test(r.dit), r.dit); }
 
@@ -259,6 +259,19 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('« tu es là ? »', /là|Présente/.test(await r('tu es là ?')));
     t('« la pression toute la journée » reste du français', !/Perdón|Hola/.test(await r('mon chef m’a mis la pression toute la journée')));
     t('aller se coucher → bonne nuit', /nuit|Dors/i.test(await r('je crois que je vais aller me coucher tôt'))); }
+
+  /* 34. elle boude pour de vrai : vexée → boude → silence, jusqu'aux excuses ; jamais si tu vas mal */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => await B.ask(x, {});
+    t('1re méchanceté → vexée', (await k('t’es nulle')).fache === 1);
+    t('2e → elle boude', (await k('t’es bête')).humeur === 'boude');
+    const z = await k('ta gueule'); t('3e → elle ne parle plus', z.fache === 3);
+    t('… silence total', (await k('quoi de neuf ?')).silence === true);
+    t('les compliments ne suffisent pas', (await k('je t’aime')).fache === 3);
+    t('pardon → elle se fait désirer', /sincère|désolé|regrettes/.test((await k('pardon')).dit));
+    t('… « promis ? »', /romis|romets/.test((await k('oui vraiment')).dit));
+    const f = await k('promis'); t('… et elle pardonne', f.fache === 0 && /pardonne|en veux plus|paix/i.test(f.dit), f.dit);
+    await k('ta gueule'); await k('t’es conne'); const h = await k('je vais trop mal'); t('détresse → elle arrête de bouder', h.fache === 0 && !h.silence && /boud/.test(h.dit), h.dit);
+    t('« merde j’ai raté mon bus » n’est pas une insulte', !(await k('merde j’ai raté mon bus')).fache); }
 
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
