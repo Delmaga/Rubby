@@ -110,9 +110,13 @@ export async function create(host, opt = {}) {
       c.forEach((g, i) => { if (!GESTES[g]) return; if (i === 0) startG(g); else seqT.push(setTimeout(() => startG(g), at * 1000)); at += GESTES[g].d * .75; }); return true; }
     return startG(name); };
   const moodFx = () => { const f = FX[mood]; if (f && Math.random() < .5) fx(f, 1 + Math.floor(Math.random() * 2)); };
+  /* si personne ne lui parle pendant longtemps, elle s'endort doucement… et se réveille en sursaut quand tu reviens */
+  let lastAct = performance.now(), asleep = false;
+  const poke = () => { lastAct = performance.now(); if (asleep) { asleep = false; startG('reveil'); fx(['❗'], 1); } };
   function live(dt, t) {
+    if (!asleep && performance.now() - lastAct > 240000 && !speak && !listen) { asleep = true; startG('somnole'); }
     /* posture de l'humeur (et « dos tourné » quand elle boude fort) */
-    const P0 = Object.assign(CH(), POSTURE[mood] || {}); if (stance != null) P0.rot = stance;
+    const P0 = Object.assign(CH(), POSTURE[asleep ? 'fatiguee' : mood] || {}); if (stance != null) P0.rot = stance; if (asleep) { P0.pitch = (P0.pitch || 0) + .08; }
     const bob = (POSTURE[mood] || {}).bob, sw = (POSTURE[mood] || {}).sway;
     const kk = 1 - Math.pow(.15, dt); for (const k in post) post[k] += ((P0[k] || 0) - post[k]) * kk;
     const c = Object.assign({}, post); if (bob) c.y += Math.abs(Math.sin(t * bob[1] * Math.PI)) * bob[0]; if (sw) { c.roll += Math.sin(t * sw[1] * 2) * sw[0]; c.x += Math.sin(t * sw[1]) * sw[0] * .25; }
@@ -120,7 +124,7 @@ export async function create(host, opt = {}) {
     for (const g of active) { g.t += dt; const p = Math.min(1, g.t / g.d), o = g.g.f(p, g.a, g.m) || {}; for (const k in o) c[k] = (c[k] || 0) + o[k]; }
     active = active.filter(g => g.t < g.d);
     /* petites manies de repos : jamais immobile, jamais la même chose deux fois de suite */
-    nextIdle -= dt; if (nextIdle <= 0 && !speak) { const L = (IDLE[mood] || IDLE.neutre).filter(x => !lastIdle.includes(x)); const nm = L[Math.floor(Math.random() * L.length)];
+    nextIdle -= dt; if (nextIdle <= 0 && !speak) { const L = (asleep ? ['somnole', 'respire', 'somnole', 'frotte_yeux'] : IDLE[mood] || IDLE.neutre).filter(x => !lastIdle.includes(x)); const nm = L[Math.floor(Math.random() * L.length)];
       if (nm && startG(nm, { fx: .5 })) { lastIdle = [nm].concat(lastIdle).slice(0, 4); } if (Math.random() < .35) moodFx();
       nextIdle = (mood === 'enthousiaste' || mood === 'joyeuse' ? 2.2 : mood === 'fatiguee' || mood === 'triste' ? 4.5 : 3.2) + Math.random() * 3.5; }
     if (listen && Math.random() < dt * .25 && !active.length) startG(pickReaction('ecoute'));
@@ -181,16 +185,16 @@ export async function create(host, opt = {}) {
   tick();
   const A = {
     el: wrap, is3D: true,
-    setMood(m) { const n = POSE[m] ? m : 'neutre'; if (n === mood) return; const was = mood; mood = n; if (n !== 'boude') stance = null; play(clipFor(mood)); setAura();
+    setMood(m) { poke(); const n = POSE[m] ? m : 'neutre'; if (n === mood) return; const was = mood; mood = n; if (n !== 'boude') stance = null; play(clipFor(mood)); setAura();
       const r = pickReaction('humeur:' + n); if (r && was !== n) play2(r); moodFx(); },
     /* un geste précis (« saut_joie », « boude », « dos »…) ou une réaction à ce qu'elle vient de dire */
-    gesture(name) { if (name === 'dos') { stance = Math.PI; fx(FX.boude, 2); return true; } if (name === 'boude') { stance = .95; startG('tape_pied'); return true; }
+    gesture(name) { poke(); if (name === 'dos') { stance = Math.PI; fx(FX.boude, 2); return true; } if (name === 'boude') { stance = .95; startG('tape_pied'); return true; }
       if (name === 'regard' && stance != null) { startG('regard_dos'); return true; } return play2(GESTES[name] ? name : pickReaction(name)); },
-    react(text, humeur) { const nm = pickReaction('texte', text, humeur || mood); if (nm) play2(nm); },
+    react(text, humeur) { poke(); const nm = pickReaction('texte', text, humeur || mood); if (nm) play2(nm); },
     gestures: () => Object.keys(GESTES),
     mood: () => mood,
-    speaking(on) { speak = !!on; setAura(); }, word() { wordKick = 1; if (Math.random() < .1 && active.length < 2) startG(['hoche_vite', 'penche', 'hoche', 'balance', 'pas_cote', 'regarde_haut'][Math.floor(Math.random() * 6)], { a: .5 + Math.random() * .4, fx: 0 }); },   /* elle « parle avec le corps » */
-    listening(on) { listen = !!on; setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },
+    speaking(on) { speak = !!on; if (on) poke(); setAura(); }, word() { wordKick = 1; if (Math.random() < .1 && active.length < 2) startG(['hoche_vite', 'penche', 'hoche', 'balance', 'pas_cote', 'regarde_haut'][Math.floor(Math.random() * 6)], { a: .5 + Math.random() * .4, fx: 0 }); },   /* elle « parle avec le corps » */
+    listening(on) { listen = !!on; if (on) poke(); setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },
     wave() { play('Wave_One_Hand', true); }, surprise() { wordKick = 1.5; },
     resize(w, h) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; },
     destroy() { alive = false; seqT.forEach(clearTimeout); mixer.stopAllAction(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); wrap.remove(); }

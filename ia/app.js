@@ -9,7 +9,7 @@
   const stageOn = () => !document.getElementById('stage').classList.contains('off');
   async function showStage() { const el = document.getElementById('stage'); if (STAGE || !stageOn()) return;
     for (let i = 0; i < 50 && !window.RubbyAvatar3D; i++) await new Promise(r => setTimeout(r, 100));
-    try { STAGE = window.RubbyAvatar3D ? await RubbyAvatar3D.best(el, { width: Math.min(420, innerWidth), height: 190, url: (location.pathname.startsWith('/harness') ? '/vr/assets/rubby.glb' : '../vr/assets/rubby.glb'), dist: 1.35, lower: .16 }) : RubbyAvatar.create(el, { size: 150 }); STAGE.setMood(brain ? brain.mood() : 'joyeuse'); } catch (e) { el.classList.add('off'); } }
+    try { STAGE = window.RubbyAvatar3D ? await RubbyAvatar3D.best(el, { width: Math.min(420, innerWidth), height: 190, url: (location.pathname.startsWith('/harness') ? '/vr/assets/rubby.glb' : '../vr/assets/rubby.glb'), dist: 1.35, lower: .16 }) : RubbyAvatar.create(el, { size: 150 }); STAGE.setMood(brain ? brain.mood() : 'joyeuse'); setTimeout(() => { try { const f = brain && brain.fache ? brain.fache() : 0; STAGE.gesture && STAGE.gesture(f >= 3 ? 'dos' : f === 2 ? 'boude' : 'salut'); } catch (e) {} }, 600); } catch (e) { el.classList.add('off'); } }   /* elle te dit coucou en arrivant (ou te tourne le dos si elle boude encore) */
   const stageMood = m => { try { STAGE && STAGE.setMood(m); } catch (e) {} };
   const uid = LS.getItem('rubby.m.active');
   const sb = uid && window.supabase && C.url ? window.supabase.createClient(C.url, C.anon, { auth: { persistSession: true, storageKey: 'rubby-m-sb-' + uid, autoRefreshToken: true } }) : null;

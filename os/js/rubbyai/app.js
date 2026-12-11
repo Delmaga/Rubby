@@ -203,7 +203,7 @@
       /* la vraie Rubby en 3D (même modèle que Rubby VR), en bas de la colonne */
       const GLB = WEB ? '../vr/assets/rubby.glb' : 'assets/rubby.glb'; let ME = null;
       (async () => { for (let i = 0; i < 50 && !window.RubbyAvatar3D; i++) await new Promise(r => setTimeout(r, 100)); if (!window.RubbyAvatar3D || !B.isConnected) return;
-        try { ME = await RubbyAvatar3D.best(W.querySelector('.rai-me'), { width: 220, height: 250, url: GLB, dist: 1.5, lower: .14 }); ME.setMood(brain.mood()); ME.wave && ME.wave(); } catch (e) {} })();
+        try { ME = await RubbyAvatar3D.best(W.querySelector('.rai-me'), { width: 220, height: 250, url: GLB, dist: 1.5, lower: .14 }); ME.setMood(brain.mood()); { const f = brain.fache ? brain.fache() : 0; if (f >= 2 && ME.gesture) ME.gesture(f >= 3 ? 'dos' : 'boude'); else ME.wave && ME.wave(); } } catch (e) {} })();
       const meMood = () => { try { ME && ME.setMood(brain.fache && brain.fache() >= 2 ? 'boude' : brain.mood()); } catch (e) {} }; window.__rbStage = () => ME;
       if (!brain.history().length) ui.add('a', 'Coucou' + (A().profile ? ' ' + A().profile.display_name : '') + ' ! Moi c’est Rubby 😊 Je vis dans ton ' + (WEB ? 'téléphone' : 'PC') + ' et je suis là pour toi : parle-moi de tout, ou demande-moi d’ouvrir une appli, de trouver un fichier, de faire un rappel, de vérifier ta sécurité…');
       setSt();
