@@ -1,13 +1,12 @@
 {
- "version": "1.41.0",
- "file": "RubbyOS-Setup-1.41.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.41.0.exe",
- "size": 85864318,
+ "version": "1.42.0",
+ "file": "RubbyOS-Setup-1.42.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.42.0.exe",
+ "size": 85867132,
  "mandatory": true,
  "notes": [
-  "Elle suit ta souris du regard 👀 et réagit quand tu cliques sur elle (et râle si tu insistes 😤)",
-  "Petite encyclopédie de 52 « pourquoi » expliqués simplement 🤓",
-  "Elle fête vos anniversaires d’amitié 🎂"
+  "Elle comprend les emojis tout seuls (🥺 🎉 🙄 🤗…)",
+  "Après 45 minutes de discussion, elle te conseille une petite pause 💧👀"
  ],
- "sha256": "88445e785969920664eb2d1addeb43226003cd7450f56a3cf1a697c2bef19055"
+ "sha256": "55fa957355b58176c0fd853d28492a9610cf665d62516816c55f5e96307e8430"
 }
