@@ -317,5 +317,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('… une manche', /Moi : /.test(await k('pierre')));
     t('« tu m’aimes » quitte le jeu', !/Dis « pierre »/.test(await k('tu m’aimes ?'))); }
 
+  /* 41. pendu et devinettes en emojis */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => (await B.ask(x, {})).dit;
+    t('pendu démarre', /_ _/.test(await k('on joue au pendu'))); t('une lettre (même « a » ou « t »)', /_|BRAVO/.test(await k('a')) && /_|BRAVO/.test(await k('t')));
+    t('stop → donne le mot', /mot était/.test(await k('stop')));
+    t('emojis', /Devine/.test(await k('devine avec des emojis'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
