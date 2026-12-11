@@ -1,13 +1,12 @@
 {
- "version": "1.38.0",
- "file": "RubbyOS-Setup-1.38.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.38.0.exe",
- "size": 85836211,
+ "version": "1.39.0",
+ "file": "RubbyOS-Setup-1.39.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.39.0.exe",
+ "size": 85845756,
  "mandatory": true,
  "notes": [
-  "Humeur du jour (pleine d’énergie, fatiguée, toute douce…) et petits caprices",
-  "Elle parle mieux d’elle, accepte les surnoms, rebondit sur tes réponses",
-  "Week-end, cadeaux, vacances, famille fâchée : des réponses qui suivent la conversation"
+  "4 nouveaux jeux avec Rubby : chifoumi ✊, pendu 🎯, devine le film en emojis 🎬, action ou vérité 😈",
+  "Elle s’inquiète pour tes proches malades, et répond « moi aussi » avec un câlin 🥰"
  ],
- "sha256": "a1f7706135b1f3d147f4a81571c9b6a59c6ef11fbf41b2ab2411f3bc8aea6555"
+ "sha256": "0e876c4b3e5002a037c0d462e3271ad6dc42a1e6944ec1ff3473edeea13cfce2"
 }
