@@ -18,6 +18,7 @@ const POSE = { joyeuse: [-.08, .04, 0], enthousiaste: [-.12, .08, 0], tendre: [.
 const AURA = { boude: '#ff4d6d', colere: '#ff2a2a', timide: '#ffb3d1', amusee: '#ffd166', joyeuse: '#ff7eb3', enthousiaste: '#ffb347', tendre: '#ff9ccc', vexee: '#ff4d6d', triste: '#6c8cff', inquiete: '#b48cff', fatiguee: '#8a7fa8', concentree: '#5ad1ff', neutre: '#ff7eb3', surprise: '#ffe066' };
 
 let gltfCache = null;
+const pick2 = a => a[Math.floor(Math.random() * a.length)];
 const loadModel = url => gltfCache || (gltfCache = new GLTFLoader().loadAsync(url));
 
 export async function create(host, opt = {}) {
@@ -177,12 +178,21 @@ export async function create(host, opt = {}) {
   const faceEvent = name => { if (/timide|gene|calin|coeur|bisou|pardon/.test(name)) blushK = 1; if (/pleure/.test(name)) tearT = 3; if (/rire|fou_rire|saut_joie|pouffe|calin|victoire|frissonne_joie|rigole/.test(name)) happyT = 1.4; };
   const setAura = () => { aura.style.background = AURA[mood] || AURA.neutre; aura.style.opacity = speak ? .62 : listen ? .5 : .4; };
   setAura();
+  /* elle suit ton doigt ou ta souris du regard */
+  let ptr = { x: 0, y: 0 }, ptrAt = 0; const onPtr = e => { const r = wrap.getBoundingClientRect(); ptr = { x: Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2))), y: Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 3)) / (innerHeight / 2))) }; ptrAt = performance.now(); };
+  addEventListener('pointermove', onPtr, { passive: true }); addEventListener('pointerdown', onPtr, { passive: true });
+  /* si tu la touches (tape sur elle), elle réagit… et si tu insistes trop, elle râle */
+  let taps = [];
+  wrap.style.pointerEvents = 'auto'; renderer.domElement.style.cursor = 'pointer';
+  renderer.domElement.addEventListener('pointerdown', () => { const now0 = performance.now(); taps = taps.filter(x => now0 - x < 4000).concat(now0); poke();
+    if (taps.length >= 6) { startG(pick2(['hmpf', 'colere', 'tape_pied'])); fx(['💢', '😤'], 2); taps = []; } else if (taps.length >= 4) startG(pick2(['mefiante', 'boude_mini'])); else { startG(pick2(['pouffe', 'timide', 'sursaut', 'clin', 'coeur', 'rigole_seule', 'gene'])); }
+    try { wrap.dispatchEvent(new CustomEvent('rubbytouch', { bubbles: true, detail: { n: taps.length } })); } catch (e) {} });
   function tick() {
     if (!alive) return; requestAnimationFrame(tick); if (document.hidden) return;
     const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime; mixer.update(dt);
     /* regard : petits mouvements vers toi ; vers le haut quand elle réfléchit */
     /* regard : petits mouvements lents vers toi ; vers le haut et sur le côté quand elle réfléchit */
-    if (t > nextGaze) { gazeT = think ? { x: .16, y: .1 } : { x: (Math.random() - .5) * .1, y: (Math.random() - .5) * .05 }; nextGaze = t + 1.2 + Math.random() * 2.5; }
+    if (performance.now() - ptrAt < 2500 && !think) { gazeT = { x: ptr.x * .22, y: -ptr.y * .12 }; nextGaze = t + 1; } else if (t > nextGaze) { gazeT = think ? { x: .16, y: .1 } : { x: (Math.random() - .5) * .1, y: (Math.random() - .5) * .05 }; nextGaze = t + 1.2 + Math.random() * 2.5; }
     const k = 1 - Math.pow(.03, dt);   /* lissage indépendant de la vitesse de l'appareil */
     gaze.x += (gazeT.x - gaze.x) * k * .6; gaze.y += (gazeT.y - gaze.y) * k * .6;
     const tgt = POSE[mood] || POSE.neutre, twist = mood === 'vexee' ? .22 : 0;
@@ -220,7 +230,7 @@ export async function create(host, opt = {}) {
     listening(on) { listen = !!on; if (on) poke(); setAura(); }, thinking(on) { think = !!on; nextGaze = 0; },
     wave() { play('Wave_One_Hand', true); }, surprise() { wordKick = 1.5; },
     resize(w, h) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); wrap.style.width = w + 'px'; wrap.style.height = h + 'px'; },
-    destroy() { alive = false; seqT.forEach(clearTimeout); mixer.stopAllAction(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); wrap.remove(); }
+    destroy() { alive = false; seqT.forEach(clearTimeout); removeEventListener('pointermove', onPtr); removeEventListener('pointerdown', onPtr); mixer.stopAllAction(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); wrap.remove(); }
   };
   return A;
 }
