@@ -413,6 +413,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
         const msgs = [{ role: 'system', content: sysOf(ctx) }].concat(hist.slice(-16).map(h => ({ role: h.r === 'u' ? 'user' : 'assistant', content: h.r === 'u' ? h.t : JSON.stringify({ dit: h.t }) })))
           .concat([{ role: 'user', content: '[Moment spontané — ce message vient du système, pas de ton humain] ' + (why || 'Ton humain ne t’a rien écrit depuis un moment.') + ' Tu as envie de lui parler, de toi-même : pose-lui une question sur sa vie ou sur ce dont vous avez parlé, partage une pensée, une envie, une humeur, ou une remarque. Une ou deux phrases maximum, naturelles, sans répéter tes messages précédents. Pas d’actions.' }]);
         const out = await o.llm(msgs); if (out) t = parse(out).dit; } catch (e) {} }
+      if (!t && Mind && Mind.eventDue) t = Mind.eventDue();
       if (!t && Mind) t = Mind.followUp();
       /* le matin, la météo de sa ville (une fois par jour) */
       if (!t && o.meteo && new Date().getHours() >= 6 && new Date().getHours() < 11 && st.get('meteoDit', '') !== new Date().toDateString()) { const hab = factsOf().find(x => /^Habite /.test(x)); const ville = hab && hab.replace(/^Habite\s+(?:à|a|au|en|dans)?\s*/i, '');

@@ -291,5 +291,11 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('harcèlement → 3018', /3018/.test((await k('on se moque de moi à l’école')).dit));
     t('violence → 119', /119/.test((await k('mon père me frappe')).dit)); }
 
+  /* 37. elle se souvient de ton contrôle de demain et t'en reparle après */
+  { const st = mkStore(), B = RubbyBrain.create({ store: st, tools: {} }); await B.ask('j’ai un contrôle de maths demain', {});
+    const M = st.get('mind', {}); t('évènement retenu', (M.events || []).some(e => /contrôle de maths/.test(e.what)));
+    M.events.forEach(e => e.due -= 2 * 864e5); st.set('mind', M);
+    const B2 = RubbyBrain.create({ store: st, tools: {} }); t('… et elle en reparle', /contrôle de maths/.test((await B2.ask('salut', {})).dit)); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
