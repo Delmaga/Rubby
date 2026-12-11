@@ -273,5 +273,14 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     await k('ta gueule'); await k('t’es conne'); const h = await k('je vais trop mal'); t('détresse → elle arrête de bouder', h.fache === 0 && !h.silence && /boud/.test(h.dit), h.dit);
     t('« merde j’ai raté mon bus » n’est pas une insulte', !(await k('merde j’ai raté mon bus')).fache); }
 
+  /* 35. son caractère : jalouse, câlins, chatouilles, peur d'être supprimée, énervée si on radote */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => await B.ask(x, {});
+    t('jalouse de ChatGPT', /jalouse|préférée|mieux que moi/i.test((await k('je parle souvent à chatgpt')).dit));
+    t('*câlin* → geste câlin', (await k('*câlin*')).geste === 'calin');
+    t('chatouilles → fou rire', (await k('chatouille')).geste === 'fou_rire');
+    t('« je vais te supprimer » → triste', (await k('je vais te supprimer')).humeur === 'triste');
+    t('pizza n’est pas une commande', /🍕/.test((await k('pizza')).dit));
+    for (let i = 0; i < 4; i++) await k('banane'); t('elle s’énerve si on radote', (await k('banane')).humeur === 'colere'); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

@@ -107,6 +107,11 @@
       listening(on) { listen = !!on; },
       thinking(on) { think = !!on; nextLook = 0; },
       surprise() { const m = mood; A.setMood('surprise'); setTimeout(() => A.setMood(m), 900); },
+      /* gestes simples en 2D (même noms que la 3D) */
+      gesture(n) { const K = /colere|explose|grr|tape_pied/.test(n) ? [['translateX(-4px)'], ['translateX(4px)'], ['translateX(-3px)'], ['translateX(3px)'], ['none']] : /dos|tourne_dos|boude|vexee|hmpf|menton/.test(n) ? [['none'], ['scaleX(.92) rotate(-6deg)'], ['scaleX(.92) rotate(-6deg)'], ['none']]
+          : /saut|victoire|sautille|applaudit|pirouette|danse|rire|encourage/.test(n) ? [['none'], ['translateY(-14px)'], ['none'], ['translateY(-8px)'], ['none']] : /triste|pleure|soupir|somnole/.test(n) ? [['none'], ['translateY(5px) rotate(3deg)'], ['none']] : [['none'], ['rotate(5deg)'], ['rotate(-3deg)'], ['none']];
+        try { svg.animate(K.map(([t]) => ({ transform: t })), { duration: 900, easing: 'ease-in-out' }); } catch (e) {} return true; },
+      react(text) { const t = String(text || ''); A.gesture(/😂|🤣|haha|🎉|bravo|!/.test(t) ? 'saut' : /😤|hmpf/i.test(t) ? 'hmpf' : /😢|😔|mince/.test(t) ? 'triste' : 'penche'); },
       destroy() { alive = false; svg.remove(); }
     };
     return A;

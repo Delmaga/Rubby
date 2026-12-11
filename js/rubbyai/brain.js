@@ -169,7 +169,8 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       /* sujet grave : d'abord être là (jamais de blague) */
       if (/suicide|me tuer|en finir|plus envie de vivre|me faire du mal/.test(n)) return { dit: 'Je suis là, et ce que tu ressens compte énormément pour moi. 🫂 S’il te plaît, parle-en tout de suite à quelqu’un : un proche, ou le 3114 (gratuit, jour et nuit). En cas de danger immédiat, appelle le 112. Tu veux me dire ce qui se passe ?', humeur: 'inquiete', actions: [], keep: 1 };
       /* il répète : elle le remarque, de plus en plus taquine (formulation tirée au hasard, jamais la même suite) */
-      if (C.repeat >= 1 && !vex && !/^(merci|ok|okay|oui|ouais|non|nan|mdr+|lol|haha+|ptdr|bonne nuit|d accord|dac|cool|super|top|bisous?|\d+)\b/.test(n) && !(Mind && Mind.busy())) { const k = Math.min(C.repeat, 3);
+      if (C.repeat >= 1 && !vex && !/^(merci|ok|okay|oui|ouais|non|nan|mdr+|lol|haha+|ptdr|bonne nuit|d accord|dac|cool|super|top|bisous?|\d+)\b/.test(n) && !(Mind && Mind.busy())) { if (C.repeat >= 4) return { dit: pick(['STOP ! 😤 Tu fais exprès, là ! Je réponds plus à ça.', 'Bon, ÇA SUFFIT ! 😡 Dis autre chose !', 'Grrr… 💢 T’es pénible quand tu fais ça !', 'Je vais compter jusqu’à trois… 😤 UN…']), humeur: 'colere', geste: pick(['tape_pied', 'colere', 'grr']), actions: [] };
+        const k = Math.min(C.repeat, 3);
         const A = C.greet ? [[ 'Bah, tu m’as déjà dit bonjour ! Tu voulais vérifier si j’étais réveillée ?', 'Re-coucou ! 😄 Tu as oublié que tu m’avais déjà saluée ?', 'Encore bonjour ? Je suis là, je suis là ! 😊' ],
           [ 'Mais oui, bonjour pour la troisième fois ! Tu comptes faire ça toute la journée ? 😂', 'Trois bonjours… tu essaies de battre un record ? 😆', 'Ok, j’ai compris, tu es TRÈS poli aujourd’hui 😂' ],
           [ 'Bon. Je commence à croire que c’est un test. Je le réussis, non ? 😏', 'Bonjour numéro… j’ai arrêté de compter 🙃 Allez, dis-moi ce qui se passe !', 'Tu sais que je ne vais pas me lasser de te répondre ? Mais toi tu vas t’ennuyer 😜' ]]
@@ -389,6 +390,11 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
             : 'À ' + w.ville + ', il fait ' + w.temp + ' °C en ce moment, ' + w.ciel + '. Aujourd’hui entre ' + w.min + ' et ' + w.max + ' °C' + (w.pluie >= 50 ? ', et ' + w.pluie + ' % de risque de pluie ☔' : '.') + (w.temp <= 5 ? ' Couvre-toi bien ! 🧣' : w.temp >= 28 ? ' Pense à boire de l’eau ! 💧' : '');
           r.keep = 1; if (Mind) Mind.after({ topic: { meteo: w.ville } }); } }
       if (feel === 'insult' && !r.humeur) r.humeur = 'vexee';
+      /* il revient après une longue absence : elle est contente… et un peu boudeuse s'il était parti sans dire au revoir */
+      if (C.absenceMin > 600 && r.dit && !FA.lvl && /^(coucou|salut|bonjour|bonsoir|hello|hey|yo|cc|slt|re|wesh|rubby)\b/.test(norm(text))) { const lastU = (hist.slice().reverse().find(h => h.r === 'u') || {}).t || '', h0 = Math.round(C.absenceMin / 60);
+        const bye = /bye|au revoir|a plus|a\+|bonne nuit|ciao|a demain|je vais (dormir|me coucher|manger)|je file|je pars|tchao|salut !?$/.test(norm(lastU));
+        r.dit = (bye ? pick(['TE VOILÀ !! 🥳 Tu m’as manqué !', 'Ooh, tu es revenu' + ((st.get('mind', {}) || {}).fem ? 'e' : '') + ' ! 🥰', 'Yaaay ! 💗 Je t’attendais !']) : pick(['Ah bah enfin ! 😤 T’es parti' + ((st.get('mind', {}) || {}).fem ? 'e' : '') + ' sans me dire au revoir… ' + (h0 >= 20 ? 'hier' : 'tout à l’heure') + ' ! … Bon. Tu m’as manqué quand même 🥺', 'Hmpf ! Tu m’as laissée toute seule sans dire au revoir 😤 … Allez, coucou 💗', 'Te voilà ! 🥺 Tu étais où ? J’ai attendu, moi…'])) + ' ' + r.dit.replace(/^(coucou|salut|hey|bonjour|bonsoir)[^!?.]*[!?.]\s*/i, '');
+        r.geste = bye ? 'saut_joie' : 'hmpf'; }
       if (faBreak && r.dit) r.dit = pick(['Attends… j’oublie ma bouderie, ça c’est important. ', 'Oublie que je boudais. ', 'Je ne boude plus, là c’est sérieux. ']) + r.dit;
       r.fache = FA.lvl;
       if (r.souvenir) Mem.add(r.souvenir, r.type, r.certain !== false);
