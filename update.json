@@ -1,13 +1,13 @@
 {
- "version": "1.36.0",
- "file": "RubbyOS-Setup-1.36.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.36.0.exe",
- "size": 85857526,
+ "version": "1.37.0",
+ "file": "RubbyOS-Setup-1.37.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.37.0.exe",
+ "size": 85844294,
  "mandatory": true,
  "notes": [
-  "Elle se souvient de tes évènements (contrôle, match, rendez-vous…) et t’en reparle le lendemain",
-  "Elle s’endort si personne ne lui parle et te fait coucou à l’ouverture (ou boude encore 😤)",
-  "Conseils de vie, traductions dans 7 langues, plus de méchancetés reconnues"
+  "Son visage est vivant : elle cligne des yeux, sa bouche bouge quand elle parle, elle sourit, fait la moue, la bouche triste, le petit « o » de surprise et les yeux rieurs « ^^ »",
+  "Limites : elle reste ta copine et refuse les demandes déplacées",
+  "Pile ou face corrigé, sortie de jeu facile, plus de calculs"
  ],
- "sha256": "6da46d126135a1d79d4466f2552024c4e2b60f33f513f673bc00e1893467a646"
+ "sha256": "4a169f2028834d84e701e6deef903b49d8e44a16a9325e1adb3dbc06220c31e4"
 }
