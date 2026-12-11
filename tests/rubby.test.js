@@ -323,5 +323,9 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     t('stop → donne le mot', /mot était/.test(await k('stop')));
     t('emojis', /Devine/.test(await k('devine avec des emojis'))); }
 
+  /* 42. sa petite encyclopédie (sans Internet) */
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => (await B.ask(x, {})).dit;
+    t('ciel bleu', /lumière/.test(await k('pourquoi le ciel est bleu ?'))); t('planètes', /8 planètes/.test(await k('combien de planètes il y a'))); t('conjugaison', /nous mangeons/.test(await k('conjugue manger au présent'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
