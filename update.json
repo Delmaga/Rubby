@@ -1,12 +1,13 @@
 {
- "version": "1.39.0",
- "file": "RubbyOS-Setup-1.39.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.39.0.exe",
- "size": 85845756,
+ "version": "1.40.0",
+ "file": "RubbyOS-Setup-1.40.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.40.0.exe",
+ "size": 85855368,
  "mandatory": true,
  "notes": [
-  "4 nouveaux jeux avec Rubby : chifoumi ✊, pendu 🎯, devine le film en emojis 🎬, action ou vérité 😈",
-  "Elle s’inquiète pour tes proches malades, et répond « moi aussi » avec un câlin 🥰"
+  "Rubby au travail 💼 : réunion, rapport, télétravail, brouillon de mail ✉️, capture d’écran, PC qui rame",
+  "Aide en français : conjugaison, pluriels, grammaire",
+  "Petits moments de vie : peur de l’orage, dent tombée, déménagement, premier vélo…"
  ],
- "sha256": "0e876c4b3e5002a037c0d462e3271ad6dc42a1e6944ec1ff3473edeea13cfce2"
+ "sha256": "b32e2fd927d6bb210ac2512c5bcd24aa635135ddb597d85e8b342357a0e17a7b"
 }
