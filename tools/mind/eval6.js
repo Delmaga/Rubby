@@ -1,0 +1,9 @@
+global.window = global; require('../../js/rubbyai/mind-data.js'); require('../../js/rubbyai/mind.js');
+const mem = {}; const M = RubbyMind.create({ store: { get: (k, d) => k in mem ? mem[k] : d, set: (k, v) => { mem[k] = v; } } });
+const T = { peur: ['j ai peur du tonnerre', 'il y a une grosse araignée au plafond'], dent: ['ma dent de lait est tombée'], deuil_animal: ['mon petit lapin est mort ce matin'], demenage: ['on va déménager cet été'],
+  ecole_flemme: ['j ai trop pas envie d aller en cours demain'], ami_part: ['ma meilleure copine déménage loin'], fierte: ['j ai appris à faire du skate', 'je sais faire mes lacets tout seul'], jeu_perdu: ['j ai encore perdu à fortnite'],
+  pfc: ['on fait un chifoumi ?'], pendu: ['tu veux faire un pendu'], action_verite: ['on joue à action vérité'], cache: ['on joue à cache cache ?'], copine: ['tu veux bien être mon amie'], romance: ['tu veux être mon amoureuse'],
+  limite: ['enlève tes habits'], cadeau: ['je cherche un cadeau pour mon père'], insomnie: ['je trouve pas le sommeil ce soir'], cauchemar: ['j ai fait un rêve horrible'], estime: ['je me trouve moche'], culpabilite: ['j ai menti à mes parents'],
+  tuile: ['on m a volé mon sac'], blessure: ['je me suis tordu la cheville au foot'], voyage: ['on part en vacances au ski'], weekend: ['enfin le week end'], famille_fache: ['mon père m a grondé'], noel: ['tu crois au père noël ?'], devine: ['devine ce qui m est arrivé'] };
+let ok = 0, tot = 0; for (const [want, L] of Object.entries(T)) for (const t of L) { tot++; const u = M.understand(t); if (u.intent === want || (want === 'ca_va' && u.intent === 'et_toi')) ok++; else console.log(`  ✗ ${t} → ${u.intent} (${u.score.toFixed(2)}) attendu ${want}`); }
+console.log(`Test n°6 (jamais vu) : ${ok}/${tot} (${Math.round(ok / tot * 100)} %)`);

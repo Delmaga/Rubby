@@ -194,3 +194,5 @@ I('ami_part', "mon meilleur ami déménage|ma meilleure amie déménage|mon pote
 I('fierte', "j'ai appris à faire du vélo|je sais nager maintenant|j'ai appris à nager|j'ai réussi à faire|j'ai appris un nouveau truc|j'ai lu un livre en entier|j'ai fini mon puzzle|j'ai appris à faire mes lacets|j'ai eu ma ceinture|j'ai eu mon étoile|je sais faire du roller")
 I('jeu_perdu', "j'ai perdu au jeu|j'ai perdu ma partie|j'ai perdu à fortnite|j'ai perdu à mario kart|j'arrive pas à passer le niveau|je suis bloqué au niveau|j'ai perdu contre mon frère")
 I('ennui_cours', "je m'ennuie en cours|je m'ennuie en classe|le cours est trop long|ce cours est chiant|je m'endors en cours|le prof parle trop")
+I('ami_part', "ma copine déménage|mon copain déménage|ma meilleure copine part|mon ami part loin|ma meilleure amie part loin|mon pote déménage")
+I('devine', "devine ce qui m'est arrivé|devine ce que j'ai fait|tu sais pas ce qui m'est arrivé|il m'est arrivé un truc|il s'est passé un truc de fou|écoute ça")
