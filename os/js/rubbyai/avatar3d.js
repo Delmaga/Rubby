@@ -125,7 +125,7 @@ export async function create(host, opt = {}) {
     for (const g of active) { g.t += dt; const p = Math.min(1, g.t / g.d), o = g.g.f(p, g.a, g.m) || {}; for (const k in o) c[k] = (c[k] || 0) + o[k]; }
     active = active.filter(g => g.t < g.d);
     /* petites manies de repos : jamais immobile, jamais la même chose deux fois de suite */
-    nextIdle -= dt; if (nextIdle <= 0 && !speak) { const L = (asleep ? ['somnole', 'respire', 'somnole', 'frotte_yeux'] : IDLE[mood] || IDLE.neutre).filter(x => !lastIdle.includes(x)); const nm = L[Math.floor(Math.random() * L.length)];
+    nextIdle -= dt; if (nextIdle <= 0 && !speak) { const hr = new Date().getHours(), L = (asleep ? ['somnole', 'respire', 'somnole', 'frotte_yeux'] : (hr >= 22 || hr < 7) && Math.random() < .35 ? ['baille', 'frotte_yeux', 'somnole', 'soupir'] : hr >= 7 && hr < 10 && Math.random() < .2 ? ['etire', 'baille', 'frotte_yeux'] : hr >= 12 && hr < 14 && Math.random() < .12 ? ['tapote', 'regarde_autour'] : IDLE[mood] || IDLE.neutre).filter(x => !lastIdle.includes(x)); const nm = L[Math.floor(Math.random() * L.length)];
       if (nm && startG(nm, { fx: .5 })) { lastIdle = [nm].concat(lastIdle).slice(0, 4); } if (Math.random() < .35) moodFx();
       nextIdle = (mood === 'enthousiaste' || mood === 'joyeuse' ? 2.2 : mood === 'fatiguee' || mood === 'triste' ? 4.5 : 3.2) + Math.random() * 3.5; }
     if (listen && Math.random() < dt * .25 && !active.length) startG(pickReaction('ecoute'));
