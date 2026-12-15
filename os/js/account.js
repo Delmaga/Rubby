@@ -17,7 +17,23 @@
   const esc = N.esc || (s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   /* la session est gardée par Rubby (chiffrée, partagée entre l'accueil et l'espace du compte) */
   const STORE = RN.ses ? { getItem: k => RN.ses.get(k), setItem: (k, v) => RN.ses.set(k, v), removeItem: k => RN.ses.del(k) } : undefined;
-  const sb = window.supabase.createClient(CLOUD.url, CLOUD.anon, { auth: { persistSession: true, storageKey: (() => { try { const a = WEB && localStorage.getItem('rubby.m.active'); return a ? 'rubby-m-sb-' + a : 'rubby-account'; } catch (e) { return 'rubby-account'; } })(), autoRefreshToken: !N.secondary, storage: STORE } });
+  const SKEY = (() => { try { const a = WEB && localStorage.getItem('rubby.m.active'); return a ? 'rubby-m-sb-' + a : 'rubby-account'; } catch (e) { return 'rubby-account'; } })();
+  /* écrans secondaires : ils ne renouvellent JAMAIS eux-mêmes la session (sinon deux écrans utilisent le même
+     jeton de renouvellement → le serveur coupe la session → Rubby redémarrait en boucle et redemandait le mot de passe).
+     Ils attendent que l'écran principal l'ait renouvelée et reprennent la nouvelle. */
+  const SECFETCH = N.secondary && RN.ses ? async (url, opt) => {
+    if (/\/auth\/v1\/token\?grant_type=refresh_token/.test(String(url))) {
+      let old = ''; try { old = JSON.parse(opt.body).refresh_token; } catch (e) {}
+      for (let i = 0; i < 60; i++) {
+        try { const raw = await RN.ses.get(SKEY), ss = raw && JSON.parse(raw); if (ss && ss.refresh_token && ss.refresh_token !== old && ss.expires_at * 1000 - Date.now() > 95000) return new Response(JSON.stringify(ss), { status: 200, headers: { 'content-type': 'application/json' } }); } catch (e) {}
+        await new Promise(r => setTimeout(r, 500));
+      }
+      throw new TypeError('Failed to fetch');
+    }
+    return fetch(url, opt);
+  } : undefined;
+  const SECSTORE = N.secondary && STORE ? { getItem: STORE.getItem, setItem: () => {}, removeItem: () => {} } : STORE;
+  const sb = window.supabase.createClient(CLOUD.url, CLOUD.anon, Object.assign({ auth: { persistSession: true, storageKey: SKEY, autoRefreshToken: !N.secondary, storage: SECSTORE } }, SECFETCH ? { global: { fetch: SECFETCH } } : {}));
   const DOMAIN = 'rubby-os.app';
   const fn = async (action, body) => {
     const { data: s } = await sb.auth.getSession();
@@ -38,7 +54,7 @@
   const SPECIAL_APP = { rh: 'rubbyrh', compta: 'rubbycompta', info: 'rubbyinfo', cvc: 'rubbycvc' };
   A.isTeam = isTeam; A.isStaff = isStaff; A.ROLE = ROLE; A.SPECIAL = SPECIAL;
   /* applis toujours permises (le Support est la seule porte d'entrée sans compte) */
-  const ALWAYS = ['support', 'about', 'update'];
+  const ALWAYS = ['support', 'about', 'update', 'allumage'];
   const PC_ONLY = ['pcfiles', 'rbsys', 'taskmgr'];
   /* modérateur, staff, admin : un bureau Rubby sans les fichiers ni les logiciels du PC, sauf les logiciels de base */
   const NOPC = ['moderator', 'staff', 'admin'];
@@ -93,7 +109,7 @@
           if (await RN.acct.enter(A.session.user.id)) return;
         }
       }
-    } else if (ACC && !N.secondary && RN.acct) { RN.acct.leave(); }
+    } /* session perdue dans son espace : on reste dans l'espace et on redemande la connexion ICI (plus de redémarrage) */
     A.ready = true; N.emit('account', A); gate();
   }
   A.refresh = refresh;

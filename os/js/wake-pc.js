@@ -1,0 +1,81 @@
+/* ==========================================================================
+   RUBBY — ALLUMER CE PC DEPUIS LE TÉLÉPHONE
+   • Appli « Allumage à distance » : état du PC, bouton « Tout préparer » (fenêtre Windows de
+     confirmation), adresse MAC, réglage du BIOS à faire une fois, conseils selon ta box.
+   • La fiche du PC (MAC, adresse, prêt ou pas) est rangée dans ton espace Rubby en ligne :
+     Rubby Mobile la lit pour t'afficher le bouton « Allumer mon PC ».
+   • Relais : si un autre appareil Rubby OS de ton compte est allumé chez toi, il envoie le signal
+     d'allumage sur ton réseau quand tu appuies sur « Allumer » dans Rubby Mobile.
+   ========================================================================== */
+(function () {
+  const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.wake) return;
+  const esc = N.esc || (s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+  const clean = m => String((m && m.message) || m || '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  N.icons.power = N.icons.power || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>';
+
+  /* ---------- fiche du PC dans l'espace en ligne du compte ---------- */
+  const A = () => N.account;
+  const path = () => A().session.user.id + '/.rubby/allumage.json';
+  let lastSig = '';
+  async function publish(st) {
+    const a = A(); if (!a || !a.sb || !a.session || N.secondary || !st || !st.mac) return;
+    const card = { host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), at: Date.now() };
+    const sig = JSON.stringify(Object.assign({}, card, { at: 0 })); if (sig === lastSig) return;
+    let all = { pcs: {} };
+    try { const { data } = await a.sb.storage.from('perso').download(path()); if (data) { const j = JSON.parse(await data.text()); if (j && j.pcs) all = j; } } catch (e) {}
+    all.pcs[st.host] = card; all.ts = Date.now();
+    try { await a.sb.storage.from('perso').upload(path(), new Blob([JSON.stringify(all)], { type: 'application/json' }), { upsert: true }); lastSig = sig; } catch (e) {}
+  }
+  const refresh = async force => { try { const st = await RN.wake.status(!!force); publish(st); return st; } catch (e) { return null; } };
+
+  /* ---------- relais : un autre Rubby OS du compte allume le PC demandé ---------- */
+  let chan = null, chanUid = null;
+  function relay() {
+    const a = A(); if (!a || !a.sb || !a.session || N.secondary) return; const uid = a.session.user.id; if (chanUid === uid) return;
+    if (chan) { try { a.sb.removeChannel(chan); } catch (e) {} } chanUid = uid;
+    chan = a.sb.channel('rubby-wake-' + uid, { config: { broadcast: { self: false } } });
+    chan.on('broadcast', { event: 'wake' }, async ({ payload: p }) => {
+      if (!p || !p.mac) return; let me = ''; try { me = (await RN.info()).host; } catch (e) {}
+      if (p.host && me && p.host.toLowerCase() === me.toLowerCase()) return;   /* c'est moi qu'on veut allumer : je suis déjà allumé */
+      try { const n = await RN.wake.send(p.mac, p.ip, p.prefix); chan.send({ type: 'broadcast', event: 'sent', payload: { by: me || 'un PC Rubby', n, id: p.id } }); } catch (e) {}
+    }).subscribe();
+  }
+  N.on('account', () => { const a = A(); if (a && a.profile && a.profile.active && a.profile.role !== 'guest') { setTimeout(() => refresh(false), 8000); relay(); } });
+  setInterval(() => { const a = A(); if (a && a.session) refresh(true); }, 6 * 3600e3);
+
+  /* ---------- appli ---------- */
+  const BOX = {
+    free: { n: 'Freebox', t: 'Le plus simple : l’application <b>Freebox Connect</b> (ou l’appli Free) sait allumer un appareil éteint, même quand tu n’es pas chez toi : Réseau → ton PC → Wake-on-LAN. Rubby Mobile t’y amène.' },
+    bbox: { n: 'Bbox', t: 'Active le <b>Proxy WOL</b> dans l’interface de ta Bbox (Services). Ensuite Rubby Mobile te donne l’adresse MAC à mettre dans une appli « Wake on LAN » (ex. Wake On Lan sur Android).' },
+    orange: { n: 'Livebox', t: 'La Livebox « oublie » souvent un PC éteint au bout de quelques minutes : depuis l’extérieur, l’allumage n’est pas fiable. La solution sûre : une <b>prise connectée</b> + le réglage BIOS « rallumer après coupure de courant ».' },
+    sfr: { n: 'SFR / RED', t: 'Chez toi (sur le Wi-Fi), une appli « Wake on LAN » avec l’adresse MAC suffit. Depuis l’extérieur, la solution la plus sûre est une <b>prise connectée</b> + le réglage BIOS « rallumer après coupure de courant ».' },
+    autre: { n: 'Autre', t: 'Chez toi : appli « Wake on LAN » + adresse MAC. Partout ailleurs : <b>prise connectée</b> + réglage BIOS « rallumer après coupure de courant ».' }
+  };
+  N.app({ id: 'allumage', name: 'Allumage à distance', icon: 'power', color: '#16a34a', cat: 'Système', system: true, single: true, w: 640, h: 640, desc: 'Allumer ce PC depuis ton téléphone (Rubby Mobile).',
+    async launch(win) {
+      let st = null, busy = false, box = N.storage.get('wake.box', '');
+      const draw = () => {
+        const ok = st && st.ready, m = st && st.mac;
+        win.body.innerHTML = `<div class="rbw">
+          <section class="rbw-hero ${ok ? 'ok' : ''}"><div class="rbw-ic">${N.ic('power', 34)}</div><div><h2>${!st ? 'Vérification…' : ok ? 'Prêt à être allumé depuis ton téléphone' : 'Encore quelques réglages'}</h2>
+            <p class="nv-mut">${st ? esc(st.host || '') + (st.board ? ' · ' + esc(st.board) : '') : 'Rubby regarde ta carte réseau…'}</p></div></section>
+          ${st ? `<section class="rbs-card">${st.checks.map(c => `<div class="rbw-ck ${c.ok ? 'ok' : 'no'}"><i>${c.ok ? '✓' : '!'}</i><span>${esc(c.t)}</span></div>`).join('')}
+            <div class="rbw-ck info"><i>i</i><span>Une seule fois dans le BIOS du PC (touche Suppr ou F2 à l’allumage) : <b>Wake on LAN</b> / « Power On By PCI-E » sur <b>Activé</b>, et « ErP » sur <b>Désactivé</b>.</span></div>
+            <div class="rbs-row"><div><b>Tout préparer</b><p class="nv-mut">Windows te demande ton accord. Le réseau se coupe 2 ou 3 secondes pendant le réglage.</p></div><button class="nv-btn sm pri" data-x="prep" ${busy ? 'disabled' : ''}>${busy ? 'Réglage…' : ok ? 'Refaire' : 'Préparer'}</button></div></section>` : ''}
+          ${m ? `<section class="rbs-card"><div class="rbs-row"><div><b>Adresse MAC de ce PC</b><p class="nv-mut">C’est l’« identité » que ton téléphone envoie pour l’allumer. Rubby Mobile la connaît déjà.</p></div><code class="rbw-mac">${esc(m)}</code><button class="nv-btn sm" data-x="copy">Copier</button></div></section>` : ''}
+          <section class="rbs-card"><div class="rbs-row"><div><b>Ta box</b><p class="nv-mut">Pour te donner la bonne méthode.</p></div><div class="rbw-box">${Object.entries(BOX).map(([k, b]) => `<button class="nv-btn sm ${box === k ? 'pri' : ''}" data-box="${k}">${b.n}</button>`).join('')}</div></div>
+            ${box ? `<p class="rbw-tip">${BOX[box].t}</p>` : ''}</section>
+          <section class="rbs-card"><div class="rbs-row"><div><b>Sur ton téléphone</b><p class="nv-mut">Rubby Mobile → bouton « ⚡ Allumer mon PC ». Si un autre appareil Rubby OS est allumé chez toi, c’est lui qui allume celui-ci, sans rien installer de plus.</p></div><button class="nv-btn sm" data-x="re">Revérifier</button></div></section>
+        </div>`;
+      };
+      win.body.addEventListener('click', async e => {
+        const b = e.target.closest('[data-box]'); if (b) { box = b.dataset.box; N.storage.set('wake.box', box); return draw(); }
+        const x = e.target.closest('[data-x]'); if (!x) return;
+        if (x.dataset.x === 'copy' && st && st.mac) { try { await navigator.clipboard.writeText(st.mac); N.notify({ title: 'Copié', body: st.mac, app: 'allumage' }); } catch (er) {} }
+        if (x.dataset.x === 're') { st = null; draw(); st = await refresh(true); draw(); }
+        if (x.dataset.x === 'prep') { busy = true; draw(); try { st = await RN.wake.prepare(); publish(st); N.notify({ title: 'Allumage à distance', body: st.ready ? 'C’est prêt ! Pense au réglage du BIOS (une seule fois).' : 'Réglé en partie : regarde les points restants.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Allumage à distance', body: clean(er), app: 'allumage' }); } busy = false; draw(); }
+      });
+      draw(); st = await refresh(false); draw();
+    } });
+  N.wakeRefresh = refresh;
+})();

@@ -167,7 +167,7 @@ RL.on('state', s => {
   if (s === 'online') localStorage.setItem('rubby.lastOnline', Date.now());
   const st = document.getElementById('pcstate');
   if (st && s !== 'online') { const lo = +localStorage.getItem('rubby.lastOnline') || 0, m = lo ? Math.round((Date.now() - lo) / 60000) : -1; st.textContent = lbl + ((s === 'offline' || s === 'idle' || s === 'blocked') && lo ? ' · vu ' + (m < 1 ? 'à l’instant' : m < 60 ? 'il y a ' + m + ' min' : m < 1440 ? 'il y a ' + Math.round(m / 60) + ' h' : 'le ' + new Date(lo).toLocaleDateString('fr-FR')) : ''); }
-  const pl = document.getElementById('powerLabel'); if (pl) pl.textContent = s === 'online' ? 'PC allumé — touche pour prendre la main' : !RL.cfg ? 'Touche pour relier ton PC' : s === 'connecting' || s === 'reconnecting' ? 'Connexion au PC…' : 'PC hors ligne — allume-le sur place, Rubby se reconnecte seul';
+  const pl = document.getElementById('powerLabel'); if (pl) pl.textContent = s === 'online' ? 'PC allumé — touche pour prendre la main' : !RL.cfg ? 'Touche pour relier ton PC' : s === 'connecting' || s === 'reconnecting' ? 'Connexion au PC…' : 'PC éteint — appuie au centre pour l’allumer';
   if (s === 'denied') { toast('Ce téléphone n’est plus autorisé : relie-le à nouveau'); }
   if (s === 'kicked') toast('Prise en main coupée depuis le PC');
   if (s === 'blocked' && !rcOverlay.warned) { rcOverlay.warned = true; toast('Le PC est allumé mais ce réseau bloque la connexion directe. Essaie en Wi-Fi, ou réessaie dans un instant.'); }

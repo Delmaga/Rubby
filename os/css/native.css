@@ -142,3 +142,15 @@
 .rbs-diag,.rbs-ntest{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#0006;color:#d8f3ff;font:11.5px/1.45 Consolas,monospace;white-space:pre-wrap;max-height:320px;overflow:auto;user-select:text}
 /* économie : quand une appli ou un jeu est devant, le bureau Rubby ne s'anime plus */
 html.rb-behind *,html.rb-behind *::before,html.rb-behind *::after,html.rb-hidden *,html.rb-hidden *::before,html.rb-hidden *::after{animation-play-state:paused!important}
+/* allumage à distance */
+.rbw{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;height:100%;box-sizing:border-box}
+.rbw-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,#f59e0b 14%,transparent)}
+.rbw-hero.ok{background:color-mix(in srgb,#16a34a 16%,transparent)}
+.rbw-hero h2{margin:0;font-size:17px}.rbw-hero p{margin:3px 0 0;font-size:12.5px}
+.rbw-ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.rbw-ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:13px;line-height:1.45}.rbw-ck+.rbw-ck{border-top:1px solid var(--line)}
+.rbw-ck i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#f59e0b}
+.rbw-ck.ok i{background:#16a34a}.rbw-ck.info i{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.rbw-mac{font:600 14px Consolas,monospace;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);user-select:all}
+.rbw-box{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:330px}
+.rbw-tip{margin:0 0 12px;font-size:13px;line-height:1.5;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
