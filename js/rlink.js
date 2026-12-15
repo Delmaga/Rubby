@@ -205,7 +205,7 @@ function power(a) {
   if (!RL.online) { toast('PC hors ligne'); return; }
   const q = { lock: 'Verrouiller le PC ? Tu ne pourras plus le déverrouiller depuis le téléphone (l’écran de connexion Windows est protégé).', sleep: 'Mettre le PC en veille ? Il ne sera plus joignable tant qu’on ne le réveille pas sur place.', restart: 'Redémarrer le PC ? Il revient en ligne tout seul si Rubby démarre avec Windows.', shutdown: 'Éteindre le PC ? Il faudra le rallumer sur place.' }[a];
   if (q && !confirm(q)) return;
-  RL.cmd({ t: 'power', a }).then(() => toast({ lock: 'PC verrouillé', sleep: 'Mise en veille…', restart: 'Redémarrage…', shutdown: 'Extinction…' }[a])).catch(e => toast(e.message));
+  RL.cmd({ t: 'power', a }).then(() => { toast({ lock: 'PC verrouillé', sleep: 'Mise en veille…', restart: 'Redémarrage…', shutdown: 'Extinction…' }[a]); if (a === 'shutdown' || a === 'sleep') setTimeout(() => toast('Pour le rallumer : bouton central ⚡'), 2600); }).catch(e => toast(e.message));
 }
 function togglePower() {
   if (!RL.cfg) { go('setup'); return; }
