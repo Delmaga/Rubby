@@ -19,14 +19,14 @@
   let lastSig = '';
   async function publish(st) {
     const a = A(); if (!a || !a.sb || !a.session || N.secondary || !st || !st.mac) return;
-    const card = { host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), at: Date.now() };
+    const card = { smart: st.smart || null, host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), at: Date.now() };
     const sig = JSON.stringify(Object.assign({}, card, { at: 0 })); if (sig === lastSig) return;
     let all = { pcs: {} };
     try { const { data } = await a.sb.storage.from('perso').download(path()); if (data) { const j = JSON.parse(await data.text()); if (j && j.pcs) all = j; } } catch (e) {}
     all.pcs[st.host] = card; all.ts = Date.now();
-    try { await a.sb.storage.from('perso').upload(path(), new Blob([JSON.stringify(all)], { type: 'application/json' }), { upsert: true }); lastSig = sig; } catch (e) {}
+    try { await a.sb.storage.from('perso').upload(path(), new Blob([JSON.stringify(all)], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); lastSig = sig; } catch (e) {}
   }
-  const refresh = async force => { try { const st = await RN.wake.status(!!force); publish(st); return st; } catch (e) { return null; } };
+  const refresh = async force => { try { const st = await RN.wake.status(!!force); last = st; publish(st); return st; } catch (e) { return null; } };
 
   /* ---------- relais : un autre Rubby OS du compte allume le PC demandé ---------- */
   let chan = null, chanUid = null;
@@ -40,6 +40,29 @@
       try { const n = await RN.wake.send(p.mac, p.ip, p.prefix); chan.send({ type: 'broadcast', event: 'sent', payload: { by: me || 'un PC Rubby', n, id: p.id } }); } catch (e) {}
     }).subscribe();
   }
+  /* ---------- veille rallumable : au réveil automatique, le téléphone a-t-il demandé l'allumage ? ---------- */
+  const DEM = () => A().session.user.id + '/.rubby/allumage-demande.json';
+  if (RN.wake.onCheck) RN.wake.onCheck(async sleptAt => {
+    let me = ''; try { me = (last && last.host) || (await RN.info()).host || ''; } catch (e) {}
+    const t0 = Date.now();
+    while (Date.now() - t0 < 60000) {
+      try {
+        const a = A(); if (a && a.sb && a.session) {
+          const { data, error } = await a.sb.storage.from('perso').download(DEM());
+          if (!error) {
+            let j = null; try { j = data ? JSON.parse(await data.text()) : null; } catch (e) {}
+            const forMe = j && !j.done && j.at >= sleptAt - 5 * 60000 && (!j.host || !me || j.host.toLowerCase() === me.toLowerCase());
+            if (forMe) { try { await a.sb.storage.from('perso').upload(DEM(), new Blob([JSON.stringify(Object.assign(j, { done: Date.now() }))], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); } catch (e) {} RN.wake.decide(true); N.notify({ title: 'Rallumé depuis ton téléphone', body: 'Ton PC Rubby est prêt.', app: 'allumage' }); return; }
+            RN.wake.decide(false); return;
+          }
+          if (error && /not.?found|404|Object not found/i.test(String(error.message || error.statusCode || ''))) { RN.wake.decide(false); return; }
+        }
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 4000));   /* le réseau revient après la veille : on réessaie */
+    }
+    RN.wake.decide(false);
+  });
+  let last = null;
   N.on('account', () => { const a = A(); if (a && a.profile && a.profile.active && a.profile.role !== 'guest') { setTimeout(() => refresh(false), 8000); relay(); } });
   setInterval(() => { const a = A(); if (a && a.session) refresh(true); }, 6 * 3600e3);
 
@@ -74,6 +97,10 @@
             <div class="rbw-ck info"><i>i</i><span><b>Une seule fois dans le BIOS</b> (Windows ne peut pas le faire à ta place). ${biosTip(st.board)}</span></div>
             <div class="rbs-row"><div><b>Tout préparer</b><p class="nv-mut">Windows te demande ton accord. Le réseau se coupe 2 ou 3 secondes pendant le réglage.</p></div><button class="nv-btn sm pri" data-x="prep" ${busy ? 'disabled' : ''}>${busy ? 'Réglage…' : ok ? 'Refaire' : 'Préparer'}</button></div></section>` : ''}
           ${m ? `<section class="rbs-card"><div class="rbs-row"><div><b>Adresse MAC de ce PC</b><p class="nv-mut">C’est l’« identité » que ton téléphone envoie pour l’allumer. Rubby Mobile la connaît déjà.</p></div><code class="rbw-mac">${esc(m)}</code><button class="nv-btn sm" data-x="copy">Copier</button></div></section>` : ''}
+          ${st ? `<section class="rbs-card"><div class="rbs-row"><div><b>Veille rallumable · sans box, sans matériel</b><p class="nv-mut">« Éteindre » met le PC en veille. Toutes les ${(st.smart && st.smart.min) || 5} min il se réveille quelques secondes (écran éteint) pour voir si tu as appuyé sur « ⚡ Allumer » sur ton téléphone : oui → il reste allumé, non → il se rendort. Marche en Wi-Fi comme en câble.</p></div>
+              <select class="nv-in" data-f="min" style="width:auto">${[3, 5, 10, 15, 30].map(m => `<option value="${m}" ${((st.smart && st.smart.min) || 5) === m ? 'selected' : ''}>toutes les ${m} min</option>`).join('')}</select>
+              <button class="nv-btn sm ${st.smart && st.smart.on ? '' : 'pri'}" data-x="smart" ${busy ? 'disabled' : ''}>${st.smart && st.smart.on ? 'Désactiver' : 'Activer'}</button></div>
+              ${st.smart && st.smart.on ? `<div class="rbs-row"><div><b>Activée ✓</b><p class="nv-mut">Le bouton Éteindre de Rubby et du téléphone met maintenant le PC en veille rallumable.</p></div><button class="nv-btn sm" data-x="sleepnow">Mettre en veille maintenant</button></div>` : ''}</section>` : ''}
           <section class="rbs-card"><div class="rbs-row"><div><b>Ta box</b><p class="nv-mut">Pour te donner la bonne méthode.</p></div><div class="rbw-box">${Object.entries(BOX).map(([k, b]) => `<button class="nv-btn sm ${box === k ? 'pri' : ''}" data-box="${k}">${b.n}</button>`).join('')}</div></div>
             ${box ? `<p class="rbw-tip">${BOX[box].t}</p>` : ''}</section>
           <section class="rbs-card"><div class="rbs-row"><div><b>Sur ton téléphone</b><p class="nv-mut">Rubby Mobile → bouton « ⚡ Allumer mon PC ». Si un autre appareil Rubby OS est allumé chez toi, c’est lui qui allume celui-ci, sans rien installer de plus.</p></div><button class="nv-btn sm" data-x="re">Revérifier</button></div></section>
@@ -84,6 +111,8 @@
         const x = e.target.closest('[data-x]'); if (!x) return;
         if (x.dataset.x === 'copy' && st && st.mac) { try { await navigator.clipboard.writeText(st.mac); N.notify({ title: 'Copié', body: st.mac, app: 'allumage' }); } catch (er) {} }
         if (x.dataset.x === 're') { st = null; draw(); st = await refresh(true); draw(); }
+        if (x.dataset.x === 'smart') { const on = !(st.smart && st.smart.on), min = Number((win.body.querySelector('[data-f="min"]') || {}).value) || 5; busy = true; draw(); try { st.smart = await RN.wake.smart(on, min); publish(st); N.notify({ title: 'Veille rallumable', body: on ? 'Activée : « Éteindre » met le PC en veille rallumable.' : 'Désactivée.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Veille rallumable', body: clean(er), app: 'allumage' }); } busy = false; draw(); }
+        if (x.dataset.x === 'sleepnow') RN.wake.sleepNow();
         if (x.dataset.x === 'prep') { busy = true; draw(); try { st = await RN.wake.prepare(); publish(st); N.notify({ title: 'Allumage à distance', body: st.ready ? 'C’est prêt ! Pense au réglage du BIOS (une seule fois).' : 'Réglé en partie : regarde les points restants.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Allumage à distance', body: clean(er), app: 'allumage' }); } busy = false; draw(); }
       });
       draw(); st = await refresh(false); draw();

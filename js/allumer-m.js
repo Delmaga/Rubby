@@ -40,13 +40,13 @@
   }
 
   let watchT = null;
-  function watch(pc, o) {
+  function watch(pc, o, max) {
     clearInterval(watchT); const t0 = Date.now();
     watchT = setInterval(async () => {
       const st = o.querySelector('#wkLive'); if (!st || !document.body.contains(o)) return clearInterval(watchT);
       const s = Math.round((Date.now() - t0) / 1000);
       if ((typeof RL !== 'undefined' && RL.online) || await online(pc.host)) { clearInterval(watchT); st.innerHTML = '✅ <b>' + esc(pc.host) + ' est allumé !</b> Rubby se reconnecte.'; try { RL.connect(); } catch (e) {} if (navigator.vibrate) navigator.vibrate([60, 40, 60]); return; }
-      if (s > 180) { clearInterval(watchT); st.innerHTML = 'Pas de réponse au bout de 3 min. Le PC n’a peut-être pas reçu le signal : utilise la méthode de ta box ci-dessous.'; return; }
+      if (s > (max || 180)) { clearInterval(watchT); st.innerHTML = 'Pas de réponse. Le PC n’a peut-être pas reçu le signal : utilise la méthode de ta box ci-dessous.'; return; }
       st.textContent = 'En attente du démarrage… ' + s + ' s'; try { if (typeof RL !== 'undefined' && !RL.online && s % 15 === 0) RL.connect(); } catch (e) {}
     }, 3000);
   }
@@ -61,9 +61,9 @@
     const draw = (live) => {
       const box_ = BOX[box];
       o.querySelector('.fm-box').innerHTML = `<b>⚡ Allumer mon PC</b>
-        ${!pc ? `<p class="sub" style="margin:4px 0">Ton PC n’est pas encore préparé. Sur le PC : <b>Système Rubby → Allumer ce PC depuis mon téléphone → Préparer</b> (une seule fois), puis reviens ici.</p>` : `
+        ${!pc ? `<p class="sub" style="margin:4px 0">Ton PC n’est pas encore préparé. Sur le PC : <b>Système Rubby → Allumer ce PC depuis mon téléphone</b>. Le plus simple, sans box ni matériel : active la <b>veille rallumable</b>. Ensuite, reviens ici.</p>` : `
         ${list.length > 1 ? `<div class="seg" style="display:flex;gap:6px;flex-wrap:wrap">${list.map(p => `<button class="btn sm ${p === pc ? 'acc' : 'ghost'}" data-a="pc:${esc(p.host)}">${esc(p.host)}</button>`).join('')}</div>` : ''}
-        <div class="card list" style="margin:0"><div class="it"><div class="ic">🖥️</div><div><b>${esc(pc.host)}</b><small>${pc.ready ? 'Prêt à être allumé à distance' : 'Réglages incomplets sur le PC (Système Rubby → Allumer ce PC)'}${pc.wired === false ? ' · en Wi-Fi : branche plutôt un câble' : ''}</small></div></div>
+        <div class="card list" style="margin:0"><div class="it"><div class="ic">🖥️</div><div><b>${esc(pc.host)}</b><small>${pc.smart && pc.smart.on ? 'Veille rallumable activée (réveil toutes les ' + (pc.smart.min || 5) + ' min)' : pc.ready ? 'Prêt à être allumé à distance' : 'Réglages incomplets sur le PC (Système Rubby → Allumer ce PC)'}${pc.wired === false ? ' · en Wi-Fi : branche plutôt un câble' : ''}</small></div></div>
           <div class="it"><div class="ic">🔑</div><div><b style="font-family:monospace">${esc(pc.mac)}</b><small>Adresse MAC (l’identité du PC)</small></div><button class="btn sm ghost" data-a="copy" style="margin-left:auto;flex:none">Copier</button></div></div>
         <button class="btn acc" data-a="go">⚡ Allumer maintenant</button>
         <p class="sub" id="wkLive" style="margin:0;min-height:18px">${live || ''}</p>`}
@@ -83,7 +83,11 @@
       if (k === 'copy') { try { await navigator.clipboard.writeText(pc.mac); say('Adresse MAC copiée'); } catch (er) { say(pc.mac); } return; }
       if (k === 'go') {
         a.disabled = true; a.textContent = 'Envoi du signal…';
+        /* demande d'allumage lue par le PC en « veille rallumable » à son prochain réveil */
+        try { await M.sb.storage.from('perso').upload(M.uid() + '/.rubby/allumage-demande.json', new Blob([JSON.stringify({ host: pc.host, at: Date.now(), id: Math.random().toString(36).slice(2) })], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); } catch (er) {}
+        const smart = pc.smart && pc.smart.on;
         const by = await relay(pc);
+        if (smart && !by) { draw('😴 Ton PC est en veille rallumable : il se réveille dans <b>moins de ' + (pc.smart.min || 5) + ' min</b> et restera allumé. Rubby se reconnecte tout seul.'); watch(pc, o, (pc.smart.min || 5) * 60 + 120); return; }
         draw(by ? '📡 Signal envoyé par <b>' + esc(by) + '</b>. En attente du démarrage…' : box ? 'Aucun autre appareil Rubby n’est allumé chez toi : utilise la méthode de ta box ci-dessous. Rubby surveille et se reconnecte dès que le PC démarre.' : 'Aucun autre appareil Rubby n’est allumé chez toi : choisis ta box ci-dessous pour la bonne méthode. Rubby surveille et se reconnecte dès que le PC démarre.');
         watch(pc, o);
       }
@@ -102,7 +106,7 @@
   if (home && !document.getElementById('wkHomeBtn')) {
     const ref = home.querySelector('.btn.ghost'); const b = document.createElement('button'); b.id = 'wkHomeBtn'; b.className = 'btn ghost'; b.style.cssText = 'margin:0 0 10px;border-color:#22c55e88;background:linear-gradient(135deg,#16a34a33,#22c55e14);font-weight:700'; b.textContent = '⚡ Allumer mon PC'; b.onclick = open;
     if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling); else home.appendChild(b);
-    let info = null; const upd = () => { b.hidden = typeof RL !== 'undefined' && !!RL.online; b.textContent = '⚡ Allumer mon PC' + (info ? (info.ready ? ' · prêt' : ' · à préparer sur le PC') : ''); }; upd(); try { RL.on('state', upd); } catch (e) {}
+    let info = null; const upd = () => { b.hidden = typeof RL !== 'undefined' && !!RL.online; b.textContent = '⚡ Allumer mon PC' + (info ? ((info.ready || (info.smart && info.smart.on)) ? ' · prêt' : ' · à préparer sur le PC') : ''); }; upd(); try { RL.on('state', upd); } catch (e) {}
     /* petit état « prêt / à préparer » sur le bouton, d'après la fiche publiée par le PC */
     setTimeout(async () => { try { const all = await cards(), want = (typeof RL !== 'undefined' && RL.cfg && RL.cfg.name) || LS.getItem('rubby.wake.pc') || ''; const l = Object.values(all); info = l.find(p => want && p.host && p.host.toLowerCase() === want.toLowerCase()) || l[0] || null; upd(); } catch (e) {} }, 4000);
   }
