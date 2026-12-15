@@ -145,8 +145,10 @@
   }
   const quitBtn = WEB ? '<button class="nv-btn sm rba-quit" data-a="quit">Retour à Rubby Mobile</button>' : '<button class="nv-btn sm rba-quit" data-a="quit">Quitter Rubby OS</button>';
   async function drawLogin(msg, mode) {
-    let first = false; try { first = !(await fn('has_admin')).has; } catch (e) {}
+    const first = false; /* le lien « premier démarrage » est ajusté après coup : l'écran s'affiche tout de suite, sans attendre le serveur */
     const boot = mode === 'admin', rec = mode === 'recover';
+    let lastLogin = ''; try { lastLogin = localStorage.getItem('rubby.acct.lastLogin') || ''; } catch (e) {}
+    let lastName = ''; try { const pr = JSON.parse(localStorage.getItem('rubby.acct.profile') || 'null'); if (pr && pr.login === lastLogin) lastName = pr.display_name || ''; } catch (e) {}
     if (boot || rec) gateEl.dataset.mode = mode;
     gateEl.innerHTML = `<div class="rba-card">
       <div class="rba-logo">R</div><h2>${boot ? 'Créer le compte administrateur' : rec ? 'Récupérer le compte administrateur' : 'Connexion à Rubby OS'}</h2>
@@ -162,15 +164,20 @@
         <input class="nv-in" data-f="pw" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
         <input class="nv-in" data-f="pw2" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password">
         <button class="nv-btn pri" data-a="recover">Valider</button><button class="nv-btn" data-a="back">Retour</button>`
-      : `<p>Entre l’identifiant et le mot de passe donnés par le staff Rubby.</p>
-        <input class="nv-in" data-f="login" placeholder="Identifiant" autocomplete="username" autocapitalize="off">
-        <input class="nv-in" data-f="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      : `<p>${lastName ? 'Bon retour, <b>' + esc(lastName) + '</b> !' : 'Entre l’identifiant et le mot de passe donnés par le staff Rubby.'}</p>
+        <input class="nv-in" data-f="login" placeholder="Identifiant" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(lastLogin)}">
+        <div class="rba-pw"><input class="nv-in" data-f="pw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button type="button" class="rba-eye" data-a="eye" aria-label="Afficher le mot de passe" title="Afficher / cacher">👁</button></div>
+        <p class="rba-caps" hidden>Majuscules activées (Verr. Maj)</p>
         <button class="nv-btn pri" data-a="login">Se connecter</button>
         <div class="rba-or">pas encore de compte ?</div>
         <button class="nv-btn" data-a="support">Ouvrir le Support</button>
         <p class="rba-small">Écris au support pour demander un compte : le staff te répond ici et crée ton accès.</p>
         ${first ? '<button class="nv-btn sm rba-link" data-a="admin">Premier démarrage : créer le compte administrateur</button>' : '<button class="nv-btn sm rba-link" data-a="recov">Compte administrateur : mot de passe oublié</button>'}`}
       <p class="rba-err" ${msg ? '' : 'hidden'}>${esc(msg || '')}</p>${quitBtn}</div>`;
+    { const clk = document.createElement('div'); clk.className = 'rba-clock'; gateEl.prepend(clk); const tick = () => { if (!clk.isConnected) return clearInterval(tk); const d = new Date(); clk.innerHTML = `<b>${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b><span>${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>`; }; const tk = setInterval(tick, 1000); tick(); }
+    setTimeout(() => { const i = gateEl.querySelector(lastLogin ? '[data-f="pw"]' : '[data-f="login"],[data-f="setup"]'); try { i && i.focus(); } catch (e) {} }, 60);
+    { const pw = gateEl.querySelector('[data-f="pw"]'), caps = gateEl.querySelector('.rba-caps'); if (pw && caps) { const c = e => { try { caps.hidden = !e.getModifierState('CapsLock'); } catch (x) {} }; pw.addEventListener('keyup', c); pw.addEventListener('keydown', c); } }
+    if (!boot && !rec) fn('has_admin').then(r => { if (r && !r.has) { const l = gateEl.querySelector('[data-a="recov"]'); if (l) { l.dataset.a = 'admin'; l.textContent = 'Premier démarrage : créer le compte administrateur'; } } }).catch(() => {});
     const f = k => (gateEl.querySelector(`[data-f="${k}"]`) || {}).value || '';
     gateEl.onkeydown = e => { if (e.key === 'Enter') { const b = gateEl.querySelector('[data-a="login"],[data-a="boot"],[data-a="recover"]'); b && b.click(); } };
     gateEl.onclick = async e => {
@@ -179,13 +186,14 @@
       if (k === 'admin') return drawLogin('', 'admin');
       if (k === 'recov') return drawLogin('', 'recover');
       if (k === 'back') { gateEl.dataset.mode = 'login'; return drawLogin(); }
+      if (k === 'eye') { const pw = gateEl.querySelector('[data-f="pw"]'); if (pw) { pw.type = pw.type === 'password' ? 'text' : 'password'; pw.focus(); } return; }
       a.disabled = true;
       try {
         if (k === 'boot') { if (f('pw') !== f('pw2')) throw new Error('Les deux mots de passe sont différents'); await fn('bootstrap', { setup: f('setup'), login: f('login').toLowerCase(), display_name: f('name'), password: f('pw') }); gateEl.dataset.mode = ''; const { error } = await sb.auth.signInWithPassword({ email: f('login').toLowerCase().trim() + '@' + DOMAIN, password: f('pw') }); if (error) throw error; }
         if (k === 'recover') { if (f('pw') !== f('pw2')) throw new Error('Les deux mots de passe sont différents'); const r = await fn('recover', { setup: f('setup'), password: f('pw') }); await N.ui.dialog({ title: 'Compte récupéré', html: `<p>Ton identifiant est : <b style="font-size:18px;user-select:all">${esc(r.login)}</b></p><p class="nv-mut">Note-le. Ensuite : supprime l’ancienne entrée « Rubby OS » de ton app de codes et scanne le nouveau QR code.</p>` }); gateEl.dataset.mode = ''; const { error } = await sb.auth.signInWithPassword({ email: r.email, password: f('pw') }); if (error) throw error; }
-        if (k === 'login') { const login = f('login').trim().toLowerCase(); if (!login || !f('pw')) throw new Error('Identifiant et mot de passe'); const { error } = await sb.auth.signInWithPassword({ email: login + '@' + DOMAIN, password: f('pw') }); if (error) throw new Error(/invalid/i.test(error.message) ? 'Identifiant ou mot de passe incorrect' : /fetch/i.test(error.message) ? 'Pas de connexion à Internet' : error.message); }
+        if (k === 'login') { const login = f('login').trim().toLowerCase(); a.textContent = 'Connexion…'; if (!login || !f('pw')) throw new Error('Identifiant et mot de passe'); const { error } = await sb.auth.signInWithPassword({ email: login + '@' + DOMAIN, password: f('pw') }); if (error) throw new Error(/invalid/i.test(error.message) ? 'Identifiant ou mot de passe incorrect' : /fetch/i.test(error.message) ? 'Pas de connexion à Internet' : error.message); try { localStorage.setItem('rubby.acct.lastLogin', login); } catch (x) {} }
         if (k === 'support') { const name = await N.ui.prompt('Support', 'Ton prénom (pour que le staff sache qui tu es)', ''); if (name == null) return; const g = await fn('guest', { name }); const { error } = await sb.auth.signInWithPassword({ email: g.email, password: g.password }); if (error) throw error; }
-      } catch (x) { err(String(x.message || x)); } finally { a.disabled = false; }
+      } catch (x) { err(String(x.message || x)); } finally { a.disabled = false; if (k === 'login' && a.isConnected) a.textContent = 'Se connecter'; }
     };
   }
   function drawGuest() {

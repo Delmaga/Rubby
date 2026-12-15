@@ -102,3 +102,22 @@ i.ok{font-style:normal;color:#86efac}i.no{font-style:normal;color:#fda4af}
 :root body .rba-card .nv-btn.nv-btn{border-radius:12px!important}
 :root body .rba-card .nv-btn.nv-btn.pri{background:linear-gradient(135deg,#ff5e9a,#db2777)!important;box-shadow:0 8px 24px rgba(219,39,119,.35)!important;font-weight:700}
 :root body .rba-card .nv-btn.pri::before,:root body .rba-card .nv-btn.pri::after{display:none!important}
+/* ---------- écran de connexion 1.46 : net, le même dans tous les thèmes, sans contour bleu ---------- */
+#nvScreen .rba-gate{flex-direction:column;display:flex;align-items:center;justify-content:center;gap:22px;background:radial-gradient(60% 50% at 50% 30%,color-mix(in srgb,var(--acc,#e11d48) 22%,transparent),transparent 70%),rgba(8,5,12,.9)!important}
+.rba-clock{text-align:center;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.4);user-select:none}
+.rba-clock b{display:block;font:700 64px/1 Manrope,'Segoe UI',sans-serif;letter-spacing:-.02em}
+.rba-clock span{display:block;margin-top:6px;font-size:15px;opacity:.75;text-transform:capitalize}
+#nvScreen .rba-gate .rba-card{background:rgba(20,13,24,.82)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:24px!important;box-shadow:0 30px 80px rgba(0,0,0,.55)!important;clip-path:none!important}
+#nvScreen .rba-gate .rba-card h2{text-transform:none!important;letter-spacing:0!important;text-shadow:none!important;color:#fff!important;font-family:Manrope,'Segoe UI',sans-serif!important}
+#nvScreen .rba-gate .nv-in{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;color:#fff!important;box-shadow:none!important;clip-path:none!important;font-size:15px!important;outline:0!important}
+#nvScreen .rba-gate .nv-in:focus{border-color:rgba(255,255,255,.32)!important;background:rgba(255,255,255,.09)!important}
+#nvScreen .rba-gate .nv-btn{border-radius:12px!important;clip-path:none!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.07)!important;color:#fff!important;font-weight:600!important;text-shadow:none!important}
+#nvScreen .rba-gate .nv-btn::before,#nvScreen .rba-gate .nv-btn::after,#nvScreen .rba-gate .rba-card::before,#nvScreen .rba-gate .rba-card::after{content:none!important}
+#nvScreen .rba-gate .nv-btn.pri{background:linear-gradient(135deg,var(--acc,#e11d48),#be185d)!important;border-color:transparent!important}
+#nvScreen .rba-gate .nv-btn:hover{filter:brightness(1.12)}
+#nvScreen .rba-gate .rba-link{background:none!important;border:0!important;opacity:.6;font-size:12px!important;text-decoration:underline}
+#nvScreen .rba-gate .rba-quit{background:none!important;border:0!important;opacity:.55}
+.rba-pw{position:relative}.rba-pw .nv-in{padding-right:46px!important}
+.rba-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:none;color:#fff;opacity:.6;cursor:pointer;font-size:16px}.rba-eye:hover{opacity:1;background:rgba(255,255,255,.08)}
+.rba-caps{color:#fcd34d!important;font-size:12px!important;margin:-4px 0 0!important}
+@media (max-width:600px),(max-height:640px){.rba-clock b{font-size:40px}.rba-clock span{font-size:13px}#nvScreen .rba-gate{gap:12px;justify-content:flex-start;padding-top:max(56px,env(safe-area-inset-top));overflow:auto}}

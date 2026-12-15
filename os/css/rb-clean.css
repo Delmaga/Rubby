@@ -6,7 +6,6 @@
 #nvScreen .nv-di.sel, #nvScreen[data-skin] .nv-di.sel { background: rgba(255,255,255,.10) !important; border-radius: 10px; }
 #nvScreen .nv-di:hover, #nvScreen[data-skin] .nv-di:hover { background: rgba(255,255,255,.06) !important; border-radius: 10px; }
 #nvScreen :focus, #nvScreen :focus-visible, #nvScreen [tabindex]:focus { outline: 0 !important; }
-#nvScreen input:focus-visible, #nvScreen textarea:focus-visible, #nvScreen select:focus-visible { outline: 0 !important; box-shadow: 0 0 0 2px rgba(255,255,255,.18) !important; }
 #nvScreen button:focus:not(:focus-visible) { box-shadow: none; }
 #nvScreen .vc-it.on, #nvScreen .tm-t tr.sel td { outline: 0 !important; }
 *:focus { -webkit-tap-highlight-color: transparent; }

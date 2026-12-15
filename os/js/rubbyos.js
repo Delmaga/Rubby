@@ -116,9 +116,12 @@ N.afterBoot = async () => {
   if (!N.storage.get('setup', false)) return oobe();
   const pend = N.storage.get('justUpdated', null);
   if (pend) { N.storage.set('justUpdated', null); N.notify({ title: 'Rubby OS est à jour', body: `Version ${pend} installée avec succès.`, app: 'update' }); }
-  const u = N.settings.get('sys.user');
+  /* le « bon retour » attend que tu sois connecté (pas par-dessus l'écran de connexion) */
+  const greet = (n = 0) => { if (document.querySelector('.rba-gate') && n < 120) return setTimeout(() => greet(n + 1), 1000); if (n >= 120) return;
+  const pr = N.account && N.account.profile, u = (pr && pr.display_name) || N.settings.get('sys.user');
   if (skin() === 'systeme') sysPopup('NOTIFICATION', `<p class="rb-big">Le Système est en ligne.</p><p>Bon retour, <b>${esc(u)}</b>.</p>${questHTML()}`, 'Accepter');
-  else if (!pend) N.notify({ title: `Bon retour, ${u}`, body: 'Astuce : Alt+R ouvre Exécuter, clic droit sur le logo pour les outils système.' });
+  else if (!pend) N.notify({ title: `Bon retour, ${u}`, body: window.rubbyNative ? 'Astuce : Win+Espace ramène Rubby devant, depuis n’importe quel jeu ou appli.' : 'Ton PC Rubby, depuis ton téléphone.' }); };
+  setTimeout(greet, 800);
 };
 
 /* ---------------- Assistant de première configuration ---------------- */

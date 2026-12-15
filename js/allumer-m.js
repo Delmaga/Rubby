@@ -100,7 +100,7 @@
   /* bouton visible sur l'accueil */
   const home = document.getElementById('s-home');
   if (home && !document.getElementById('wkHomeBtn')) {
-    const ref = home.querySelector('.btn.ghost'); const b = document.createElement('button'); b.id = 'wkHomeBtn'; b.className = 'btn ghost'; b.style.cssText = 'margin:0 0 10px'; b.textContent = '⚡ Allumer mon PC'; b.onclick = open;
+    const ref = home.querySelector('.btn.ghost'); const b = document.createElement('button'); b.id = 'wkHomeBtn'; b.className = 'btn ghost'; b.style.cssText = 'margin:0 0 10px;border-color:#22c55e88;background:linear-gradient(135deg,#16a34a33,#22c55e14);font-weight:700'; b.textContent = '⚡ Allumer mon PC'; b.onclick = open;
     if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling); else home.appendChild(b);
     const upd = () => { b.hidden = typeof RL !== 'undefined' && !!RL.online; }; upd(); try { RL.on('state', upd); } catch (e) {}
   }

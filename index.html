@@ -390,7 +390,7 @@ button[hidden],.btn[hidden]{display:none!important}
 #rcDeck .dg button i{font-style:normal;font-size:20px;line-height:1}#rcDeck .dg button.on{background:var(--acc)}
 #rcDeck .dg button.x{background:rgba(225,29,72,.25)}
 #rcDeck h6{margin:12px 2px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
-</style><style id="rbNoBlue">*{-webkit-tap-highlight-color:transparent}:focus,:focus-visible{outline:none!important}button::-moz-focus-inner{border:0}input:focus-visible,textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.18)}</style></head><body>
+</style><style id="rbNoBlue">*{-webkit-tap-highlight-color:transparent}:focus,:focus-visible{outline:none!important}button::-moz-focus-inner{border:0}</style></head><body>
 <div id="app" data-skin="rubby">
 <div id="boot"><div class="bwrap"><svg class="g" viewBox="0 0 120 120"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 40%,#fff)"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 55%,#000)"/></linearGradient></defs><path class="fill" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M30 22h60l22 26-52 58L8 48z"/><path class="ln" d="M8 48h104M30 22l14 26 16 58 16-58 14-26M44 48l16-26 16 26"/></svg><i class="bdrop" style="--s:16px;--x:92px;--y:-58px;--d:.85s"></i><i class="bdrop" style="--s:10px;--x:118px;--y:-20px;--d:.95s"></i><i class="bdrop" style="--s:22px;--x:-96px;--y:44px;--d:.9s"></i><i class="bdrop" style="--s:8px;--x:-74px;--y:-64px;--d:1s"></i><i class="bdrop" style="--s:13px;--x:70px;--y:70px;--d:1.05s"></i><i class="bdrop sys"></i></div><div class="wm">RUBBY</div><div class="bbar"><i></i></div></div>
 
@@ -422,7 +422,7 @@ button[hidden],.btn[hidden]{display:none!important}
     <button class="sat off" onclick="power('shutdown')"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Éteindre</span></button>
     <button class="power off" id="powerBtn" onclick="togglePower()"><span class="ring"></span><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></button>
   </div>
-  <p class="plabel" id="powerLabel">PC éteint : appuie au centre pour savoir comment l’allumer à distance</p>
+  <p class="plabel" id="powerLabel">PC éteint : appuie au centre pour l’allumer</p>
   <div class="homex"><button onclick="rcShot()"><i>📸</i>Capture</button><button onclick="pwTimer()" id="tmBtn"><i>⏲</i>Plus tard</button><button onclick="rcWins()"><i>🗔</i>Fenêtres</button><button onclick="rcProcs()"><i>📊</i>Tâches</button></div>
   <div id="homeNow" hidden></div>
   <div id="favs"></div>
@@ -608,7 +608,7 @@ async function cmd(type,payload){if(!pc.online){toast('PC hors ligne');return;}t
 function sendKey(k){cmd('key',k);}
 function togglePower(){if(pc.online){toast('PC allumé : utilise Éteindre, Redémarrer, Veille ou Verrouiller autour du bouton');return;}if(!CFG){toast("Relie ton PC d'abord");return;}sheet(`<b>Allumer le PC à distance</b><p class="sub" style="margin:6px 0 12px">Un PC éteint ne peut pas recevoir d’ordre par Internet : il faut un appareil resté allumé chez toi.</p><div class="card list" style="margin:0"><div class="it"><div class="ic">📡</div><div><b>Appli de ta box</b><small>Freebox, Livebox, SFR, Bbox : fonction « réveil du PC » (Wake on LAN), à activer dans le BIOS et Windows</small></div></div><div class="it"><div class="ic">🔌</div><div><b>Prise connectée</b><small>Avec le réglage BIOS « allumer au retour du courant »</small></div></div><div class="it"><div class="ic">🌙</div><div><b>Astuce</b><small>Mets plutôt le PC en veille : il se réveille vite et consomme très peu</small></div></div></div><button class="btn ghost" data-a="x" style="margin-top:10px">Compris</button>`,(a,o)=>o.remove());}
 function power(a){if(!pc.online){toast('PC hors ligne');return;}if((a==='shutdown'||a==='restart')&&!confirm(a==='shutdown'?'Éteindre le PC ?':'Redémarrer le PC ?'))return;cmd('power',a);toast({lock:'PC verrouillé',sleep:'Mise en veille…',restart:'Redémarrage…',shutdown:'Extinction…'}[a]);}
-function setOnline(on,info){pc.online=on;info=info||{};on?APP.setAttribute('data-on',''):APP.removeAttribute('data-on');$('#pcdot').classList.toggle('on',on);$('#pcstate').textContent=on?'En ligne':'Hors ligne';if(info.name)$('#pcname').textContent=info.name;$('#pcping').textContent=on&&info.ping?info.ping+' ms':'';const pb=$('#powerBtn');pb.classList.toggle('off',!on);pb.classList.remove('loading');$('#powerLabel').textContent=on?'PC allumé — tout est prêt':'PC éteint : appuie au centre pour savoir comment l’allumer à distance';const off=$('#rcOff');if(off)off.querySelector('b').textContent=on?'Connecté — en attente de l’image':'PC hors ligne';const n=$('#barNet');if(n)n.classList.toggle('on',on);}
+function setOnline(on,info){pc.online=on;info=info||{};on?APP.setAttribute('data-on',''):APP.removeAttribute('data-on');$('#pcdot').classList.toggle('on',on);$('#pcstate').textContent=on?'En ligne':'Hors ligne';if(info.name)$('#pcname').textContent=info.name;$('#pcping').textContent=on&&info.ping?info.ping+' ms':'';const pb=$('#powerBtn');pb.classList.toggle('off',!on);pb.classList.remove('loading');$('#powerLabel').textContent=on?'PC allumé — tout est prêt':'PC éteint : appuie au centre pour l’allumer';const off=$('#rcOff');if(off)off.querySelector('b').textContent=on?'Connecté — en attente de l’image':'PC hors ligne';const n=$('#barNet');if(n)n.classList.toggle('on',on);}
 let pollT=null;function startPoll(){clearInterval(pollT);poll();pollT=setInterval(poll,4000);}
 async function poll(){if(!CFG)return;try{const r=await sb('rc_status?device=eq.'+CFG.device+'&select=*&order=at.desc&limit=1');if(r&&r[0]&&Date.now()-new Date(r[0].at).getTime()<15000)setOnline(true,r[0].info||{});else setOnline(false);}catch(e){setOnline(false);}}
 
@@ -667,7 +667,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION='3.3.0';
+const APP_VERSION='3.3.1';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();
