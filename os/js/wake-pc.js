@@ -51,6 +51,17 @@
     sfr: { n: 'SFR / RED', t: 'Chez toi (sur le Wi-Fi), une appli « Wake on LAN » avec l’adresse MAC suffit. Depuis l’extérieur, la solution la plus sûre est une <b>prise connectée</b> + le réglage BIOS « rallumer après coupure de courant ».' },
     autre: { n: 'Autre', t: 'Chez toi : appli « Wake on LAN » + adresse MAC. Partout ailleurs : <b>prise connectée</b> + réglage BIOS « rallumer après coupure de courant ».' }
   };
+  /* où se trouve le réglage dans le BIOS, selon la marque de la carte mère (noms les plus courants) */
+  const BIOS = [
+    [/asus|rog/i, 'ASUS : touche <b>Suppr</b> ou <b>F2</b> → Advanced Mode (F7) → Advanced → APM Configuration → <b>Power On By PCI-E</b> : Enabled, <b>ErP Ready</b> : Disabled.'],
+    [/micro-star|msi/i, 'MSI : touche <b>Suppr</b> → Settings → Advanced → Wake Up Event Setup → <b>Resume By PCI-E Device</b> : Enabled ; Power Management Setup → <b>ErP Ready</b> : Disabled.'],
+    [/gigabyte|aorus/i, 'Gigabyte : touche <b>Suppr</b> → Settings → Platform Power → <b>Wake on LAN</b> : Enabled, <b>ErP</b> : Disabled.'],
+    [/asrock/i, 'ASRock : touche <b>F2</b> ou <b>Suppr</b> → Advanced → ACPI Configuration → <b>PCIE Devices Power On</b> : Enabled ; Deep Sleep : Disabled.'],
+    [/dell|alienware/i, 'Dell / Alienware : touche <b>F2</b> → Power Management → <b>Wake on LAN</b> : LAN Only ; <b>Deep Sleep Control</b> : Disabled.'],
+    [/hewlett|hp\b/i, 'HP : touche <b>F10</b> → Advanced → Power Management Options (ou Built-In Device Options) → <b>S5 Wake on LAN</b> : activé.'],
+    [/lenovo/i, 'Lenovo : touche <b>F1</b> ou <b>F2</b> → Power → <b>Wake on LAN</b> : Enabled (Automatic) ; <b>Enhanced Power Saving Mode</b> : Disabled.']
+  ];
+  const biosTip = board => { const b = BIOS.find(([re]) => re.test(board || '')); return b ? b[1] : 'Touche <b>Suppr</b> ou <b>F2</b> à l’allumage → cherche <b>Wake on LAN</b> / « Power On By PCI-E » → <b>Activé</b>, et « ErP » / « Deep Sleep » → <b>Désactivé</b>.'; };
   N.app({ id: 'allumage', name: 'Allumage à distance', icon: 'power', color: '#16a34a', cat: 'Système', system: true, single: true, w: 640, h: 640, desc: 'Allumer ce PC depuis ton téléphone (Rubby Mobile).',
     async launch(win) {
       let st = null, busy = false, box = N.storage.get('wake.box', '');
@@ -60,7 +71,7 @@
           <section class="rbw-hero ${ok ? 'ok' : ''}"><div class="rbw-ic">${N.ic('power', 34)}</div><div><h2>${!st ? 'Vérification…' : ok ? 'Prêt à être allumé depuis ton téléphone' : 'Encore quelques réglages'}</h2>
             <p class="nv-mut">${st ? esc(st.host || '') + (st.board ? ' · ' + esc(st.board) : '') : 'Rubby regarde ta carte réseau…'}</p></div></section>
           ${st ? `<section class="rbs-card">${st.checks.map(c => `<div class="rbw-ck ${c.ok ? 'ok' : 'no'}"><i>${c.ok ? '✓' : '!'}</i><span>${esc(c.t)}</span></div>`).join('')}
-            <div class="rbw-ck info"><i>i</i><span>Une seule fois dans le BIOS du PC (touche Suppr ou F2 à l’allumage) : <b>Wake on LAN</b> / « Power On By PCI-E » sur <b>Activé</b>, et « ErP » sur <b>Désactivé</b>.</span></div>
+            <div class="rbw-ck info"><i>i</i><span><b>Une seule fois dans le BIOS</b> (Windows ne peut pas le faire à ta place). ${biosTip(st.board)}</span></div>
             <div class="rbs-row"><div><b>Tout préparer</b><p class="nv-mut">Windows te demande ton accord. Le réseau se coupe 2 ou 3 secondes pendant le réglage.</p></div><button class="nv-btn sm pri" data-x="prep" ${busy ? 'disabled' : ''}>${busy ? 'Réglage…' : ok ? 'Refaire' : 'Préparer'}</button></div></section>` : ''}
           ${m ? `<section class="rbs-card"><div class="rbs-row"><div><b>Adresse MAC de ce PC</b><p class="nv-mut">C’est l’« identité » que ton téléphone envoie pour l’allumer. Rubby Mobile la connaît déjà.</p></div><code class="rbw-mac">${esc(m)}</code><button class="nv-btn sm" data-x="copy">Copier</button></div></section>` : ''}
           <section class="rbs-card"><div class="rbs-row"><div><b>Ta box</b><p class="nv-mut">Pour te donner la bonne méthode.</p></div><div class="rbw-box">${Object.entries(BOX).map(([k, b]) => `<button class="nv-btn sm ${box === k ? 'pri' : ''}" data-box="${k}">${b.n}</button>`).join('')}</div></div>

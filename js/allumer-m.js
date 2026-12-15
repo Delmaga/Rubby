@@ -102,6 +102,8 @@
   if (home && !document.getElementById('wkHomeBtn')) {
     const ref = home.querySelector('.btn.ghost'); const b = document.createElement('button'); b.id = 'wkHomeBtn'; b.className = 'btn ghost'; b.style.cssText = 'margin:0 0 10px;border-color:#22c55e88;background:linear-gradient(135deg,#16a34a33,#22c55e14);font-weight:700'; b.textContent = '⚡ Allumer mon PC'; b.onclick = open;
     if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling); else home.appendChild(b);
-    const upd = () => { b.hidden = typeof RL !== 'undefined' && !!RL.online; }; upd(); try { RL.on('state', upd); } catch (e) {}
+    let info = null; const upd = () => { b.hidden = typeof RL !== 'undefined' && !!RL.online; b.textContent = '⚡ Allumer mon PC' + (info ? (info.ready ? ' · prêt' : ' · à préparer sur le PC') : ''); }; upd(); try { RL.on('state', upd); } catch (e) {}
+    /* petit état « prêt / à préparer » sur le bouton, d'après la fiche publiée par le PC */
+    setTimeout(async () => { try { const all = await cards(), want = (typeof RL !== 'undefined' && RL.cfg && RL.cfg.name) || LS.getItem('rubby.wake.pc') || ''; const l = Object.values(all); info = l.find(p => want && p.host && p.host.toLowerCase() === want.toLowerCase()) || l[0] || null; upd(); } catch (e) {} }, 4000);
   }
 })();
