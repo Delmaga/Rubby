@@ -1,15 +1,15 @@
 {
- "version": "1.48.0",
- "file": "RubbyOS-Setup-1.48.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.48.0.exe",
- "size": 85911815,
+ "version": "1.49.0",
+ "file": "RubbyOS-Setup-1.49.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.49.0.exe",
+ "size": 85898430,
  "mandatory": true,
  "notes": [
-  "⚙️ Nouveau : Réglages du PC. Wi-Fi (réseaux, mot de passe), Bluetooth (activer, associer), son (choisir la sortie), écran (résolution, Hz, luminosité), alimentation, imprimantes et Mises à jour Windows, sans passer par Windows",
-  "📦 Installer et mettre à jour des applis (Claude, Discord, Steam…) directement depuis Rubby ; « Obtenir » dans le Store installe vraiment",
-  "Claude et les applis du Microsoft Store se lancent enfin, même quand Rubby remplace Windows",
-  "Explorateur : compresser/extraire en .zip, recherche dans les sous-dossiers, corbeille du PC (restaurer, vider), éjecter une clé USB ; les dossiers s'ouvrent dans Rubby, jamais dans Windows",
-  "Depuis le téléphone : installer des applis, choisir la sortie son, le mode d’énergie et le Bluetooth du PC"
+  "🎛️ Nouveau Centre de contrôle dans la barre : Wi-Fi, Bluetooth, Ne pas déranger, Mode jeu, Économie, volume, luminosité, sortie son, verrouiller / veille / éteindre",
+  "🎮 En jeu plein écran, les notifications attendent la fin de ta partie (fini les sorties du plein écran)",
+  "🗣️ Rubby comprend : « installe Discord », « mets le son sur le casque », « active le Bluetooth », « mode performance », « luminosité à 40 »…",
+  "⌨️ Win+X : Réglages du PC · Win+K : Bluetooth",
+  "Plus de liserés bleus dans le thème Système"
  ],
- "sha256": "c78d146e9c366429b39795ff0674ab2ff10ea5b8a11c0e21d0a23579651d4e3f"
+ "sha256": "ff4eb76e788dcfeec28e7e2b6cce40dd27efddaf9bdfec9f14796e049c429571"
 }
