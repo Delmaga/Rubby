@@ -1,11 +1,14 @@
 {
- "version": "1.89.0",
- "file": "RubbyOS-Setup-1.89.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.89.0.exe",
- "size": 86654483,
+ "version": "1.90.0",
+ "file": "RubbyOS-Setup-1.90.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.90.0.exe",
+ "size": 86646748,
  "mandatory": true,
  "notes": [
-  "🔌 Allumage : la ligne « Réveil par le réseau » se lit correctement avec les cartes réseau Realtek"
+  "🎨 Thèmes : Rubby / Minuit par défaut, Windows, macOS, Linux (Système et Rubby clair retirés)",
+  "🧹 Retirés : Game Bar, Rubby Cloud, Messages ; Mon espace seulement pour l’équipe",
+  "💻 L’appli Terminal ouvre le vrai CMD de Windows",
+  "⚡ Les mises à jour sont détectées tout de suite après leur sortie"
  ],
- "sha256": "356408bb0c3b95deca130d80df4ad970f5fa315f4a5af1f29d1724cf92307b02"
+ "sha256": "e81810b5bc603c01f46cc20e9be8fd0f7f50fd6fa5eae992dbb697dcb8a0b87e"
 }
