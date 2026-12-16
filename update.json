@@ -1,12 +1,11 @@
 {
- "version": "1.73.0",
- "file": "RubbyOS-Setup-1.73.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.73.0.exe",
- "size": 85931981,
+ "version": "1.74.0",
+ "file": "RubbyOS-Setup-1.74.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.74.0.exe",
+ "size": 85940728,
  "mandatory": true,
  "notes": [
-  "📂 « Ouvrir avec… » : choisis le logiciel qui ouvre un fichier, et garde ton choix",
-  "🔒 Comptes modérateur/staff : la Visionneuse reste limitée à leurs propres fichiers"
+  "📱 Depuis le téléphone : filmer l’écran du PC et coller un post-it sur le bureau"
  ],
- "sha256": "a3716301adeea9868f4ef3af05231674b13fcd695fa5bf17ee868b539c07611a"
+ "sha256": "077c9dc72026fd90a940f989442c80af48dbff51496d690f22aafd19b1c1ec3c"
 }
