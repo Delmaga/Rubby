@@ -205,6 +205,7 @@ async function backToWindows() {
 RN.on('rubby:closeRequest', () => { const fake = { clientX: innerWidth / 2 - 100, clientY: innerHeight / 2 - 80, preventDefault() {}, stopPropagation() {} }; N.shell.menu(fake, [{ h: 'Que veux-tu faire ?' }, ...N.shell.powerItems()]); });
 RN.on('rubby:summon', what => {
   if (what && typeof what === 'object' && what.open) return N.launch('pcfiles', { path: what.open });
+  if (what === 'cliphist' || what === 'project' || (typeof what === 'string' && what.startsWith('snap:'))) return;   /* gérés par pcset.js */
   if (what === 'desktop') return; if (what === 'files') return N.launch('pcfiles'); if (what === 'settings') return N.launch('settings');
   if (what === 'run') { try { return N.launch('run'); } catch (e) {} }
   if (typeof what === 'string' && what.startsWith('pcset')) { try { return N.launch('pcset', what.includes(':') ? { tab: what.split(':')[1] } : undefined); } catch (e) {} }

@@ -190,3 +190,6 @@ html.rb-behind *,html.rb-behind *::before,html.rb-behind *::after,html.rb-hidden
 .pcs-foot .nv-ib{font-size:15px}
 .mst-wg{display:flex;flex-direction:column;gap:6px}.mst-wgi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.mst-wgi div{flex:1;min-width:0}.mst-wgi b{display:block}.mst-wgi small{color:var(--mut);font-size:12px}
 .pcs-bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:5px 0 3px;overflow:hidden}.pcs-bar i{display:block;height:100%;border-radius:9px}
+.pcs-clips{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.pcs-clip{all:unset;cursor:pointer;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:110px;overflow:hidden}.pcs-clip:hover{background:color-mix(in srgb,var(--acc,#0ea5e9) 18%,transparent)}
+.pcs-proj{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:340px}.pcs-proj .pcs-tile{background:color-mix(in srgb,var(--ink) 7%,transparent);color:inherit}

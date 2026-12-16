@@ -266,3 +266,36 @@
     clearTimeout(vt); vt = setTimeout(() => { if (s.dataset.s === 'vol') RN.pc.volSet(val / 100).catch(() => {}); if (s.dataset.s === 'bright') RN.pc.bright(val).catch(() => {}); }, 80); });
   document.addEventListener('change', e => { const s = e.target.closest('.pcs-qs [data-s="out"]'); if (s) RN.pc.audioSet(s.value).catch(er => N.notify({ title: 'Son', body: clean(er) })); });
 })();
+
+/* ==========================================================================
+   RACCOURCIS WINDOWS REFAITS : Win+V (historique du presse-papiers), Win+P (écrans),
+   Win+flèches sur les fenêtres de Rubby.
+   ========================================================================== */
+(function () {
+  const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.on || !RN.clip) return;
+  const esc = N.esc;
+  function clipPanel() {
+    RN.clip.list().then(L => {
+      N.ui.dialog({ title: '📋 Presse-papiers', wide: true, html: L.length ? `<p class="nv-mut" style="margin:0 0 8px">Clique pour coller. (Gardé seulement tant que le PC est allumé.)</p><div class="pcs-clips">${L.map((t, i) => `<button class="pcs-clip" data-ci="${i}">${esc(t.length > 300 ? t.slice(0, 300) + '…' : t)}</button>`).join('')}</div>` : '<p class="nv-mut">Rien copié pour l’instant. Copie un texte (Ctrl+C) : il apparaîtra ici.</p>',
+        buttons: [{ l: 'Tout effacer', v: 'clear' }, { l: 'Fermer', v: null, pri: true }],
+        onOpen: o => o.addEventListener('click', e => { const b = e.target.closest('[data-ci]'); if (!b) return; const t = L[+b.dataset.ci]; const x = o.closest('.nv-dlg,.nv-ov') || o; const c = x.querySelector('.nv-btn.pri'); c && c.click(); RN.clip.paste(t); }) })
+        .then(v => { if (v === 'clear') RN.clip.clear(); });
+    });
+  }
+  function projPanel() {
+    N.ui.dialog({ title: '🖥️ Écrans', html: `<div class="pcs-proj">${[['pc', '💻', 'Écran du PC seulement'], ['dup', '🪞', 'Dupliquer'], ['ext', '↔️', 'Étendre'], ['second', '📺', 'Deuxième écran seulement']].map(([k, ic, l]) => `<button class="pcs-tile" data-pj="${k}"><i>${ic}</i><b>${l}</b></button>`).join('')}</div>`, buttons: [{ l: 'Fermer', v: null }],
+      onOpen: o => o.addEventListener('click', e => { const b = e.target.closest('[data-pj]'); if (!b) return; RN.project(b.dataset.pj); const x = o.closest('.nv-dlg,.nv-ov') || o; const c = x.querySelector('.nv-btn'); c && c.click(); }) });
+  }
+  function snapRubby(k) {
+    const w = N.wm && N.wm.focused; if (!w || w.closing) return;
+    if (k === 'win+40') return w.max ? N.wm.toggleMax(w, false) : N.wm.minimize(w);
+    if (k === 'win+38') return N.wm.toggleMax(w, true);
+    const A = N.wm.areaFor ? N.wm.areaFor(w) : N.wm.area(); if (w.max) N.wm.toggleMax(w, false);
+    const half = Math.round(A.w / 2); Object.assign(w.el.style, { left: (k === 'win+37' ? A.x : A.x + half) + 'px', top: A.y + 'px', width: half + 'px', height: A.h + 'px' });
+  }
+  RN.on('rubby:summon', what => {
+    if (what === 'cliphist') return clipPanel();
+    if (what === 'project') return projPanel();
+    if (typeof what === 'string' && what.startsWith('snap:')) return snapRubby(what.slice(5));
+  });
+})();
