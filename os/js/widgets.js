@@ -48,7 +48,8 @@
   N.widgets = { open, close, toggle: () => W.el ? close() : open() };
   if (RN && RN.on) RN.on('rubby:summon', w => { if (w === 'widgets') N.widgets.toggle(); });
   /* bouton météo dans la barre */
-  function btn() { const tray = document.querySelector('.nv-tray'); if (!tray) return setTimeout(btn, 2000); if (tray.querySelector('.wg-btn')) return; const b = document.createElement('button'); b.className = 'nv-tb wg-btn'; b.title = 'Widgets (Win+W)'; b.textContent = '🌤️'; b.onclick = e => { e.stopPropagation(); N.widgets.toggle(); }; tray.insertBefore(b, tray.firstChild);
-    const up = () => { const c = N.storage.get('widgets.meteo'); if (c && c.cur && c.ville === N.storage.get('widgets.ville')) { b.textContent = WMO(c.cur.weather_code)[0] + ' ' + Math.round(c.cur.temperature_2m) + '°'; } }; up(); setInterval(() => { meteo().then(up).catch(() => {}); }, 20 * 60e3); meteo().then(up).catch(() => {}); }
-  N.on && N.on('booted', () => setTimeout(btn, 1500)); setTimeout(btn, 4000);
+  const label = () => { const c = N.storage.get('widgets.meteo'); return c && c.cur && c.ville === N.storage.get('widgets.ville') ? WMO(c.cur.weather_code)[0] + ' ' + Math.round(c.cur.temperature_2m) + '°' : '🌤️'; };
+  function btn() { const tray = document.querySelector('.nv-tray'); if (!tray) return; let b = tray.querySelector('.wg-btn'); if (!b) { b = document.createElement('button'); b.className = 'nv-tb wg-btn'; b.title = 'Widgets (Win+W)'; b.onclick = e => { e.stopPropagation(); N.widgets.toggle(); }; tray.insertBefore(b, tray.firstChild); } const l = label(); if (b.textContent !== l) b.textContent = l; }
+  setInterval(btn, 2000); setInterval(() => meteo().then(btn).catch(() => {}), 20 * 60e3); setTimeout(() => meteo().then(btn).catch(() => {}), 5000);
+
 })();

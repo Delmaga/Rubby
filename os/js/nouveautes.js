@@ -4,8 +4,9 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026f';
+  const esc = N.esc, ED = 'decembre-2026g';
   const L = [
+    ['🗂️', 'Onglets dans l’Explorateur', 'Ctrl+T pour un nouvel onglet, Ctrl+W pour le fermer, clic molette sur un dossier pour l’ouvrir dans un onglet.', () => N.launch('pcfiles')],
     ['📂', 'Ouvrir avec…', 'Clic droit sur un fichier › « Ouvrir avec… » : choisis le logiciel (et coche « toujours ») sans passer par Windows.', () => N.launch('pcfiles')],
     ['🟨', 'Post-it sur le bureau', 'Colle des notes colorées sur ton fond d’écran, déplace-les, change leur couleur.', () => N.postit && N.postit.add()],
     ['🔁', 'Diaporama en fond d’écran', 'Dans la Visionneuse : « Dossier en fond » met toutes les photos d’un dossier en fond d’écran, qui changent toutes seules.', () => N.launch('visio')],
