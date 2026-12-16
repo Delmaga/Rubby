@@ -1,12 +1,12 @@
 {
- "version": "1.91.0",
- "file": "RubbyOS-Setup-1.91.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.91.0.exe",
- "size": 86654894,
+ "version": "1.92.0",
+ "file": "RubbyOS-Setup-1.92.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.92.0.exe",
+ "size": 86631461,
  "mandatory": true,
  "notes": [
-  "🗂️ Explorateur : quand tu glisses un fichier, tu vois ce que tu déplaces et vers quel dossier (comme Windows)",
-  "🔒 Réglages du PC › Alimentation : « Demander la connexion au réveil »"
+  "⚡ Veille rallumable : marche aussi quand Windows met le PC en veille tout seul (minuteur, écran de verrouillage)",
+  "⚡ Après une longue veille, la connexion est renouvelée avant de lire la demande du téléphone"
  ],
- "sha256": "770eeee598ccd5c73d0058d8fa1bea6f19c60665eb4289175882023874956abe"
+ "sha256": "eb7c92d1dafa3bd01cf5687b00f540fd67ff95db1d78431b92fcaa781a90d8a9"
 }
