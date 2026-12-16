@@ -1,11 +1,12 @@
 {
- "version": "1.75.0",
- "file": "RubbyOS-Setup-1.75.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.75.0.exe",
- "size": 85938945,
+ "version": "1.76.0",
+ "file": "RubbyOS-Setup-1.76.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.76.0.exe",
+ "size": 85949262,
  "mandatory": true,
  "notes": [
-  "🧠 Rubby connaît ses nouveautés : « ouvre mes widgets », « colle un post-it : … », « c’est quoi l’agenda ? », « quoi de neuf sur Rubby ? »"
+  "🗂️ Explorateur avec onglets (Ctrl+T, Ctrl+W, clic molette sur un dossier)",
+  "🌤️ La météo reste toujours affichée dans la barre"
  ],
- "sha256": "0616bcabec3bb92adf8a1790b3285ef339e8c73507c1792acc6931a96d96b033"
+ "sha256": "d381c0645c95082d1916b83026f97079ffa30758b8271a0ad25464bb5af91edd"
 }
