@@ -18,7 +18,7 @@
     sfr: { n: 'SFR / RED', how: ['Chez toi (Wi-Fi de la box) : une appli « Wake on LAN » avec l’adresse MAC ci-dessus.', 'Hors de chez toi : la solution sûre est la <b>prise connectée</b> (plus bas).'] },
     autre: { n: 'Autre', how: ['Chez toi : une appli « Wake on LAN » avec l’adresse MAC ci-dessus.', 'Partout ailleurs : la <b>prise connectée</b> (plus bas).'] }
   };
-  const PLUG = ['Une fois, dans le BIOS du PC (Suppr ou F2 à l’allumage) : « Restore on AC Power Loss » / « Après coupure de courant » → <b>Allumé (Power On)</b>.', 'Branche le PC sur une prise connectée Wi-Fi (Tapo, Meross, Konyks… environ 10 €).', 'Pour allumer : dans l’appli de la prise, coupe puis remets le courant → le PC démarre. Marche de partout, quelle que soit ta box.', 'Sur le PC : Réglages du PC → Alimentation → « Sauter l’écran de connexion de Windows », pour que Rubby démarre tout seul et se reconnecte.'];
+  const PLUG = ['Une fois, dans le BIOS du PC (Suppr ou F2 à l’allumage) : « Restore on AC Power Loss » / « Après coupure de courant » → <b>Allumé (Power On)</b>.', 'Branche le PC sur une prise connectée Wi-Fi (Tapo, Meross, Konyks… environ 10 €).', 'Pour allumer : dans l’appli de la prise, coupe le courant, <b>attends 30 secondes</b>, puis remets-le → le PC démarre. Marche de partout, quelle que soit ta box.', 'Sur le PC : Réglages du PC → Alimentation → « Sauter l’écran de connexion de Windows », pour que Rubby démarre tout seul et se reconnecte.'];
 
   async function cards() {
     const sb = M.sb, uid = M.uid(); if (!sb || !uid) return {};

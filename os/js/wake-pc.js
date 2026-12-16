@@ -19,7 +19,7 @@
   let lastSig = '';
   async function publish(st) {
     const a = A(); if (!a || !a.sb || !a.session || N.secondary || !st || !st.mac) return;
-    const card = { smart: st.smart || null, host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), at: Date.now() };
+    const card = { smart: st.smart || null, host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, laptop: st.laptop, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), at: Date.now() };
     const sig = JSON.stringify(Object.assign({}, card, { at: 0 })); if (sig === lastSig) return;
     let all = { pcs: {} };
     try { const { data } = await a.sb.storage.from('perso').download(path()); if (data) { const j = JSON.parse(await data.text()); if (j && j.pcs) all = j; } } catch (e) {}
@@ -84,6 +84,17 @@
     [/hewlett|hp\b/i, 'HP : touche <b>F10</b> → Advanced → Power Management Options (ou Built-In Device Options) → <b>S5 Wake on LAN</b> : activé.'],
     [/lenovo/i, 'Lenovo : touche <b>F1</b> ou <b>F2</b> → Power → <b>Wake on LAN</b> : Enabled (Automatic) ; <b>Enhanced Power Saving Mode</b> : Disabled.']
   ];
+  /* méthode « prise connectée » : le PC redémarre tout seul quand le courant revient */
+  const AC = [
+    [/asus|rog/i, 'ASUS : <b>Suppr</b> → Advanced Mode (F7) → Advanced → APM Configuration → <b>Restore AC Power Loss</b> : <b>Power On</b> → F10 pour enregistrer.'],
+    [/micro-star|msi/i, 'MSI : <b>Suppr</b> → Settings → Advanced → Power Management Setup → <b>Restore after AC Power Loss</b> : <b>Power On</b>.'],
+    [/gigabyte|aorus/i, 'Gigabyte : <b>Suppr</b> → Settings → Platform Power → <b>AC BACK</b> : <b>Always On</b>.'],
+    [/asrock/i, 'ASRock : <b>F2</b> → Advanced → Chipset Configuration (ou ACPI) → <b>Restore on AC/Power Loss</b> : <b>Power On</b>.'],
+    [/dell|alienware/i, 'Dell : <b>F2</b> → Power Management → <b>AC Recovery</b> (AC Behavior) : <b>Power On</b>.'],
+    [/hewlett|hp\b/i, 'HP : <b>F10</b> → Advanced → Boot Options / Power-On Options → <b>After Power Loss</b> : <b>On</b>.'],
+    [/lenovo/i, 'Lenovo : <b>F1</b> → Power → <b>After Power Loss</b> : <b>Power On</b>.']
+  ];
+  const acTip = board => { const b = AC.find(([re]) => re.test(board || '')); return b ? b[1] : '<b>Suppr</b> ou <b>F2</b> à l’allumage → cherche <b>Restore on AC Power Loss</b> / « AC Back » / « After Power Failure » → <b>Power On</b>.'; };
   const biosTip = board => { const b = BIOS.find(([re]) => re.test(board || '')); return b ? b[1] : 'Touche <b>Suppr</b> ou <b>F2</b> à l’allumage → cherche <b>Wake on LAN</b> / « Power On By PCI-E » → <b>Activé</b>, et « ErP » / « Deep Sleep » → <b>Désactivé</b>.'; };
   N.app({ id: 'allumage', name: 'Allumage à distance', icon: 'power', color: '#16a34a', cat: 'Système', system: true, single: true, w: 640, h: 640, desc: 'Allumer ce PC depuis ton téléphone (Rubby Mobile).',
     async launch(win) {
@@ -97,6 +108,8 @@
             <div class="rbw-ck info"><i>i</i><span><b>Une seule fois dans le BIOS</b> (Windows ne peut pas le faire à ta place). ${biosTip(st.board)}</span></div>
             <div class="rbs-row"><div><b>Tout préparer</b><p class="nv-mut">Windows te demande ton accord. Le réseau se coupe 2 ou 3 secondes pendant le réglage.</p></div><button class="nv-btn sm pri" data-x="prep" ${busy ? 'disabled' : ''}>${busy ? 'Réglage…' : ok ? 'Refaire' : 'Préparer'}</button></div></section>` : ''}
           ${m ? `<section class="rbs-card"><div class="rbs-row"><div><b>Adresse MAC de ce PC</b><p class="nv-mut">C’est l’« identité » que ton téléphone envoie pour l’allumer. Rubby Mobile la connaît déjà.</p></div><code class="rbw-mac">${esc(m)}</code><button class="nv-btn sm" data-x="copy">Copier</button></div></section>` : ''}
+          ${st ? `<section class="rbs-card"><div class="rbs-row"><div><b>🔌 Prise connectée · le plus simple</b><p class="nv-mut">${st.laptop ? '⚠️ Ce PC a une batterie (portable) : cette méthode ne marche pas, utilise plutôt la veille rallumable ci-dessous.' : 'Branche le PC sur une prise connectée Wi-Fi (ex. Tapo P110, type E). Depuis ton téléphone : coupe la prise, <b>attends 30 secondes</b>, rallume-la : le PC démarre. Active aussi l’ouverture de session automatique (Réglages du PC › Énergie).'}</p></div></div>
+            ${st.laptop ? '' : `<div class="rbw-ck info"><i>i</i><span><b>Une seule fois dans le BIOS</b> ${st.board ? '(carte mère : ' + esc(st.board) + ')' : ''} : ${acTip(st.board)}</span></div>`}</section>` : ''}
           ${st ? `<section class="rbs-card"><div class="rbs-row"><div><b>Veille rallumable · sans box, sans matériel</b><p class="nv-mut">« Éteindre » met le PC en veille. Toutes les ${(st.smart && st.smart.min) || 5} min il se réveille quelques secondes (écran éteint) pour voir si tu as appuyé sur « ⚡ Allumer » sur ton téléphone : oui → il reste allumé, non → il se rendort. Marche en Wi-Fi comme en câble.</p></div>
               <select class="nv-in" data-f="min" style="width:auto">${[3, 5, 10, 15, 30].map(m => `<option value="${m}" ${((st.smart && st.smart.min) || 5) === m ? 'selected' : ''}>toutes les ${m} min</option>`).join('')}</select>
               <button class="nv-btn sm ${st.smart && st.smart.on ? '' : 'pri'}" data-x="smart" ${busy ? 'disabled' : ''}>${st.smart && st.smart.on ? 'Désactiver' : 'Activer'}</button></div>

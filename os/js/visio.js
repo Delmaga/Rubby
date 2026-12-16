@@ -14,7 +14,7 @@
       const st = { path: args && args.path, list: [], i: 0, z: 1, rot: 0, dx: 0, dy: 0, slide: null };
       win.body.innerHTML = `<div class="vz"><header class="vz-bar"><button class="nv-btn sm" data-v="prev" title="Précédent (←)">‹</button><button class="nv-btn sm" data-v="next" title="Suivant (→)">›</button><b class="vz-t" data-t>Visionneuse</b><span class="vz-sp"></span>
         <span class="vz-img"><button class="nv-btn sm" data-v="zo" title="Zoom −">−</button><button class="nv-btn sm" data-v="z1" title="Taille réelle / ajuster" data-zl>100 %</button><button class="nv-btn sm" data-v="zi" title="Zoom +">+</button><button class="nv-btn sm" data-v="rot" title="Pivoter (R)">⟳</button><button class="nv-btn sm" data-v="slide" title="Diaporama">▶ Diaporama</button><button class="nv-btn sm" data-v="wall" title="Mettre en fond d’écran">🖼️ Fond d’écran</button><button class="nv-btn sm" data-v="wallshow" title="Toutes les photos de ce dossier en fond d’écran, qui changent toutes les 10 min">🔁 Dossier en fond</button></span>
-        <button class="nv-btn sm" data-v="pick" title="Ouvrir un fichier">📂 Ouvrir</button><button class="nv-btn sm" data-v="folder" title="Voir dans l’Explorateur Rubby">🗂️</button><button class="nv-btn sm" data-v="full" title="Plein écran (F)">⛶</button></header>
+        ${RN.link && RN.link.sendFile ? '<button class="nv-btn sm" data-v="phone" title="Envoyer au téléphone">📱</button>' : ''}<button class="nv-btn sm" data-v="pick" title="Ouvrir un fichier">📂 Ouvrir</button><button class="nv-btn sm" data-v="folder" title="Voir dans l’Explorateur Rubby">🗂️</button><button class="nv-btn sm" data-v="full" title="Plein écran (F)">⛶</button></header>
         <main class="vz-stage" data-stage tabindex="0"></main><footer class="vz-strip" data-strip></footer></div>`;
       const $ = s => win.body.querySelector(s), stage = $('[data-stage]');
       const cur = () => st.list[st.i] || st.path;
@@ -44,6 +44,7 @@
         else if (a === 'slide') { if (st.slide) { clearInterval(st.slide); st.slide = null; } else { st.slide = setInterval(() => { if (!win.body.isConnected) return clearInterval(st.slide); const n = st.list.findIndex((p, k) => k > st.i && IMG.test(p)); st.i = n >= 0 ? n : Math.max(0, st.list.findIndex(p => IMG.test(p))); show(); }, 4000); } $('[data-v=slide]').textContent = st.slide ? '⏸ Pause' : '▶ Diaporama'; }
         else if (a === 'wall') { try { N.pcWall = await RN.fs.mediaUrl(cur()); N.settings.set('look.wall', { type: 'pcimg', path: cur(), t: Date.now() }); toast('Fond d’écran changé', base(cur())); } catch (e) { toast('Fond d’écran', e.message); } }
         else if (a === 'wallshow') { N.wallShow.start(dirOf(cur()), 10); toast('Diaporama de fond d’écran', 'Les photos de ce dossier changent toutes les 10 min. (Réglages du PC › Écran pour l’arrêter)'); }
+        else if (a === 'phone') RN.link.sendFile(cur()).then(() => toast('Envoyé au téléphone 📱', base(cur()))).catch(e => toast('Envoi impossible', e.message));
         else if (a === 'pick') { try { const r = await RN.fs.pick(); const p = Array.isArray(r) ? r[0] : r && r.path || r; if (p) { st.path = p; await loadList(); show(); } } catch (e) {} }
         else if (a === 'folder') N.launch('pcfiles', { path: dirOf(cur()), select: cur() });
         else if (a === 'pdf') RN.fs.pdf(cur()).catch(e => toast('PDF', e.message));
@@ -54,7 +55,7 @@
       stage.addEventListener('wheel', e => { if (!stage.querySelector('.vz-im')) return; e.preventDefault(); st.z = Math.max(.1, Math.min(8, st.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); tf(); }, { passive: false });
       let drag = null; stage.addEventListener('pointerdown', e => { if (!e.target.closest('.vz-im') || st.z <= 1) return; drag = { x: e.clientX - st.dx, y: e.clientY - st.dy }; stage.setPointerCapture(e.pointerId); });
       stage.addEventListener('pointermove', e => { if (!drag) return; st.dx = e.clientX - drag.x; st.dy = e.clientY - drag.y; tf(); }); stage.addEventListener('pointerup', () => { drag = null; });
-      win.body.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; const k = e.key; if (k === 'ArrowRight') go(1); else if (k === 'ArrowLeft') go(-1); else if (k === '+' || k === '=') act('zi'); else if (k === '-') act('zo'); else if (k === 'r' || k === 'R') act('rot'); else if (k === 'f' || k === 'F') act('full'); else return; e.preventDefault(); });
+      win.body.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; const k = e.key; const md = stage.querySelector('video,audio'); if (md && (k === ' ' || k === 'k' || k === 'j' || k === 'l')) { e.preventDefault(); if (k === 'j') md.currentTime = Math.max(0, md.currentTime - 10); else if (k === 'l') md.currentTime += 10; else md.paused ? md.play() : md.pause(); return; } if (k === 'ArrowRight') go(1); else if (k === 'ArrowLeft') go(-1); else if (k === '+' || k === '=') act('zi'); else if (k === '-') act('zo'); else if (k === 'r' || k === 'R') act('rot'); else if (k === 'f' || k === 'F') act('full'); else return; e.preventDefault(); });
       if (st.path) loadList().then(show); else show();
     } });
 
