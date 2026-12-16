@@ -90,7 +90,11 @@
           busy('Alimentation…'); const p = await RN.pc.power(); if (tab !== 'alim') return;
           const nice = n => /utilis|ultim/i.test(n) ? '🚀 ' + n : /perf|élev/i.test(n) ? '⚡ ' + n : /économ|saver|eco/i.test(n) ? '🍃 ' + n : '⚖️ ' + n;
           main.innerHTML = `<h2>Alimentation</h2><section class="rbs-card pcs-list">${p.plans.map(x => `<div class="pcs-it ${x.on ? 'cur' : ''}"><div class="pcs-n"><b>${esc(nice(x.name))}</b></div>${x.on ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm" data-p="${x.id}">Choisir</button>`}</div>`).join('')}</section>
-            <section class="rbs-card"><div class="rbs-row"><div><b>Allumer ce PC depuis mon téléphone</b><p class="nv-mut">Veille rallumable, sans box.</p></div><button class="nv-btn sm" data-open="allumage">Ouvrir</button></div></section>`;
+            <section class="rbs-card"><div class="rbs-row"><div><b>Allumer ce PC depuis mon téléphone</b><p class="nv-mut">Veille rallumable, sans box.</p></div><button class="nv-btn sm" data-open="allumage">Ouvrir</button></div></section>
+            <h3>Démarrage</h3><section class="rbs-card"><div class="rbs-row"><div><b>Sauter l’écran de connexion de Windows</b><p class="nv-mut" data-al>…</p></div><button class="nv-btn sm" data-al-t>…</button></div></section>`;
+          RN.pc.autoLogon().then(st => { const p2 = main.querySelector('[data-al]'), b2 = main.querySelector('[data-al-t]'); if (!p2) return; main.dataset.al = st.on ? '1' : '0';
+            p2.textContent = st.on ? 'Activé : au démarrage, Windows s’ouvre tout seul et Rubby t’accueille directement (pratique aussi pour rallumer le PC à distance).' : 'Au démarrage, Windows s’ouvre tout seul : seul l’écran de connexion Rubby reste. Ton mot de passe Windows est rangé dans le coffre secret de Windows, jamais en clair.';
+            b2.textContent = st.on ? 'Désactiver' : 'Activer'; b2.classList.toggle('pri', !st.on); }).catch(() => {});
         },
         async impr() {
           busy('Imprimantes…'); const l = await RN.pc.printers(); if (tab !== 'impr') return;
@@ -141,6 +145,9 @@
           if (d.ua) { main.querySelectorAll('[data-u]').forEach(b => b.click()); return; }
           if (d.wr) { if (await N.ui.confirm('Redémarrer', 'Redémarrer le PC maintenant pour finir les mises à jour ?', 'Redémarrer')) RN.power('restart'); return; }
           if (d.wi) { wuRunning = true; go('wu'); toast('Mises à jour Windows', 'Installation lancée'); RN.pc.wuInstall().then(r => { wuRunning = false; toast('Mises à jour Windows', r.nothing ? 'Rien à installer' : r.ok ? (r.reboot ? 'Installées : redémarre le PC pour finir' : 'Installées ✓') : 'Certaines mises à jour ont échoué'); if (tab === 'wu') go('wu'); }).catch(er => { wuRunning = false; toast('Mises à jour Windows', clean(er)); if (tab === 'wu') go('wu'); }); return; }
+          if ('alT' in d) { const on = main.dataset.al !== '1'; let pw = null;
+            if (on) { pw = await N.ui.dialog({ title: 'Connexion automatique à Windows', html: '<p class="nv-mut">Entre ton mot de passe <b>Windows</b> (celui de ta session, pas celui de Rubby). Il est chiffré et rangé dans le coffre secret de Windows. Windows te demandera ensuite ton accord.</p><p class="nv-mut">Attention : n’importe qui allumant le PC arrivera sur l’écran de connexion Rubby.</p><label class="nv-lbl">Mot de passe Windows<input class="nv-in" type="password" autocomplete="off"></label>', buttons: [{ l: 'Annuler', v: null }, { l: 'Activer', v: o => o.querySelector('input').value, pri: true }] }); if (!pw) return; }
+            t.disabled = true; t.textContent = '…'; await RN.pc.autoLogonSet(on, pw); pw = null; toast('Démarrage', on ? 'Connexion automatique activée' : 'Connexion automatique désactivée'); return go('alim'); }
           if (d.s) return search();
           if (d.inst) { const j = await RN.pc.wgRun('install', d.inst); jobs.set(j.id, j); paintJobs(); return; }
         } catch (er) { toast('Réglages du PC', clean(er)); if (d.c != null || d.pair) go(tab); }
