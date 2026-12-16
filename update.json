@@ -1,13 +1,11 @@
 {
- "version": "1.88.0",
- "file": "RubbyOS-Setup-1.88.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.88.0.exe",
- "size": 86687468,
+ "version": "1.89.0",
+ "file": "RubbyOS-Setup-1.89.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.89.0.exe",
+ "size": 86654483,
  "mandatory": true,
  "notes": [
-  "✳ Claude Code dans Rubby : nouvelle Invite de commandes (vrai terminal PowerShell / CMD avec onglets) et bouton « Claude Code »",
-  "📂 Clic droit sur un dossier › « Lancer Claude Code ici » ou « Ouvrir dans le terminal »",
-  "🧠 « Rubby, lance Claude Code »"
+  "🔌 Allumage : la ligne « Réveil par le réseau » se lit correctement avec les cartes réseau Realtek"
  ],
- "sha256": "abe71e5b01764882e614f6b362d700ec96cf5ff41dd54fbc45437d131d80f956"
+ "sha256": "356408bb0c3b95deca130d80df4ad970f5fa315f4a5af1f29d1724cf92307b02"
 }
