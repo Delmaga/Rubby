@@ -1,14 +1,12 @@
 {
- "version": "1.46.0",
- "file": "RubbyOS-Setup-1.46.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.46.0.exe",
- "size": 85901019,
+ "version": "1.47.0",
+ "file": "RubbyOS-Setup-1.47.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.47.0.exe",
+ "size": 85876653,
  "mandatory": true,
  "notes": [
-  "Fini la boucle au démarrage : Rubby ne redémarre plus en boucle et ne redemande plus le mot de passe après la connexion",
-  "Plus de fenêtres noires (CMD) qui clignotent, même en jeu ; Rubby se fait plus discret pendant tes parties",
-  "Plus de contours bleus autour des applis, des icônes et des boutons ; nouvel écran de connexion",
-  "Nouveau : « Allumage à distance » (Système Rubby) pour rallumer ce PC depuis ton téléphone"
+  "😴 Nouveau : la veille rallumable. Allume ton PC depuis ton téléphone sans box ni matériel, en Wi-Fi comme en câble (Système Rubby → Allumer ce PC depuis mon téléphone)",
+  "Toutes les corrections de la 1.46 : plus de boucle à la connexion, plus de fenêtres CMD, plus de contours bleus"
  ],
- "sha256": "708bf3af36559d633ab0e4243e5c387e25364f9cf5c2b4f7fb998dec2ebf4ab7"
+ "sha256": "12bc7cac0f50f55e663ba3897c25e2b7b0b9512f8b78fccfba5bdc710154af76"
 }
