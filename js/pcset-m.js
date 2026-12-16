@@ -66,3 +66,19 @@
   const row = document.querySelector('.homex');
   if (row && !document.getElementById('pcsetBtn')) { const b = document.createElement('button'); b.id = 'pcsetBtn'; b.innerHTML = '<i>⚙️</i>Réglages'; b.onclick = () => open(); row.appendChild(b); }
 })();
+
+/* vignette en direct de l'écran du PC sur l'accueil (toutes les 15 s quand l'appli est ouverte) */
+(function () {
+  const box = document.getElementById('pcThumb'); if (!box || typeof RL === 'undefined') return;
+  const img = box.querySelector('img'); let busy = false, fails = 0;
+  const tick = async () => {
+    const h = document.getElementById('s-home'), homeOn = h && h.classList.contains('on');
+    if (!RL.online || document.hidden || !homeOn || localStorage.getItem('rubby.thumb') === '0') { if (!RL.online) box.hidden = true; return; }
+    if (busy || fails > 3) return; busy = true;
+    try { const d = await RL.cmd({ t: 'thumb' }); if (typeof d === 'string' && d.startsWith('data:image')) { img.src = d; box.hidden = false; fails = 0; } else fails++; } catch (e) { fails++; }
+    busy = false;
+  };
+  RL.on('state', s => { fails = 0; if (s === 'online') setTimeout(tick, 1500); else box.hidden = true; });
+  setInterval(tick, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+})();
