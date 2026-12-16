@@ -1,12 +1,15 @@
 {
- "version": "1.47.0",
- "file": "RubbyOS-Setup-1.47.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.47.0.exe",
- "size": 85876653,
+ "version": "1.48.0",
+ "file": "RubbyOS-Setup-1.48.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.48.0.exe",
+ "size": 85911815,
  "mandatory": true,
  "notes": [
-  "😴 Nouveau : la veille rallumable. Allume ton PC depuis ton téléphone sans box ni matériel, en Wi-Fi comme en câble (Système Rubby → Allumer ce PC depuis mon téléphone)",
-  "Toutes les corrections de la 1.46 : plus de boucle à la connexion, plus de fenêtres CMD, plus de contours bleus"
+  "⚙️ Nouveau : Réglages du PC. Wi-Fi (réseaux, mot de passe), Bluetooth (activer, associer), son (choisir la sortie), écran (résolution, Hz, luminosité), alimentation, imprimantes et Mises à jour Windows, sans passer par Windows",
+  "📦 Installer et mettre à jour des applis (Claude, Discord, Steam…) directement depuis Rubby ; « Obtenir » dans le Store installe vraiment",
+  "Claude et les applis du Microsoft Store se lancent enfin, même quand Rubby remplace Windows",
+  "Explorateur : compresser/extraire en .zip, recherche dans les sous-dossiers, corbeille du PC (restaurer, vider), éjecter une clé USB ; les dossiers s'ouvrent dans Rubby, jamais dans Windows",
+  "Depuis le téléphone : installer des applis, choisir la sortie son, le mode d’énergie et le Bluetooth du PC"
  ],
- "sha256": "12bc7cac0f50f55e663ba3897c25e2b7b0b9512f8b78fccfba5bdc710154af76"
+ "sha256": "c78d146e9c366429b39795ff0674ab2ff10ea5b8a11c0e21d0a23579651d4e3f"
 }
