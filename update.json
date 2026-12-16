@@ -1,11 +1,13 @@
 {
- "version": "1.81.0",
- "file": "RubbyOS-Setup-1.81.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.81.0.exe",
- "size": 85985536,
+ "version": "1.82.0",
+ "file": "RubbyOS-Setup-1.82.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.82.0.exe",
+ "size": 85926810,
  "mandatory": true,
  "notes": [
-  "🎞️ Fond d’écran animé : une vidéo en boucle sur le bureau (pause automatique pendant les jeux)"
+  "📌 Explorateur : épingle tes dossiers à l’accès rapide, et retrouve tes fichiers récents",
+  "🔒 Lecteur PDF verrouillé sur le fichier ouvert",
+  "🐞 Clic droit sur un dossier : plus d’options de fichier en trop"
  ],
- "sha256": "76d12ff00bc1a6eb6ed910577a93b1129e6fe102febdef1b647669b01c9d07c1"
+ "sha256": "9e977e4e5b4e4bc4533e63af37b5090727ca03298c1314b0607e9e9c82857c23"
 }
