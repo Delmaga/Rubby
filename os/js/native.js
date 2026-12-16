@@ -207,6 +207,7 @@ RN.on('rubby:summon', what => {
   if (what && typeof what === 'object' && what.open) return N.launch('pcfiles', { path: what.open });
   if (what === 'cliphist' || what === 'project' || what === 'emoji' || (typeof what === 'string' && (what.startsWith('snap:') || what.startsWith('barapp:')))) return;   /* gérés par pcset.js */
   if (what === 'rec') { if (N.rec) N.rec.toggle(); return; }
+  if (what === 'widgets') return;
   if (what === 'desktop') return; if (what === 'files') return N.launch('pcfiles'); if (what === 'settings') return N.launch('settings');
   if (what === 'run') { try { return N.launch('run'); } catch (e) {} }
   if (what === 'taskmgr') { try { return N.launch('taskmgr'); } catch (e) {} }
