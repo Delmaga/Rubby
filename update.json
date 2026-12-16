@@ -1,11 +1,13 @@
 {
- "version": "1.87.0",
- "file": "RubbyOS-Setup-1.87.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.87.0.exe",
- "size": 85943103,
+ "version": "1.88.0",
+ "file": "RubbyOS-Setup-1.88.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.88.0.exe",
+ "size": 86687468,
  "mandatory": true,
  "notes": [
-  "🖼️ Visionneuse : menu ⋯ (Ouvrir avec…, Imprimer, Copier le chemin, Afficher dans l’Explorateur)"
+  "✳ Claude Code dans Rubby : nouvelle Invite de commandes (vrai terminal PowerShell / CMD avec onglets) et bouton « Claude Code »",
+  "📂 Clic droit sur un dossier › « Lancer Claude Code ici » ou « Ouvrir dans le terminal »",
+  "🧠 « Rubby, lance Claude Code »"
  ],
- "sha256": "e1e45cc82cbbbdfb16fbd03754f532d6929d6b22adde806d4c29cc7962dda353"
+ "sha256": "abe71e5b01764882e614f6b362d700ec96cf5ff41dd54fbc45437d131d80f956"
 }
