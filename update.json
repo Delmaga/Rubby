@@ -1,12 +1,11 @@
 {
- "version": "1.53.0",
- "file": "RubbyOS-Setup-1.53.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.53.0.exe",
- "size": 85905881,
+ "version": "1.54.0",
+ "file": "RubbyOS-Setup-1.54.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.54.0.exe",
+ "size": 85912343,
  "mandatory": true,
  "notes": [
-  "🚀 Réglages du PC → Au démarrage : choisis les applis qui se lancent toutes seules (le PC démarre plus vite)",
-  "🗑️ Applis : désinstaller une appli directement depuis Rubby"
+  "💾 Réglages du PC → Stockage : place libre de chaque disque, ce qui prend de la place, nettoyage des fichiers temporaires"
  ],
- "sha256": "906b241e8283b039f63dde9b1773c07563680765979c094ebf7369b5cf5c7a8b"
+ "sha256": "fadef38d3461203ef4932c782f61483f3d8ef8ce65c281d9ee83ea063cc3af64"
 }
