@@ -41,6 +41,7 @@ const CAT = [
   G('ets2', 'Euro Truck Simulator 2', 'SCS Software', 'Simulation', false, 'https://eurotrucksimulator2.com', 'Steam', 'Conduis des poids lourds à travers l’Europe.', 4.7),
   G('fc', 'EA SPORTS FC', 'Electronic Arts', 'Sport', false, 'https://www.ea.com/games/ea-sports-fc', 'EA App / Steam', 'La simulation de football d’EA SPORTS.', 3.8),
   G('msfs', 'Microsoft Flight Simulator', 'Asobo Studio', 'Simulation', false, 'https://www.flightsimulator.com', 'Steam / Xbox', 'Pilote dans le monde entier en temps réel.', 4.5),
+  A('claude', 'Claude', 'Anthropic', 'Productivité', 'https://claude.ai/download', 'L’assistant IA d’Anthropic : écrire, coder, chercher, réfléchir.', 4.8),
   A('discord', 'Discord', 'Discord Inc.', 'Social', 'https://discord.com/download', 'Discute en vocal, vidéo et texte avec tes amis et communautés.', 4.5),
   A('spotify', 'Spotify', 'Spotify AB', 'Musique', 'https://www.spotify.com/download', 'Des millions de titres et de podcasts.', 4.6),
   A('steam', 'Steam', 'Valve', 'Jeux', 'https://store.steampowered.com/about/', 'La plus grande boutique de jeux PC.', 4.6),
