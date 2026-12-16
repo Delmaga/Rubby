@@ -1,12 +1,11 @@
 {
- "version": "1.84.0",
- "file": "RubbyOS-Setup-1.84.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.84.0.exe",
- "size": 85929749,
+ "version": "1.85.0",
+ "file": "RubbyOS-Setup-1.85.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.85.0.exe",
+ "size": 85947604,
  "mandatory": true,
  "notes": [
-  "🔔 Clique sur une notification pour aller au bon endroit (vidéo enregistrée → Visionneuse, rappel → Agenda du jour)",
-  "🌤️ Widgets : saisie de la ville plus jolie"
+  "🧠 Demande à Rubby « comment allumer mon PC à distance ? », elle t’explique tout"
  ],
- "sha256": "baa638a7a31a816dca1145317180c9348036ac836254cce245105c498e9aecd0"
+ "sha256": "50988e228b9468fc25be06569d317df173a8d0847ad87ac126fc87a7495fec9b"
 }
