@@ -1,12 +1,12 @@
 {
- "version": "1.69.0",
- "file": "RubbyOS-Setup-1.69.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.69.0.exe",
- "size": 85944696,
+ "version": "1.70.0",
+ "file": "RubbyOS-Setup-1.70.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.70.0.exe",
+ "size": 85947083,
  "mandatory": true,
  "notes": [
-  "📅 Nouvelle appli Agenda : rendez-vous, anniversaires, jours fériés et rappels à l’heure",
-  "🗣️ « Rubby, ajoute dans mon agenda dentiste demain à 15h »"
+  "📱 L’Agenda du PC se consulte et se remplit depuis le téléphone",
+  "🗂️ Explorateur : clic droit « Visionneuse », « Mettre en fond d’écran » et « Imprimer »"
  ],
- "sha256": "986599150a3ae44591cda0f997d2545f388c77f9c41a88879aeab9b5501c41c7"
+ "sha256": "331db09f8b69da5462dfef33b44818bd8dc8f4f194461ed26d659557cd418e4d"
 }
