@@ -1,11 +1,11 @@
 {
- "version": "1.80.0",
- "file": "RubbyOS-Setup-1.80.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.80.0.exe",
- "size": 85926195,
+ "version": "1.81.0",
+ "file": "RubbyOS-Setup-1.81.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.81.0.exe",
+ "size": 85985536,
  "mandatory": true,
  "notes": [
-  "🎮 Réglages du PC › Écran : ta carte graphique, l’âge de son pilote et un bouton pour le mettre à jour"
+  "🎞️ Fond d’écran animé : une vidéo en boucle sur le bureau (pause automatique pendant les jeux)"
  ],
- "sha256": "84efedf9e912a68b461d1edb4f1858b8d55d406f0ab29cd1057b92fdc0ae5758"
+ "sha256": "76d12ff00bc1a6eb6ed910577a93b1129e6fe102febdef1b647669b01c9d07c1"
 }
