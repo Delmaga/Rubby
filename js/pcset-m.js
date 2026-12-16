@@ -9,7 +9,7 @@
   const say = t => (typeof toast === 'function' ? toast(t) : alert(t));
   const call = (f, ...a) => RL.cmd({ t: 'pcset', f, a });
   const POP = [['Claude', 'Anthropic.Claude'], ['Discord', 'Discord.Discord'], ['Steam', 'Valve.Steam'], ['Epic Games', 'EpicGames.EpicGamesLauncher'], ['Spotify', 'Spotify.Spotify'], ['Chrome', 'Google.Chrome'], ['OBS Studio', 'OBSProject.OBSStudio'], ['VLC', 'VideoLAN.VLC'], ['Battle.net', 'Blizzard.BattleNet'], ['EA app', 'ElectronicArts.EADesktop'], ['Minecraft', 'Mojang.MinecraftLauncher'], ['Roblox', 'Roblox.Roblox']];
-  const TABS = [['applis', '📦 Applis'], ['son', '🔊 Son'], ['alim', '⚡ Énergie'], ['reseau', '📶 Réseau']];
+  const TABS = [['applis', '📦 Applis'], ['son', '🔊 Son'], ['ecran', '🖥️ Écran'], ['alim', '⚡ Énergie'], ['reseau', '📶 Réseau']];
   async function open(tab) {
     if (typeof RL === 'undefined' || !RL.online) return say('PC éteint ou hors ligne');
     tab = tab || localStorage.getItem('rubby.pcset.tab') || 'applis';
@@ -30,6 +30,14 @@
       async son() {
         load(); const a = await call('audio'); if (!a) return set('<p class="sub">Mets à jour Rubby OS sur le PC.</p>');
         set(`<p class="sub" style="margin:0"><b>Sortie son du PC</b></p><div class="card list" style="margin:0">${(a.out || []).map(d => `<div class="it"><div class="ic">🔊</div><div><b>${esc(d.name)}</b><small>${d.def ? 'Utilisée' : ''}</small></div>${d.def ? '<b style="margin-left:auto;color:#22c55e">✓</b>' : `<button class="btn sm ghost" data-a="${esc(d.id)}" style="margin-left:auto;flex:none">Utiliser</button>`}</div>`).join('') || '<div class="it"><small>Aucune</small></div>'}</div>`);
+      },
+      async ecran() {
+        load(); const [n, d] = await Promise.all([RL.cmd({ t: 'night' }).catch(() => null), call('display').catch(() => null)]);
+        if (!n && !d) return set('<p class="sub">Mets à jour Rubby OS sur le PC (1.61).</p>');
+        set(`<div class="card list" style="margin:0">${n ? `<div class="it"><div class="ic">🌅</div><div><b>Éclairage nocturne</b><small>${n.on ? 'Activé' : n.auto ? 'Auto de 21h à 7h' : 'Désactivé'}</small></div><button class="btn sm ${n.on ? 'ghost' : 'acc'}" data-n="${n.on ? 0 : 1}" style="margin-left:auto;flex:none">${n.on ? 'Couper' : 'Activer'}</button></div>` : ''}
+          ${d && d.brightness >= 0 ? `<div class="it"><div class="ic">☀️</div><div style="flex:1"><b>Luminosité</b><input type="range" min="0" max="100" value="${d.brightness}" data-br style="width:100%"></div></div>` : ''}
+          ${d && d.cur ? `<div class="it"><div class="ic">🖥️</div><div><b>${d.cur.w} × ${d.cur.h}</b><small>${d.cur.hz} Hz</small></div></div>` : ''}</div>`);
+        const br = box.querySelector('[data-br]'); if (br) br.onchange = () => call('bright', +br.value).catch(() => {});
       },
       async alim() {
         load(); const p = await call('power'); if (!p) return set('<p class="sub">Mets à jour Rubby OS sur le PC.</p>');
@@ -55,6 +63,7 @@
         if (d.i || d.up) { b.disabled = true; b.textContent = '…'; await call('wgRun', d.i ? 'install' : 'upgrade', d.i || d.up); say('Installation lancée sur le PC'); return; }
         if (d.a) { await call('audioSet', d.a); return go('son'); }
         if (d.p) { await call('powerSet', d.p); return go('alim'); }
+        if (d.n != null) { await RL.cmd({ t: 'night', v: { on: d.n === '1' } }); return go('ecran'); }
         if (d.bt) { await call('radio', 'bt', d.bt === '1'); setTimeout(() => go('reseau'), 1200); return; }
       } catch (er) { say(er.message || String(er)); b.disabled = false; }
     };

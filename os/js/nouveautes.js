@@ -1,0 +1,30 @@
+/* ==========================================================================
+   QUOI DE NEUF — s'ouvre une fois après une grosse mise à jour, pour découvrir
+   (et essayer en un clic) tout ce qui a changé.
+   ========================================================================== */
+(function () {
+  const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
+  const esc = N.esc, ED = 'decembre-2026';
+  const L = [
+    ['🎛️', 'Centre de contrôle', 'Wi-Fi, Bluetooth, Ne pas déranger, Mode jeu, volume, luminosité, éclairage nocturne… un clic sur l’icône curseurs de la barre.', () => { const b = document.querySelector('.pcs-qsb'); b && b.click(); }],
+    ['⚙️', 'Réglages du PC', 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes, applis au démarrage, stockage, mises à jour Windows. Plus besoin de Windows. (Win+X)', () => N.launch('pcset')],
+    ['📦', 'Installer des applis', 'Claude, Discord, Steam, OBS… et des milliers d’autres, installées directement depuis Rubby. Tape juste le nom dans le menu Démarrer.', () => N.launch('pcset', { tab: 'applis' })],
+    ['⚡', 'Allumer le PC depuis ton téléphone', 'Sans box ni matériel : la veille rallumable. Bouton « ⚡ Allumer mon PC » dans Rubby Mobile.', () => N.launch('allumage')],
+    ['🌍', 'Prise en main de partout', 'En 4G ou avec une box stricte, le téléphone passe tout seul par le relais Rubby, chiffré.', null],
+    ['⌨️', 'Les raccourcis Windows dans Rubby', 'Win+flèches (coller les fenêtres), Win+V (presse-papiers), Win+. (émojis), Win+P (écrans), Win+1…9, Win+M, Win+Tab.', () => window.__rbPanels && window.__rbPanels.clipPanel()],
+    ['🔑', 'Démarrage direct dans Rubby', 'Saute l’écran de connexion de Windows (Réglages du PC → Alimentation).', () => N.launch('pcset', { tab: 'alim' })],
+    ['🖼️', 'Fond d’écran du jour', 'Une nouvelle photo magnifique chaque jour.', () => N.launch('pcset', { tab: 'ecran' })],
+    ['🗂️', 'Explorateur', '.zip, recherche dans les sous-dossiers, corbeille du PC, éjection des clés USB.', () => N.launch('pcfiles')],
+    ['🎮', 'Tranquille en jeu', 'Les notifications attendent la fin de ta partie, et Rubby se fait discret.', null],
+    ['🗣️', 'Rubby t’obéit', '« installe Discord », « mets le son sur le casque », « active le Bluetooth », « mode performance »…', () => N.apps.rubbyia && N.launch('rubbyia')]
+  ];
+  N.app({ id: 'nouveautes', name: 'Quoi de neuf', icon: 'star', color: '#e11d48', cat: 'Système', system: true, single: true, w: 760, h: 640, desc: 'Toutes les nouveautés de Rubby OS.',
+    launch(win) {
+      win.body.innerHTML = `<div class="rbw"><section class="rbw-hero ok" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc,#e11d48) 30%,transparent),transparent)"><div class="rbw-ic" style="font-size:30px">✨</div><div><h2>Rubby a fait peau neuve</h2><p class="nv-mut">Tout ce que tu faisais dans Windows se fait maintenant dans Rubby. Essaie !</p></div></section>
+        <section class="rbs-card pcs-list">${L.map(([ic, t, d, f], i) => `<div class="pcs-it"><span class="pcs-ic" style="font-size:22px">${ic}</span><div class="pcs-n"><b>${esc(t)}</b><small style="white-space:normal;display:block">${esc(d)}</small></div>${f ? `<button class="nv-btn sm pri" data-nw="${i}">Essayer</button>` : ''}</div>`).join('')}</section></div>`;
+      win.body.addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (b) { const f = L[+b.dataset.nw][3]; try { f && f(); } catch (er) {} } });
+    } });
+  /* ouverture automatique une seule fois */
+  const tryOpen = (n = 0) => { if (N.secondary || N.storage.get('nouveautes.vu') === ED || n > 120) return; if (document.querySelector('.rba-gate')) return setTimeout(() => tryOpen(n + 1), 5000); N.storage.set('nouveautes.vu', ED); N.launch('nouveautes'); };
+  N.on('booted', () => setTimeout(tryOpen, 6000));
+})();

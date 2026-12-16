@@ -26,3 +26,6 @@
 #nvScreen[data-skin] .nv-start .nv-sq, #nvScreen[data-skin] .nv-start .nv-sq input { border-color: rgba(255,255,255,.12) !important; box-shadow: none !important; outline: 0 !important; }
 #nvScreen[data-skin] .nv-start .nv-sg > button .nv-ai { border: 0 !important; }
 #nvScreen[data-skin] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22) !important; box-shadow: none !important; border-color: transparent !important; }
+#nvScreen .rb-xpf, .rb-xpf { border-color: rgba(255,255,255,.14) !important; box-shadow: 0 8px 24px rgba(0,0,0,.4) !important; }
+/* fenêtres « Système » (alertes, quêtes, statut) : plus de liseré bleu */
+#nvScreen :is(.rb-syswin, .rb-st, .rb-st button, .rb-sbar, .rb-sysok, .rb-ql li) { border-color: rgba(255,255,255,.12) !important; box-shadow: 0 10px 30px rgba(0,0,0,.35) !important; outline: 0 !important; }
