@@ -1,13 +1,12 @@
 {
- "version": "1.83.0",
- "file": "RubbyOS-Setup-1.83.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.83.0.exe",
- "size": 85952107,
+ "version": "1.84.0",
+ "file": "RubbyOS-Setup-1.84.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.84.0.exe",
+ "size": 85929749,
  "mandatory": true,
  "notes": [
-  "⏰ « Rubby, rappelle-moi samedi à 10h d’aller au foot » : rappels par jour de la semaine, jusqu’à 1 mois",
-  "🐞 Un rappel ne sonne plus en double",
-  "🌤️ Widgets : la dernière météo connue reste affichée sans Internet"
+  "🔔 Clique sur une notification pour aller au bon endroit (vidéo enregistrée → Visionneuse, rappel → Agenda du jour)",
+  "🌤️ Widgets : saisie de la ville plus jolie"
  ],
- "sha256": "141528f37c6bd71333c78facc6f711ec95e73e63516ddf410d20bdf5227efea5"
+ "sha256": "baa638a7a31a816dca1145317180c9348036ac836254cce245105c498e9aecd0"
 }
