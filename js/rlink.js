@@ -1212,3 +1212,17 @@ async function sendFiles(files) {
   box.querySelector('#upFiles').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) sendFiles(fs); });
 })();
 window.RL_READY = true;
+
+/* iPhone + QR ouvert dans Safari : page claire, au-dessus de tout (même de l’écran de connexion) */
+(function () { const m = location.hash.match(/code=(\d{6})/); if (!m || !/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+  const c = m[1].replace(/(\d{3})(\d{3})/, '$1 $2');
+  const go = () => { if (document.getElementById('rbIosPair')) return; const d = document.createElement('div'); d.id = 'rbIosPair';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 80% at 50% 0%,#2a1430,#0e0810 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center;font-family:-apple-system,system-ui,sans-serif';
+    d.innerHTML = `<div style="font-size:46px">📱➜💻</div><h2 style="margin:0;font-size:24px">Relie ton PC depuis l’app Rubby</h2>
+      <p style="margin:0;opacity:.75;line-height:1.5;max-width:340px">Sur iPhone, Safari et l’app Rubby de ton écran d’accueil sont séparés. Pour que ton téléphone pilote ton PC :</p>
+      <ol style="text-align:left;line-height:1.7;max-width:340px;margin:0;padding-left:22px"><li>Ferme Safari</li><li>Ouvre <b>Rubby</b> depuis l’<b>icône de ton écran d’accueil</b></li><li>Touche <b>Relier mon PC</b> et tape ce code :</li></ol>
+      <div style="font-size:42px;font-weight:800;letter-spacing:.14em;background:rgba(255,255,255,.08);padding:10px 22px;border-radius:16px">${c}</div>
+      <p style="margin:0;opacity:.6;font-size:13px;max-width:340px">Pas encore l’icône ? Touche <b>Partager</b> ⬆️ puis <b>Sur l’écran d’accueil</b>, ouvre-la, connecte-toi, puis tape le code.</p>
+      <button id="rbIosHere" style="border:0;background:transparent;color:#ff8fb1;font-size:14px;margin-top:6px">Continuer quand même dans Safari</button>`;
+    document.body.appendChild(d); d.querySelector('#rbIosHere').onclick = () => d.remove(); };
+  if (document.body) go(); else addEventListener('DOMContentLoaded', go); })();
