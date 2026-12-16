@@ -194,3 +194,19 @@ html.rb-behind *,html.rb-behind *::before,html.rb-behind *::after,html.rb-hidden
 .pcs-clip{all:unset;cursor:pointer;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:110px;overflow:hidden}.pcs-clip:hover{background:color-mix(in srgb,var(--acc,#0ea5e9) 18%,transparent)}
 .pcs-proj{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:340px}.pcs-proj .pcs-tile{background:color-mix(in srgb,var(--ink) 7%,transparent);color:inherit}
 .pcs-eh{margin:10px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.pcs-emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px}.pcs-emo button{all:unset;cursor:pointer;font-size:24px;text-align:center;padding:6px 0;border-radius:10px}.pcs-emo button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.pcs-mu{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07)}.pcs-mu div{flex:1;min-width:0}.pcs-mu b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcs-mu small{font-size:11.5px;opacity:.7}.pcs-mu button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;text-align:center;line-height:30px}.pcs-mu button:hover{background:rgba(255,255,255,.12)}
+/* économiseur d'écran */
+.rb-saver{position:fixed;inset:0;z-index:2147483000;background:#000;animation:rbSvIn .8s ease both;cursor:none}
+.rb-saver.out{animation:rbSvOut .4s ease both}
+@keyframes rbSvIn{from{opacity:0}to{opacity:1}}@keyframes rbSvOut{to{opacity:0}}
+.rb-saver-bg{position:absolute;inset:-4%;background:#000 center/cover no-repeat;animation:rbSvKb 60s ease-in-out infinite alternate;filter:brightness(.72)}
+@keyframes rbSvKb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.1) translate(-2%,-1%)}}
+.rb-saver-c{position:absolute;left:6%;bottom:9%;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.rb-saver-c b{display:block;font:200 120px/1 Manrope,'Segoe UI',sans-serif;letter-spacing:-.03em}
+.rb-saver-c span{display:block;font-size:24px;opacity:.85;text-transform:capitalize;margin-top:8px}
+/* gestionnaire des tâches */
+.tm-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tm-top .nv-in{max-width:260px}
+.tm-tab{width:100%;border-collapse:collapse;font-size:13px}.tm-tab th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:6px 8px;cursor:pointer;position:sticky;top:0;background:var(--bg,transparent)}
+.tm-tab td{padding:6px 8px;border-top:1px solid var(--line)}.tm-tab .r{text-align:right;white-space:nowrap}.tm-tab tr.sys td{opacity:.75}.tm-tab tr.sub td{font-size:12px;opacity:.85;padding-left:30px}
+.tm-tab td.hot{color:#f59e0b;font-weight:700}.tm-x{all:unset;cursor:pointer;width:18px;display:inline-block;opacity:.6}
+.tm-sp{width:100%;height:120px;display:block;margin-top:6px}

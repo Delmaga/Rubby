@@ -96,6 +96,8 @@
               <div class="rbs-row"><div><b>Fréquence</b><p class="nv-mut">Plus c'est haut, plus c'est fluide en jeu.</p></div><select class="nv-in" data-e="hz" style="width:auto">${hzs.map(h => `<option value="${h}" ${h === d.cur.hz ? 'selected' : ''}>${h} Hz</option>`).join('')}</select></div></section>
             ${d.brightness >= 0 ? `<section class="rbs-card"><div class="rbs-row"><div><b>Luminosité</b></div><input type="range" min="0" max="100" value="${d.brightness}" data-e="bright" style="width:260px"></div></section>` : ''}
             <p class="nv-mut">Après un changement, tu as 15 secondes pour confirmer, sinon l'écran revient comme avant.</p>
+            <h3>Économiseur d’écran</h3><section class="rbs-card"><div class="rbs-row"><div><b>Grande horloge sur une belle photo</b><p class="nv-mut">Quand tu ne touches plus au PC et que le bureau Rubby est affiché.</p></div>
+              <select class="nv-in" data-e="saver" style="width:auto">${[['0', 'Désactivé'], ['3', 'après 3 min'], ['5', 'après 5 min'], ['10', 'après 10 min'], ['20', 'après 20 min'], ['30', 'après 30 min']].map(([v, l]) => `<option value="${v}" ${(N.saverConf && (N.saverConf().on ? String(N.saverConf().min) : '0')) === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="nv-btn sm" data-saver-test="1">Voir</button></div></section>
             <h3>Fond d’écran</h3><section class="rbs-card"><div class="rbs-row"><div><b>Photo du jour</b><p class="nv-mut">Une nouvelle photo magnifique chaque jour (Bing).</p></div><button class="nv-btn sm ${(N.settings.get('look.wall') || {}).type === 'daily' ? '' : 'pri'}" data-daily="1">${(N.settings.get('look.wall') || {}).type === 'daily' ? 'Activée ✓' : 'Activer'}</button></div></section>`;
           main.dataset.prev = JSON.stringify(d.cur);
         },
@@ -185,6 +187,7 @@
           if (d.openDir) { N.launch('pcfiles', { path: d.openDir }); return; }
           if (d.clean) { if (!await N.ui.confirm('Nettoyer', 'Supprimer les fichiers temporaires de plus de 2 jours ? (Les fichiers utilisés en ce moment sont ignorés.)', 'Nettoyer')) return; t.disabled = true; t.textContent = 'Nettoyage…'; const r = await RN.fsx.temp(true); toast('Nettoyage', Math.round(r.freed / 1e6) + ' Mo libérés'); return go('stock'); }
           if (d.daily) { t.disabled = true; t.textContent = 'Chargement…'; await applyDaily(true); return go('ecran'); }
+          if (d.saverTest) { window.__rbSaver && window.__rbSaver(); return; }
           if (d.s) return search();
           if (d.inst) { const j = await RN.pc.wgRun('install', d.inst); jobs.set(j.id, j); paintJobs(); return; }
         } catch (er) { toast('Réglages du PC', clean(er)); if (d.c != null || d.pair) go(tab); }
@@ -200,6 +203,7 @@
       win.body.addEventListener('change', async e => {
         const k = e.target.dataset.e; if (!k) return;
         if (k === 'bright') { RN.pc.bright(+e.target.value).catch(() => {}); return; }
+        if (k === 'saver') { const v = +e.target.value; N.saverSet && N.saverSet(v ? { on: true, min: v } : { on: false }); return; }
         const prev = JSON.parse(main.dataset.prev || '{}'); let w = prev.w, h = prev.h, hz = prev.hz;
         if (k === 'res') { [w, h] = e.target.value.split('x').map(Number); hz = 0; } else hz = +e.target.value;
         try { await RN.pc.displaySet(w, h, hz); } catch (er) { toast('Écran', clean(er)); return go('ecran'); }
@@ -239,7 +243,7 @@
     panel = document.createElement('div'); panel.className = 'pcs-qs'; document.getElementById('nvScreen').appendChild(panel);
     const r = btn.getBoundingClientRect(); panel.style.right = Math.max(8, innerWidth - r.right - 40) + 'px'; panel.style.bottom = (innerHeight - r.top + 10) + 'px';
     panel.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>…</div>';
-    const [w, b, p, a, v, d, bat, nl] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null, RN.night ? RN.night.get().catch(() => null) : null]);
+    const [w, b, p, a, v, d, bat, nl, mu] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null, RN.night ? RN.night.get().catch(() => null) : null, RN.music ? RN.music.state().catch(() => null) : null]);
     if (!panel) return;
     const plans = (p && p.plans) || [], cur = plans.find(x => x.on), perf = plans.find(x => /perf|élev|ultim|high/i.test(x.name)), eco = plans.find(x => /économ|econom|saver/i.test(x.name)), bal = plans.find(x => /équil|equil|balanc/i.test(x.name));
     const ws = (w && w.state) || {}, dnd = !!N.settings.get('sound.dnd');
@@ -255,6 +259,7 @@
         ${nl ? tile('nightauto', '🕘', 'Nocturne auto', nl.auto ? 'De 21h à 7h' : 'Désactivé', nl.auto) : ''}
       </div>
       ${nl && (nl.on || nl.active) ? `<div class="pcs-sl"><button disabled>🌅</button><input type="range" min="5" max="50" value="${Math.round((nl.k || .22) * 100)}" data-s="night"><span>${Math.round((nl.k || .22) * 100)}</span></div>` : ''}
+      ${mu && mu.title ? `<div class="pcs-mu"><div><b>${esc(mu.title)}</b><small>${esc(mu.artist || mu.app || '')}</small></div><button data-q="mprev">⏮</button><button data-q="mplay">${/play/i.test(mu.status || '') ? '⏸' : '▶'}</button><button data-q="mnext">⏭</button></div>` : ''}
       ${v && typeof v.master === 'number' ? `<div class="pcs-sl"><button data-q="mute" title="Couper le son">${v.mute ? '🔇' : '🔊'}</button><input type="range" min="0" max="100" value="${Math.round(v.master * 100)}" data-s="vol"><span>${Math.round(v.master * 100)}</span></div>` : ''}
       ${d && d.brightness >= 0 ? `<div class="pcs-sl"><button disabled>☀️</button><input type="range" min="0" max="100" value="${d.brightness}" data-s="bright"><span>${d.brightness}</span></div>` : ''}
       ${a && (a.out || []).length > 1 ? `<select class="nv-in pcs-out" data-s="out">${a.out.map(o => `<option value="${esc(o.id)}" ${o.def ? 'selected' : ''}>🔈 ${esc(o.name)}</option>`).join('')}</select>` : ''}
@@ -271,6 +276,7 @@
       if (k === 'perf' || k === 'eco') { const P = (await RN.pc.power()).plans || []; const re = k === 'perf' ? /perf|élev|ultim|high/i : /économ|econom|saver/i; const target = P.find(x => re.test(x.name)), cur = P.find(x => x.on);
         const back = panel && panel.dataset.bal; const id = cur && target && cur.id === target.id ? (back || (P.find(x => !re.test(x.name)) || {}).id) : target && target.id; if (id) await RN.pc.powerSet(id); close(); return toggle(); }
       if (k === 'wake') { close(); return N.launch('allumage'); }
+      if (k === 'mprev' || k === 'mplay' || k === 'mnext') { await RN.music.cmd({ mprev: 'prev', mplay: 'toggle', mnext: 'next' }[k]); if (k === 'mplay') t.textContent = t.textContent === '⏸' ? '▶' : '⏸'; return; }
       if (k === 'night' || k === 'nightauto') { const cur = await RN.night.get(); await RN.night.set(k === 'night' ? { on: !cur.on } : { auto: !cur.auto }); close(); return toggle(); }
       if (k === 'mute') { const v = await RN.pc.vol(); await RN.pc.volSet(null, !(v && v.mute)); t.textContent = v && v.mute ? '🔊' : '🔇'; return; }
       if (k === 'set') { close(); return N.launch('pcset'); }
@@ -326,4 +332,32 @@
     if (what === 'project') return projPanel();
     if (typeof what === 'string' && what.startsWith('snap:')) return snapRubby(what.slice(5));
   });
+})();
+
+/* ==========================================================================
+   ÉCONOMISEUR D'ÉCRAN RUBBY : quand personne ne touche au PC et que le bureau Rubby
+   est affiché, une grande horloge sur la photo du jour (ou ton fond d'écran). Un geste et il disparaît.
+   ========================================================================== */
+(function () {
+  const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.idle || N.secondary) return;
+  let el = null, tk = null;
+  const conf = () => Object.assign({ on: true, min: 10 }, N.storage.get('saver', {}) || {});
+  N.saverConf = conf; N.saverSet = v => N.storage.set('saver', Object.assign(conf(), v));
+  function show(auto) {
+    if (el) return; el = document.createElement('div'); el.className = 'rb-saver'; el._auto = !!auto;
+    const bg = N.dailyWall ? `url("${N.dailyWall}")` : getComputedStyle(document.getElementById('nvWall') || document.body).backgroundImage;
+    el.innerHTML = `<div class="rb-saver-bg" style="background-image:${bg && bg !== 'none' ? bg.replace(/"/g, '\'') : 'none'}"></div><div class="rb-saver-c"><b></b><span></span></div>`;
+    document.body.appendChild(el);
+    const paint = () => { const d = new Date(); el.querySelector('b').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); el.querySelector('span').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    paint(); tk = setInterval(paint, 10000);
+    const bye = () => { if (!el) return; el.classList.add('out'); const e2 = el; el = null; clearInterval(tk); setTimeout(() => e2.remove(), 400); ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(t => removeEventListener(t, bye, true)); };
+    setTimeout(() => ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, bye, true)), 800);
+    el._bye = bye;
+  }
+  setInterval(async () => {
+    const c = conf(); if (!c.on || el || document.querySelector('.rba-gate')) return;
+    try { const [idle, front] = await Promise.all([RN.idle(), RN.front()]); if (front && idle >= c.min * 60 && !document.querySelector('video:not([paused])')) show(true); } catch (e) {}
+  }, 30000);
+  setInterval(async () => { if (!el || !el._auto) return; try { const idle = await RN.idle(); if (idle < 5 && el && el._bye) el._bye(); } catch (e) {} }, 3000);
+  window.__rbSaver = () => show(false);
 })();

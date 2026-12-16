@@ -208,6 +208,7 @@ RN.on('rubby:summon', what => {
   if (what === 'cliphist' || what === 'project' || what === 'emoji' || (typeof what === 'string' && (what.startsWith('snap:') || what.startsWith('barapp:')))) return;   /* gérés par pcset.js */
   if (what === 'desktop') return; if (what === 'files') return N.launch('pcfiles'); if (what === 'settings') return N.launch('settings');
   if (what === 'run') { try { return N.launch('run'); } catch (e) {} }
+  if (what === 'taskmgr') { try { return N.launch('taskmgr'); } catch (e) {} }
   if (typeof what === 'string' && what.startsWith('pcset')) { try { return N.launch('pcset', what.includes(':') ? { tab: what.split(':')[1] } : undefined); } catch (e) {} }
   if (what === 'notifs') { const b = document.querySelector('[data-pop="notif"]'); if (b) return b.click(); }
   if (what === 'starttoggle') { const open = document.querySelector('#nvStart.on'); return N.shell.toggleStart(!open); }
