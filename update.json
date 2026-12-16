@@ -1,12 +1,11 @@
 {
- "version": "1.62.0",
- "file": "RubbyOS-Setup-1.62.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.62.0.exe",
- "size": 85906748,
+ "version": "1.63.0",
+ "file": "RubbyOS-Setup-1.63.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.63.0.exe",
+ "size": 85896639,
  "mandatory": true,
  "notes": [
-  "🎵 Centre de contrôle : la musique en cours (précédent / pause / suivant)",
-  "🗣️ Rubby comprend « active l’éclairage nocturne » et « nettoie mon PC »"
+  "🌌 Économiseur d’écran Rubby : grande horloge sur la photo du jour quand tu ne touches plus au PC (Réglages du PC → Écran)"
  ],
- "sha256": "9fcab91fa60eef026e9782d4dcc95612a60f4f009287579eeb4d7abc9742e08c"
+ "sha256": "707fea6f77a6c21552ef0826f866cdb063667f939a82c6599fb981f789362eb5"
 }
