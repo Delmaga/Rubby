@@ -1,12 +1,11 @@
 {
- "version": "1.79.0",
- "file": "RubbyOS-Setup-1.79.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.79.0.exe",
- "size": 85945556,
+ "version": "1.80.0",
+ "file": "RubbyOS-Setup-1.80.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.80.0.exe",
+ "size": 85926195,
  "mandatory": true,
  "notes": [
-  "🌟 Rubby te dit bonjour chaque jour avec la météo et ton agenda",
-  "🎵 Visionneuse : les musiques d’un dossier s’enchaînent, le volume est retenu"
+  "🎮 Réglages du PC › Écran : ta carte graphique, l’âge de son pilote et un bouton pour le mettre à jour"
  ],
- "sha256": "845ff0569ee5f7ad8658374184789a1402e08cced4d6aca7eb1e525ae93231c6"
+ "sha256": "84efedf9e912a68b461d1edb4f1858b8d55d406f0ab29cd1057b92fdc0ae5758"
 }
