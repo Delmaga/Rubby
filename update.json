@@ -1,12 +1,12 @@
 {
- "version": "1.56.0",
- "file": "RubbyOS-Setup-1.56.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.56.0.exe",
- "size": 85895953,
+ "version": "1.57.0",
+ "file": "RubbyOS-Setup-1.57.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.57.0.exe",
+ "size": 85931634,
  "mandatory": true,
  "notes": [
-  "😊 Win+. : sélecteur d’émojis, ils s’écrivent directement dans l’appli ouverte",
-  "📋 Le téléphone peut récupérer l’historique du presse-papiers du PC"
+  "🌅 Éclairage nocturne (Centre de contrôle) : écran plus chaud le soir, réglable, et automatique de 21h à 7h si tu veux ; il se retire tout seul pendant les jeux",
+  "⌨️ Win+1…9 : ouvre l’appli n°1…9 de la barre"
  ],
- "sha256": "c7072d328c451370f0eab6c07d20e99467f9416835ab939b9ab12103c97d9ba4"
+ "sha256": "6b01f8d18ca2457144a79e1887967b38e99e661aad1e18ca231944c515f1526b"
 }
