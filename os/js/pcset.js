@@ -40,7 +40,7 @@
     d.addEventListener('click', e => { const b = e.target.closest('[data-pcq]'); if (!b) return; p.classList.remove('on'); N.launch('pcset', { tab: b.dataset.pcq }); }); };
   let qq = false; const waitPop = () => { const p = document.getElementById('nvPop'); if (!p) return setTimeout(waitPop, 1500); new MutationObserver(() => { if (qq) return; qq = true; setTimeout(() => { qq = false; addQuick(); }, 40); }).observe(p, { childList: true, attributes: true, attributeFilter: ['class'] }); }; waitPop();
 
-  const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis'], ['wu', 'Mises à jour Windows']];
+  const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis'], ['demarrage', 'Au démarrage'], ['stock', 'Stockage'], ['wu', 'Mises à jour Windows']];
   N.app({ id: 'pcset', name: 'Réglages du PC', icon: 'sliders', color: '#0ea5e9', cat: 'Système', system: true, single: true, w: 860, h: 640, desc: 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes et applis — sans passer par Windows.',
     launch(win, args) {
       let tab = (args && args.tab) || N.storage.get('pcset.tab', 'wifi'), alive = true;
@@ -108,10 +108,28 @@
             <section class="rbs-card">${u.list.length ? `<div class="rbs-row"><div><b>${u.list.length} mise${u.list.length > 1 ? 's' : ''} à jour disponible${u.list.length > 1 ? 's' : ''}</b><p class="nv-mut">Windows te demandera ton accord une fois.</p></div><button class="nv-btn sm pri" data-wi="1">Tout installer</button></div>
               ${u.list.map(x => `<div class="pcs-it"><span class="pcs-ic">🪟</span><div class="pcs-n"><b title="${esc(x.title)}">${esc(x.title)}</b><small>${x.size ? Math.round(x.size / 1048576) + ' Mo' : ''}</small></div></div>`).join('')}` : '<p class="nv-mut">Windows est à jour ✓</p>'}</section>`;
         },
+        async demarrage() {
+          busy('Applis au démarrage…'); const l = await RN.pc.startup(); if (tab !== 'demarrage') return;
+          main.innerHTML = `<h2>Au démarrage</h2><p class="nv-mut">Les applis qui se lancent toutes seules quand le PC démarre. Moins il y en a, plus le PC démarre vite.</p>
+            <section class="rbs-card pcs-list">${l.map((x, i) => `<div class="pcs-it"><span class="pcs-ic">${x.on ? '🟢' : '⚪'}</span><div class="pcs-n"><b>${esc(x.name.replace(/\.lnk$/i, ''))}</b><small title="${esc(x.cmd)}">${esc(String(x.cmd).slice(0, 90))}</small></div><button class="nv-btn sm ${x.on ? '' : 'pri'}" data-su="${i}">${x.on ? 'Désactiver' : 'Activer'}</button></div>`).join('') || '<p class="nv-mut">Aucune appli au démarrage.</p>'}</section>`;
+          main._su = l;
+        },
+        async stock() {
+          const fmt = b => b >= 1e12 ? (b / 1e12).toFixed(1) + ' To' : b >= 1e9 ? (b / 1e9).toFixed(1) + ' Go' : b >= 1e6 ? Math.round(b / 1e6) + ' Mo' : Math.round(b / 1e3) + ' Ko';
+          busy('Stockage…'); const [dr, sp] = await Promise.all([RN.fs.drives().catch(() => []), RN.fs.special().catch(() => ({}))]); if (tab !== 'stock') return;
+          const F = [['Téléchargements', sp.downloads], ['Vidéos', sp.videos], ['Images', sp.pictures], ['Documents', sp.documents], ['Musique', sp.music], ['Bureau', sp.desktop]].filter(x => x[1]);
+          main.innerHTML = `<h2>Stockage</h2><section class="rbs-card pcs-list">${dr.map(d => { const used = d.size ? 1 - d.free / d.size : 0; return `<div class="pcs-it"><span class="pcs-ic">💽</span><div class="pcs-n"><b>Disque ${esc(d.name)}</b><div class="pcs-bar"><i style="width:${Math.round(used * 100)}%;background:${used > .9 ? '#ef4444' : used > .75 ? '#f59e0b' : 'var(--acc,#0ea5e9)'}"></i></div><small>${fmt(d.free)} libres sur ${fmt(d.size)}</small></div></div>`; }).join('')}</section>
+            <h3>Ce qui prend de la place</h3><section class="rbs-card pcs-list">${F.map(([n, p], i) => `<div class="pcs-it"><span class="pcs-ic">📁</span><div class="pcs-n"><b>${n}</b><small data-sz="${i}">calcul…</small></div><button class="nv-btn sm" data-open-dir="${esc(p)}">Ouvrir</button></div>`).join('')}</section>
+            <h3>Nettoyage</h3><section class="rbs-card"><div class="rbs-row"><div><b>Fichiers temporaires</b><p class="nv-mut" data-tmp>calcul…</p></div><button class="nv-btn sm pri" data-clean="1" disabled>Nettoyer</button></div>
+              <div class="rbs-row"><div><b>Corbeille</b><p class="nv-mut">Voir ou vider la corbeille du PC.</p></div><button class="nv-btn sm" data-open="pcbin">Ouvrir</button></div></section>`;
+          F.forEach(([, p], i) => RN.fsx.size(p).then(r => { const el = main.querySelector(`[data-sz="${i}"]`); if (el) el.textContent = fmt(r.size) + (r.partial ? '+' : '') + ' · ' + r.files.toLocaleString('fr-FR') + ' fichiers'; }).catch(() => {}));
+          RN.fsx.temp(false).then(r => { const el = main.querySelector('[data-tmp]'), b = main.querySelector('[data-clean]'); if (!el) return; el.textContent = r.n ? fmt(r.size) + ' à libérer (fichiers temporaires de plus de 2 jours).' : 'Rien à nettoyer ✓'; if (b) b.disabled = !r.n; }).catch(() => {});
+        },
         async applis() {
           main.innerHTML = `<h2>Applis</h2>
             <section class="rbs-card"><div class="rbs-row"><input class="nv-in" data-q placeholder="Chercher une appli à installer (ex. Discord, Claude, OBS…)" style="flex:1"><button class="nv-btn sm pri" data-s="1">Chercher</button></div><div class="pcs-list" data-res></div></section>
             <h3>Populaires</h3><div class="pcs-grid">${POP.map(([n, id]) => `<div class="pcs-app"><b>${esc(n)}</b><button class="nv-btn sm pri" data-i="${id}">Installer</button><small data-j="${id}"></small></div>`).join('')}</div>
+            <h3>Installées</h3><section class="rbs-card"><div class="rbs-row"><div><b>Désinstaller une appli</b><p class="nv-mut">Liste des applis installées sur ce PC.</p></div><button class="nv-btn sm" data-inl="1">Afficher</button></div><div class="pcs-list" data-inst-list></div></section>
             <h3>Mises à jour</h3><section class="rbs-card" data-upd><div class="pcs-load"><span class="pcs-spin"></span>Recherche des mises à jour…</div></section>`;
           paintJobs();
           RN.pc.wgUpgrades().then(u => { const el = main.querySelector('[data-upd]'); if (!el || tab !== 'applis') return; el.innerHTML = u.length ? `<div class="rbs-row"><div><b>${u.length} mise${u.length > 1 ? 's' : ''} à jour</b></div><button class="nv-btn sm pri" data-ua="1">Tout mettre à jour</button></div>` + u.map(x => `<div class="pcs-it"><div class="pcs-n"><b>${esc(x.name)}</b><small>${esc(x.version)} → ${esc(x.extra)}</small></div><button class="nv-btn sm" data-u="${esc(x.id)}">Mettre à jour</button><small data-j="${esc(x.id)}"></small></div>`).join('') : '<p class="nv-mut">Tout est à jour ✓</p>'; paintJobs(); }).catch(e => { const el = main.querySelector('[data-upd]'); if (el) el.innerHTML = `<p class="nv-mut">${esc(clean(e))}</p>`; });
@@ -148,6 +166,11 @@
           if ('alT' in d) { const on = main.dataset.al !== '1'; let pw = null;
             if (on) { pw = await N.ui.dialog({ title: 'Connexion automatique à Windows', html: '<p class="nv-mut">Entre ton mot de passe <b>Windows</b> (celui de ta session, pas celui de Rubby). Il est chiffré et rangé dans le coffre secret de Windows. Windows te demandera ensuite ton accord.</p><p class="nv-mut">Attention : n’importe qui allumant le PC arrivera sur l’écran de connexion Rubby.</p><label class="nv-lbl">Mot de passe Windows<input class="nv-in" type="password" autocomplete="off"></label>', buttons: [{ l: 'Annuler', v: null }, { l: 'Activer', v: o => o.querySelector('input').value, pri: true }] }); if (!pw) return; }
             t.disabled = true; t.textContent = '…'; await RN.pc.autoLogonSet(on, pw); pw = null; toast('Démarrage', on ? 'Connexion automatique activée' : 'Connexion automatique désactivée'); return go('alim'); }
+          if (d.su != null) { const x = (main._su || [])[+d.su]; if (!x) return; t.disabled = true; await RN.pc.startupSet(x.appr, x.name, !x.on, x.scope); return go('demarrage'); }
+          if (d.inl) { const box = main.querySelector('[data-inst-list]'); box.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>Liste des applis…</div>'; const l = await RN.pc.wgInstalled(); box.innerHTML = l.map(x => `<div class="pcs-it"><div class="pcs-n"><b>${esc(x.name)}</b><small>${esc(x.version)}</small></div><button class="nv-btn sm" data-un="${esc(x.id)}" data-nm="${esc(x.name)}">Désinstaller</button><small data-j="${esc(x.id)}"></small></div>`).join('') || '<p class="nv-mut">Aucune.</p>'; paintJobs(); return; }
+          if (d.un) { if (!await N.ui.confirm('Désinstaller', 'Désinstaller « ' + d.nm + ' » de ce PC ?', 'Désinstaller', true)) return; const j = await RN.pc.wgRun('uninstall', d.un); jobs.set(j.id, j); paintJobs(); return; }
+          if (d.openDir) { N.launch('pcfiles', { path: d.openDir }); return; }
+          if (d.clean) { if (!await N.ui.confirm('Nettoyer', 'Supprimer les fichiers temporaires de plus de 2 jours ? (Les fichiers utilisés en ce moment sont ignorés.)', 'Nettoyer')) return; t.disabled = true; t.textContent = 'Nettoyage…'; const r = await RN.fsx.temp(true); toast('Nettoyage', Math.round(r.freed / 1e6) + ' Mo libérés'); return go('stock'); }
           if (d.s) return search();
           if (d.inst) { const j = await RN.pc.wgRun('install', d.inst); jobs.set(j.id, j); paintJobs(); return; }
         } catch (er) { toast('Réglages du PC', clean(er)); if (d.c != null || d.pair) go(tab); }

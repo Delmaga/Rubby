@@ -189,3 +189,4 @@ html.rb-behind *,html.rb-behind *::before,html.rb-behind *::after,html.rb-hidden
 .pcs-foot{display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}.pcs-foot span{flex:1;font-size:12.5px;opacity:.85}
 .pcs-foot .nv-ib{font-size:15px}
 .mst-wg{display:flex;flex-direction:column;gap:6px}.mst-wgi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.mst-wgi div{flex:1;min-width:0}.mst-wgi b{display:block}.mst-wgi small{color:var(--mut);font-size:12px}
+.pcs-bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:5px 0 3px;overflow:hidden}.pcs-bar i{display:block;height:100%;border-radius:9px}
