@@ -40,6 +40,9 @@
     d.addEventListener('click', e => { const b = e.target.closest('[data-pcq]'); if (!b) return; p.classList.remove('on'); N.launch('pcset', { tab: b.dataset.pcq }); }); };
   let qq = false; const waitPop = () => { const p = document.getElementById('nvPop'); if (!p) return setTimeout(waitPop, 1500); new MutationObserver(() => { if (qq) return; qq = true; setTimeout(() => { qq = false; addQuick(); }, 40); }).observe(p, { childList: true, attributes: true, attributeFilter: ['class'] }); }; waitPop();
 
+  /* fond d'écran du jour */
+  async function applyDaily(force) { const w = N.settings.get('look.wall') || {}; if (!force && w.type !== 'daily') return; try { const c = await RN.wallDaily(); N.dailyWall = c.data; N.settings.set('look.wall', { type: 'daily', day: c.day }); if (force) toast('Fond d’écran du jour', c.title || 'Activé'); } catch (e) { if (force) toast('Fond d’écran du jour', /net::|fetch|réseau/i.test(clean(e)) ? 'Pas de connexion à Internet pour l’instant' : clean(e)); } }
+  if (RN.wallDaily) { setTimeout(() => applyDaily(false), 3000); setInterval(() => applyDaily(false), 3 * 3600e3); }
   const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis'], ['demarrage', 'Au démarrage'], ['stock', 'Stockage'], ['wu', 'Mises à jour Windows']];
   N.app({ id: 'pcset', name: 'Réglages du PC', icon: 'sliders', color: '#0ea5e9', cat: 'Système', system: true, single: true, w: 860, h: 640, desc: 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes et applis — sans passer par Windows.',
     launch(win, args) {
@@ -83,7 +86,8 @@
             <section class="rbs-card"><div class="rbs-row"><div><b>Résolution</b><p class="nv-mut">Actuelle : ${d.cur.w} × ${d.cur.h}</p></div><select class="nv-in" data-e="res" style="width:auto">${res.map(m => `<option value="${m.w}x${m.h}" ${m.w === d.cur.w && m.h === d.cur.h ? 'selected' : ''}>${m.w} × ${m.h}</option>`).join('')}</select></div>
               <div class="rbs-row"><div><b>Fréquence</b><p class="nv-mut">Plus c'est haut, plus c'est fluide en jeu.</p></div><select class="nv-in" data-e="hz" style="width:auto">${hzs.map(h => `<option value="${h}" ${h === d.cur.hz ? 'selected' : ''}>${h} Hz</option>`).join('')}</select></div></section>
             ${d.brightness >= 0 ? `<section class="rbs-card"><div class="rbs-row"><div><b>Luminosité</b></div><input type="range" min="0" max="100" value="${d.brightness}" data-e="bright" style="width:260px"></div></section>` : ''}
-            <p class="nv-mut">Après un changement, tu as 15 secondes pour confirmer, sinon l'écran revient comme avant.</p>`;
+            <p class="nv-mut">Après un changement, tu as 15 secondes pour confirmer, sinon l'écran revient comme avant.</p>
+            <h3>Fond d’écran</h3><section class="rbs-card"><div class="rbs-row"><div><b>Photo du jour</b><p class="nv-mut">Une nouvelle photo magnifique chaque jour (Bing).</p></div><button class="nv-btn sm ${(N.settings.get('look.wall') || {}).type === 'daily' ? '' : 'pri'}" data-daily="1">${(N.settings.get('look.wall') || {}).type === 'daily' ? 'Activée ✓' : 'Activer'}</button></div></section>`;
           main.dataset.prev = JSON.stringify(d.cur);
         },
         async alim() {
@@ -171,6 +175,7 @@
           if (d.un) { if (!await N.ui.confirm('Désinstaller', 'Désinstaller « ' + d.nm + ' » de ce PC ?', 'Désinstaller', true)) return; const j = await RN.pc.wgRun('uninstall', d.un); jobs.set(j.id, j); paintJobs(); return; }
           if (d.openDir) { N.launch('pcfiles', { path: d.openDir }); return; }
           if (d.clean) { if (!await N.ui.confirm('Nettoyer', 'Supprimer les fichiers temporaires de plus de 2 jours ? (Les fichiers utilisés en ce moment sont ignorés.)', 'Nettoyer')) return; t.disabled = true; t.textContent = 'Nettoyage…'; const r = await RN.fsx.temp(true); toast('Nettoyage', Math.round(r.freed / 1e6) + ' Mo libérés'); return go('stock'); }
+          if (d.daily) { t.disabled = true; t.textContent = 'Chargement…'; await applyDaily(true); return go('ecran'); }
           if (d.s) return search();
           if (d.inst) { const j = await RN.pc.wgRun('install', d.inst); jobs.set(j.id, j); paintJobs(); return; }
         } catch (er) { toast('Réglages du PC', clean(er)); if (d.c != null || d.pair) go(tab); }
@@ -225,7 +230,7 @@
     panel = document.createElement('div'); panel.className = 'pcs-qs'; document.getElementById('nvScreen').appendChild(panel);
     const r = btn.getBoundingClientRect(); panel.style.right = Math.max(8, innerWidth - r.right - 40) + 'px'; panel.style.bottom = (innerHeight - r.top + 10) + 'px';
     panel.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>…</div>';
-    const [w, b, p, a, v, d, bat] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null]);
+    const [w, b, p, a, v, d, bat, nl] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null, RN.night ? RN.night.get().catch(() => null) : null]);
     if (!panel) return;
     const plans = (p && p.plans) || [], cur = plans.find(x => x.on), perf = plans.find(x => /perf|élev|ultim|high/i.test(x.name)), eco = plans.find(x => /économ|econom|saver/i.test(x.name)), bal = plans.find(x => /équil|equil|balanc/i.test(x.name));
     const ws = (w && w.state) || {}, dnd = !!N.settings.get('sound.dnd');
@@ -237,7 +242,10 @@
         ${tile('perf', '🎮', 'Mode jeu', 'Performances max', cur && perf && cur.id === perf.id, !perf)}
         ${tile('eco', '🍃', 'Économie', 'Batterie', cur && eco && cur.id === eco.id, !eco)}
         ${tile('wake', '⚡', 'Allumage', 'depuis le téléphone', false)}
+        ${nl ? tile('night', '🌅', 'Éclairage nocturne', nl.on ? 'Activé' : nl.auto ? 'Auto 21h–7h' : 'Désactivé', nl.on || nl.active) : ''}
+        ${nl ? tile('nightauto', '🕘', 'Nocturne auto', nl.auto ? 'De 21h à 7h' : 'Désactivé', nl.auto) : ''}
       </div>
+      ${nl && (nl.on || nl.active) ? `<div class="pcs-sl"><button disabled>🌅</button><input type="range" min="5" max="50" value="${Math.round((nl.k || .22) * 100)}" data-s="night"><span>${Math.round((nl.k || .22) * 100)}</span></div>` : ''}
       ${v && typeof v.master === 'number' ? `<div class="pcs-sl"><button data-q="mute" title="Couper le son">${v.mute ? '🔇' : '🔊'}</button><input type="range" min="0" max="100" value="${Math.round(v.master * 100)}" data-s="vol"><span>${Math.round(v.master * 100)}</span></div>` : ''}
       ${d && d.brightness >= 0 ? `<div class="pcs-sl"><button disabled>☀️</button><input type="range" min="0" max="100" value="${d.brightness}" data-s="bright"><span>${d.brightness}</span></div>` : ''}
       ${a && (a.out || []).length > 1 ? `<select class="nv-in pcs-out" data-s="out">${a.out.map(o => `<option value="${esc(o.id)}" ${o.def ? 'selected' : ''}>🔈 ${esc(o.name)}</option>`).join('')}</select>` : ''}
@@ -254,6 +262,7 @@
       if (k === 'perf' || k === 'eco') { const P = (await RN.pc.power()).plans || []; const re = k === 'perf' ? /perf|élev|ultim|high/i : /économ|econom|saver/i; const target = P.find(x => re.test(x.name)), cur = P.find(x => x.on);
         const back = panel && panel.dataset.bal; const id = cur && target && cur.id === target.id ? (back || (P.find(x => !re.test(x.name)) || {}).id) : target && target.id; if (id) await RN.pc.powerSet(id); close(); return toggle(); }
       if (k === 'wake') { close(); return N.launch('allumage'); }
+      if (k === 'night' || k === 'nightauto') { const cur = await RN.night.get(); await RN.night.set(k === 'night' ? { on: !cur.on } : { auto: !cur.auto }); close(); return toggle(); }
       if (k === 'mute') { const v = await RN.pc.vol(); await RN.pc.volSet(null, !(v && v.mute)); t.textContent = v && v.mute ? '🔊' : '🔇'; return; }
       if (k === 'set') { close(); return N.launch('pcset'); }
       if (k === 'lock') { close(); return RN.sec && RN.sec.lockNow(); }
@@ -263,7 +272,7 @@
   });
   let vt = null;
   document.addEventListener('input', e => { const s = e.target.closest('.pcs-qs [data-s]'); if (!s) return; const val = +s.value; if (s.nextElementSibling) s.nextElementSibling.textContent = val;
-    clearTimeout(vt); vt = setTimeout(() => { if (s.dataset.s === 'vol') RN.pc.volSet(val / 100).catch(() => {}); if (s.dataset.s === 'bright') RN.pc.bright(val).catch(() => {}); }, 80); });
+    clearTimeout(vt); vt = setTimeout(() => { if (s.dataset.s === 'vol') RN.pc.volSet(val / 100).catch(() => {}); if (s.dataset.s === 'bright') RN.pc.bright(val).catch(() => {}); if (s.dataset.s === 'night') RN.night.set({ k: val / 100 }).catch(() => {}); }, 80); });
   document.addEventListener('change', e => { const s = e.target.closest('.pcs-qs [data-s="out"]'); if (s) RN.pc.audioSet(s.value).catch(er => N.notify({ title: 'Son', body: clean(er) })); });
 })();
 
@@ -303,6 +312,7 @@
   window.__rbPanels = { emojiPanel, clipPanel, projPanel };
   RN.on('rubby:summon', what => {
     if (what === 'emoji') return emojiPanel();
+    if (typeof what === 'string' && what.startsWith('barapp:')) { const b = document.querySelectorAll('#nvBar .nv-app, #nvDock .nv-app')[+what.slice(7) - 1]; if (b) b.click(); return; }
     if (what === 'cliphist') return clipPanel();
     if (what === 'project') return projPanel();
     if (typeof what === 'string' && what.startsWith('snap:')) return snapRubby(what.slice(5));

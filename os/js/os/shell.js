@@ -29,7 +29,7 @@ S.barSpace = () => { if (N.ext) return { top: 0, bottom: 0, left: 0 };
 
 /* ---------- thème ---------- */
 const lum = h => { const n = parseInt(h.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
-S.wallCSS = w => { const W = N.os.theme.walls; if (!w || w.type === 'preset') return W[(w && w.i) || 0] || W[0]; if (w.type === 'grad') return `linear-gradient(135deg,${w.a},${w.b})`; const n = N.vfs.node(w.path); return n ? `center/cover no-repeat url("${N.vfs.imgURL(n)}")` : W[0]; };
+S.wallCSS = w => { const W = N.os.theme.walls; if (!w || w.type === 'preset') return W[(w && w.i) || 0] || W[0]; if (w.type === 'daily') return N.dailyWall ? `center/cover no-repeat url("${N.dailyWall}")` : W[0]; if (w.type === 'grad') return `linear-gradient(135deg,${w.a},${w.b})`; const n = N.vfs.node(w.path); return n ? `center/cover no-repeat url("${N.vfs.imgURL(n)}")` : W[0]; };
 function applyTheme() {
   const s = N.settings.data, L = s.look, light = L.mode === 'light', m = light ? L.light : L.dark, st = scr.style;
   const set = (k, v) => st.setProperty(k, v);
