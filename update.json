@@ -1,12 +1,12 @@
 {
- "version": "1.78.0",
- "file": "RubbyOS-Setup-1.78.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.78.0.exe",
- "size": 85954774,
+ "version": "1.79.0",
+ "file": "RubbyOS-Setup-1.79.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.79.0.exe",
+ "size": 85945556,
  "mandatory": true,
  "notes": [
-  "🔌 Allumage : méthode prise connectée avec le chemin exact du BIOS selon ta carte mère (et alerte si PC portable)",
-  "✨ Plus aucun contour de sélection sur les widgets"
+  "🌟 Rubby te dit bonjour chaque jour avec la météo et ton agenda",
+  "🎵 Visionneuse : les musiques d’un dossier s’enchaînent, le volume est retenu"
  ],
- "sha256": "c33cd7bfe1524e341752438208b55ab9c5c526b0c5e240c70bc28c1018faad72"
+ "sha256": "845ff0569ee5f7ad8658374184789a1402e08cced4d6aca7eb1e525ae93231c6"
 }
