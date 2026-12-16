@@ -1,12 +1,11 @@
 {
- "version": "1.60.0",
- "file": "RubbyOS-Setup-1.60.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.60.0.exe",
- "size": 85928672,
+ "version": "1.61.0",
+ "file": "RubbyOS-Setup-1.61.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.61.0.exe",
+ "size": 85967087,
  "mandatory": true,
  "notes": [
-  "✨ Nouvelle appli « Quoi de neuf » : découvre et essaie en un clic toutes les nouveautés (elle s’ouvre une fois après la mise à jour)",
-  "Encore moins de liserés bleus dans le thème Système"
+  "📱 Depuis le téléphone : éclairage nocturne et luminosité du PC"
  ],
- "sha256": "824d9adbfa3b851aab86c9c2d6cff421814b99794191b4766c43a275086fdbed"
+ "sha256": "b2f3bd8d3a274cb787218c4aa7ca25799483d90fc6d3019379c429a7216f6412"
 }
