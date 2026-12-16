@@ -14,6 +14,9 @@
     ['⌨️', 'Les raccourcis Windows dans Rubby', 'Win+flèches (coller les fenêtres), Win+V (presse-papiers), Win+. (émojis), Win+P (écrans), Win+1…9, Win+M, Win+Tab.', () => window.__rbPanels && window.__rbPanels.clipPanel()],
     ['🔑', 'Démarrage direct dans Rubby', 'Saute l’écran de connexion de Windows (Réglages du PC → Alimentation).', () => N.launch('pcset', { tab: 'alim' })],
     ['🖼️', 'Fond d’écran du jour', 'Une nouvelle photo magnifique chaque jour.', () => N.launch('pcset', { tab: 'ecran' })],
+    ['📊', 'Gestionnaire des tâches', 'Le vrai : programmes, processeur, mémoire, « Fin de tâche » et graphiques. (Ctrl+Maj+Échap)', () => N.launch('taskmgr')],
+    ['🌅', 'Éclairage nocturne', 'Écran plus doux le soir, automatique de 21h à 7h si tu veux (Centre de contrôle).', () => { const b = document.querySelector('.pcs-qsb'); b && b.click(); }],
+    ['🌌', 'Économiseur d’écran', 'Une grande horloge sur la photo du jour quand tu ne touches plus au PC.', () => window.__rbSaver && window.__rbSaver()],
     ['🗂️', 'Explorateur', '.zip, recherche dans les sous-dossiers, corbeille du PC, éjection des clés USB.', () => N.launch('pcfiles')],
     ['🎮', 'Tranquille en jeu', 'Les notifications attendent la fin de ta partie, et Rubby se fait discret.', null],
     ['🗣️', 'Rubby t’obéit', '« installe Discord », « mets le son sur le casque », « active le Bluetooth », « mode performance »…', () => N.apps.rubbyia && N.launch('rubbyia')]

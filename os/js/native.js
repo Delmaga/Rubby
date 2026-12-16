@@ -335,17 +335,18 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
   async launch(win, args) {
     const clean = m => String((m && m.message) || m || '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
     const sp = await RN.fs.special().catch(() => ({}));
-    const st = { cwd: (args && args.path) || sp.home || 'C:\\', hist: [], fut: [], view: localStorage.getItem('rubby.pcf.view') || 'grid', sort: 'name', dir: 1, q: '', sel: new Set(), hidden: false, items: [] };
+    const st = { cwd: (args && args.path) || sp.home || 'C:\\', hist: [], fut: [], view: localStorage.getItem('rubby.pcf.view') || 'grid', sort: 'name', dir: 1, q: '', sel: new Set(), hidden: false, items: [], prev: localStorage.getItem('rubby.pcf.prev') === '1' };
     win.body.innerHTML = `<div class="pcf">
       <div class="pcf-bar"><button class="nv-ib" data-a="back" title="Précédent">${N.ic('back', 17)}</button><button class="nv-ib" data-a="fwd" title="Suivant">${N.ic('fwd', 17)}</button><button class="nv-ib" data-a="up" title="Dossier parent">${N.ic('up', 17)}</button><button class="nv-ib" data-a="reload" title="Actualiser">${N.ic('reload', 16)}</button>
         <div class="pcf-path" data-crumbs></div><label class="pcf-search">${N.ic('search', 14)}<input placeholder="Filtrer (Entrée : chercher partout dedans)" data-q></label></div>
       <div class="pcf-tools"><button class="nv-btn sm" data-a="newdir">${N.ic('plus', 14)} Nouveau dossier</button><button class="nv-btn sm" data-a="newfile">Nouveau fichier texte</button><span class="pcf-sp"></span>
         <button class="nv-btn sm" data-a="cut" title="Couper (Ctrl+X)">${N.ic('cut', 14)}</button><button class="nv-btn sm" data-a="copy" title="Copier (Ctrl+C)">${N.ic('copy', 14)}</button><button class="nv-btn sm" data-a="paste" title="Coller (Ctrl+V)">${N.ic('paste', 14)}</button><button class="nv-btn sm" data-a="rename" title="Renommer (F2)">${N.ic('pen', 14)}</button><button class="nv-btn sm" data-a="del" title="Corbeille (Suppr)">${N.ic('trash', 14)}</button>
         <select class="nv-in" data-sort><option value="name">Nom</option><option value="mtime">Date</option><option value="size">Taille</option><option value="kind">Type</option></select>
-        <button class="nv-btn sm" data-a="view">${N.ic('grid', 14)}</button><label class="pcf-hid"><input type="checkbox" data-hid> Cachés</label></div>
-      <div class="pcf-wrap"><nav class="pcf-side" data-side></nav><main class="pcf-main" data-main tabindex="0"></main></div>
+        <button class="nv-btn sm" data-a="view">${N.ic('grid', 14)}</button><button class="nv-btn sm" data-a="prev" title="Volet d’aperçu">Aperçu</button><label class="pcf-hid"><input type="checkbox" data-hid> Cachés</label></div>
+      <div class="pcf-wrap"><nav class="pcf-side" data-side></nav><main class="pcf-main" data-main tabindex="0"></main><aside class="pcf-prev" data-prev hidden></aside></div>
       <footer class="pcf-status" data-status></footer></div>`;
     const $ = s => win.body.querySelector(s), main = $('[data-main]');
+    $('[data-prev]').hidden = !st.prev;
     const SIDE = [['Accueil', sp.home, 'home'], ['Bureau', sp.desktop, 'desktop2'], ['Documents', sp.documents, 'note'], ['Téléchargements', sp.downloads, 'upload'], ['Images', sp.pictures, 'image'], ['Musique', sp.music, 'music'], ['Vidéos', sp.videos, 'video']].filter(x => x[1]);
     async function side() { const dr = await RN.fs.drives().catch(() => []);
       $('[data-side]').innerHTML = `<h6>Accès rapide</h6>${SIDE.map(([l, p, ic]) => `<button data-go="${esc(p)}">${N.ic(ic, 16)}<span>${l}</span></button>`).join('')}<h6>Ce PC</h6>${dr.map(d => `<button data-go="${esc(d.path)}" class="drv">${N.ic('server', 16)}<span>Disque ${esc(d.name)}${d.size ? `<small><i style="width:${Math.round((1 - d.free / d.size) * 100)}%"></i></small><em>${fmtB(d.free)} libres sur ${fmtB(d.size)}</em>` : ''}</span></button>`).join('')}${RN.fsx ? `<h6>Autres</h6><button data-a="bin">${N.ic('trash', 16)}<span>Corbeille du PC</span></button>` : ''}`; }
@@ -366,9 +367,31 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
       main.dataset.dropDir = 'win:' + st.cwd; main.querySelectorAll('.pcf-it').forEach(el => { const it = st.items.find(i => i.path === el.dataset.p); if (it && it.dir) el.dataset.dropDir = 'win:' + it.path; });
       status(); icons();
     }
-    async function icons() { const els = [...main.querySelectorAll('[data-ic]')].filter(e => e.dataset.ic); for (const el of els) { const p = el.dataset.ic, ext = (p.match(/\.[^.\\/]+$/) || [''])[0].toLowerCase(); const key = /\.(exe|lnk|ico|url)$/.test(ext) ? p : 'ext:' + ext;
+    const THUMB = new Map();
+    async function icons() { const els = [...main.querySelectorAll('[data-ic]')].filter(e => e.dataset.ic); let nth = 0;
+      /* vraies miniatures des photos (les plus légères, en vue grille) */
+      for (const el of els) { const p = el.dataset.ic, it = st.items.find(i => i.path === p); if (st.view !== 'grid' || !it || !/\.(png|jpe?g|gif|webp|bmp)$/i.test(p) || it.size > 6e6 || nth++ > 150) continue;
+        try { let d = THUMB.get(p); if (!d) { d = await RN.fs.readData(p); THUMB.set(p, d); if (THUMB.size > 300) THUMB.delete(THUMB.keys().next().value); } if (el.isConnected) { el.innerHTML = `<img src="${d}" alt="" class="pcf-th">`; el.dataset.ic = ''; } } catch (e) {} }
+      for (const el of els.filter(e => e.dataset.ic)) { const p = el.dataset.ic, ext = (p.match(/\.[^.\\/]+$/) || [''])[0].toLowerCase(); const key = /\.(exe|lnk|ico|url)$/.test(ext) ? p : 'ext:' + ext;
       if (!ICONS[key]) { try { ICONS[key] = await RN.fs.icon(p); } catch (e) {} } if (ICONS[key] && el.isConnected) el.innerHTML = `<img src="${ICONS[key]}" alt="">`; } }
-    function status() { const l = list(), s = [...st.sel]; const size = st.items.filter(i => st.sel.has(i.path) && !i.dir).reduce((a, i) => a + i.size, 0); $('[data-status]').textContent = `${l.length} élément(s)` + (s.length ? ` · ${s.length} sélectionné(s)${size ? ' · ' + fmtB(size) : ''}` : ''); }
+    let prevT = null, prevFor = '';
+    async function preview() {
+      const box = $('[data-prev]'); if (!box || !st.prev) return; const s1 = [...st.sel]; const it = s1.length === 1 ? st.items.find(i => i.path === s1[0]) : null;
+      if (!it) { box.innerHTML = `<div class="pcf-pv-empty">${s1.length > 1 ? s1.length + ' éléments sélectionnés' : 'Sélectionne un fichier pour le voir ici'}</div>`; prevFor = ''; return; }
+      if (prevFor === it.path) return; prevFor = it.path; const ext = (it.name.match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
+      const meta = `<dl class="pcf-pv-m"><dt>Nom</dt><dd>${esc(it.name)}</dd>${it.dir ? '' : `<dt>Taille</dt><dd>${fmtB(it.size)}</dd>`}<dt>Modifié</dt><dd>${new Date(it.mtime).toLocaleString('fr-FR')}</dd></dl>`;
+      box.innerHTML = '<div class="pcf-pv-empty">…</div>' + meta;
+      try {
+        let view = '';
+        if (/^(png|jpe?g|gif|webp|bmp|svg|ico)$/.test(ext) && it.size < 25e6) view = `<img src="${await RN.fs.readData(it.path)}" alt="">`;
+        else if (/^(mp4|webm|mov|mkv)$/.test(ext) && it.size < 60e6) view = `<video src="${await RN.fs.readData(it.path)}" controls muted></video>`;
+        else if (/^(mp3|wav|ogg|m4a|flac)$/.test(ext) && it.size < 60e6) view = `<audio src="${await RN.fs.readData(it.path)}" controls></audio>`;
+        else if (/^(txt|md|json|js|ts|css|html?|xml|csv|log|ini|cfg|py|bat|ps1|yml|yaml)$/.test(ext) && it.size < 2e6) view = `<pre>${esc((await RN.fs.readText(it.path)).slice(0, 6000))}</pre>`;
+        else view = `<div class="pcf-pv-ic">${it.dir ? N.ic('folder', 64) : (ICONS[/\.(exe|lnk|ico|url)$/i.test(it.path) ? it.path : 'ext:.' + ext] ? `<img src="${ICONS[/\.(exe|lnk|ico|url)$/i.test(it.path) ? it.path : 'ext:.' + ext]}" alt="">` : N.ic('note', 64))}</div>`;
+        if (prevFor === it.path) box.innerHTML = `<div class="pcf-pv-v">${view}</div>` + meta;
+      } catch (e) { if (prevFor === it.path) box.innerHTML = meta; }
+    }
+    function status() { clearTimeout(prevT); prevT = setTimeout(preview, 120); const l = list(), s = [...st.sel]; const size = st.items.filter(i => st.sel.has(i.path) && !i.dir).reduce((a, i) => a + i.size, 0); $('[data-status]').textContent = `${l.length} élément(s)` + (s.length ? ` · ${s.length} sélectionné(s)${size ? ' · ' + fmtB(size) : ''}` : ''); }
     const selected = () => [...st.sel];
     async function open(p) { const it = st.items.find(i => i.path === p); if (!it) return; if (it.dir) return go(p);
       if (CODE.test(p) && N.apps.code) { try { return await openInCode(p); } catch (e) {} }
@@ -380,6 +403,7 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
       if (a === 'fwd' && st.fut.length) { st.hist.push(st.cwd); return go(st.fut.pop(), false); }
       if (a === 'up') { const p = parent(st.cwd); if (p) return go(p); }
       if (a === 'reload') return go(st.cwd, false);
+      if (a === 'prev') { st.prev = !st.prev; localStorage.setItem('rubby.pcf.prev', st.prev ? '1' : '0'); $('[data-prev]').hidden = !st.prev; return preview(); }
       if (a === 'view') { st.view = st.view === 'grid' ? 'list' : 'grid'; localStorage.setItem('rubby.pcf.view', st.view); return draw(); }
       if (a === 'newdir' || a === 'newfile') { const n = await N.ui.prompt(a === 'newdir' ? 'Nouveau dossier' : 'Nouveau fichier', 'Nom', a === 'newdir' ? 'Nouveau dossier' : 'Nouveau document.txt'); if (!n) return;
         try { a === 'newdir' ? await RN.fs.mkdir(join(st.cwd, n)) : await RN.fs.writeText(join(st.cwd, n), ''); go(st.cwd, false); } catch (e) { N.notify({ title: 'Création impossible', body: e.message }); } }

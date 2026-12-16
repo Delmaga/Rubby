@@ -243,7 +243,7 @@
     panel = document.createElement('div'); panel.className = 'pcs-qs'; document.getElementById('nvScreen').appendChild(panel);
     const r = btn.getBoundingClientRect(); panel.style.right = Math.max(8, innerWidth - r.right - 40) + 'px'; panel.style.bottom = (innerHeight - r.top + 10) + 'px';
     panel.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>…</div>';
-    const [w, b, p, a, v, d, bat, nl, mu] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null, RN.night ? RN.night.get().catch(() => null) : null, RN.music ? RN.music.state().catch(() => null) : null]);
+    const [w, b, p, a, v, d, bat, nl, mu, ga] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null, RN.night ? RN.night.get().catch(() => null) : null, RN.music ? RN.music.state().catch(() => null) : null, RN.gameAuto ? RN.gameAuto().catch(() => null) : null]);
     if (!panel) return;
     const plans = (p && p.plans) || [], cur = plans.find(x => x.on), perf = plans.find(x => /perf|élev|ultim|high/i.test(x.name)), eco = plans.find(x => /économ|econom|saver/i.test(x.name)), bal = plans.find(x => /équil|equil|balanc/i.test(x.name));
     const ws = (w && w.state) || {}, dnd = !!N.settings.get('sound.dnd');
@@ -255,6 +255,7 @@
         ${tile('perf', '🎮', 'Mode jeu', 'Performances max', cur && perf && cur.id === perf.id, !perf)}
         ${tile('eco', '🍃', 'Économie', 'Batterie', cur && eco && cur.id === eco.id, !eco)}
         ${tile('wake', '⚡', 'Allumage', 'depuis le téléphone', false)}
+        ${ga != null ? tile('gameauto', '🕹️', 'Jeu auto', ga ? 'Perf. pendant les jeux' : 'Désactivé', ga, !perf) : ''}
         ${nl ? tile('night', '🌅', 'Éclairage nocturne', nl.on ? 'Activé' : nl.auto ? 'Auto 21h–7h' : 'Désactivé', nl.on || nl.active) : ''}
         ${nl ? tile('nightauto', '🕘', 'Nocturne auto', nl.auto ? 'De 21h à 7h' : 'Désactivé', nl.auto) : ''}
       </div>
@@ -277,6 +278,7 @@
         const back = panel && panel.dataset.bal; const id = cur && target && cur.id === target.id ? (back || (P.find(x => !re.test(x.name)) || {}).id) : target && target.id; if (id) await RN.pc.powerSet(id); close(); return toggle(); }
       if (k === 'wake') { close(); return N.launch('allumage'); }
       if (k === 'mprev' || k === 'mplay' || k === 'mnext') { await RN.music.cmd({ mprev: 'prev', mplay: 'toggle', mnext: 'next' }[k]); if (k === 'mplay') t.textContent = t.textContent === '⏸' ? '▶' : '⏸'; return; }
+      if (k === 'gameauto') { const on = !t.classList.contains('on'); await RN.gameAuto(on); t.classList.toggle('on', on); t.querySelector('small').textContent = on ? 'Perf. pendant les jeux' : 'Désactivé'; return; }
       if (k === 'night' || k === 'nightauto') { const cur = await RN.night.get(); await RN.night.set(k === 'night' ? { on: !cur.on } : { auto: !cur.auto }); close(); return toggle(); }
       if (k === 'mute') { const v = await RN.pc.vol(); await RN.pc.volSet(null, !(v && v.mute)); t.textContent = v && v.mute ? '🔊' : '🔇'; return; }
       if (k === 'set') { close(); return N.launch('pcset'); }
