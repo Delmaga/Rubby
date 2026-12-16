@@ -4,8 +4,11 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026e';
+  const esc = N.esc, ED = 'decembre-2026f';
   const L = [
+    ['📂', 'Ouvrir avec…', 'Clic droit sur un fichier › « Ouvrir avec… » : choisis le logiciel (et coche « toujours ») sans passer par Windows.', () => N.launch('pcfiles')],
+    ['🟨', 'Post-it sur le bureau', 'Colle des notes colorées sur ton fond d’écran, déplace-les, change leur couleur.', () => N.postit && N.postit.add()],
+    ['🔁', 'Diaporama en fond d’écran', 'Dans la Visionneuse : « Dossier en fond » met toutes les photos d’un dossier en fond d’écran, qui changent toutes seules.', () => N.launch('visio')],
     ['🌤️', 'Widgets (Win+W)', 'Météo de ta ville, agenda du jour, état du PC, musique, bloc-notes et raccourcis. Clique sur la météo dans la barre.', () => N.widgets && N.widgets.open()],
     ['📅', 'Agenda', 'Rendez-vous, anniversaires (chaque année), jours fériés et rappels qui s’affichent à l’heure. Plus besoin du calendrier Windows.', () => N.launch('agenda')],
     ['🎬', 'Enregistreur d’écran', 'Filme ton écran avec le son du PC (Win+Maj+R, ou dis « Rubby, enregistre mon écran »). Les vidéos vont dans Vidéos › Rubby.', () => N.launch('rec')],

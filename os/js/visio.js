@@ -13,7 +13,7 @@
     launch(win, args) {
       const st = { path: args && args.path, list: [], i: 0, z: 1, rot: 0, dx: 0, dy: 0, slide: null };
       win.body.innerHTML = `<div class="vz"><header class="vz-bar"><button class="nv-btn sm" data-v="prev" title="Précédent (←)">‹</button><button class="nv-btn sm" data-v="next" title="Suivant (→)">›</button><b class="vz-t" data-t>Visionneuse</b><span class="vz-sp"></span>
-        <span class="vz-img"><button class="nv-btn sm" data-v="zo" title="Zoom −">−</button><button class="nv-btn sm" data-v="z1" title="Taille réelle / ajuster" data-zl>100 %</button><button class="nv-btn sm" data-v="zi" title="Zoom +">+</button><button class="nv-btn sm" data-v="rot" title="Pivoter (R)">⟳</button><button class="nv-btn sm" data-v="slide" title="Diaporama">▶ Diaporama</button><button class="nv-btn sm" data-v="wall" title="Mettre en fond d’écran">🖼️ Fond d’écran</button></span>
+        <span class="vz-img"><button class="nv-btn sm" data-v="zo" title="Zoom −">−</button><button class="nv-btn sm" data-v="z1" title="Taille réelle / ajuster" data-zl>100 %</button><button class="nv-btn sm" data-v="zi" title="Zoom +">+</button><button class="nv-btn sm" data-v="rot" title="Pivoter (R)">⟳</button><button class="nv-btn sm" data-v="slide" title="Diaporama">▶ Diaporama</button><button class="nv-btn sm" data-v="wall" title="Mettre en fond d’écran">🖼️ Fond d’écran</button><button class="nv-btn sm" data-v="wallshow" title="Toutes les photos de ce dossier en fond d’écran, qui changent toutes les 10 min">🔁 Dossier en fond</button></span>
         <button class="nv-btn sm" data-v="pick" title="Ouvrir un fichier">📂 Ouvrir</button><button class="nv-btn sm" data-v="folder" title="Voir dans l’Explorateur Rubby">🗂️</button><button class="nv-btn sm" data-v="full" title="Plein écran (F)">⛶</button></header>
         <main class="vz-stage" data-stage tabindex="0"></main><footer class="vz-strip" data-strip></footer></div>`;
       const $ = s => win.body.querySelector(s), stage = $('[data-stage]');
@@ -43,6 +43,7 @@
         else if (a === 'full') { const el = win.body.querySelector('.vz'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else el.requestFullscreen && el.requestFullscreen().catch(() => {}); }
         else if (a === 'slide') { if (st.slide) { clearInterval(st.slide); st.slide = null; } else { st.slide = setInterval(() => { if (!win.body.isConnected) return clearInterval(st.slide); const n = st.list.findIndex((p, k) => k > st.i && IMG.test(p)); st.i = n >= 0 ? n : Math.max(0, st.list.findIndex(p => IMG.test(p))); show(); }, 4000); } $('[data-v=slide]').textContent = st.slide ? '⏸ Pause' : '▶ Diaporama'; }
         else if (a === 'wall') { try { N.pcWall = await RN.fs.mediaUrl(cur()); N.settings.set('look.wall', { type: 'pcimg', path: cur(), t: Date.now() }); toast('Fond d’écran changé', base(cur())); } catch (e) { toast('Fond d’écran', e.message); } }
+        else if (a === 'wallshow') { N.wallShow.start(dirOf(cur()), 10); toast('Diaporama de fond d’écran', 'Les photos de ce dossier changent toutes les 10 min. (Réglages du PC › Écran pour l’arrêter)'); }
         else if (a === 'pick') { try { const r = await RN.fs.pick(); const p = Array.isArray(r) ? r[0] : r && r.path || r; if (p) { st.path = p; await loadList(); show(); } } catch (e) {} }
         else if (a === 'folder') N.launch('pcfiles', { path: dirOf(cur()), select: cur() });
         else if (a === 'pdf') RN.fs.pdf(cur()).catch(e => toast('PDF', e.message));
@@ -57,6 +58,11 @@
       if (st.path) loadList().then(show); else show();
     } });
 
+  /* diaporama de fond d’écran : une photo d’un dossier du PC, changée toutes les X minutes */
+  const WS = { t: null };
+  async function wallNext() { const c = N.storage.get('wall.show'); if (!c || !c.dir) return; try { const L = (await RN.fs.list(c.dir)).filter(f => !f.dir && /\.(png|jpe?g|webp|bmp)$/i.test(f.path) && f.size < 40e6); if (!L.length) return; let i = Math.floor(Math.random() * L.length); if (L.length > 1 && L[i].path === c.last) i = (i + 1) % L.length; const p = L[i].path; N.pcWall = await RN.fs.mediaUrl(p); c.last = p; N.storage.set('wall.show', c); N.settings.set('look.wall', { type: 'pcimg', path: p, show: 1, t: Date.now() }); } catch (e) {} }
+  N.wallShow = { get: () => N.storage.get('wall.show'), start(dir, min) { N.storage.set('wall.show', { dir, min: Math.max(1, min | 0 || 10) }); clearInterval(WS.t); wallNext(); WS.t = setInterval(wallNext, Math.max(1, min | 0 || 10) * 60e3); }, stop() { N.storage.set('wall.show', null); clearInterval(WS.t); }, next: wallNext };
+  if (!N.secondary) { const c = N.storage.get('wall.show'); if (c && c.dir) setTimeout(() => N.wallShow.start(c.dir, c.min), 5000); }
   /* fond d’écran choisi depuis le PC : on retrouve l’adresse au démarrage */
   const w = N.settings && N.settings.get('look.wall'); if (w && w.type === 'pcimg' && w.path) RN.fs.mediaUrl(w.path).then(u => { N.pcWall = u; N.settings.set('look.wall', { ...w, t: Date.now() }); }).catch(() => {});
 })();

@@ -98,7 +98,7 @@
             <p class="nv-mut">Après un changement, tu as 15 secondes pour confirmer, sinon l'écran revient comme avant.</p>
             <h3>Économiseur d’écran</h3><section class="rbs-card"><div class="rbs-row"><div><b>Grande horloge sur une belle photo</b><p class="nv-mut">Quand tu ne touches plus au PC et que le bureau Rubby est affiché.</p></div>
               <select class="nv-in" data-e="saver" style="width:auto">${[['0', 'Désactivé'], ['3', 'après 3 min'], ['5', 'après 5 min'], ['10', 'après 10 min'], ['20', 'après 20 min'], ['30', 'après 30 min']].map(([v, l]) => `<option value="${v}" ${(N.saverConf && (N.saverConf().on ? String(N.saverConf().min) : '0')) === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="nv-btn sm" data-saver-test="1">Voir</button></div></section>
-            <h3>Fond d’écran</h3><section class="rbs-card"><div class="rbs-row"><div><b>Photo du jour</b><p class="nv-mut">Une nouvelle photo magnifique chaque jour (Bing).</p></div><button class="nv-btn sm ${(N.settings.get('look.wall') || {}).type === 'daily' ? '' : 'pri'}" data-daily="1">${(N.settings.get('look.wall') || {}).type === 'daily' ? 'Activée ✓' : 'Activer'}</button></div></section>`;
+            <h3>Fond d’écran</h3><section class="rbs-card"><div class="rbs-row"><div><b>Photo du jour</b><p class="nv-mut">Une nouvelle photo magnifique chaque jour (Bing).</p></div><button class="nv-btn sm ${(N.settings.get('look.wall') || {}).type === 'daily' ? '' : 'pri'}" data-daily="1">${(N.settings.get('look.wall') || {}).type === 'daily' ? 'Activée ✓' : 'Activer'}</button></div><div class="rbs-row"><div><b>Diaporama de mes photos</b><p class="nv-mut">${N.wallShow && N.wallShow.get() ? 'Dossier : ' + esc(N.wallShow.get().dir) : 'Ouvre une photo dans la Visionneuse puis « 🔁 Dossier en fond ».'}</p></div>${N.wallShow && N.wallShow.get() ? `<select data-wsmin>${[1, 5, 10, 30, 60].map(m => `<option value="${m}" ${N.wallShow.get().min === m ? 'selected' : ''}>${m} min</option>`).join('')}</select><button class="nv-btn sm" data-wsnext="1">Suivante</button><button class="nv-btn sm" data-wsstop="1">Arrêter</button>` : ''}</div></section>`;
           main.dataset.prev = JSON.stringify(d.cur);
         },
         async alim() {
@@ -186,6 +186,8 @@
           if (d.un) { if (!await N.ui.confirm('Désinstaller', 'Désinstaller « ' + d.nm + ' » de ce PC ?', 'Désinstaller', true)) return; const j = await RN.pc.wgRun('uninstall', d.un); jobs.set(j.id, j); paintJobs(); return; }
           if (d.openDir) { N.launch('pcfiles', { path: d.openDir }); return; }
           if (d.clean) { if (!await N.ui.confirm('Nettoyer', 'Supprimer les fichiers temporaires de plus de 2 jours ? (Les fichiers utilisés en ce moment sont ignorés.)', 'Nettoyer')) return; t.disabled = true; t.textContent = 'Nettoyage…'; const r = await RN.fsx.temp(true); toast('Nettoyage', Math.round(r.freed / 1e6) + ' Mo libérés'); return go('stock'); }
+          if (d.wsstop) { N.wallShow.stop(); return go('ecran'); }
+          if (d.wsnext) { N.wallShow.next(); return; }
           if (d.daily) { t.disabled = true; t.textContent = 'Chargement…'; await applyDaily(true); return go('ecran'); }
           if (d.saverTest) { window.__rbSaver && window.__rbSaver(); return; }
           if (d.s) return search();
@@ -201,6 +203,7 @@
       win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-q]')) search(); });
       /* écran : changement avec retour automatique si pas confirmé */
       win.body.addEventListener('change', async e => {
+        if (e.target.matches('[data-wsmin]') && N.wallShow && N.wallShow.get()) { N.wallShow.start(N.wallShow.get().dir, +e.target.value); return; }
         const k = e.target.dataset.e; if (!k) return;
         if (k === 'bright') { RN.pc.bright(+e.target.value).catch(() => {}); return; }
         if (k === 'saver') { const v = +e.target.value; N.saverSet && N.saverSet(v ? { on: true, min: v } : { on: false }); return; }
