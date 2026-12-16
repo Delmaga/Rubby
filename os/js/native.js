@@ -31,6 +31,7 @@ function register(list) {
   list.forEach(p => N.app({ id: p.id, name: p.name, icon: 'apps', color: p.kind === 'game' ? '#1e1b4b' : '#1f2937', cat: p.kind === 'game' ? 'Jeux PC' : 'Applications PC', system: true, pc: p, single: false, size: '—', desc: `${p.kind === 'game' ? 'Jeu' : 'Application'} installé(e) sur ce PC · ${SRC[p.src] || p.src}${p.folder ? ' · ' + p.folder : ''}` }));
 }
 let PCAPPS = [];
+setTimeout(() => { N.reloadPcApps = f => loadApps(f); }, 0);
 async function loadApps(force) {
   try { const cached = JSON.parse(localStorage.getItem('rubby.native.apps') || '[]'); if (cached.length && !force) { register(cached); PCAPPS = cached; } } catch (e) {}
   const list = await RN.apps.list(!!force); PCAPPS = list; register(list);

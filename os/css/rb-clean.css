@@ -20,3 +20,9 @@
 #nvScreen[data-skin="systeme"] :is(.nv-btn, .nv-ib, .nv-in, select, input, textarea, .rbs-card, .mst-btn, .nv-ttl, .nv-bar, .nv-start, .nv-win, .pcs-app, .nv-pop, .nv-menu) { border-color: rgba(255,255,255,.12) !important; box-shadow: none !important; outline: 0 !important; }
 #nvScreen[data-skin="systeme"] :is(.nv-btn, .mst-btn)::before, #nvScreen[data-skin="systeme"] :is(.nv-btn, .mst-btn)::after { border-color: rgba(255,255,255,.12) !important; box-shadow: none !important; }
 #nvScreen[data-skin="systeme"] .nv-btn.pri { border-color: transparent !important; }
+/* menu Démarrer : tuiles et recherche sans liseré bleu, dans tous les thèmes */
+#nvScreen[data-skin] .nv-start .nv-sg > button, #nvScreen[data-skin] .nv-start .nv-sg > button:hover, #nvScreen[data-skin] .nv-start .nv-sg > button:focus { border-color: transparent !important; box-shadow: none !important; outline: 0 !important; }
+#nvScreen[data-skin] .nv-start .nv-sg > button:hover { background: rgba(255,255,255,.08) !important; }
+#nvScreen[data-skin] .nv-start .nv-sq, #nvScreen[data-skin] .nv-start .nv-sq input { border-color: rgba(255,255,255,.12) !important; box-shadow: none !important; outline: 0 !important; }
+#nvScreen[data-skin] .nv-start .nv-sg > button .nv-ai { border: 0 !important; }
+#nvScreen[data-skin] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22) !important; box-shadow: none !important; border-color: transparent !important; }

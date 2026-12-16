@@ -15,7 +15,7 @@
   N.wingetIds = WG;
   const POP = [['Claude', 'Anthropic.Claude'], ['Discord', 'Discord.Discord'], ['Steam', 'Valve.Steam'], ['Epic Games', 'EpicGames.EpicGamesLauncher'], ['Spotify', 'Spotify.Spotify'], ['Google Chrome', 'Google.Chrome'], ['Firefox', 'Mozilla.Firefox'], ['VLC', 'VideoLAN.VLC'], ['OBS Studio', 'OBSProject.OBSStudio'], ['7-Zip', '7zip.7zip'], ['Battle.net', 'Blizzard.BattleNet'], ['EA app', 'ElectronicArts.EADesktop'], ['Ubisoft Connect', 'Ubisoft.Connect'], ['Minecraft', 'Mojang.MinecraftLauncher'], ['Roblox', 'Roblox.Roblox'], ['Telegram', 'Telegram.TelegramDesktop']];
   const jobs = new Map(); const jobListeners = new Set(); let wuRunning = false;
-  if (RN.pc.onJob) RN.pc.onJob(j => { jobs.set(j.id, j); jobListeners.forEach(f => { try { f(j); } catch (e) {} }); if (j.state === 'ok' && j.kind !== 'uninstall') { toast(j.msg, j.id); try { RN.apps && RN.apps.list && RN.apps.list(true); } catch (e) {} } else if (j.state === 'err') toast('Appli : ' + j.msg, j.id); });
+  if (RN.pc.onJob) RN.pc.onJob(j => { jobs.set(j.id, j); jobListeners.forEach(f => { try { f(j); } catch (e) {} }); if (j.state === 'ok' && j.kind !== 'uninstall') { toast(j.msg, j.id); try { N.reloadPcApps && N.reloadPcApps(true); } catch (e) {} } else if (j.state === 'err') toast('Appli : ' + j.msg, j.id); });
   N.wingetInstall = id => RN.pc.wgRun('install', id);
 
   /* raccourcis dans les petits panneaux de la barre (réseau, son) */

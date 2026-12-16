@@ -15,6 +15,36 @@ const RL = (() => {
   let cfg = null; try { cfg = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   let peer = null, conn = null, call = null, ok = false, want = false, backoff = 1500, pingT = null, lastPong = 0, seq = 0, stream = null, retryT = null;
   const L = {}, pend = new Map();
+  /* ---- RELAIS RUBBY : quand la connexion directe est bloquée (4G, box stricte), on passe par le serveur Rubby, chiffré ---- */
+  let mode = 'p2p', relay = null, relayTried = false, RLC = null, rStream = null, rCv = null, mPend = null, mT = 0;
+  async function relayConnect() {
+    if (!cfg || !cfg.token || !window.supabase || !window.RUBBY_CLOUD || !window.RubbyRelay) return false;
+    try {
+      if (!RLC) RLC = window.supabase.createClient(RUBBY_CLOUD.url, RUBBY_CLOUD.anon, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'rubby-relay' }, realtime: { params: { eventsPerSecond: 40 } } });
+      const box = await RubbyRelay.open(await RubbyRelay.tokenHash(cfg.token));
+      const chan = RLC.channel(box.ch, { config: { broadcast: { self: false } } });
+      const r = { chan, box, live: false };
+      return await new Promise(res => {
+        let done = false; const fin = v => { if (done) return; done = true; if (!v) { try { RLC.removeChannel(chan); } catch (e) {} } res(v); };
+        chan.on('broadcast', { event: 'p' }, async ({ payload }) => { const m = await box.open(payload); if (!m) return;
+          if (!r.live) { if (m.t === 'ok') { r.live = true; relay = r; mode = 'relay'; fin(true); } else if (m.t === 'denied') { fin(false); } else return; }
+          if (relay === r) onData(m); });
+        chan.subscribe(st => { if (st === 'SUBSCRIBED') { const hi = () => { if (!done) box.seal({ t: 'hello', ts: Date.now(), name: phoneName() }).then(p => chan.send({ type: 'broadcast', event: 'p', payload: p })).catch(() => {}); }; hi(); setTimeout(hi, 2500); setTimeout(hi, 5500); } });
+        setTimeout(() => fin(false), 9000);
+      });
+    } catch (e) { return false; }
+  }
+  function relaySend(m) { const r = relay; if (!r) return; r.box.seal(m).then(p => r.chan.send({ type: 'broadcast', event: 'p', payload: p })).catch(() => {}); }
+  function relayClose() { const r = relay; relay = null; mode = 'p2p'; if (!r) return; try { r.box.seal({ t: 'bye' }).then(p => r.chan.send({ type: 'broadcast', event: 'p', payload: p })).finally(() => setTimeout(() => { try { RLC.removeChannel(r.chan); } catch (e) {} }, 300)); } catch (e) {} if (rStream) { rStream = null; } }
+  /* image reçue par le relais : dessinée dans un canvas dont on fait un flux vidéo (le reste de l'appli ne voit pas la différence) */
+  function relayFrame(m) {
+    const img = new Image();
+    img.onload = () => { if (!rCv) rCv = document.createElement('canvas'); if (rCv.width !== m.w || rCv.height !== m.h) { rCv.width = m.w; rCv.height = m.h; }
+      rCv.getContext('2d').drawImage(img, 0, 0); if (!rStream) { try { rStream = rCv.captureStream(15); stream = rStream; emit('stream', rStream); } catch (e) {} }
+      relaySend({ t: 'fa' }); };
+    img.onerror = () => relaySend({ t: 'fa' });
+    img.src = m.d;
+  }
   const on = (ev, f) => { (L[ev] = L[ev] || []).push(f); };
   const emit = (ev, d) => (L[ev] || []).forEach(f => { try { f(d); } catch (e) { console.error(e); } });
   function opts() {
@@ -56,17 +86,23 @@ const RL = (() => {
     if (conn) { quiet(conn); try { conn.close(); } catch (e) {} conn = null; }
     if (peer) { quiet(peer); try { peer.destroy(); } catch (e) {} peer = null; }
     pend.forEach(p => p.rej(new Error('déconnecté'))); pend.clear();
+    if (relay) relayClose(); if (rStream) { rStream = null; }
   }
   function drop(reason) {
-    const was = ok; cleanup();
+    const was = ok, wasRelay = mode === 'relay'; cleanup();
     if (!want) { emit('state', 'idle'); return; }
+    if (!relayTried && !wasRelay && reason !== 'denied' && cfg && cfg.token) {
+      relayTried = true; emit('state', 'connecting');
+      relayConnect().then(okr => { if (okr || !want) return; emit('state', reason === 'blocked' ? 'blocked' : 'offline'); retryT = setTimeout(connect, backoff); backoff = Math.min(backoff * 1.6, 15000); });
+      return;
+    }
     emit('state', reason === 'blocked' ? 'blocked' : reason === 'offline' || !was ? 'offline' : 'reconnecting');
     retryT = setTimeout(connect, backoff); backoff = Math.min(backoff * 1.6, 15000);
   }
   function connect() {
     if (!cfg) return; want = true;
-    if (peer && conn && conn.open && ok) return;
-    cleanup(); emit('state', 'connecting');
+    if ((peer && conn && conn.open && ok) || (mode === 'relay' && ok)) return;
+    cleanup(); emit('state', 'connecting'); relayTried = false;
     peer = new Peer(opts());
     peer.on('open', () => {
       conn = peer.connect(cfg.pcId, { reliable: true });
@@ -99,7 +135,8 @@ const RL = (() => {
       case 'push': emit('push', m); break;
       case 'ok': ok = true; backoff = 1500;
         if (Array.isArray(m.ice) && cfg && JSON.stringify(m.ice) !== JSON.stringify(cfg.ice || [])) { cfg.ice = m.ice; localStorage.setItem(KEY, JSON.stringify(cfg)); }
-        emit('state', 'online'); emit('info', m); startPing(); setTimeout(routeCheck, 1500); break;
+        emit('state', 'online'); emit('info', m); startPing(); if (mode === 'relay') { route = 'relay'; emit('route', 'relay'); } else setTimeout(routeCheck, 1500); break;
+      case 'f': relayFrame(m); break;
       case 'denied': want = false; cleanup(); emit('state', 'denied'); break;
       case 'kicked': want = false; cleanup(); emit('state', 'kicked'); break;
       case 'pong': lastPong = Date.now(); emit('ping', Date.now() - m.ts); break;
@@ -124,9 +161,13 @@ const RL = (() => {
   }
   function startPing() {
     clearInterval(pingT); lastPong = Date.now();
-    pingT = setInterval(() => { if (!conn || !conn.open) return; send({ t: 'ping', ts: Date.now() }); if (Date.now() - lastPong > 12000) drop(); }, 3000);
+    pingT = setInterval(() => { if (mode !== 'relay' && (!conn || !conn.open)) return; send({ t: 'ping', ts: Date.now() }); if (Date.now() - lastPong > (mode === 'relay' ? 20000 : 12000)) drop(); }, 3000);
   }
-  function send(m) { if (conn && conn.open && ok) try { conn.send(m); } catch (e) {} }
+  function send(m) {
+    if (mode === 'relay') { if (!ok && m.t !== 'hello') return;
+      if (m.t === 'm') { mPend = m; if (!mT) mT = setTimeout(() => { mT = 0; if (mPend) { relaySend(mPend); mPend = null; } }, 60); return; }   /* souris : 16 envois/s max par le relais */
+      if (mPend) { relaySend(mPend); mPend = null; } relaySend(m); return; }
+    if (conn && conn.open && ok) try { conn.send(m); } catch (e) {} }
   function cmd(q) {
     return new Promise((res, rej) => {
       if (!ok) return rej(new Error('PC hors ligne'));
@@ -147,7 +188,7 @@ const RL = (() => {
   return {
     on, pair, connect, forget, use, send, cmd,
     _pc: () => call && call.peerConnection,
-    get cfg() { return cfg; }, get online() { return ok; }, get stream() { return stream; },
+    get cfg() { return cfg; }, get online() { return ok; }, get stream() { return stream; }, get relay() { return mode === 'relay'; },
     start: (screen, q) => send({ t: 'start', screen: screen | 0, q }), stop: () => send({ t: 'stop' }), quality: q => send({ t: 'quality', q })
   };
 })();
