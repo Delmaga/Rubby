@@ -1,11 +1,13 @@
 {
- "version": "1.54.0",
- "file": "RubbyOS-Setup-1.54.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.54.0.exe",
- "size": 85912343,
+ "version": "1.55.0",
+ "file": "RubbyOS-Setup-1.55.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.55.0.exe",
+ "size": 85898525,
  "mandatory": true,
  "notes": [
-  "💾 Réglages du PC → Stockage : place libre de chaque disque, ce qui prend de la place, nettoyage des fichiers temporaires"
+  "⌨️ Les raccourcis Windows marchent dans Rubby : Win+flèches (coller une fenêtre à gauche/droite, agrandir, réduire), Win+M, Win+Tab",
+  "📋 Win+V : historique du presse-papiers (les 25 derniers textes copiés, clique pour coller)",
+  "🖥️ Win+P : choisir l’affichage sur plusieurs écrans (dupliquer, étendre…)"
  ],
- "sha256": "fadef38d3461203ef4932c782f61483f3d8ef8ce65c281d9ee83ea063cc3af64"
+ "sha256": "390c6e371eb90555f1c91486441477311118c2f57a715052189826f5a71af799"
 }
