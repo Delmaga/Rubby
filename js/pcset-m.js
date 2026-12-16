@@ -32,11 +32,13 @@
         set(`<p class="sub" style="margin:0"><b>Sortie son du PC</b></p><div class="card list" style="margin:0">${(a.out || []).map(d => `<div class="it"><div class="ic">🔊</div><div><b>${esc(d.name)}</b><small>${d.def ? 'Utilisée' : ''}</small></div>${d.def ? '<b style="margin-left:auto;color:#22c55e">✓</b>' : `<button class="btn sm ghost" data-a="${esc(d.id)}" style="margin-left:auto;flex:none">Utiliser</button>`}</div>`).join('') || '<div class="it"><small>Aucune</small></div>'}</div>`);
       },
       async ecran() {
-        load(); const [n, d] = await Promise.all([RL.cmd({ t: 'night' }).catch(() => null), call('display').catch(() => null)]);
+        load(); const [n, d, rc] = await Promise.all([RL.cmd({ t: 'night' }).catch(() => null), call('display').catch(() => null), RL.cmd({ t: 'rec' }).catch(() => null)]);
         if (!n && !d) return set('<p class="sub">Mets à jour Rubby OS sur le PC (1.61).</p>');
         set(`<div class="card list" style="margin:0">${n ? `<div class="it"><div class="ic">🌅</div><div><b>Éclairage nocturne</b><small>${n.on ? 'Activé' : n.auto ? 'Auto de 21h à 7h' : 'Désactivé'}</small></div><button class="btn sm ${n.on ? 'ghost' : 'acc'}" data-n="${n.on ? 0 : 1}" style="margin-left:auto;flex:none">${n.on ? 'Couper' : 'Activer'}</button></div>` : ''}
           ${d && d.brightness >= 0 ? `<div class="it"><div class="ic">☀️</div><div style="flex:1"><b>Luminosité</b><input type="range" min="0" max="100" value="${d.brightness}" data-br style="width:100%"></div></div>` : ''}
-          ${d && d.cur ? `<div class="it"><div class="ic">🖥️</div><div><b>${d.cur.w} × ${d.cur.h}</b><small>${d.cur.hz} Hz</small></div></div>` : ''}</div>`);
+          ${d && d.cur ? `<div class="it"><div class="ic">🖥️</div><div><b>${d.cur.w} × ${d.cur.h}</b><small>${d.cur.hz} Hz</small></div></div>` : ''}
+          ${rc ? `<div class="it"><div class="ic">🎬</div><div><b>Filmer l’écran du PC</b><small>${rc.on ? '🔴 Enregistrement en cours' : 'Vidéo enregistrée dans Vidéos › Rubby'}</small></div><button class="btn sm ${rc.on ? 'ghost' : 'acc'}" data-rc="${rc.on ? 0 : 1}" style="margin-left:auto">${rc.on ? '⏹ Arrêter' : '⏺ Filmer'}</button></div>` : ''}</div>
+          <div class="card" style="margin:0;display:grid;gap:6px"><b>🟨 Post-it sur le bureau du PC</b><textarea class="inp" data-pit rows="3" maxlength="1000" placeholder="Écris un mot, il s’affichera sur l’écran du PC"></textarea><button class="btn sm acc" data-pi="1">Coller sur le bureau</button></div>`);
         const br = box.querySelector('[data-br]'); if (br) br.onchange = () => call('bright', +br.value).catch(() => {});
       },
       async alim() {
@@ -75,6 +77,8 @@
         if (d.n != null) { await RL.cmd({ t: 'night', v: { on: d.n === '1' } }); return go('ecran'); }
         if (d.aa) { const t = box.querySelector('[data-at]').value.trim(); if (!t) return say('Écris un titre'); b.disabled = true; const r = await RL.cmd({ t: 'agenda', op: 'add', ev: { title: t, date: box.querySelector('[data-ae]').value, time: box.querySelector('[data-ah]').value || '', rep: box.querySelector('[data-ar]').value, rem: 10, note: '' } }); say('Ajouté à l’agenda du PC 📅'); return V.agenda(r); }
         if (d.ad) { if (!confirm('Supprimer cet événement de l’agenda du PC ?')) return; const r = await RL.cmd({ t: 'agenda', op: 'del', id: d.ad }); return V.agenda(r); }
+        if (d.rc != null) { b.disabled = true; await RL.cmd({ t: 'rec', on: d.rc === '1' }); say(d.rc === '1' ? 'Le PC filme son écran 🎬' : 'Vidéo enregistrée sur le PC'); return go('ecran'); }
+        if (d.pi) { const t = box.querySelector('[data-pit]').value.trim(); if (!t) return say('Écris quelque chose'); const ok = await RL.cmd({ t: 'postit', text: t }).catch(() => null); say(ok ? 'Post-it collé sur le bureau du PC 🟨' : 'Mets à jour Rubby OS (1.74)'); if (ok) box.querySelector('[data-pit]').value = ''; return; }
         if (d.bt) { await call('radio', 'bt', d.bt === '1'); setTimeout(() => go('reseau'), 1200); return; }
       } catch (er) { say(er.message || String(er)); b.disabled = false; }
     };
