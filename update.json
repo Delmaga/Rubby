@@ -1,12 +1,12 @@
 {
- "version": "1.72.0",
- "file": "RubbyOS-Setup-1.72.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.72.0.exe",
- "size": 85951489,
+ "version": "1.73.0",
+ "file": "RubbyOS-Setup-1.73.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.73.0.exe",
+ "size": 85931981,
  "mandatory": true,
  "notes": [
-  "🟨 Post-it sur le bureau (couleurs, déplaçables, redimensionnables)",
-  "🔁 Diaporama de tes photos en fond d’écran (Visionneuse › Dossier en fond)"
+  "📂 « Ouvrir avec… » : choisis le logiciel qui ouvre un fichier, et garde ton choix",
+  "🔒 Comptes modérateur/staff : la Visionneuse reste limitée à leurs propres fichiers"
  ],
- "sha256": "cdb4d3d27360acfb0e1186c4cfcef6d41d93f776e95c294cab826128386ba0f8"
+ "sha256": "a3716301adeea9868f4ef3af05231674b13fcd695fa5bf17ee868b539c07611a"
 }
