@@ -171,3 +171,68 @@
       go(tab);
     } });
 })();
+
+/* ==========================================================================
+   CENTRE DE CONTRÔLE (comme les « paramètres rapides » de Windows 11, en mieux)
+   Bouton dans la barre : Wi-Fi, Bluetooth, Ne pas déranger, Mode jeu, Économie,
+   volume, luminosité, sortie son, batterie, verrouiller / veille / éteindre.
+   ========================================================================== */
+(function () {
+  const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
+  const esc = N.esc, clean = m => String((m && m.message) || m || '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  let panel = null, btn = null;
+  const ensureBtn = () => {
+    const tray = document.querySelector('.nv-tray'); if (!tray || tray.querySelector('.pcs-qsb')) return;
+    btn = document.createElement('button'); btn.className = 'nv-tb pcs-qsb'; btn.title = 'Centre de contrôle'; btn.setAttribute('aria-label', 'Centre de contrôle'); btn.innerHTML = N.ic('sliders', 18);
+    tray.insertBefore(btn, tray.firstChild); btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  };
+  setInterval(ensureBtn, 2000); setTimeout(ensureBtn, 500);
+  const close = () => { if (panel) { panel.remove(); panel = null; } };
+  document.addEventListener('pointerdown', e => { if (panel && !panel.contains(e.target) && !(btn && btn.contains(e.target))) close(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  async function toggle() {
+    if (panel) return close();
+    panel = document.createElement('div'); panel.className = 'pcs-qs'; document.getElementById('nvScreen').appendChild(panel);
+    const r = btn.getBoundingClientRect(); panel.style.right = Math.max(8, innerWidth - r.right - 40) + 'px'; panel.style.bottom = (innerHeight - r.top + 10) + 'px';
+    panel.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>…</div>';
+    const [w, b, p, a, v, d, bat] = await Promise.all([RN.pc.wifi().catch(() => null), RN.pc.bt().catch(() => null), RN.pc.power().catch(() => null), RN.pc.audio().catch(() => null), RN.pc.vol().catch(() => null), RN.pc.display().catch(() => null), navigator.getBattery ? navigator.getBattery().catch(() => null) : null]);
+    if (!panel) return;
+    const plans = (p && p.plans) || [], cur = plans.find(x => x.on), perf = plans.find(x => /perf|élev|ultim|high/i.test(x.name)), eco = plans.find(x => /économ|econom|saver/i.test(x.name)), bal = plans.find(x => /équil|equil|balanc/i.test(x.name));
+    const ws = (w && w.state) || {}, dnd = !!N.settings.get('sound.dnd');
+    const tile = (k, ic, l, sub, on, dis) => `<button class="pcs-tile ${on ? 'on' : ''}" data-q="${k}" ${dis ? 'disabled' : ''}><i>${ic}</i><b>${l}</b><small>${esc(sub || '')}</small></button>`;
+    panel.innerHTML = `<div class="pcs-tiles">
+        ${tile('wifi', '📶', 'Wi-Fi', ws.none ? 'Absent' : ws.connected ? ws.ssid : 'Non connecté', ws.connected, ws.none)}
+        ${tile('bt', 'ᛒ', 'Bluetooth', b && b.has ? (b.on ? ((b.devices || []).filter(x => x.ok).map(x => x.name)[0] || 'Activé') : 'Désactivé') : 'Absent', b && b.on, !(b && b.has))}
+        ${tile('dnd', '🌙', 'Ne pas déranger', dnd ? 'Activé' : 'Désactivé', dnd)}
+        ${tile('perf', '🎮', 'Mode jeu', 'Performances max', cur && perf && cur.id === perf.id, !perf)}
+        ${tile('eco', '🍃', 'Économie', 'Batterie', cur && eco && cur.id === eco.id, !eco)}
+        ${tile('wake', '⚡', 'Allumage', 'depuis le téléphone', false)}
+      </div>
+      ${v && typeof v.master === 'number' ? `<div class="pcs-sl"><button data-q="mute" title="Couper le son">${v.mute ? '🔇' : '🔊'}</button><input type="range" min="0" max="100" value="${Math.round(v.master * 100)}" data-s="vol"><span>${Math.round(v.master * 100)}</span></div>` : ''}
+      ${d && d.brightness >= 0 ? `<div class="pcs-sl"><button disabled>☀️</button><input type="range" min="0" max="100" value="${d.brightness}" data-s="bright"><span>${d.brightness}</span></div>` : ''}
+      ${a && (a.out || []).length > 1 ? `<select class="nv-in pcs-out" data-s="out">${a.out.map(o => `<option value="${esc(o.id)}" ${o.def ? 'selected' : ''}>🔈 ${esc(o.name)}</option>`).join('')}</select>` : ''}
+      <div class="pcs-foot"><span>${bat && bat.level != null && !(bat.charging && bat.level === 1 && bat.chargingTime === 0) ? (bat.charging ? '⚡ ' : '🔋 ') + Math.round(bat.level * 100) + ' %' : ''}</span>
+        <button class="nv-ib" data-q="set" title="Réglages du PC">⚙️</button><button class="nv-ib" data-q="lock" title="Verrouiller">🔒</button><button class="nv-ib" data-q="sleep" title="Veille">🌙</button><button class="nv-ib" data-q="off" title="Éteindre">⏻</button></div>`;
+    panel.dataset.bal = bal ? bal.id : '';
+  }
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('.pcs-qs [data-q]'); if (!t || t.disabled) return; const k = t.dataset.q;
+    try {
+      if (k === 'wifi') { close(); return N.launch('pcset', { tab: 'wifi' }); }
+      if (k === 'bt') { const on = !t.classList.contains('on'); t.classList.toggle('on', on); t.querySelector('small').textContent = on ? 'Activé' : 'Désactivé'; await RN.pc.radio('bt', on); return; }
+      if (k === 'dnd') { const on = !N.settings.get('sound.dnd'); N.settings.set('sound.dnd', on); t.classList.toggle('on', on); t.querySelector('small').textContent = on ? 'Activé' : 'Désactivé'; return; }
+      if (k === 'perf' || k === 'eco') { const P = (await RN.pc.power()).plans || []; const re = k === 'perf' ? /perf|élev|ultim|high/i : /économ|econom|saver/i; const target = P.find(x => re.test(x.name)), cur = P.find(x => x.on);
+        const back = panel && panel.dataset.bal; const id = cur && target && cur.id === target.id ? (back || (P.find(x => !re.test(x.name)) || {}).id) : target && target.id; if (id) await RN.pc.powerSet(id); close(); return toggle(); }
+      if (k === 'wake') { close(); return N.launch('allumage'); }
+      if (k === 'mute') { const v = await RN.pc.vol(); await RN.pc.volSet(null, !(v && v.mute)); t.textContent = v && v.mute ? '🔊' : '🔇'; return; }
+      if (k === 'set') { close(); return N.launch('pcset'); }
+      if (k === 'lock') { close(); return RN.sec && RN.sec.lockNow(); }
+      if (k === 'sleep') { close(); return RN.power('sleep'); }
+      if (k === 'off') { close(); if (await N.ui.confirm('Éteindre', 'Éteindre le PC maintenant ?', 'Éteindre')) RN.power('shutdown'); return; }
+    } catch (er) { N.notify({ title: 'Centre de contrôle', body: clean(er) }); }
+  });
+  let vt = null;
+  document.addEventListener('input', e => { const s = e.target.closest('.pcs-qs [data-s]'); if (!s) return; const val = +s.value; if (s.nextElementSibling) s.nextElementSibling.textContent = val;
+    clearTimeout(vt); vt = setTimeout(() => { if (s.dataset.s === 'vol') RN.pc.volSet(val / 100).catch(() => {}); if (s.dataset.s === 'bright') RN.pc.bright(val).catch(() => {}); }, 80); });
+  document.addEventListener('change', e => { const s = e.target.closest('.pcs-qs [data-s="out"]'); if (s) RN.pc.audioSet(s.value).catch(er => N.notify({ title: 'Son', body: clean(er) })); });
+})();
