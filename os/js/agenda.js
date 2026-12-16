@@ -17,7 +17,12 @@
     if (ev.rep === 'w') return d.getDay() === s.getDay(); if (ev.rep === 'm') return d.getDate() === s.getDate(); if (ev.rep === 'y') return d.getDate() === s.getDate() && d.getMonth() === s.getMonth(); return false; }
   const dayEvents = d => load().filter(e => on(e, d)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   function rubbyRappels(d) { try { let L = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^rubbyai\..+\.rappels$/.test(k)) L = L.concat(JSON.parse(localStorage.getItem(k) || '[]') || []); } return (Array.isArray(L) ? L : []).filter(r => key(new Date(r.at)) === key(d)).map(r => ({ id: 'r' + r.id, title: '⏰ ' + r.texte, time: `${z(new Date(r.at).getHours())}:${z(new Date(r.at).getMinutes())}`, color: '#e11d48', ro: 1 })); } catch (e) { return []; } }
-  N.agenda = { today: () => dayEvents(new Date()), add: ev => { const L = load(); const e = Object.assign({ id: Date.now() + '' + Math.random().toString(36).slice(2, 6), color: COLORS[3], rem: 10 }, ev); L.push(e); save(L); N.emit && N.emit('agenda'); return e; } };
+  function remote(js) { let o; try { o = JSON.parse(js); } catch (e) { return null; }
+    if (o.op === 'add' && o.ev) { const e = o.ev; if (!e.title || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) return { ok: false }; if (!/^\d{2}:\d{2}$/.test(e.time)) e.time = ''; if (!['', 'w', 'm', 'y'].includes(e.rep)) e.rep = ''; if (![-1, 0, 10, 60, 1440].includes(e.rem)) e.rem = 10; N.agenda.add(e); }
+    if (o.op === 'del' && o.id) { save(load().filter(x => x.id !== o.id)); N.emit && N.emit('agenda'); }
+    const out = [], t = new Date(); for (let i = 0; i < 45; i++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), k = key(d), fe = feries(d.getFullYear())[k]; if (fe) out.push({ date: k, title: '🎉 ' + fe, ferie: 1 }); dayEvents(d).forEach(e => out.push({ id: e.id, date: k, time: e.time, title: e.title, color: e.color, rep: e.rep, note: e.note })); }
+    return { ok: true, list: out }; }
+  N.agenda = { remote, today: () => dayEvents(new Date()), add: ev => { const L = load(); const e = Object.assign({ id: Date.now() + '' + Math.random().toString(36).slice(2, 6), color: COLORS[3], rem: 10 }, ev); L.push(e); save(L); N.emit && N.emit('agenda'); return e; } };
 
   /* rappels : vérification toutes les 30 s */
   function tick() { const now = new Date(), done = N.storage.get('agenda.done') || {}; let ch = false;
@@ -57,6 +62,6 @@
         if (st.edit) { save(load().map(x => x.id === st.edit.id ? Object.assign(x, o) : x)); st.edit = null; } else N.agenda.add(o);
         st.sel = o.date; const d = new Date(o.date + 'T00:00'); st.m = d.getMonth(); st.y = d.getFullYear(); draw(); });
       if (args && args.date) { st.sel = args.date; const d = new Date(args.date + 'T00:00'); st.m = d.getMonth(); st.y = d.getFullYear(); }
-      draw();
+      draw(); if (N.on) N.on('agenda', () => { if (win.body.isConnected) draw(); });
     } });
 })();

@@ -9,7 +9,7 @@
   const say = t => (typeof toast === 'function' ? toast(t) : alert(t));
   const call = (f, ...a) => RL.cmd({ t: 'pcset', f, a });
   const POP = [['Claude', 'Anthropic.Claude'], ['Discord', 'Discord.Discord'], ['Steam', 'Valve.Steam'], ['Epic Games', 'EpicGames.EpicGamesLauncher'], ['Spotify', 'Spotify.Spotify'], ['Chrome', 'Google.Chrome'], ['OBS Studio', 'OBSProject.OBSStudio'], ['VLC', 'VideoLAN.VLC'], ['Battle.net', 'Blizzard.BattleNet'], ['EA app', 'ElectronicArts.EADesktop'], ['Minecraft', 'Mojang.MinecraftLauncher'], ['Roblox', 'Roblox.Roblox']];
-  const TABS = [['applis', '📦 Applis'], ['son', '🔊 Son'], ['ecran', '🖥️ Écran'], ['alim', '⚡ Énergie'], ['reseau', '📶 Réseau']];
+  const TABS = [['applis', '📦 Applis'], ['son', '🔊 Son'], ['ecran', '🖥️ Écran'], ['alim', '⚡ Énergie'], ['reseau', '📶 Réseau'], ['agenda', '📅 Agenda']];
   async function open(tab) {
     if (typeof RL === 'undefined' || !RL.online) return say('PC éteint ou hors ligne');
     tab = tab || localStorage.getItem('rubby.pcset.tab') || 'applis';
@@ -43,6 +43,15 @@
         load(); const p = await call('power'); if (!p) return set('<p class="sub">Mets à jour Rubby OS sur le PC.</p>');
         set(`<div class="card list" style="margin:0">${(p.plans || []).map(x => `<div class="it"><div><b>${esc(x.name)}</b></div>${x.on ? '<b style="margin-left:auto;color:#22c55e">✓</b>' : `<button class="btn sm ghost" data-p="${x.id}" style="margin-left:auto;flex:none">Choisir</button>`}</div>`).join('')}</div>`);
       },
+      async agenda(r) {
+        if (!r) { load('Agenda du PC…'); r = await RL.cmd({ t: 'agenda', op: 'list' }); }
+        if (!r || !r.ok) return set('<p class="sub">Agenda indisponible : mets Rubby OS à jour (1.70 ou plus récent) et allume le PC.</p>');
+        const d0 = new Date(), k0 = d0.toISOString().slice(0, 10); let last = '';
+        const rows = r.list.slice(0, 60).map(x => { const h = x.date !== last ? `<p class="sub" style="margin:8px 0 2px"><b>${esc(new Date(x.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b></p>` : ''; last = x.date; return h + `<div class="it" style="border-left:4px solid ${esc(x.color || '#0ea5e9')}"><div><b>${esc(x.title)}</b><small>${x.time ? esc(x.time) : 'Toute la journée'}${x.note ? ' · ' + esc(x.note) : ''}</small></div>${x.id ? `<button class="btn sm ghost" data-ad="${esc(x.id)}" style="margin-left:auto" title="Supprimer">🗑️</button>` : ''}</div>`; }).join('');
+        set(`<div class="card" style="margin:0;display:grid;gap:6px"><input class="inp" data-at placeholder="Nouveau : Dentiste, Anniv de Léa…" maxlength="80"><div style="display:flex;gap:6px"><input class="inp" type="date" data-ae value="${k0}" style="flex:1"><input class="inp" type="time" data-ah style="flex:1"></div>
+          <div style="display:flex;gap:6px"><select class="inp" data-ar style="flex:1"><option value="">Une fois</option><option value="w">Chaque semaine</option><option value="m">Chaque mois</option><option value="y">Chaque année</option></select><button class="btn sm acc" data-aa="1">Ajouter</button></div></div>
+          <div class="card list" style="margin:0">${rows || '<div class="it"><small>Rien de prévu les 45 prochains jours 😊</small></div>'}</div>`);
+      },
       async reseau() {
         load('Réseau du PC…'); const [w, b] = await Promise.all([call('wifi').catch(() => null), call('bt').catch(() => null)]);
         const s = (w && w.state) || {};
@@ -64,6 +73,8 @@
         if (d.a) { await call('audioSet', d.a); return go('son'); }
         if (d.p) { await call('powerSet', d.p); return go('alim'); }
         if (d.n != null) { await RL.cmd({ t: 'night', v: { on: d.n === '1' } }); return go('ecran'); }
+        if (d.aa) { const t = box.querySelector('[data-at]').value.trim(); if (!t) return say('Écris un titre'); b.disabled = true; const r = await RL.cmd({ t: 'agenda', op: 'add', ev: { title: t, date: box.querySelector('[data-ae]').value, time: box.querySelector('[data-ah]').value || '', rep: box.querySelector('[data-ar]').value, rem: 10, note: '' } }); say('Ajouté à l’agenda du PC 📅'); return V.agenda(r); }
+        if (d.ad) { if (!confirm('Supprimer cet événement de l’agenda du PC ?')) return; const r = await RL.cmd({ t: 'agenda', op: 'del', id: d.ad }); return V.agenda(r); }
         if (d.bt) { await call('radio', 'bt', d.bt === '1'); setTimeout(() => go('reseau'), 1200); return; }
       } catch (er) { say(er.message || String(er)); b.disabled = false; }
     };
