@@ -54,8 +54,8 @@
   const SPECIAL_APP = { rh: 'rubbyrh', compta: 'rubbycompta', info: 'rubbyinfo', cvc: 'rubbycvc' };
   A.isTeam = isTeam; A.isStaff = isStaff; A.ROLE = ROLE; A.SPECIAL = SPECIAL;
   /* applis toujours permises (le Support est la seule porte d'entrée sans compte) */
-  const ALWAYS = ['support', 'about', 'update', 'allumage', 'pcset', 'pcbin'];
-  const PC_ONLY = ['pcfiles', 'rbsys', 'taskmgr'];
+  const ALWAYS = ['support', 'about', 'update', 'allumage', 'pcset', 'pcbin', 'nouveautes'];
+  const PC_ONLY = ['pcfiles', 'rbsys', 'taskmgr', 'rec'];
   /* modérateur, staff, admin : un bureau Rubby sans les fichiers ni les logiciels du PC, sauf les logiciels de base */
   const NOPC = ['moderator', 'staff', 'admin'];
   const BASE_PC = /discord|claude|chrome|edge|firefox|brave|opera|spotify|teams|zoom|slack|whatsapp|telegram|signal/i;

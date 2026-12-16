@@ -4,8 +4,9 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026c';
+  const esc = N.esc, ED = 'decembre-2026d';
   const L = [
+    ['📅', 'Agenda', 'Rendez-vous, anniversaires (chaque année), jours fériés et rappels qui s’affichent à l’heure. Plus besoin du calendrier Windows.', () => N.launch('agenda')],
     ['🎬', 'Enregistreur d’écran', 'Filme ton écran avec le son du PC (Win+Maj+R, ou dis « Rubby, enregistre mon écran »). Les vidéos vont dans Vidéos › Rubby.', () => N.launch('rec')],
     ['🖼️', 'Visionneuse Rubby', 'Photos, vidéos, musiques et PDF du PC s’ouvrent dans Rubby : zoom, rotation, diaporama, fond d’écran en un clic.', () => N.launch('visio')],
     ['🗂️', 'Explorateur : aperçu et miniatures', 'Bouton « Aperçu » pour voir un fichier sans l’ouvrir, et les photos s’affichent en vraies miniatures.', () => N.launch('pcfiles')],
