@@ -1,12 +1,12 @@
 {
- "version": "1.68.0",
- "file": "RubbyOS-Setup-1.68.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.68.0.exe",
- "size": 85931604,
+ "version": "1.69.0",
+ "file": "RubbyOS-Setup-1.69.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.69.0.exe",
+ "size": 85944696,
  "mandatory": true,
  "notes": [
-  "🎬 Nouvel Enregistreur d’écran (avec le son du PC) : Win+Maj+R, tuile du Centre de contrôle, ou « Rubby, enregistre mon écran »",
-  "🎛️ Centre de contrôle : tuiles bien alignées"
+  "📅 Nouvelle appli Agenda : rendez-vous, anniversaires, jours fériés et rappels à l’heure",
+  "🗣️ « Rubby, ajoute dans mon agenda dentiste demain à 15h »"
  ],
- "sha256": "ec3dd6e7e6f981f9fccc82ac3a3941f3ed5cae462455c9b7567c35f59a58a1a8"
+ "sha256": "986599150a3ae44591cda0f997d2545f388c77f9c41a88879aeab9b5501c41c7"
 }
