@@ -1,11 +1,12 @@
 {
- "version": "1.58.0",
- "file": "RubbyOS-Setup-1.58.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.58.0.exe",
- "size": 85908547,
+ "version": "1.59.0",
+ "file": "RubbyOS-Setup-1.59.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.59.0.exe",
+ "size": 85932801,
  "mandatory": true,
  "notes": [
-  "🖼️ Fond d’écran du jour : une nouvelle photo magnifique chaque jour (Réglages du PC → Écran)"
+  "🔎 Le menu Démarrer trouve les réglages du PC (tape « wifi », « casque », « résolution »…) et propose d’installer l’appli que tu cherches",
+  "🛒 Le Store de Rubby redevient le Store (il installe vraiment les applis) ; le Microsoft Store reste disponible à part"
  ],
- "sha256": "666de54a09158a61db9b6e3a16c07232c4c259e20877d6d31ba9fde48974b145"
+ "sha256": "23bdad1f30fd51fdfc3f989eb8a96994aab009cb5a31e13c1605b09aeb54fc89"
 }
