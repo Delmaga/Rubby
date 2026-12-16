@@ -1,12 +1,12 @@
 {
- "version": "1.92.0",
- "file": "RubbyOS-Setup-1.92.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.92.0.exe",
- "size": 86631461,
+ "version": "1.93.0",
+ "file": "RubbyOS-Setup-1.93.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.93.0.exe",
+ "size": 86643909,
  "mandatory": true,
  "notes": [
-  "⚡ Veille rallumable : marche aussi quand Windows met le PC en veille tout seul (minuteur, écran de verrouillage)",
-  "⚡ Après une longue veille, la connexion est renouvelée avant de lire la demande du téléphone"
+  "⚡ Veille rallumable fiabilisée : au réveil, Rubby lit lui-même la demande du téléphone (même si la connexion a expiré)",
+  "📝 Allumage › « Journal » : voir chaque mise en veille et chaque réveil"
  ],
- "sha256": "eb7c92d1dafa3bd01cf5687b00f540fd67ff95db1d78431b92fcaa781a90d8a9"
+ "sha256": "03f0d636cff5e0d8ee041377fa37b9db466e722d83ba7cc2ee99d2818e157f96"
 }
