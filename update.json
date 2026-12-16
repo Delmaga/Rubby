@@ -1,12 +1,12 @@
 {
- "version": "1.67.0",
- "file": "RubbyOS-Setup-1.67.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.67.0.exe",
- "size": 85943771,
+ "version": "1.68.0",
+ "file": "RubbyOS-Setup-1.68.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.68.0.exe",
+ "size": 85931604,
  "mandatory": true,
  "notes": [
-  "🖼️ Nouvelle Visionneuse Rubby : photos, vidéos, musiques et PDF sans les applis Windows (zoom, diaporama, fond d’écran)",
-  "🎚️ Volume par appli dans le Centre de contrôle"
+  "🎬 Nouvel Enregistreur d’écran (avec le son du PC) : Win+Maj+R, tuile du Centre de contrôle, ou « Rubby, enregistre mon écran »",
+  "🎛️ Centre de contrôle : tuiles bien alignées"
  ],
- "sha256": "515ff5c2303b45a401f6bd223ef98cd10467aaeb89c8c471b5b1a66a71e04b8f"
+ "sha256": "ec3dd6e7e6f981f9fccc82ac3a3941f3ed5cae462455c9b7567c35f59a58a1a8"
 }
