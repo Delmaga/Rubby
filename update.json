@@ -1,11 +1,11 @@
 {
- "version": "1.74.0",
- "file": "RubbyOS-Setup-1.74.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.74.0.exe",
- "size": 85940728,
+ "version": "1.75.0",
+ "file": "RubbyOS-Setup-1.75.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.75.0.exe",
+ "size": 85938945,
  "mandatory": true,
  "notes": [
-  "📱 Depuis le téléphone : filmer l’écran du PC et coller un post-it sur le bureau"
+  "🧠 Rubby connaît ses nouveautés : « ouvre mes widgets », « colle un post-it : … », « c’est quoi l’agenda ? », « quoi de neuf sur Rubby ? »"
  ],
- "sha256": "077c9dc72026fd90a940f989442c80af48dbff51496d690f22aafd19b1c1ec3c"
+ "sha256": "0616bcabec3bb92adf8a1790b3285ef339e8c73507c1792acc6931a96d96b033"
 }
