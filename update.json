@@ -1,15 +1,14 @@
 {
- "version": "1.49.0",
- "file": "RubbyOS-Setup-1.49.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.49.0.exe",
- "size": 85898430,
+ "version": "1.50.0",
+ "file": "RubbyOS-Setup-1.50.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.50.0.exe",
+ "size": 85904103,
  "mandatory": true,
  "notes": [
-  "🎛️ Nouveau Centre de contrôle dans la barre : Wi-Fi, Bluetooth, Ne pas déranger, Mode jeu, Économie, volume, luminosité, sortie son, verrouiller / veille / éteindre",
-  "🎮 En jeu plein écran, les notifications attendent la fin de ta partie (fini les sorties du plein écran)",
-  "🗣️ Rubby comprend : « installe Discord », « mets le son sur le casque », « active le Bluetooth », « mode performance », « luminosité à 40 »…",
-  "⌨️ Win+X : Réglages du PC · Win+K : Bluetooth",
-  "Plus de liserés bleus dans le thème Système"
+  "🌍 Prise en main à distance sans régler la box : si la connexion directe est bloquée (4G, box stricte), Rubby passe par le relais Rubby, chiffré de bout en bout",
+  "🛒 Le Store trouve des milliers d’applis et les installe directement",
+  "Menu Démarrer et barres de défilement sans liseré bleu",
+  "Les applis installées apparaissent tout de suite dans le menu Démarrer"
  ],
- "sha256": "ff4eb76e788dcfeec28e7e2b6cce40dd27efddaf9bdfec9f14796e049c429571"
+ "sha256": "41d4ac8cd7a2503130345c2ae89e1563fe78947f45ec7b718ab7f8ebbf300f53"
 }
