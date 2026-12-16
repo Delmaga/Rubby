@@ -1,12 +1,12 @@
 {
- "version": "1.76.0",
- "file": "RubbyOS-Setup-1.76.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.76.0.exe",
- "size": 85949262,
+ "version": "1.77.0",
+ "file": "RubbyOS-Setup-1.77.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.77.0.exe",
+ "size": 85928533,
  "mandatory": true,
  "notes": [
-  "🗂️ Explorateur avec onglets (Ctrl+T, Ctrl+W, clic molette sur un dossier)",
-  "🌤️ La météo reste toujours affichée dans la barre"
+  "🎬 Les vidéos enregistrées ont maintenant leur durée (on peut avancer et reculer dedans)",
+  "🖼️ Visionneuse : envoyer au téléphone, Espace pour pause, J/L pour reculer/avancer de 10 s"
  ],
- "sha256": "d381c0645c95082d1916b83026f97079ffa30758b8271a0ad25464bb5af91edd"
+ "sha256": "60b2890d57ae6e1bd631ad58cdae54c081c956bc0956b8356f6d5cc48582651e"
 }
