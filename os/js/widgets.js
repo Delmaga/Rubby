@@ -6,9 +6,11 @@
   const WMO = c => c === 0 ? ['☀️', 'Grand soleil'] : c <= 2 ? ['🌤️', 'Peu nuageux'] : c === 3 ? ['☁️', 'Couvert'] : c <= 48 ? ['🌫️', 'Brouillard'] : c <= 57 ? ['🌦️', 'Bruine'] : c <= 67 ? ['🌧️', 'Pluie'] : c <= 77 ? ['❄️', 'Neige'] : c <= 82 ? ['🌧️', 'Averses'] : c <= 86 ? ['🌨️', 'Averses de neige'] : ['⛈️', 'Orage'];
   const gb = (n) => (n / 1073741824).toFixed(1);
   async function meteo(force) { const ville = N.storage.get('widgets.ville') || ''; if (!ville) return null; const c = N.storage.get('widgets.meteo'); if (!force && c && c.ville === ville && Date.now() - c.t < 20 * 60e3) return c;
+    try {
     const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=' + encodeURIComponent(ville))).json(); const p = g && g.results && g.results[0]; if (!p) throw new Error('Ville introuvable');
     const m = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code,apparent_temperature,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`)).json();
-    const o = { ville, nom: p.name, t: Date.now(), cur: m.current, daily: m.daily }; N.storage.set('widgets.meteo', o); return o; }
+    const o = { ville, nom: p.name, t: Date.now(), cur: m.current, daily: m.daily }; N.storage.set('widgets.meteo', o); return o;
+    } catch (e) { if (c && c.ville === ville && c.cur) return c; throw new Error(/fetch|network/i.test(e.message) ? 'pas d’Internet pour l’instant' : e.message); } }
   function card(id, title, body) { return `<section class="wg-card" data-w="${id}"><h4>${title}</h4>${body}</section>`; }
   async function fill() { const el = W.el; if (!el) return; const now = new Date(), h = now.getHours();
     const prenom = (N.account && N.account.profile && (N.account.profile.display_name || N.account.profile.username)) || '';
@@ -26,7 +28,7 @@
       if (!ville) me.innerHTML = `<form data-ville class="wg-ville"><input name="v" placeholder="Ta ville (ex : Lyon)" maxlength="60"><button class="nv-btn sm pri">OK</button></form>`;
       else { try { const o = await meteo(); const [ic, lb] = WMO(o.cur.weather_code); const wb = document.querySelector('.wg-btn'); if (wb) wb.textContent = ic + ' ' + Math.round(o.cur.temperature_2m) + '°'; const J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
         me.innerHTML = `<div class="wg-met"><span class="wg-big">${ic}</span><div><b class="wg-t">${Math.round(o.cur.temperature_2m)}°</b><small>${lb} · ressenti ${Math.round(o.cur.apparent_temperature)}° · ${esc(o.nom)}</small></div><button class="wg-x" data-chg title="Changer de ville">✏️</button></div><div class="wg-days">${o.daily.time.map((d, i) => `<div><small>${i ? J[new Date(d + 'T12:00').getDay()] : 'auj.'}</small><span>${WMO(o.daily.weather_code[i])[0]}</span><b>${Math.round(o.daily.temperature_2m_max[i])}°</b><small>${Math.round(o.daily.temperature_2m_min[i])}°</small></div>`).join('')}</div>`; }
-        catch (e) { me.innerHTML = `<small>Météo indisponible (${esc(e.message || 'pas d’Internet')})</small> <button class="nv-btn sm" data-chg>Changer de ville</button>`; } } }
+        catch (e) { me.innerHTML = `<small>Météo indisponible (${esc(e.message || 'pas d’Internet')})</small> <button class="wg-x" data-chg title="Changer de ville">✏️</button>`; } } }
   }
   function open() { if (W.el) return close();
     const el = document.createElement('div'); el.className = 'wg-panel'; el.tabIndex = -1;

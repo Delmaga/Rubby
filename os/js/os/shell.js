@@ -446,7 +446,7 @@ function toast(n) {
   box.style.cssText = b.pos === 'top' || b.layout === 'dock' ? `top:${(b.layout === 'dock' ? 34 : barH()) + 10}px` : 'top:12px'; /* bulles en haut à droite */
   const t = document.createElement('div'); t.className = 'nv-toast'; t.setAttribute('role', 'status');
   t.innerHTML = `${n.app && N.apps[n.app] ? N.appIcon(n.app, 28) : N.appIcon('settings', 28)}<span><b>${esc(n.title)}</b>${n.body ? `<small>${esc(n.body)}</small>` : ''}</span><button aria-label="Fermer">${N.ic('x', 14)}</button>`;
-  t.addEventListener('click', e => { if (!e.target.closest('button') && n.app && N.apps[n.app] && N.isEnabled(n.app)) N.launch(n.app); t.remove(); });
+  t.addEventListener('click', e => { if (!e.target.closest('button') && n.app && N.apps[n.app] && N.isEnabled(n.app)) N.launch(n.app, n.args); t.remove(); });
   box.appendChild(t); setTimeout(() => t.remove(), 5200);
   while (box.children.length > 3) box.firstElementChild.remove();
 }

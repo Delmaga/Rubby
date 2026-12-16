@@ -28,7 +28,7 @@
   function tick() { const now = new Date(), done = N.storage.get('agenda.done') || {}; let ch = false;
     for (const d of [new Date(now.getFullYear(), now.getMonth(), now.getDate()), new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)]) for (const e of load()) { if (!on(e, d) || e.rem == null || e.rem < 0) continue;
       const [h, m] = (e.time || '09:00').split(':').map(Number), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m) - e.rem * 60000, k = e.id + '@' + key(d);
-      if (now >= at && now - at < 6 * 3600e3 && !done[k]) { done[k] = 1; ch = true; N.notify && N.notify({ title: '📅 ' + e.title, body: (e.time ? 'À ' + e.time : 'Aujourd’hui') + (e.rem > 0 ? ` (dans ${e.rem >= 60 ? Math.round(e.rem / 60) + ' h' : e.rem + ' min'})` : '') + (e.note ? ' — ' + e.note : ''), app: 'agenda' }); } }
+      if (now >= at && now - at < 6 * 3600e3 && !done[k]) { done[k] = 1; ch = true; N.notify && N.notify({ title: '📅 ' + e.title, body: (e.time ? 'À ' + e.time : 'Aujourd’hui') + (e.rem > 0 ? ` (dans ${e.rem >= 60 ? Math.round(e.rem / 60) + ' h' : e.rem + ' min'})` : '') + (e.note ? ' — ' + e.note : ''), app: 'agenda', args: { date: key(d) } }); } }
     if (ch) { const ks = Object.keys(done); if (ks.length > 500) ks.slice(0, ks.length - 300).forEach(k => delete done[k]); N.storage.set('agenda.done', done); } }
   if (!N.secondary) { setTimeout(tick, 8000); setInterval(tick, 30000); }
 

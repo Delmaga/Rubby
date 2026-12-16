@@ -16,7 +16,7 @@
       const mr = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: o.q === 'max' ? 16e6 : o.q === 'eco' ? 3e6 : 8e6 });
       const r = await RN.rec.open(); R.id = r.id; R.path = r.path;
       mr.ondataavailable = e => { if (!e.data || !e.data.size) return; const id = R.id; R.q = R.q.then(() => e.data.arrayBuffer()).then(b => RN.rec.chunk(id, new Uint8Array(b))).catch(er => console.warn('rec', er)); };
-      mr.onstop = () => { const id = R.id; R.q = R.q.then(() => RN.rec.close(id)).then(p => { toast('Vidéo enregistrée 🎬', 'Dans Vidéos › Rubby'); N.emit && N.emit('rec', { on: false, path: p }); R.last = p; }).catch(er => toast('Enregistrement', er.message)); st.getTracks().forEach(t => t.stop()); };
+      mr.onstop = () => { const id = R.id, dur = Date.now() - R.t0; R.q = R.q.then(() => RN.rec.close(id, dur)).then(p => { N.notify({ title: 'Vidéo enregistrée 🎬', body: 'Dans Vidéos › Rubby — clique pour la revoir', app: N.apps.visio ? 'visio' : undefined, args: p ? { path: p } : undefined }); N.emit && N.emit('rec', { on: false, path: p }); R.last = p; }).catch(er => toast('Enregistrement', er.message)); st.getTracks().forEach(t => t.stop()); };
       st.getVideoTracks()[0].addEventListener('ended', () => stop());
       mr.start(2000); Object.assign(R, { on: true, t0: Date.now(), mr, stream: st }); pill(); N.emit && N.emit('rec', { on: true });
     } catch (e) { toast('Enregistrement impossible', e.message || String(e)); try { R.stream && R.stream.getTracks().forEach(t => t.stop()); } catch (x) {} R.on = false; }
