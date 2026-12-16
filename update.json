@@ -1,11 +1,11 @@
 {
- "version": "1.86.0",
- "file": "RubbyOS-Setup-1.86.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.86.0.exe",
- "size": 85956672,
+ "version": "1.87.0",
+ "file": "RubbyOS-Setup-1.87.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.87.0.exe",
+ "size": 85943103,
  "mandatory": true,
  "notes": [
-  "🎙️ Enregistreur d’écran : option « Micro » pour commenter tes parties en plus du son du PC"
+  "🖼️ Visionneuse : menu ⋯ (Ouvrir avec…, Imprimer, Copier le chemin, Afficher dans l’Explorateur)"
  ],
- "sha256": "1c22226e843920a1d084723e76fdb3ff6bfacfe6777ccff90a152323acebb2f8"
+ "sha256": "e1e45cc82cbbbdfb16fbd03754f532d6929d6b22adde806d4c29cc7962dda353"
 }
