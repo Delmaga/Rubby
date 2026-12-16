@@ -1,14 +1,13 @@
 {
- "version": "1.50.0",
- "file": "RubbyOS-Setup-1.50.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.50.0.exe",
- "size": 85904103,
+ "version": "1.51.0",
+ "file": "RubbyOS-Setup-1.51.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.51.0.exe",
+ "size": 85904989,
  "mandatory": true,
  "notes": [
-  "🌍 Prise en main à distance sans régler la box : si la connexion directe est bloquée (4G, box stricte), Rubby passe par le relais Rubby, chiffré de bout en bout",
-  "🛒 Le Store trouve des milliers d’applis et les installe directement",
-  "Menu Démarrer et barres de défilement sans liseré bleu",
-  "Les applis installées apparaissent tout de suite dans le menu Démarrer"
+  "🖥️ Ton téléphone affiche l’écran du PC en direct sur l’accueil",
+  "🔑 Nouveau (Réglages du PC → Alimentation) : sauter l’écran de connexion de Windows. Au démarrage, seul Rubby t’accueille ; ton mot de passe Windows est rangé dans le coffre secret de Windows",
+  "Indispensable pour rallumer le PC à distance après une coupure : Windows s’ouvre seul et Rubby se reconnecte"
  ],
- "sha256": "41d4ac8cd7a2503130345c2ae89e1563fe78947f45ec7b718ab7f8ebbf300f53"
+ "sha256": "157919f483d96007d419ff018ff90e6604de82bea3bd1bb7b1e659b643d7d9d0"
 }
