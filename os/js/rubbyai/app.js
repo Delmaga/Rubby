@@ -47,7 +47,10 @@
     for (const r of roots) await walk(r, 0); return out;
   }
   const reminders = () => store.get('rappels', []);
-  function armReminders() { reminders().forEach(r => { if (r.armed) return; r.armed = 1; setTimeout(() => { N.notify({ title: '⏰ Rubby te rappelle', body: r.texte, app: 'rubbyia' }); if (store.get('voice', false)) speak('N’oublie pas : ' + r.texte); store.set('rappels', reminders().filter(x => x.id !== r.id)); }, Math.max(1000, r.at - Date.now())); }); }
+  const ARMED = new Set();
+  function armReminders() { reminders().forEach(r => { if (ARMED.has(r.id)) return; ARMED.add(r.id);
+    const fire = () => { const d = r.at - Date.now(); if (d > 2e9) return setTimeout(fire, 2e9); if (d > 1000) return setTimeout(fire, d); if (!reminders().some(x => x.id === r.id)) return; N.notify({ title: '⏰ Rubby te rappelle', body: r.texte, app: 'rubbyia' }); if (store.get('voice', false)) speak('N’oublie pas : ' + r.texte); store.set('rappels', reminders().filter(x => x.id !== r.id)); };
+    fire(); }); }
   const TOOLS = {
     ouvrir_appli: { args: '{"nom"}', desc: 'ouvre une appli Rubby ou un logiciel/jeu du PC (nom exact de la liste des applis si possible)', run: async a => { const id = findApp(a.nom || ''); if (!id) throw new Error('Je ne trouve pas « ' + a.nom + ' » (ou ce compte n’y a pas accès).'); N.launch(id); return 'Ouvert : ' + N.apps[id].name; } },
     liste_applis: { desc: 'liste les applis et logiciels que ce compte peut ouvrir', run: async () => Object.entries(N.apps || {}).filter(([id]) => allowed(id) && id !== 'rubbyia').map(([, a]) => a.name).slice(0, 200) },
@@ -58,7 +61,7 @@
     recherche_web: { args: '{"texte"}', desc: 'ouvre une recherche sur Internet', run: async a => { const u = 'https://www.google.com/search?q=' + encodeURIComponent(a.texte || ''); allowed('browser') ? N.launch('browser', { url: u }) : (RN.openExternal ? RN.openExternal(u) : window.open(u)); return 'Recherche ouverte.'; } },
     ouvrir_site: { args: '{"url"}', desc: 'ouvre un site web', run: async a => { let u = String(a.url || ''); if (!/^https?:\/\//.test(u)) u = 'https://' + u; if (!/^https:\/\/[\w.-]+\.[a-z]{2,}/i.test(u)) throw new Error('Adresse invalide.'); allowed('browser') ? N.launch('browser', { url: u }) : (RN.openExternal ? RN.openExternal(u) : window.open(u)); return u; } },
     calcul: { args: '{"expression"}', desc: 'calcule une expression (+ - * / % parenthèses)', run: async a => { const v = RubbyBrain.calc(a.expression); if (v == null) throw new Error('Calcul impossible.'); return v; } },
-    rappel: { args: '{"minutes","texte"}', desc: 'programme un rappel', run: async a => { const m = Math.max(1, Math.min(60 * 24 * 7, +a.minutes || 10)); const L = reminders(); L.push({ id: Date.now(), at: Date.now() + m * 60000, texte: String(a.texte || 'Rappel').slice(0, 200) }); store.set('rappels', L); armReminders(); return 'Rappel dans ' + m + ' min.'; } },
+    rappel: { args: '{"minutes","texte"}', desc: 'programme un rappel', run: async a => { const m = Math.max(1, Math.min(60 * 24 * 31, +a.minutes || 10)); const L = reminders(); L.push({ id: Date.now(), at: Date.now() + m * 60000, texte: String(a.texte || 'Rappel').slice(0, 200) }); store.set('rappels', L); armReminders(); return 'Rappel dans ' + m + ' min.'; } },
     note: { args: '{"texte"}', desc: 'note quelque chose dans le carnet de Rubby', run: async a => { const L = store.get('notes', []); L.unshift({ t: String(a.texte || '').slice(0, 4000), at: Date.now() }); store.set('notes', L.slice(0, 300)); return 'Noté.'; } },
     lire_notes: { desc: 'relit les notes du carnet', run: async () => store.get('notes', []).slice(0, 30).map(n => n.t) },
     installer_appli: { danger: 1, args: '{"nom"}', desc: 'installe une appli ou un logiciel sur le PC (winget)', run: async a => { if (!RN.pc) throw new Error('Uniquement sur le PC.'); const nom = String(a.nom || '').trim(); const known = Object.entries(N.wingetIds || {}).find(([k]) => norm(k) === norm(nom).replace(/\s+/g, ''));
