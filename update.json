@@ -1,14 +1,12 @@
 {
- "version": "1.90.0",
- "file": "RubbyOS-Setup-1.90.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.90.0.exe",
- "size": 86646748,
+ "version": "1.91.0",
+ "file": "RubbyOS-Setup-1.91.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.91.0.exe",
+ "size": 86654894,
  "mandatory": true,
  "notes": [
-  "🎨 Thèmes : Rubby / Minuit par défaut, Windows, macOS, Linux (Système et Rubby clair retirés)",
-  "🧹 Retirés : Game Bar, Rubby Cloud, Messages ; Mon espace seulement pour l’équipe",
-  "💻 L’appli Terminal ouvre le vrai CMD de Windows",
-  "⚡ Les mises à jour sont détectées tout de suite après leur sortie"
+  "🗂️ Explorateur : quand tu glisses un fichier, tu vois ce que tu déplaces et vers quel dossier (comme Windows)",
+  "🔒 Réglages du PC › Alimentation : « Demander la connexion au réveil »"
  ],
- "sha256": "e81810b5bc603c01f46cc20e9be8fd0f7f50fd6fa5eae992dbb697dcb8a0b87e"
+ "sha256": "770eeee598ccd5c73d0058d8fa1bea6f19c60665eb4289175882023874956abe"
 }
