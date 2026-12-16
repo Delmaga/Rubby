@@ -258,10 +258,12 @@
         ${ga != null ? tile('gameauto', '🕹️', 'Jeu auto', ga ? 'Perf. pendant les jeux' : 'Désactivé', ga, !perf) : ''}
         ${nl ? tile('night', '🌅', 'Éclairage nocturne', nl.on ? 'Activé' : nl.auto ? 'Auto 21h–7h' : 'Désactivé', nl.on || nl.active) : ''}
         ${nl ? tile('nightauto', '🕘', 'Nocturne auto', nl.auto ? 'De 21h à 7h' : 'Désactivé', nl.auto) : ''}
+        ${N.rec ? tile('rec', '🎬', 'Filmer l’écran', N.rec.on ? 'Enregistrement…' : 'Win+Maj+R', N.rec.on) : ''}
       </div>
       ${nl && (nl.on || nl.active) ? `<div class="pcs-sl"><button disabled>🌅</button><input type="range" min="5" max="50" value="${Math.round((nl.k || .22) * 100)}" data-s="night"><span>${Math.round((nl.k || .22) * 100)}</span></div>` : ''}
       ${mu && mu.title ? `<div class="pcs-mu"><div><b>${esc(mu.title)}</b><small>${esc(mu.artist || mu.app || '')}</small></div><button data-q="mprev">⏮</button><button data-q="mplay">${/play/i.test(mu.status || '') ? '⏸' : '▶'}</button><button data-q="mnext">⏭</button></div>` : ''}
       ${v && typeof v.master === 'number' ? `<div class="pcs-sl"><button data-q="mute" title="Couper le son">${v.mute ? '🔇' : '🔊'}</button><input type="range" min="0" max="100" value="${Math.round(v.master * 100)}" data-s="vol"><span>${Math.round(v.master * 100)}</span></div>` : ''}
+      ${v && Array.isArray(v.apps) && v.apps.filter(x => x && x.pid != null).length ? `<details class="pcs-mix"><summary>Volume par appli (${v.apps.filter(x => x && x.pid != null).length})</summary>${v.apps.filter(x => x && x.pid != null).map(x => `<div class="pcs-sl"><span class="pcs-mixn" title="${esc(x.name || '')}">${esc(x.name || ('Appli ' + x.pid))}</span><input type="range" min="0" max="100" value="${Math.round((x.vol || 0) * 100)}" data-s="app" data-pid="${x.pid}"><span>${Math.round((x.vol || 0) * 100)}</span></div>`).join('')}</details>` : ''}
       ${d && d.brightness >= 0 ? `<div class="pcs-sl"><button disabled>☀️</button><input type="range" min="0" max="100" value="${d.brightness}" data-s="bright"><span>${d.brightness}</span></div>` : ''}
       ${a && (a.out || []).length > 1 ? `<select class="nv-in pcs-out" data-s="out">${a.out.map(o => `<option value="${esc(o.id)}" ${o.def ? 'selected' : ''}>🔈 ${esc(o.name)}</option>`).join('')}</select>` : ''}
       <div class="pcs-foot"><span>${bat && bat.level != null && !(bat.charging && bat.level === 1 && bat.chargingTime === 0) ? (bat.charging ? '⚡ ' : '🔋 ') + Math.round(bat.level * 100) + ' %' : ''}</span>
@@ -279,6 +281,7 @@
       if (k === 'wake') { close(); return N.launch('allumage'); }
       if (k === 'mprev' || k === 'mplay' || k === 'mnext') { await RN.music.cmd({ mprev: 'prev', mplay: 'toggle', mnext: 'next' }[k]); if (k === 'mplay') t.textContent = t.textContent === '⏸' ? '▶' : '⏸'; return; }
       if (k === 'gameauto') { const on = !t.classList.contains('on'); await RN.gameAuto(on); t.classList.toggle('on', on); t.querySelector('small').textContent = on ? 'Perf. pendant les jeux' : 'Désactivé'; return; }
+      if (k === 'rec') { close(); setTimeout(() => N.rec && N.rec.toggle(), 350); return; }
       if (k === 'night' || k === 'nightauto') { const cur = await RN.night.get(); await RN.night.set(k === 'night' ? { on: !cur.on } : { auto: !cur.auto }); close(); return toggle(); }
       if (k === 'mute') { const v = await RN.pc.vol(); await RN.pc.volSet(null, !(v && v.mute)); t.textContent = v && v.mute ? '🔊' : '🔇'; return; }
       if (k === 'set') { close(); return N.launch('pcset'); }
@@ -289,7 +292,7 @@
   });
   let vt = null;
   document.addEventListener('input', e => { const s = e.target.closest('.pcs-qs [data-s]'); if (!s) return; const val = +s.value; if (s.nextElementSibling) s.nextElementSibling.textContent = val;
-    clearTimeout(vt); vt = setTimeout(() => { if (s.dataset.s === 'vol') RN.pc.volSet(val / 100).catch(() => {}); if (s.dataset.s === 'bright') RN.pc.bright(val).catch(() => {}); if (s.dataset.s === 'night') RN.night.set({ k: val / 100 }).catch(() => {}); }, 80); });
+    clearTimeout(vt); vt = setTimeout(() => { if (s.dataset.s === 'vol') RN.pc.volSet(val / 100).catch(() => {}); if (s.dataset.s === 'bright') RN.pc.bright(val).catch(() => {}); if (s.dataset.s === 'night') RN.night.set({ k: val / 100 }).catch(() => {}); if (s.dataset.s === 'app') RN.pc.volApp(+s.dataset.pid, val / 100, null).catch(() => {}); }, 80); });
   document.addEventListener('change', e => { const s = e.target.closest('.pcs-qs [data-s="out"]'); if (s) RN.pc.audioSet(s.value).catch(er => N.notify({ title: 'Son', body: clean(er) })); });
 })();
 

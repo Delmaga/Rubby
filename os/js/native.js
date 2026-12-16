@@ -59,7 +59,7 @@ async function loadWinDesk() {
 }
 /* comptes staff/admin : rien du PC (ni fichiers Windows, ni logiciels) ; utilisateurs : le bureau Rubby EST leur bureau Windows */
 N.shell.extraDesk = () => window.RUBBY_NO_PC ? [] : WD.items.map(f => ({ name: f.dir ? f.name : f.name.replace(/\.(lnk|url)$/i, ''), path: 'win:' + f.path, node: { t: f.dir ? 'd' : 'f', k: 'win', ico: WD.ico[f.path] || null, m: f.mtime } }));
-N.shell.openWin = p => { const f = WD.items.find(x => x.path === p); if (f && f.dir) N.launch('pcfiles', { path: p }); else RN.fs.open(p).catch(er => N.notify({ title: 'Ouverture impossible', body: String(er.message || er) })); };
+N.shell.openWin = p => { const f = WD.items.find(x => x.path === p); if (f && f.dir) N.launch('pcfiles', { path: p }); else if (N.visio && N.visio.can(p) && N.apps.visio) N.launch('visio', { path: p }); else RN.fs.open(p).catch(er => N.notify({ title: 'Ouverture impossible', body: String(er.message || er) })); };
 N.shell.winIsDir = p => { const f = WD.items.find(x => x.path === p); return !!(f && f.dir); };
 /* glisser-déposer sur le bureau : fichiers/dossiers Windows dans un dossier, raccourcis d'applis dans un dossier, ou à la corbeille */
 /* changement de compte / de rôle : le bureau se recharge (un compte staff voit ses propres fichiers, pas ceux du PC) */
@@ -396,6 +396,7 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
     async function open(p) { const it = st.items.find(i => i.path === p); if (!it) return; if (it.dir) return go(p);
       if (CODE.test(p) && N.apps.code) { try { return await openInCode(p); } catch (e) {} }
       if (/\.(epub)$/i.test(p) && N.apps.library) { /* laisse Windows ouvrir */ }
+      if (N.visio && N.visio.can(p) && N.apps.visio) return N.launch('visio', { path: p });
       RN.fs.open(p).catch(e => N.notify({ title: 'Ouverture impossible', body: e.message })); }
     async function act(a) {
       const s = selected();

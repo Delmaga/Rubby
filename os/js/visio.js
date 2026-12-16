@@ -1,0 +1,62 @@
+/* Rubby OS — Visionneuse : photos, vidéos, musique et PDF du PC, sans les applis Windows */
+(() => {
+  const N = window.NOVA, RN = window.rubbyNative; if (!N || !RN || !RN.fs || !RN.fs.mediaUrl) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const IMG = /\.(png|jpe?g|gif|webp|bmp|svg|ico|avif)$/i, VID = /\.(mp4|webm|mkv|mov|m4v|ogv)$/i, AUD = /\.(mp3|wav|ogg|oga|m4a|flac|aac|opus)$/i, PDF = /\.pdf$/i;
+  const kind = p => IMG.test(p) ? 'img' : VID.test(p) ? 'vid' : AUD.test(p) ? 'aud' : PDF.test(p) ? 'pdf' : '';
+  N.visio = { kind, can: p => !!kind(p) };
+  const base = p => String(p).split(/[\\/]/).pop(), dirOf = p => String(p).replace(/[\\/][^\\/]*$/, '') || p;
+  const fmtB = n => n > 1e9 ? (n / 1e9).toFixed(1) + ' Go' : n > 1e6 ? (n / 1e6).toFixed(1) + ' Mo' : n > 1e3 ? Math.round(n / 1e3) + ' Ko' : n + ' o';
+  const toast = (t, b) => N.notify ? N.notify({ title: t, body: b || '' }) : null;
+
+  N.app({ id: 'visio', name: 'Visionneuse', icon: 'image', color: '#0ea5e9', cat: 'Multimédia', system: true, w: 980, h: 680, desc: 'Regarde tes photos, vidéos, musiques et PDF du PC directement dans Rubby.',
+    launch(win, args) {
+      const st = { path: args && args.path, list: [], i: 0, z: 1, rot: 0, dx: 0, dy: 0, slide: null };
+      win.body.innerHTML = `<div class="vz"><header class="vz-bar"><button class="nv-btn sm" data-v="prev" title="Précédent (←)">‹</button><button class="nv-btn sm" data-v="next" title="Suivant (→)">›</button><b class="vz-t" data-t>Visionneuse</b><span class="vz-sp"></span>
+        <span class="vz-img"><button class="nv-btn sm" data-v="zo" title="Zoom −">−</button><button class="nv-btn sm" data-v="z1" title="Taille réelle / ajuster" data-zl>100 %</button><button class="nv-btn sm" data-v="zi" title="Zoom +">+</button><button class="nv-btn sm" data-v="rot" title="Pivoter (R)">⟳</button><button class="nv-btn sm" data-v="slide" title="Diaporama">▶ Diaporama</button><button class="nv-btn sm" data-v="wall" title="Mettre en fond d’écran">🖼️ Fond d’écran</button></span>
+        <button class="nv-btn sm" data-v="pick" title="Ouvrir un fichier">📂 Ouvrir</button><button class="nv-btn sm" data-v="folder" title="Voir dans l’Explorateur Rubby">🗂️</button><button class="nv-btn sm" data-v="full" title="Plein écran (F)">⛶</button></header>
+        <main class="vz-stage" data-stage tabindex="0"></main><footer class="vz-strip" data-strip></footer></div>`;
+      const $ = s => win.body.querySelector(s), stage = $('[data-stage]');
+      const cur = () => st.list[st.i] || st.path;
+      async function loadList() { try { const all = await RN.fs.list(dirOf(st.path)); st.list = all.filter(f => !f.dir && kind(f.path)).sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true })).map(f => f.path); } catch (e) { st.list = []; } if (!st.list.includes(st.path)) st.list.unshift(st.path); st.i = st.list.indexOf(st.path); strip(); }
+      async function strip() { const s = $('[data-strip]'); const imgs = st.list.length > 1 ? st.list : []; s.hidden = !imgs.length; const from = Math.max(0, st.i - 12), part = imgs.slice(from, from + 25);
+        s.innerHTML = part.map((p, k) => `<button class="vz-th ${from + k === st.i ? 'on' : ''}" data-i="${from + k}" title="${esc(base(p))}">${IMG.test(p) ? '<span class="vz-ph"></span>' : `<span class="vz-ic">${VID.test(p) ? '🎬' : AUD.test(p) ? '🎵' : '📄'}</span>`}</button>`).join('');
+        for (const b of s.querySelectorAll('.vz-th')) { const p = st.list[+b.dataset.i]; if (!IMG.test(p)) continue; try { const u = await RN.fs.mediaUrl(p); const ph = b.querySelector('.vz-ph'); if (ph) ph.outerHTML = `<img src="${u}" alt="" loading="lazy">`; } catch (e) {} }
+        const on = s.querySelector('.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+      function tf() { const im = stage.querySelector('.vz-im'); if (im) im.style.transform = `translate(${st.dx}px,${st.dy}px) scale(${st.z}) rotate(${st.rot}deg)`; const zl = $('[data-zl]'); if (zl) zl.textContent = Math.round(st.z * 100) + ' %'; }
+      async function show() { const p = cur(); if (!p) { stage.innerHTML = `<div class="vz-empty"><b>Rien à afficher</b><p>Clique sur « Ouvrir » ou double-clique une photo dans l’Explorateur.</p></div>`; return; }
+        const k = kind(p); st.z = 1; st.rot = 0; st.dx = st.dy = 0; win.setTitle && win.setTitle(base(p) + ' — Visionneuse'); $('[data-t]').textContent = base(p) + (st.list.length > 1 ? `  ·  ${st.i + 1}/${st.list.length}` : '');
+        win.body.querySelector('.vz-img').hidden = k !== 'img'; win.body.querySelectorAll('[data-v=prev],[data-v=next]').forEach(b => b.disabled = st.list.length < 2);
+        let u; try { u = k === 'pdf' ? null : await RN.fs.mediaUrl(p); } catch (e) { stage.innerHTML = `<div class="vz-empty"><b>Impossible d’ouvrir ce fichier</b><p>${esc(e.message)}</p></div>`; return; }
+        if (k === 'img') stage.innerHTML = `<img class="vz-im" src="${u}" alt="${esc(base(p))}" draggable="false">`;
+        else if (k === 'vid') stage.innerHTML = `<video class="vz-vid" src="${u}" controls autoplay></video>`;
+        else if (k === 'aud') stage.innerHTML = `<div class="vz-aud"><div class="vz-disc">🎵</div><b>${esc(base(p).replace(/\.[^.]+$/, ''))}</b><audio src="${u}" controls autoplay></audio></div>`;
+        else if (k === 'pdf') { stage.innerHTML = `<div class="vz-empty"><div style="font-size:54px">📄</div><b>${esc(base(p))}</b><p>Le PDF s’ouvre dans la fenêtre de lecture Rubby.</p><button class="nv-btn pri" data-v="pdf">Ouvrir le PDF</button></div>`; RN.fs.pdf(p).catch(e => toast('PDF', e.message)); }
+        else stage.innerHTML = `<div class="vz-empty"><b>Format non pris en charge</b><button class="nv-btn" data-v="win">Ouvrir avec Windows</button></div>`;
+        RN.fs.stat(p).then(s => { const t = $('[data-t]'); if (t && cur() === p) t.title = `${base(p)} · ${fmtB(s.size)} · ${new Date(s.mtime).toLocaleString('fr-FR')}`; }).catch(() => {});
+        win.body.querySelectorAll('.vz-th').forEach(b => b.classList.toggle('on', +b.dataset.i === st.i)); stage.focus(); }
+      const go = d => { if (st.list.length < 2) return; st.i = (st.i + d + st.list.length) % st.list.length; show(); const s = $('[data-strip] .on'); if (!s) strip(); else s.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+      async function act(a) {
+        if (a === 'prev') go(-1); else if (a === 'next') go(1);
+        else if (a === 'zi') { st.z = Math.min(8, st.z * 1.25); tf(); } else if (a === 'zo') { st.z = Math.max(.1, st.z / 1.25); tf(); }
+        else if (a === 'z1') { st.z = st.z === 1 ? 2 : 1; st.dx = st.dy = 0; tf(); } else if (a === 'rot') { st.rot = (st.rot + 90) % 360; tf(); }
+        else if (a === 'full') { const el = win.body.querySelector('.vz'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else el.requestFullscreen && el.requestFullscreen().catch(() => {}); }
+        else if (a === 'slide') { if (st.slide) { clearInterval(st.slide); st.slide = null; } else { st.slide = setInterval(() => { if (!win.body.isConnected) return clearInterval(st.slide); const n = st.list.findIndex((p, k) => k > st.i && IMG.test(p)); st.i = n >= 0 ? n : Math.max(0, st.list.findIndex(p => IMG.test(p))); show(); }, 4000); } $('[data-v=slide]').textContent = st.slide ? '⏸ Pause' : '▶ Diaporama'; }
+        else if (a === 'wall') { try { N.pcWall = await RN.fs.mediaUrl(cur()); N.settings.set('look.wall', { type: 'pcimg', path: cur(), t: Date.now() }); toast('Fond d’écran changé', base(cur())); } catch (e) { toast('Fond d’écran', e.message); } }
+        else if (a === 'pick') { try { const r = await RN.fs.pick(); const p = Array.isArray(r) ? r[0] : r && r.path || r; if (p) { st.path = p; await loadList(); show(); } } catch (e) {} }
+        else if (a === 'folder') N.launch('pcfiles', { path: dirOf(cur()), select: cur() });
+        else if (a === 'pdf') RN.fs.pdf(cur()).catch(e => toast('PDF', e.message));
+        else if (a === 'win') RN.fs.open(cur()).catch(e => toast('Ouverture impossible', e.message));
+      }
+      win.body.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) return act(b.dataset.v); const t = e.target.closest('[data-i]'); if (t) { st.i = +t.dataset.i; show(); } });
+      stage.addEventListener('dblclick', e => { if (e.target.closest('.vz-im')) act('z1'); });
+      stage.addEventListener('wheel', e => { if (!stage.querySelector('.vz-im')) return; e.preventDefault(); st.z = Math.max(.1, Math.min(8, st.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); tf(); }, { passive: false });
+      let drag = null; stage.addEventListener('pointerdown', e => { if (!e.target.closest('.vz-im') || st.z <= 1) return; drag = { x: e.clientX - st.dx, y: e.clientY - st.dy }; stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener('pointermove', e => { if (!drag) return; st.dx = e.clientX - drag.x; st.dy = e.clientY - drag.y; tf(); }); stage.addEventListener('pointerup', () => { drag = null; });
+      win.body.addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; const k = e.key; if (k === 'ArrowRight') go(1); else if (k === 'ArrowLeft') go(-1); else if (k === '+' || k === '=') act('zi'); else if (k === '-') act('zo'); else if (k === 'r' || k === 'R') act('rot'); else if (k === 'f' || k === 'F') act('full'); else return; e.preventDefault(); });
+      if (st.path) loadList().then(show); else show();
+    } });
+
+  /* fond d’écran choisi depuis le PC : on retrouve l’adresse au démarrage */
+  const w = N.settings && N.settings.get('look.wall'); if (w && w.type === 'pcimg' && w.path) RN.fs.mediaUrl(w.path).then(u => { N.pcWall = u; N.settings.set('look.wall', { ...w, t: Date.now() }); }).catch(() => {});
+})();

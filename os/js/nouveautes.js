@@ -4,8 +4,12 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026';
+  const esc = N.esc, ED = 'decembre-2026c';
   const L = [
+    ['🎬', 'Enregistreur d’écran', 'Filme ton écran avec le son du PC (Win+Maj+R, ou dis « Rubby, enregistre mon écran »). Les vidéos vont dans Vidéos › Rubby.', () => N.launch('rec')],
+    ['🖼️', 'Visionneuse Rubby', 'Photos, vidéos, musiques et PDF du PC s’ouvrent dans Rubby : zoom, rotation, diaporama, fond d’écran en un clic.', () => N.launch('visio')],
+    ['🗂️', 'Explorateur : aperçu et miniatures', 'Bouton « Aperçu » pour voir un fichier sans l’ouvrir, et les photos s’affichent en vraies miniatures.', () => N.launch('pcfiles')],
+    ['🎚️', 'Volume par appli', 'Dans le Centre de contrôle : règle le son de chaque appli (jeu, Discord, musique…) séparément.', null],
     ['🎛️', 'Centre de contrôle', 'Wi-Fi, Bluetooth, Ne pas déranger, Mode jeu, volume, luminosité, éclairage nocturne… un clic sur l’icône curseurs de la barre.', () => { const b = document.querySelector('.pcs-qsb'); b && b.click(); }],
     ['⚙️', 'Réglages du PC', 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes, applis au démarrage, stockage, mises à jour Windows. Plus besoin de Windows. (Win+X)', () => N.launch('pcset')],
     ['📦', 'Installer des applis', 'Claude, Discord, Steam, OBS… et des milliers d’autres, installées directement depuis Rubby. Tape juste le nom dans le menu Démarrer.', () => N.launch('pcset', { tab: 'applis' })],
