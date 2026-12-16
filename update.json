@@ -1,11 +1,11 @@
 {
- "version": "1.85.0",
- "file": "RubbyOS-Setup-1.85.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.85.0.exe",
- "size": 85947604,
+ "version": "1.86.0",
+ "file": "RubbyOS-Setup-1.86.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.86.0.exe",
+ "size": 85956672,
  "mandatory": true,
  "notes": [
-  "🧠 Demande à Rubby « comment allumer mon PC à distance ? », elle t’explique tout"
+  "🎙️ Enregistreur d’écran : option « Micro » pour commenter tes parties en plus du son du PC"
  ],
- "sha256": "50988e228b9468fc25be06569d317df173a8d0847ad87ac126fc87a7495fec9b"
+ "sha256": "1c22226e843920a1d084723e76fdb3ff6bfacfe6777ccff90a152323acebb2f8"
 }
