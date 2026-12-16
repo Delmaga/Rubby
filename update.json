@@ -1,13 +1,13 @@
 {
- "version": "1.51.0",
- "file": "RubbyOS-Setup-1.51.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.51.0.exe",
- "size": 85904989,
+ "version": "1.52.0",
+ "file": "RubbyOS-Setup-1.52.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.52.0.exe",
+ "size": 85893215,
  "mandatory": true,
  "notes": [
-  "🖥️ Ton téléphone affiche l’écran du PC en direct sur l’accueil",
-  "🔑 Nouveau (Réglages du PC → Alimentation) : sauter l’écran de connexion de Windows. Au démarrage, seul Rubby t’accueille ; ton mot de passe Windows est rangé dans le coffre secret de Windows",
-  "Indispensable pour rallumer le PC à distance après une coupure : Windows s’ouvre seul et Rubby se reconnecte"
+  "Réglages du PC → Son : correction importante (changement de sortie son plus fiable)",
+  "Applis : les mises à jour disponibles s’affichent correctement sur un PC en français",
+  "Claude est dans le Store : « Obtenir » l’installe directement"
  ],
- "sha256": "157919f483d96007d419ff018ff90e6604de82bea3bd1bb7b1e659b643d7d9d0"
+ "sha256": "5ddf12126d23b47532edb42124595568ea8f432699612cc1da33796d0804eb45"
 }
