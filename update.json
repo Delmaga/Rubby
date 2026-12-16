@@ -1,13 +1,13 @@
 {
- "version": "1.82.0",
- "file": "RubbyOS-Setup-1.82.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.82.0.exe",
- "size": 85926810,
+ "version": "1.83.0",
+ "file": "RubbyOS-Setup-1.83.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.83.0.exe",
+ "size": 85952107,
  "mandatory": true,
  "notes": [
-  "📌 Explorateur : épingle tes dossiers à l’accès rapide, et retrouve tes fichiers récents",
-  "🔒 Lecteur PDF verrouillé sur le fichier ouvert",
-  "🐞 Clic droit sur un dossier : plus d’options de fichier en trop"
+  "⏰ « Rubby, rappelle-moi samedi à 10h d’aller au foot » : rappels par jour de la semaine, jusqu’à 1 mois",
+  "🐞 Un rappel ne sonne plus en double",
+  "🌤️ Widgets : la dernière météo connue reste affichée sans Internet"
  ],
- "sha256": "9e977e4e5b4e4bc4533e63af37b5090727ca03298c1314b0607e9e9c82857c23"
+ "sha256": "141528f37c6bd71333c78facc6f711ec95e73e63516ddf410d20bdf5227efea5"
 }
