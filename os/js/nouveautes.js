@@ -4,8 +4,11 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026g';
+  const esc = N.esc, ED = 'decembre-2026h';
   const L = [
+    ['🎞️', 'Fond d’écran animé', 'Ouvre une vidéo dans la Visionneuse › « Fond animé » : elle tourne en boucle sur ton bureau et se met en pause pendant tes jeux.', () => N.launch('visio')],
+    ['🎮', 'Pilote de la carte graphique', 'Réglages du PC › Écran : Rubby te dit si ton pilote NVIDIA / AMD est vieux et t’aide à le mettre à jour.', () => N.launch('pcset', { tab: 'ecran' })],
+    ['🔌', 'Allumer le PC avec une prise connectée', 'Appli Allumage : le chemin exact du réglage BIOS pour ta carte mère.', () => N.launch('allumage')],
     ['🗂️', 'Onglets dans l’Explorateur', 'Ctrl+T pour un nouvel onglet, Ctrl+W pour le fermer, clic molette sur un dossier pour l’ouvrir dans un onglet.', () => N.launch('pcfiles')],
     ['📂', 'Ouvrir avec…', 'Clic droit sur un fichier › « Ouvrir avec… » : choisis le logiciel (et coche « toujours ») sans passer par Windows.', () => N.launch('pcfiles')],
     ['🟨', 'Post-it sur le bureau', 'Colle des notes colorées sur ton fond d’écran, déplace-les, change leur couleur.', () => N.postit && N.postit.add()],

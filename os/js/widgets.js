@@ -50,6 +50,13 @@
   /* bouton météo dans la barre */
   const label = () => { const c = N.storage.get('widgets.meteo'); return c && c.cur && c.ville === N.storage.get('widgets.ville') ? WMO(c.cur.weather_code)[0] + ' ' + Math.round(c.cur.temperature_2m) + '°' : '🌤️'; };
   function btn() { const tray = document.querySelector('.nv-tray'); if (!tray) return; let b = tray.querySelector('.wg-btn'); if (!b) { b = document.createElement('button'); b.className = 'nv-tb wg-btn'; b.title = 'Widgets (Win+W)'; b.onclick = e => { e.stopPropagation(); N.widgets.toggle(); }; tray.insertBefore(b, tray.firstChild); } const l = label(); if (b.textContent !== l) b.textContent = l; }
+  /* petit bonjour de Rubby, une fois par jour : météo + agenda */
+  async function hello() { const d = new Date(), k = d.toDateString(); if (d.getHours() < 6 || N.storage.get('widgets.hello') === k || document.querySelector('.rba-gate')) return; N.storage.set('widgets.hello', k);
+    let w = ''; try { const o = await meteo(); if (o) w = `${WMO(o.cur.weather_code)[0]} ${Math.round(o.cur.temperature_2m)}° à ${o.nom}`; } catch (e) {}
+    const ev = N.agenda ? N.agenda.today() : []; const h = d.getHours();
+    const body = [w, ev.length ? `📅 ${ev.length === 1 ? 'Aujourd’hui' : ev.length + ' choses aujourd’hui'} : ${ev.slice(0, 3).map(e => (e.time ? e.time + ' ' : '') + e.title).join(', ')}` : 'Rien de prévu aujourd’hui, profite ! 😊'].filter(Boolean).join(' · ');
+    N.notify && N.notify({ title: (h < 12 ? 'Coucou, bonne journée' : h < 18 ? 'Re-coucou' : 'Bonsoir') + ' ! 🌟', body: body + ' (Win+W pour tout voir)', app: 'rubbyia' }); }
+  const helloTry = (n = 0) => { if (document.querySelector('.rba-gate')) return n < 200 && setTimeout(() => helloTry(n + 1), 15000); setTimeout(hello, 8000); }; setTimeout(helloTry, 10000);
   setInterval(btn, 2000); setInterval(() => meteo().then(btn).catch(() => {}), 20 * 60e3); setTimeout(() => meteo().then(btn).catch(() => {}), 5000);
 
 })();

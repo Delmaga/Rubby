@@ -14,7 +14,7 @@
       const st = { path: args && args.path, list: [], i: 0, z: 1, rot: 0, dx: 0, dy: 0, slide: null };
       win.body.innerHTML = `<div class="vz"><header class="vz-bar"><button class="nv-btn sm" data-v="prev" title="Précédent (←)">‹</button><button class="nv-btn sm" data-v="next" title="Suivant (→)">›</button><b class="vz-t" data-t>Visionneuse</b><span class="vz-sp"></span>
         <span class="vz-img"><button class="nv-btn sm" data-v="zo" title="Zoom −">−</button><button class="nv-btn sm" data-v="z1" title="Taille réelle / ajuster" data-zl>100 %</button><button class="nv-btn sm" data-v="zi" title="Zoom +">+</button><button class="nv-btn sm" data-v="rot" title="Pivoter (R)">⟳</button><button class="nv-btn sm" data-v="slide" title="Diaporama">▶ Diaporama</button><button class="nv-btn sm" data-v="wall" title="Mettre en fond d’écran">🖼️ Fond d’écran</button><button class="nv-btn sm" data-v="wallshow" title="Toutes les photos de ce dossier en fond d’écran, qui changent toutes les 10 min">🔁 Dossier en fond</button></span>
-        ${RN.link && RN.link.sendFile ? '<button class="nv-btn sm" data-v="phone" title="Envoyer au téléphone">📱</button>' : ''}<button class="nv-btn sm" data-v="pick" title="Ouvrir un fichier">📂 Ouvrir</button><button class="nv-btn sm" data-v="folder" title="Voir dans l’Explorateur Rubby">🗂️</button><button class="nv-btn sm" data-v="full" title="Plein écran (F)">⛶</button></header>
+        ${RN.link && RN.link.sendFile ? '<button class="nv-btn sm" data-v="phone" title="Envoyer au téléphone">📱</button>' : ''}<button class="nv-btn sm" data-v="vwall" title="Cette vidéo en fond d’écran, en boucle" hidden>🎞️ Fond animé</button><button class="nv-btn sm" data-v="pick" title="Ouvrir un fichier">📂 Ouvrir</button><button class="nv-btn sm" data-v="folder" title="Voir dans l’Explorateur Rubby">🗂️</button><button class="nv-btn sm" data-v="full" title="Plein écran (F)">⛶</button></header>
         <main class="vz-stage" data-stage tabindex="0"></main><footer class="vz-strip" data-strip></footer></div>`;
       const $ = s => win.body.querySelector(s), stage = $('[data-stage]');
       const cur = () => st.list[st.i] || st.path;
@@ -26,13 +26,15 @@
       function tf() { const im = stage.querySelector('.vz-im'); if (im) im.style.transform = `translate(${st.dx}px,${st.dy}px) scale(${st.z}) rotate(${st.rot}deg)`; const zl = $('[data-zl]'); if (zl) zl.textContent = Math.round(st.z * 100) + ' %'; }
       async function show() { const p = cur(); if (!p) { stage.innerHTML = `<div class="vz-empty"><b>Rien à afficher</b><p>Clique sur « Ouvrir » ou double-clique une photo dans l’Explorateur.</p></div>`; return; }
         const k = kind(p); st.z = 1; st.rot = 0; st.dx = st.dy = 0; win.setTitle && win.setTitle(base(p) + ' — Visionneuse'); $('[data-t]').textContent = base(p) + (st.list.length > 1 ? `  ·  ${st.i + 1}/${st.list.length}` : '');
-        win.body.querySelector('.vz-img').hidden = k !== 'img'; win.body.querySelectorAll('[data-v=prev],[data-v=next]').forEach(b => b.disabled = st.list.length < 2);
+        win.body.querySelector('.vz-img').hidden = k !== 'img'; const vb = win.body.querySelector('[data-v=vwall]'); if (vb) vb.hidden = k !== 'vid'; win.body.querySelectorAll('[data-v=prev],[data-v=next]').forEach(b => b.disabled = st.list.length < 2);
         let u; try { u = k === 'pdf' ? null : await RN.fs.mediaUrl(p); } catch (e) { stage.innerHTML = `<div class="vz-empty"><b>Impossible d’ouvrir ce fichier</b><p>${esc(e.message)}</p></div>`; return; }
         if (k === 'img') stage.innerHTML = `<img class="vz-im" src="${u}" alt="${esc(base(p))}" draggable="false">`;
         else if (k === 'vid') stage.innerHTML = `<video class="vz-vid" src="${u}" controls autoplay></video>`;
         else if (k === 'aud') stage.innerHTML = `<div class="vz-aud"><div class="vz-disc">🎵</div><b>${esc(base(p).replace(/\.[^.]+$/, ''))}</b><audio src="${u}" controls autoplay></audio></div>`;
         else if (k === 'pdf') { stage.innerHTML = `<div class="vz-empty"><div style="font-size:54px">📄</div><b>${esc(base(p))}</b><p>Le PDF s’ouvre dans la fenêtre de lecture Rubby.</p><button class="nv-btn pri" data-v="pdf">Ouvrir le PDF</button></div>`; RN.fs.pdf(p).catch(e => toast('PDF', e.message)); }
         else stage.innerHTML = `<div class="vz-empty"><b>Format non pris en charge</b><button class="nv-btn" data-v="win">Ouvrir avec Windows</button></div>`;
+        { const md = stage.querySelector('audio,video'); if (md) { const vv = N.storage.get('visio.vol'); md.volume = vv == null ? 1 : vv; md.addEventListener('volumechange', () => N.storage.set('visio.vol', md.volume));
+          if (k === 'aud') md.addEventListener('ended', () => { const n = st.list.findIndex((q, j) => j > st.i && AUD.test(q)); if (n >= 0) { st.i = n; show(); } }); } }
         RN.fs.stat(p).then(s => { const t = $('[data-t]'); if (t && cur() === p) t.title = `${base(p)} · ${fmtB(s.size)} · ${new Date(s.mtime).toLocaleString('fr-FR')}`; }).catch(() => {});
         win.body.querySelectorAll('.vz-th').forEach(b => b.classList.toggle('on', +b.dataset.i === st.i)); stage.focus(); }
       const go = d => { if (st.list.length < 2) return; st.i = (st.i + d + st.list.length) % st.list.length; show(); const s = $('[data-strip] .on'); if (!s) strip(); else s.scrollIntoView({ block: 'nearest', inline: 'center' }); };
@@ -42,6 +44,7 @@
         else if (a === 'z1') { st.z = st.z === 1 ? 2 : 1; st.dx = st.dy = 0; tf(); } else if (a === 'rot') { st.rot = (st.rot + 90) % 360; tf(); }
         else if (a === 'full') { const el = win.body.querySelector('.vz'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else el.requestFullscreen && el.requestFullscreen().catch(() => {}); }
         else if (a === 'slide') { if (st.slide) { clearInterval(st.slide); st.slide = null; } else { st.slide = setInterval(() => { if (!win.body.isConnected) return clearInterval(st.slide); const n = st.list.findIndex((p, k) => k > st.i && IMG.test(p)); st.i = n >= 0 ? n : Math.max(0, st.list.findIndex(p => IMG.test(p))); show(); }, 4000); } $('[data-v=slide]').textContent = st.slide ? '⏸ Pause' : '▶ Diaporama'; }
+        else if (a === 'vwall') { try { await vwSet(cur()); toast('Fond d’écran animé 🎞️', base(cur()) + ' — il se met en pause pendant tes jeux.'); } catch (e) { toast('Fond d’écran', e.message); } }
         else if (a === 'wall') { try { N.pcWall = await RN.fs.mediaUrl(cur()); N.settings.set('look.wall', { type: 'pcimg', path: cur(), t: Date.now() }); toast('Fond d’écran changé', base(cur())); } catch (e) { toast('Fond d’écran', e.message); } }
         else if (a === 'wallshow') { N.wallShow.start(dirOf(cur()), 10); toast('Diaporama de fond d’écran', 'Les photos de ce dossier changent toutes les 10 min. (Réglages du PC › Écran pour l’arrêter)'); }
         else if (a === 'phone') RN.link.sendFile(cur()).then(() => toast('Envoyé au téléphone 📱', base(cur()))).catch(e => toast('Envoi impossible', e.message));
@@ -64,6 +67,17 @@
   async function wallNext() { const c = N.storage.get('wall.show'); if (!c || !c.dir) return; try { const L = (await RN.fs.list(c.dir)).filter(f => !f.dir && /\.(png|jpe?g|webp|bmp)$/i.test(f.path) && f.size < 40e6); if (!L.length) return; let i = Math.floor(Math.random() * L.length); if (L.length > 1 && L[i].path === c.last) i = (i + 1) % L.length; const p = L[i].path; N.pcWall = await RN.fs.mediaUrl(p); c.last = p; N.storage.set('wall.show', c); N.settings.set('look.wall', { type: 'pcimg', path: p, show: 1, t: Date.now() }); } catch (e) {} }
   N.wallShow = { get: () => N.storage.get('wall.show'), start(dir, min) { N.storage.set('wall.show', { dir, min: Math.max(1, min | 0 || 10) }); clearInterval(WS.t); wallNext(); WS.t = setInterval(wallNext, Math.max(1, min | 0 || 10) * 60e3); }, stop() { N.storage.set('wall.show', null); clearInterval(WS.t); }, next: wallNext };
   if (!N.secondary) { const c = N.storage.get('wall.show'); if (c && c.dir) setTimeout(() => N.wallShow.start(c.dir, c.min), 5000); }
+  /* fond d’écran animé : une vidéo du PC en boucle, en pause pendant les jeux ou quand Rubby est caché */
+  const VW = { el: null, t: null, obs: null };
+  const LW = () => { const w = N.settings.get('look.wall') || {}; return JSON.stringify([w.type || '', w.i || 0, w.path || '', w.a || '', w.b || '']); };
+  function vwClear(keep) { if (VW.el) VW.el.remove(); VW.el = null; clearInterval(VW.t); if (VW.obs) VW.obs.disconnect(); VW.obs = null; if (!keep) N.storage.set('wall.video', null); }
+  async function vwSet(p) { const wall = document.getElementById('nvWall'); if (!wall) return; vwClear(true); if (N.wallShow && N.wallShow.get()) N.wallShow.stop(); const u = await RN.fs.mediaUrl(p);
+    const v = document.createElement('video'); v.className = 'nv-vwall'; v.src = u; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); wall.appendChild(v); VW.el = v; v.play().catch(() => {});
+    const lw = LW, bg = lw(); N.storage.set('wall.video', { path: p, lw: bg });
+    VW.obs = new MutationObserver(() => { if (lw() !== bg) vwClear(); }); VW.obs.observe(wall, { attributes: true, attributeFilter: ['style'] });
+    VW.t = setInterval(async () => { if (!VW.el || !VW.el.isConnected) return; let front = !document.hidden; try { if (front && RN.front) front = await RN.front(); } catch (e) {} if (front && VW.el.paused) VW.el.play().catch(() => {}); else if (!front && !VW.el.paused) VW.el.pause(); }, 3000); }
+  N.vidWall = { set: vwSet, clear: () => vwClear() };
+  if (!N.secondary) setInterval(() => { const c = N.storage.get('wall.video'); if (!c || !c.path || (VW.el && VW.el.isConnected) || !document.getElementById('nvWall') || document.querySelector('.rba-gate')) return; if (LW() === c.lw) vwSet(c.path).catch(() => {}); else N.storage.set('wall.video', null); }, 3000);
   /* fond d’écran choisi depuis le PC : on retrouve l’adresse au démarrage */
   const w = N.settings && N.settings.get('look.wall'); if (w && w.type === 'pcimg' && w.path) RN.fs.mediaUrl(w.path).then(u => { N.pcWall = u; N.settings.set('look.wall', { ...w, t: Date.now() }); }).catch(() => {});
 })();
