@@ -1,12 +1,12 @@
 {
- "version": "1.59.0",
- "file": "RubbyOS-Setup-1.59.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.59.0.exe",
- "size": 85932801,
+ "version": "1.60.0",
+ "file": "RubbyOS-Setup-1.60.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.60.0.exe",
+ "size": 85928672,
  "mandatory": true,
  "notes": [
-  "🔎 Le menu Démarrer trouve les réglages du PC (tape « wifi », « casque », « résolution »…) et propose d’installer l’appli que tu cherches",
-  "🛒 Le Store de Rubby redevient le Store (il installe vraiment les applis) ; le Microsoft Store reste disponible à part"
+  "✨ Nouvelle appli « Quoi de neuf » : découvre et essaie en un clic toutes les nouveautés (elle s’ouvre une fois après la mise à jour)",
+  "Encore moins de liserés bleus dans le thème Système"
  ],
- "sha256": "23bdad1f30fd51fdfc3f989eb8a96994aab009cb5a31e13c1605b09aeb54fc89"
+ "sha256": "824d9adbfa3b851aab86c9c2d6cff421814b99794191b4766c43a275086fdbed"
 }
