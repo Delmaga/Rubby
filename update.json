@@ -1,11 +1,11 @@
 {
- "version": "1.63.0",
- "file": "RubbyOS-Setup-1.63.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.63.0.exe",
- "size": 85896639,
+ "version": "1.64.0",
+ "file": "RubbyOS-Setup-1.64.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.64.0.exe",
+ "size": 85907191,
  "mandatory": true,
  "notes": [
-  "🌌 Économiseur d’écran Rubby : grande horloge sur la photo du jour quand tu ne touches plus au PC (Réglages du PC → Écran)"
+  "📊 Nouveau Gestionnaire des tâches (le vrai) : tous les programmes du PC regroupés par appli, processeur et mémoire en direct, « Fin de tâche », graphiques de performances (Ctrl+Maj+Échap)"
  ],
- "sha256": "707fea6f77a6c21552ef0826f866cdb063667f939a82c6599fb981f789362eb5"
+ "sha256": "7ea4b092a1c2b125013143d58cccd686c9a4bc4e59f72cce89cd12b181047f98"
 }
