@@ -1,12 +1,11 @@
 {
- "version": "1.65.0",
- "file": "RubbyOS-Setup-1.65.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.65.0.exe",
- "size": 85940718,
+ "version": "1.66.0",
+ "file": "RubbyOS-Setup-1.66.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.66.0.exe",
+ "size": 85935617,
  "mandatory": true,
  "notes": [
-  "🕹️ Jeu auto (Centre de contrôle) : pendant un jeu en plein écran, le PC passe tout seul en mode performances, puis revient comme avant",
-  "✨ « Quoi de neuf » montre aussi le Gestionnaire des tâches, l’éclairage nocturne et l’économiseur d’écran"
+  "🗂️ Explorateur : volet d’aperçu (photos, vidéos, musique, textes) et vraies miniatures des photos"
  ],
- "sha256": "dd67f329d457e2e348ace88a31c3339a4557de738eb54d6452fd3963ed35cb67"
+ "sha256": "c8d77f0f4ce1792fa7d5b0aa78703a457289c6abb764730a525d4838690381cd"
 }
