@@ -1,0 +1,148 @@
+/* ==========================================================================
+   RÉGLAGES DU PC — Wi-Fi, Bluetooth, Son, Écran, Alimentation, Imprimantes, Applis
+   Pour ne plus jamais avoir besoin des Paramètres de Windows.
+   ========================================================================== */
+(function () {
+  const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
+  const esc = N.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const clean = m => String((m && m.message) || m || '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+  const toast = (t, b) => N.notify({ title: t, body: b || '', app: 'pcset' });
+  const bars = s => { const n = s >= 80 ? 4 : s >= 55 ? 3 : s >= 30 ? 2 : 1; return `<span class="pcs-bars">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}" style="height:${i * 3 + 2}px"></i>`).join('')}</span>`; };
+  N.icons.sliders = N.icons.sliders || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>';
+
+  /* applis connues → identifiant winget (le Store de Rubby s'en sert aussi) */
+  const WG = { discord: 'Discord.Discord', spotify: 'Spotify.Spotify', steam: 'Valve.Steam', epic: 'EpicGames.EpicGamesLauncher', chrome: 'Google.Chrome', firefox: 'Mozilla.Firefox', vlc: 'VideoLAN.VLC', obs: 'OBSProject.OBSStudio', notion: 'Notion.Notion', minecraft: 'Mojang.MinecraftLauncher', roblox: 'Roblox.Roblox', claude: 'Anthropic.Claude', battlenet: 'Blizzard.BattleNet', ea: 'ElectronicArts.EADesktop', ubisoft: 'Ubisoft.Connect', gog: 'GOG.Galaxy', valorant: 'RiotGames.Valorant.EU', lol: 'RiotGames.LeagueOfLegends.EUW', zip: '7zip.7zip', brave: 'Brave.Brave', telegram: 'Telegram.TelegramDesktop', whatsapp: '9NKSQGP7F2NH' };
+  N.wingetIds = WG;
+  const POP = [['Claude', 'Anthropic.Claude'], ['Discord', 'Discord.Discord'], ['Steam', 'Valve.Steam'], ['Epic Games', 'EpicGames.EpicGamesLauncher'], ['Spotify', 'Spotify.Spotify'], ['Google Chrome', 'Google.Chrome'], ['Firefox', 'Mozilla.Firefox'], ['VLC', 'VideoLAN.VLC'], ['OBS Studio', 'OBSProject.OBSStudio'], ['7-Zip', '7zip.7zip'], ['Battle.net', 'Blizzard.BattleNet'], ['EA app', 'ElectronicArts.EADesktop'], ['Ubisoft Connect', 'Ubisoft.Connect'], ['Minecraft', 'Mojang.MinecraftLauncher'], ['Roblox', 'Roblox.Roblox'], ['Telegram', 'Telegram.TelegramDesktop']];
+  const jobs = new Map(); const jobListeners = new Set();
+  if (RN.pc.onJob) RN.pc.onJob(j => { jobs.set(j.id, j); jobListeners.forEach(f => { try { f(j); } catch (e) {} }); if (j.state === 'ok' && j.kind !== 'uninstall') { toast(j.msg, j.id); try { RN.apps && RN.apps.list && RN.apps.list(true); } catch (e) {} } else if (j.state === 'err') toast('Appli : ' + j.msg, j.id); });
+  N.wingetInstall = id => RN.pc.wgRun('install', id);
+
+  /* raccourcis dans les petits panneaux de la barre (réseau, son) */
+  const addQuick = () => { const p = document.getElementById('nvPop'); if (!p || !p.classList.contains('on') || p.querySelector('.pcs-q')) return; const k = p.dataset.k;
+    const B = k === 'net' ? [['wifi', '📶 Wi-Fi et réseaux'], ['bt', 'ᛒ Bluetooth']] : k === 'vol' ? [['son', '🔊 Choisir la sortie son'], ['ecran', '🖥️ Écran']] : null; if (!B) return;
+    const d = document.createElement('div'); d.className = 'pcs-q'; d.innerHTML = B.map(([t, l]) => `<button class="nv-btn sm" data-pcq="${t}">${l}</button>`).join(''); p.appendChild(d);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-pcq]'); if (!b) return; p.classList.remove('on'); N.launch('pcset', { tab: b.dataset.pcq }); }); };
+  let qq = false; const waitPop = () => { const p = document.getElementById('nvPop'); if (!p) return setTimeout(waitPop, 1500); new MutationObserver(() => { if (qq) return; qq = true; setTimeout(() => { qq = false; addQuick(); }, 40); }).observe(p, { childList: true, attributes: true, attributeFilter: ['class'] }); }; waitPop();
+
+  const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis']];
+  N.app({ id: 'pcset', name: 'Réglages du PC', icon: 'sliders', color: '#0ea5e9', cat: 'Système', system: true, single: true, w: 860, h: 640, desc: 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes et applis — sans passer par Windows.',
+    launch(win, args) {
+      let tab = (args && args.tab) || N.storage.get('pcset.tab', 'wifi'), alive = true;
+      win.body.innerHTML = `<div class="pcs"><nav class="pcs-nav">${TABS.map(([k, l]) => `<button data-tab="${k}">${l}</button>`).join('')}</nav><main class="pcs-main"></main></div>`;
+      const main = win.body.querySelector('.pcs-main');
+      win.on && win.on('close', () => { alive = false; });
+      win.on && win.on('args', a => { if (a && a.tab) go(a.tab); });
+      const busy = t => { main.innerHTML = `<div class="pcs-load"><span class="pcs-spin"></span>${esc(t || 'Chargement…')}</div>`; };
+      const fail = e => { main.innerHTML = `<div class="pcs-load">${esc(clean(e))} <button class="nv-btn sm" data-r="1">Réessayer</button></div>`; };
+      const go = async k => { tab = k; N.storage.set('pcset.tab', k); win.body.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === k)); try { await V[k](); } catch (e) { if (tab === k) fail(e); } };
+      const V = {
+        async wifi() {
+          busy('Recherche des réseaux Wi-Fi…'); const w = await RN.pc.wifi(); if (tab !== 'wifi') return; const s = w.state || {};
+          main.innerHTML = `<h2>Wi-Fi</h2>
+            ${s.none ? `<p class="nv-mut">Pas de carte Wi-Fi sur ce PC (ou elle est désactivée).</p>` : `
+            <section class="rbs-card"><div class="rbs-row"><div><b>${s.connected ? 'Connecté à ' + esc(s.ssid) : 'Pas connecté'}</b><p class="nv-mut">${s.connected ? 'Signal ' + s.signal + ' %' : 'Choisis un réseau ci-dessous.'}</p></div>
+              ${s.connected ? `<button class="nv-btn sm" data-w="off">Se déconnecter</button>` : ''}<button class="nv-btn sm" data-w="radio-off">Couper le Wi-Fi</button><button class="nv-btn sm" data-w="radio-on">Allumer</button><button class="nv-btn sm" data-r="1">Actualiser</button></div></section>
+            ${w.needLocation ? `<section class="rbs-card"><div class="rbs-row"><div><b>Windows bloque la liste des réseaux</b><p class="nv-mut">Il faut autoriser la localisation une fois (fenêtre de confirmation Windows).</p></div><button class="nv-btn sm pri" data-w="loc">Autoriser</button></div></section>` : ''}
+            <section class="rbs-card pcs-list">${(w.list || []).map(n => `<div class="pcs-it ${s.ssid === n.ssid ? 'cur' : ''}">${bars(n.signal)}<div class="pcs-n"><b>${esc(n.ssid)}</b><small>${n.secure ? '🔒 Sécurisé' : 'Ouvert'}${n.known ? ' · enregistré' : ''}</small></div>
+                ${s.ssid === n.ssid ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm pri" data-c="${esc(n.ssid)}" data-k="${n.known ? 1 : 0}" data-s="${n.secure ? 1 : 0}">Se connecter</button>`}
+                ${n.known ? `<button class="nv-btn sm" data-f="${esc(n.ssid)}" title="Oublier ce réseau">Oublier</button>` : ''}</div>`).join('') || '<p class="nv-mut">Aucun réseau trouvé.</p>'}</section>`}`;
+        },
+        async bt() {
+          busy('Bluetooth…'); const b = await RN.pc.bt(); if (tab !== 'bt') return;
+          main.innerHTML = `<h2>Bluetooth</h2>${!b.has ? '<p class="nv-mut">Pas de Bluetooth sur ce PC.</p>' : `
+            <section class="rbs-card"><div class="rbs-row"><div><b>Bluetooth ${b.on ? 'activé' : 'désactivé'}</b><p class="nv-mut">Casques, manettes, souris, enceintes…</p></div><button class="nv-btn sm ${b.on ? '' : 'pri'}" data-b="${b.on ? 'off' : 'on'}">${b.on ? 'Désactiver' : 'Activer'}</button></div></section>
+            <h3>Mes appareils</h3><section class="rbs-card pcs-list">${b.devices.map(d => `<div class="pcs-it"><span class="pcs-dot ${d.ok ? 'on' : ''}"></span><div class="pcs-n"><b>${esc(d.name)}</b><small>${d.ok ? 'Prêt' : 'Associé · pas connecté'}</small></div></div>`).join('') || '<p class="nv-mut">Aucun appareil associé.</p>'}</section>
+            <h3>Ajouter un appareil</h3><section class="rbs-card"><div class="rbs-row"><div><b>Associer</b><p class="nv-mut">Mets ton appareil en mode association (souvent : bouton appuyé quelques secondes), puis cherche.</p></div><button class="nv-btn sm pri" data-b="scan" ${b.on ? '' : 'disabled'}>Chercher</button></div><div class="pcs-list" data-scan></div></section>`}`;
+        },
+        async son() {
+          busy('Son…'); const a = await RN.pc.audio(); if (tab !== 'son') return;
+          const list = (l, k) => l.map(d => `<div class="pcs-it ${d.def ? 'cur' : ''}"><span class="pcs-ic">${k === 'out' ? '🔊' : '🎙️'}</span><div class="pcs-n"><b>${esc(d.name)}</b><small>${d.def ? 'Utilisé' : ''}</small></div>${d.def ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm" data-a="${esc(d.id)}">Utiliser</button>`}</div>`).join('') || '<p class="nv-mut">Aucun.</p>';
+          main.innerHTML = `<h2>Son</h2><h3>Sortie (haut-parleurs, casque)</h3><section class="rbs-card pcs-list">${list(a.out, 'out')}</section><h3>Micro</h3><section class="rbs-card pcs-list">${list(a.in, 'in')}</section>`;
+        },
+        async ecran() {
+          busy('Écran…'); const d = await RN.pc.display(); if (tab !== 'ecran') return;
+          const res = [...new Map(d.modes.map(m => [m.w + 'x' + m.h, m])).values()];
+          const hzs = d.modes.filter(m => m.w === d.cur.w && m.h === d.cur.h).map(m => m.hz).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => b - a);
+          main.innerHTML = `<h2>Écran</h2>
+            <section class="rbs-card"><div class="rbs-row"><div><b>Résolution</b><p class="nv-mut">Actuelle : ${d.cur.w} × ${d.cur.h}</p></div><select class="nv-in" data-e="res" style="width:auto">${res.map(m => `<option value="${m.w}x${m.h}" ${m.w === d.cur.w && m.h === d.cur.h ? 'selected' : ''}>${m.w} × ${m.h}</option>`).join('')}</select></div>
+              <div class="rbs-row"><div><b>Fréquence</b><p class="nv-mut">Plus c'est haut, plus c'est fluide en jeu.</p></div><select class="nv-in" data-e="hz" style="width:auto">${hzs.map(h => `<option value="${h}" ${h === d.cur.hz ? 'selected' : ''}>${h} Hz</option>`).join('')}</select></div></section>
+            ${d.brightness >= 0 ? `<section class="rbs-card"><div class="rbs-row"><div><b>Luminosité</b></div><input type="range" min="0" max="100" value="${d.brightness}" data-e="bright" style="width:260px"></div></section>` : ''}
+            <p class="nv-mut">Après un changement, tu as 15 secondes pour confirmer, sinon l'écran revient comme avant.</p>`;
+          main.dataset.prev = JSON.stringify(d.cur);
+        },
+        async alim() {
+          busy('Alimentation…'); const p = await RN.pc.power(); if (tab !== 'alim') return;
+          const nice = n => /utilis|ultim/i.test(n) ? '🚀 ' + n : /perf|élev/i.test(n) ? '⚡ ' + n : /économ|saver|eco/i.test(n) ? '🍃 ' + n : '⚖️ ' + n;
+          main.innerHTML = `<h2>Alimentation</h2><section class="rbs-card pcs-list">${p.plans.map(x => `<div class="pcs-it ${x.on ? 'cur' : ''}"><div class="pcs-n"><b>${esc(nice(x.name))}</b></div>${x.on ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm" data-p="${x.id}">Choisir</button>`}</div>`).join('')}</section>
+            <section class="rbs-card"><div class="rbs-row"><div><b>Allumer ce PC depuis mon téléphone</b><p class="nv-mut">Veille rallumable, sans box.</p></div><button class="nv-btn sm" data-open="allumage">Ouvrir</button></div></section>`;
+        },
+        async impr() {
+          busy('Imprimantes…'); const l = await RN.pc.printers(); if (tab !== 'impr') return;
+          main.innerHTML = `<h2>Imprimantes</h2><section class="rbs-card pcs-list">${l.map(x => `<div class="pcs-it ${x.def ? 'cur' : ''}"><span class="pcs-ic">🖨️</span><div class="pcs-n"><b>${esc(x.name)}</b><small>${x.def ? 'Par défaut' : ''}${x.off ? ' · hors ligne' : ''}</small></div>${x.def ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm" data-pr="${esc(x.name)}">Par défaut</button>`}</div>`).join('') || '<p class="nv-mut">Aucune imprimante.</p>'}</section>`;
+        },
+        async applis() {
+          main.innerHTML = `<h2>Applis</h2>
+            <section class="rbs-card"><div class="rbs-row"><input class="nv-in" data-q placeholder="Chercher une appli à installer (ex. Discord, Claude, OBS…)" style="flex:1"><button class="nv-btn sm pri" data-s="1">Chercher</button></div><div class="pcs-list" data-res></div></section>
+            <h3>Populaires</h3><div class="pcs-grid">${POP.map(([n, id]) => `<div class="pcs-app"><b>${esc(n)}</b><button class="nv-btn sm pri" data-i="${id}">Installer</button><small data-j="${id}"></small></div>`).join('')}</div>
+            <h3>Mises à jour</h3><section class="rbs-card" data-upd><div class="pcs-load"><span class="pcs-spin"></span>Recherche des mises à jour…</div></section>`;
+          paintJobs();
+          RN.pc.wgUpgrades().then(u => { const el = main.querySelector('[data-upd]'); if (!el || tab !== 'applis') return; el.innerHTML = u.length ? `<div class="rbs-row"><div><b>${u.length} mise${u.length > 1 ? 's' : ''} à jour</b></div><button class="nv-btn sm pri" data-ua="1">Tout mettre à jour</button></div>` + u.map(x => `<div class="pcs-it"><div class="pcs-n"><b>${esc(x.name)}</b><small>${esc(x.version)} → ${esc(x.extra)}</small></div><button class="nv-btn sm" data-u="${esc(x.id)}">Mettre à jour</button><small data-j="${esc(x.id)}"></small></div>`).join('') : '<p class="nv-mut">Tout est à jour ✓</p>'; paintJobs(); }).catch(e => { const el = main.querySelector('[data-upd]'); if (el) el.innerHTML = `<p class="nv-mut">${esc(clean(e))}</p>`; });
+        }
+      };
+      const paintJobs = () => main.querySelectorAll('[data-j]').forEach(el => { const j = jobs.get(el.dataset.j); el.textContent = j ? (j.state === 'run' ? j.msg + (j.pct ? ' ' + j.pct + ' %' : '') : j.msg) : ''; const b = el.parentNode.querySelector('[data-i],[data-u]'); if (b && j) b.disabled = j.state === 'run'; });
+      const onJ = () => { if (alive && tab === 'applis') paintJobs(); }; jobListeners.add(onJ); win.on && win.on('close', () => jobListeners.delete(onJ));
+
+      win.body.addEventListener('click', async e => {
+        const t = e.target.closest('button'); if (!t || t.disabled) return; const d = t.dataset;
+        try {
+          if (d.tab) return go(d.tab);
+          if (d.r) return go(tab);
+          if (d.open) return N.launch(d.open);
+          if (d.w === 'off') { await RN.pc.wifiOff(); return go('wifi'); }
+          if (d.w === 'radio-off' || d.w === 'radio-on') { await RN.pc.radio('wifi', d.w === 'radio-on'); setTimeout(() => go('wifi'), 1500); return; }
+          if (d.w === 'loc') { await RN.pc.location(); toast('Wi-Fi', 'Autorisé. Recherche des réseaux…'); return go('wifi'); }
+          if (d.c != null) {
+            let pw = '';
+            if (d.k !== '1' && d.s === '1') { pw = await N.ui.dialog({ title: 'Wi-Fi « ' + d.c + ' »', html: '<label class="nv-lbl">Mot de passe<input class="nv-in" type="password" autocomplete="off"></label>', buttons: [{ l: 'Annuler', v: null }, { l: 'Se connecter', v: o => o.querySelector('input').value, pri: true }] }); if (pw == null || pw === '') return; }
+            t.disabled = true; t.textContent = 'Connexion…'; const s = await RN.pc.wifiConnect(d.c, pw, d.k === '1'); toast('Wi-Fi', 'Connecté à ' + s.ssid); return go('wifi');
+          }
+          if (d.f != null) { await RN.pc.wifiForget(d.f); return go('wifi'); }
+          if (d.b === 'on' || d.b === 'off') { t.disabled = true; await RN.pc.radio('bt', d.b === 'on'); setTimeout(() => go('bt'), 1200); return; }
+          if (d.b === 'scan') { const box = main.querySelector('[data-scan]'); t.disabled = true; t.textContent = 'Recherche…'; box.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>Recherche des appareils à proximité…</div>'; const l = await RN.pc.btScan(); t.disabled = false; t.textContent = 'Chercher'; box.innerHTML = l.map(x => `<div class="pcs-it"><span class="pcs-ic">📶</span><div class="pcs-n"><b>${esc(x.name)}</b></div><button class="nv-btn sm pri" data-pair="${esc(x.id)}">Associer</button></div>`).join('') || '<p class="nv-mut">Rien trouvé. Vérifie que l’appareil est en mode association.</p>'; return; }
+          if (d.pair) { t.disabled = true; t.textContent = 'Association…'; await RN.pc.btPair(d.pair); toast('Bluetooth', 'Appareil associé ✓'); return go('bt'); }
+          if (d.a) { await RN.pc.audioSet(d.a); return go('son'); }
+          if (d.p) { await RN.pc.powerSet(d.p); return go('alim'); }
+          if (d.pr) { await RN.pc.printerDefault(d.pr); return go('impr'); }
+          if (d.i || d.u) { const j = await RN.pc.wgRun(d.i ? 'install' : 'upgrade', d.i || d.u); jobs.set(j.id, j); paintJobs(); return; }
+          if (d.ua) { main.querySelectorAll('[data-u]').forEach(b => b.click()); return; }
+          if (d.s) return search();
+          if (d.inst) { const j = await RN.pc.wgRun('install', d.inst); jobs.set(j.id, j); paintJobs(); return; }
+        } catch (er) { toast('Réglages du PC', clean(er)); if (d.c != null || d.pair) go(tab); }
+      });
+      const search = async () => {
+        const q = (main.querySelector('[data-q]') || {}).value || ''; const box = main.querySelector('[data-res]'); if (!q.trim() || !box) return;
+        box.innerHTML = '<div class="pcs-load"><span class="pcs-spin"></span>Recherche…</div>';
+        try { const l = await RN.pc.wgSearch(q.trim()); box.innerHTML = l.map(x => `<div class="pcs-it"><div class="pcs-n"><b>${esc(x.name)}</b><small>${esc(x.id)} · ${esc(x.version)}</small></div><button class="nv-btn sm pri" data-inst="${esc(x.id)}">Installer</button><small data-j="${esc(x.id)}"></small></div>`).join('') || '<p class="nv-mut">Rien trouvé.</p>'; paintJobs(); }
+        catch (er) { box.innerHTML = `<p class="nv-mut">${esc(clean(er))}</p>`; }
+      };
+      win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-q]')) search(); });
+      /* écran : changement avec retour automatique si pas confirmé */
+      win.body.addEventListener('change', async e => {
+        const k = e.target.dataset.e; if (!k) return;
+        if (k === 'bright') { RN.pc.bright(+e.target.value).catch(() => {}); return; }
+        const prev = JSON.parse(main.dataset.prev || '{}'); let w = prev.w, h = prev.h, hz = prev.hz;
+        if (k === 'res') { [w, h] = e.target.value.split('x').map(Number); hz = 0; } else hz = +e.target.value;
+        try { await RN.pc.displaySet(w, h, hz); } catch (er) { toast('Écran', clean(er)); return go('ecran'); }
+        let n = 15, kept = false;
+        const ok = await new Promise(res => {
+          const box = document.createElement('div'); box.className = 'pcs-keep'; box.innerHTML = `<b>Garder ce réglage ?</b><span data-n>Retour dans ${n} s</span><div><button class="nv-btn sm pri" data-y>Garder</button><button class="nv-btn sm" data-x>Annuler</button></div>`;
+          document.body.appendChild(box); const tk = setInterval(() => { n--; const s = box.querySelector('[data-n]'); if (s) s.textContent = 'Retour dans ' + n + ' s'; if (n <= 0) { clearInterval(tk); box.remove(); res(false); } }, 1000);
+          box.querySelector('[data-y]').onclick = () => { clearInterval(tk); box.remove(); res(true); }; box.querySelector('[data-x]').onclick = () => { clearInterval(tk); box.remove(); res(false); };
+        });
+        kept = ok; if (!kept) { try { await RN.pc.displaySet(prev.w, prev.h, prev.hz); } catch (er) {} }
+        go('ecran');
+      });
+      go(tab);
+    } });
+})();

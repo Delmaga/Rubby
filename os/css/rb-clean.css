@@ -16,3 +16,7 @@
 #nvScreen[data-skin="systeme"] .nv-fi, #nvScreen[data-skin="systeme"] .nv-ai { border: 0 !important; background-color: rgba(255,255,255,.06) !important; }
 #nvScreen[data-skin] .nv-ttl { box-shadow: none !important; border-color: rgba(255,255,255,.14) !important; }
 #nvScreen[data-skin] .nv-snap { border-color: rgba(255,255,255,.25) !important; }
+/* thème Système : plus aucun liseré bleu sur les boutons, champs, cartes, barre et fenêtres */
+#nvScreen[data-skin="systeme"] :is(.nv-btn, .nv-ib, .nv-in, select, input, textarea, .rbs-card, .mst-btn, .nv-ttl, .nv-bar, .nv-start, .nv-win, .pcs-app, .nv-pop, .nv-menu) { border-color: rgba(255,255,255,.12) !important; box-shadow: none !important; outline: 0 !important; }
+#nvScreen[data-skin="systeme"] :is(.nv-btn, .mst-btn)::before, #nvScreen[data-skin="systeme"] :is(.nv-btn, .mst-btn)::after { border-color: rgba(255,255,255,.12) !important; box-shadow: none !important; }
+#nvScreen[data-skin="systeme"] .nv-btn.pri { border-color: transparent !important; }
