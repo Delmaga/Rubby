@@ -4,8 +4,10 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026i';
+  const esc = N.esc, ED = 'decembre-2026j';
   const L = [
+    ['🎨', 'Thèmes simplifiés', 'Rubby / Minuit (par défaut), Windows, macOS et Linux. Les thèmes Système et Rubby clair sont retirés.', () => N.launch('settings')],
+    ['💻', 'Terminal = le vrai CMD', 'L’appli Terminal ouvre maintenant l’invite de commandes de Windows, avec onglets et Claude Code.', () => N.launch('pcterm', { kind: 'cmd' })],
     ['✳', 'Claude Code dans Rubby', 'Nouvelle Invite de commandes : un vrai terminal (PowerShell, CMD) avec onglets, et le bouton « Claude Code » (installation officielle en un clic). Clic droit sur un dossier › « Lancer Claude Code ici ».', () => N.launch('pcterm', { kind: 'claude' })],
     ['📌', 'Accès rapide et Récents', 'Explorateur : clic droit sur un dossier › « Épingler à l’accès rapide ». Tes derniers fichiers ouverts sont dans « Récents ».', () => N.launch('pcfiles')],
     ['🎞️', 'Fond d’écran animé', 'Ouvre une vidéo dans la Visionneuse › « Fond animé » : elle tourne en boucle sur ton bureau et se met en pause pendant tes jeux.', () => N.launch('visio')],

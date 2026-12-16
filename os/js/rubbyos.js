@@ -40,14 +40,14 @@ N.version = '0.4.0'; N.build = 'web';
 /* ---------------- Thèmes complets ---------------- */
 N.themes = {
   rubby: { n: 'Rubby', skin: 'rubby', bar: { layout: 'flottant', pos: 'bottom' }, look: { mode: 'dark', dark: { pri: '#140a14', sec: '#1b111c' }, acc: '#ff3d6e', sec2: '#7c3aed', wall: { type: 'preset', i: 0 }, alpha: .62, blur: true, radius: 16 } },
-  systeme: { n: 'Système', skin: 'systeme', font: "'Chakra Petch', sans-serif", bar: { layout: 'flottant', pos: 'bottom' }, look: { mode: 'dark', dark: { pri: '#03101f', sec: '#061428' }, acc: '#38bdf8', sec2: '#a78bfa', wall: { type: 'preset', i: 4 }, alpha: .78, blur: true, radius: 4 } },
   windows: { n: 'Style Windows', skin: 'win', font: "'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif", bar: { layout: 'centre', pos: 'bottom', size: 'm' }, look: { mode: 'dark', dark: { pri: '#1c1c1c', sec: '#202020' }, acc: '#4cc2ff', wall: { type: 'preset', i: 5 }, alpha: .84, blur: true, radius: 8 } },
   mac: { n: 'Style macOS', skin: 'mac', font: "-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif", bar: { layout: 'mac' }, look: { mode: 'dark', dark: { pri: '#1e1e22', sec: '#28282d' }, acc: '#0a84ff', wall: { type: 'preset', i: 6 }, alpha: .72, blur: true, radius: 12 } },
   linux: { n: 'Style Linux', skin: 'linux', font: "Ubuntu,Cantarell,'Noto Sans',system-ui,sans-serif", bar: { layout: 'ubuntu' }, look: { mode: 'dark', dark: { pri: '#1d1d20', sec: '#2a2a2e' }, acc: '#e95420', wall: { type: 'preset', i: 7 }, alpha: .95, blur: false, radius: 12 } },
-  rose: { n: 'Rubby clair', skin: 'rubby', bar: { layout: 'flottant', pos: 'bottom' }, look: { mode: 'light', light: { pri: '#fff5f8', sec: '#ffffff' }, acc: '#e11d48', sec2: '#7c3aed', wall: { type: 'preset', i: 3 }, alpha: .7, blur: true, radius: 16 } },
-  minuit: { n: 'Minuit', skin: 'rubby', look: { mode: 'dark', dark: { pri: '#070a16', sec: '#0d1226' }, acc: '#7c9cff', wall: { type: 'preset', i: 1 }, alpha: .7, blur: true, radius: 16 } }
+  minuit: { n: 'Rubby / Minuit', skin: 'rubby', look: { mode: 'dark', dark: { pri: '#070a16', sec: '#0d1226' }, acc: '#7c9cff', wall: { type: 'preset', i: 1 }, alpha: .7, blur: true, radius: 16 } }
 };
-const SKINS = [['rubby', 'Rubby', 'Verre dépoli, aurore rubis et barre flottante.'], ['systeme', 'Système', 'Fenêtres holographiques bleues, alertes et quêtes.'], ['windows', 'Style Windows', 'Barre centrée, menu Démarrer, fenêtres à droite.'], ['mac', 'Style macOS', 'Barre de menus, Dock avec effet loupe, boutons à gauche.'], ['linux', 'Style Linux', 'Barre verticale à gauche, Activités, horloge centrée.']];
+/* thèmes retirés (Système, Rubby clair) : on passe sur Rubby / Minuit */
+N.on && N.on('booted', () => { try { const L = N.settings.data.look || {}; if (L.skin === 'systeme' || ['systeme', 'rose'].includes(L.theme)) N.applyTheme('minuit'); } catch (e) {} });
+const SKINS = [['minuit', 'Rubby / Minuit', 'Verre sombre, belles animations et barre flottante.'], ['windows', 'Style Windows', 'Barre centrée, menu Démarrer, fenêtres à droite.'], ['mac', 'Style macOS', 'Barre de menus, Dock avec effet loupe, boutons à gauche.'], ['linux', 'Style Linux', 'Barre verticale à gauche, Activités, horloge centrée.']];
 
 /* ---------------- Sons premium ---------------- */
 const baseSound = N.sound.play.bind(N.sound);
@@ -128,7 +128,7 @@ N.afterBoot = async () => {
 const HELLO = ['Bonjour', 'Hello', 'Hola', 'Ciao', 'Hallo', 'Olá', 'Привет', 'こんにちは', '안녕하세요', 'مرحبا', 'Merhaba', 'Cześć'];
 function oobe() {
   const o = N.shell.overlay('', 'oobe'); let step = 0, hi = 0, hiT = 0;
-  const d = { user: '', host: '', av: '#ff3d6e', theme: 'rubby', wall: 0, persist: N.storage.persist, sound: true, anim: true };
+  const d = { user: '', host: '', av: '#ff3d6e', theme: 'minuit', wall: 0, persist: N.storage.persist, sound: true, anim: true };
   const LINKOK = !!(window.rubbyNative && window.rubbyNative.link);
   const STEPS = LINKOK ? ['hello', 'lang', 'prof', 'style', 'wall', 'priv', 'phone', 'done'] : ['hello', 'lang', 'prof', 'style', 'wall', 'priv', 'done'];
   let linkSt = null, linkOff = null, linkDev0 = -1;

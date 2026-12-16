@@ -64,7 +64,10 @@
     if (ALWAYS.includes(id)) return true;
     const p = A.profile; if (!p || p.role === 'guest' || !p.active) return false;
     if (TEAM.includes(p.role) && A.aal !== 'aal2') return false;
-    if (id === 'rubbycloud' || id === 'rubbymail' || id === 'rubbymoi') return true;
+    /* retirés : Rubby Cloud et Messages ; Mon espace seulement pour l’équipe ou un rôle d’employé */
+    if (id === 'rubbycloud' || id === 'messages') return false;
+    if (id === 'rubbymoi') return TEAM.includes(p.role) || (p.specials || []).length > 0;
+    if (id === 'rubbymail') return true;
     if (id === 'rubbyia') return true;
     if (id === 'rubbysecu') return !WEB && !NOPC.includes(p.role);
     if (id === 'rubbystaff') return isStaff();
@@ -488,7 +491,7 @@
   /* bureau : Support pour tous, Rubby Staff pour le staff */
   function deskForRole() {
     try { if (!N.shell.hasShortcut('support')) N.shell.toggleShortcut('support'); } catch (e) {}
-    try { if (A.profile && A.profile.role !== 'guest') for (const id of ['rubbyia', 'rubbycloud', 'rubbymail', 'rubbymoi'].concat(!WEB && !NOPC.includes(A.profile.role) ? ['rubbysecu'] : [])) if (!N.shell.hasShortcut(id)) N.shell.toggleShortcut(id); } catch (e) {}
+    try { if (A.profile && A.profile.role !== 'guest') for (const id of ['rubbyia', 'rubbymail'].concat(TEAM.includes(A.profile.role) || (A.profile.specials || []).length ? ['rubbymoi'] : []).concat(!WEB && !NOPC.includes(A.profile.role) ? ['rubbysecu'] : [])) if (!N.shell.hasShortcut(id)) N.shell.toggleShortcut(id); } catch (e) {}
     try { if (fullStaff() && !N.shell.hasShortcut('rubbystaff')) N.shell.toggleShortcut('rubbystaff'); } catch (e) {}
   }
 
@@ -562,3 +565,8 @@
   N.on('booted', () => setTimeout(refresh, 300));
   if (N.secondary) setInterval(refresh, 5000);
 })();
+
+/* nettoyage : retire du bureau et de la barre les raccourcis des applis supprimées */
+(() => { const N = window.NOVA; if (!N) return; N.on && N.on('booted', () => setTimeout(() => { try { const A = N.account, p = A && A.profile;
+  const gone = ['rubbycloud', 'messages'].concat(p && (['helper', 'moderator', 'staff', 'admin'].includes(p.role) || (p.specials || []).length) ? [] : ['rubbymoi']);
+  gone.forEach(id => { if (N.shell.hasShortcut && N.shell.hasShortcut(id)) N.shell.toggleShortcut(id); const pin = N.settings.get('apps.pinned'); if (Array.isArray(pin) && pin.includes(id)) N.settings.set('apps.pinned', pin.filter(x => x !== id)); }); } catch (e) {} }, 4000)); })();

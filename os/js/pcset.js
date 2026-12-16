@@ -109,7 +109,8 @@
           const nice = n => /utilis|ultim/i.test(n) ? '🚀 ' + n : /perf|élev/i.test(n) ? '⚡ ' + n : /économ|saver|eco/i.test(n) ? '🍃 ' + n : '⚖️ ' + n;
           main.innerHTML = `<h2>Alimentation</h2><section class="rbs-card pcs-list">${p.plans.map(x => `<div class="pcs-it ${x.on ? 'cur' : ''}"><div class="pcs-n"><b>${esc(nice(x.name))}</b></div>${x.on ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm" data-p="${x.id}">Choisir</button>`}</div>`).join('')}</section>
             <section class="rbs-card"><div class="rbs-row"><div><b>Allumer ce PC depuis mon téléphone</b><p class="nv-mut">Veille rallumable, sans box.</p></div><button class="nv-btn sm" data-open="allumage">Ouvrir</button></div></section>
-            <h3>Démarrage</h3><section class="rbs-card"><div class="rbs-row"><div><b>Sauter l’écran de connexion de Windows</b><p class="nv-mut" data-al>…</p></div><button class="nv-btn sm" data-al-t>…</button></div></section>`;
+            <h3>Démarrage</h3><section class="rbs-card"><div class="rbs-row"><div><b>Sauter l’écran de connexion de Windows</b><p class="nv-mut" data-al>…</p></div><button class="nv-btn sm" data-al-t>…</button></div>${RN.pc.wakeLock ? '<div class="rbs-row"><div><b>Demander la connexion au réveil</b><p class="nv-mut">Quand le PC sort de la veille, Windows demande ton mot de passe ou ton code PIN : personne ne peut l’utiliser à ta place.</p></div><input type="checkbox" data-wl></div>' : ''}</section>`;
+          if (RN.pc.wakeLock) RN.pc.wakeLock().then(w => { const c = main.querySelector('[data-wl]'); if (c) c.checked = !!w.on; }).catch(() => {});
           RN.pc.autoLogon().then(st => { const p2 = main.querySelector('[data-al]'), b2 = main.querySelector('[data-al-t]'); if (!p2) return; main.dataset.al = st.on ? '1' : '0';
             p2.textContent = st.on ? 'Activé : au démarrage, Windows s’ouvre tout seul et Rubby t’accueille directement (pratique aussi pour rallumer le PC à distance).' : 'Au démarrage, Windows s’ouvre tout seul : seul l’écran de connexion Rubby reste. Ton mot de passe Windows est rangé dans le coffre secret de Windows, jamais en clair.';
             b2.textContent = st.on ? 'Désactiver' : 'Activer'; b2.classList.toggle('pri', !st.on); }).catch(() => {});
@@ -207,6 +208,7 @@
       win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-q]')) search(); });
       /* écran : changement avec retour automatique si pas confirmé */
       win.body.addEventListener('change', async e => {
+        if (e.target.matches('[data-wl]')) { const on = e.target.checked; try { await RN.pc.wakeLockSet(on); toast('Veille', on ? 'Windows demandera ta connexion au réveil' : 'Plus de connexion demandée au réveil'); } catch (er) { e.target.checked = !on; } return; }
         if (e.target.matches('[data-wsmin]') && N.wallShow && N.wallShow.get()) { N.wallShow.start(N.wallShow.get().dir, +e.target.value); return; }
         const k = e.target.dataset.e; if (!k) return;
         if (k === 'bright') { RN.pc.bright(+e.target.value).catch(() => {}); return; }
