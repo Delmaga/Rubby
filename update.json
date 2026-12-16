@@ -1,12 +1,12 @@
 {
- "version": "1.71.0",
- "file": "RubbyOS-Setup-1.71.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.71.0.exe",
- "size": 85924386,
+ "version": "1.72.0",
+ "file": "RubbyOS-Setup-1.72.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.72.0.exe",
+ "size": 85951489,
  "mandatory": true,
  "notes": [
-  "🌤️ Nouveau panneau Widgets (Win+W) : météo, agenda, état du PC, musique, bloc-notes",
-  "🌡️ La météo de ta ville s’affiche dans la barre"
+  "🟨 Post-it sur le bureau (couleurs, déplaçables, redimensionnables)",
+  "🔁 Diaporama de tes photos en fond d’écran (Visionneuse › Dossier en fond)"
  ],
- "sha256": "ba8887d98aad0568fd54c198766b1c37978379bcbec802743c2dcfa8fcc39a4f"
+ "sha256": "cdb4d3d27360acfb0e1186c4cfcef6d41d93f776e95c294cab826128386ba0f8"
 }
