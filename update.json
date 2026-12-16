@@ -1,12 +1,12 @@
 {
- "version": "1.70.0",
- "file": "RubbyOS-Setup-1.70.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.70.0.exe",
- "size": 85947083,
+ "version": "1.71.0",
+ "file": "RubbyOS-Setup-1.71.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.71.0.exe",
+ "size": 85924386,
  "mandatory": true,
  "notes": [
-  "📱 L’Agenda du PC se consulte et se remplit depuis le téléphone",
-  "🗂️ Explorateur : clic droit « Visionneuse », « Mettre en fond d’écran » et « Imprimer »"
+  "🌤️ Nouveau panneau Widgets (Win+W) : météo, agenda, état du PC, musique, bloc-notes",
+  "🌡️ La météo de ta ville s’affiche dans la barre"
  ],
- "sha256": "331db09f8b69da5462dfef33b44818bd8dc8f4f194461ed26d659557cd418e4d"
+ "sha256": "ba8887d98aad0568fd54c198766b1c37978379bcbec802743c2dcfa8fcc39a4f"
 }
