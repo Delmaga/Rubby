@@ -293,7 +293,16 @@
     const A = N.wm.areaFor ? N.wm.areaFor(w) : N.wm.area(); if (w.max) N.wm.toggleMax(w, false);
     const half = Math.round(A.w / 2); Object.assign(w.el.style, { left: (k === 'win+37' ? A.x : A.x + half) + 'px', top: A.y + 'px', width: half + 'px', height: A.h + 'px' });
   }
+  const EMO = { 'Souvent': '😂 ❤️ 😍 🥰 😊 😭 😘 👍 🙏 🔥 ✨ 😅 😎 🤔 🙄 😢 🥺 😡 👀 💀 🎉 💯 ✅ 👏'.split(' '), 'Visages': '😀 😃 😄 😁 😆 🤣 🙂 🙃 😉 😇 🤩 😋 😛 😜 🤪 😝 🤗 🤭 🤫 😐 😑 😶 😏 😒 😬 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 🤯 🤠 🥳 😟 😮 😲 😳 😱 😨 😰 😥 😤 😠 🤬 😈 👿 🤡 👻 👽 🤖 💩'.split(' '),
+    'Gestes': '👋 🤚 ✋ 🖖 👌 🤌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👊 ✊ 🤛 🤜 🙌 👐 🤲 🤝 💪 🫶 💅 🤳'.split(' '), 'Cœurs': '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝'.split(' '),
+    'Jeux': '🎮 🕹️ 🎯 🏆 🥇 ⚔️ 🛡️ 💣 🎲 ♟️ 🧩 👾 🚀 ⚡ 💎 🪙 🔫 🏹'.split(' '), 'Objets': '📱 💻 🖥️ ⌨️ 🖱️ 🎧 🎵 📷 📺 💡 🔋 🔌 📦 ✏️ 📌 📎 🔒 🔑 🧸 🎁 🍕 🍔 🍟 🍩 🍫 🍺 ☕ 🧃'.split(' ') };
+  function emojiPanel() {
+    N.ui.dialog({ title: '😊 Émojis', wide: true, html: Object.entries(EMO).map(([c, l]) => `<h6 class="pcs-eh">${c}</h6><div class="pcs-emo">${l.map(e => `<button data-em="${e}">${e}</button>`).join('')}</div>`).join(''), buttons: [{ l: 'Fermer', v: null }],
+      onOpen: o => o.addEventListener('click', e => { const b = e.target.closest('[data-em]'); if (!b) return; const c = o.querySelector('.nv-dlgf .nv-btn'); c && c.click(); RN.clip.type(b.dataset.em); }) });
+  }
+  window.__rbPanels = { emojiPanel, clipPanel, projPanel };
   RN.on('rubby:summon', what => {
+    if (what === 'emoji') return emojiPanel();
     if (what === 'cliphist') return clipPanel();
     if (what === 'project') return projPanel();
     if (typeof what === 'string' && what.startsWith('snap:')) return snapRubby(what.slice(5));

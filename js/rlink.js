@@ -766,12 +766,15 @@ function sheet(html, onClick) {
 rcClip = function () {
   if (!RL.online) return toast('PC hors ligne');
   sheet(`<b>Presse-papiers</b><textarea class="inp" id="clipTxt" rows="4" placeholder="Texte à envoyer au PC…" style="resize:vertical"></textarea>
-    <button class="btn acc" data-a="send">Envoyer au PC (puis Ctrl+V)</button><button class="btn" data-a="url">🌐 Ouvrir ce lien sur le PC</button><button class="btn" data-a="get">Récupérer celui du PC</button><button class="btn ghost" data-a="x">Fermer</button>`,
+    <button class="btn acc" data-a="send">Envoyer au PC (puis Ctrl+V)</button><button class="btn" data-a="url">🌐 Ouvrir ce lien sur le PC</button><button class="btn" data-a="get">Récupérer celui du PC</button><button class="btn" data-a="hist">📋 Historique du PC</button><div class="card list" id="clipHist" style="margin:0;display:none"></div><button class="btn ghost" data-a="x">Fermer</button>`,
     async (a, o) => {
       const ta = o.querySelector('#clipTxt');
       if (a === 'x') o.remove();
       if (a === 'url') { const u = (ta.value.match(/https?:\/\/\S+/) || [])[0]; if (!u) return toast('Colle un lien qui commence par http'); const r = await RL.cmd({ t: 'openurl', u }).catch(() => null); toast(r ? 'Lien ouvert sur le PC' : 'Mets à jour Rubby OS sur le PC (1.2.8)'); if (r) o.remove(); }
       if (a === 'send') { if (!ta.value) return toast('Écris ou colle un texte'); RL.send({ t: 'clip', s: ta.value.slice(0, 40000) }); toast('Copié sur le PC'); o.remove(); }
+      if (a === 'hist') { const box = o.querySelector('#clipHist'); box.style.display = ''; box.innerHTML = '<div class="it"><small>Chargement…</small></div>'; let L = null; try { L = await RL.cmd({ t: 'cliplist' }); } catch (e) {} if (!Array.isArray(L)) { box.innerHTML = '<div class="it"><small>Mets à jour Rubby OS sur le PC (1.56)</small></div>'; return; }
+        box.innerHTML = L.length ? L.map((t, i) => `<div class="it" data-ci="${i}" style="cursor:pointer"><div><small style="white-space:pre-wrap;word-break:break-word;font-size:13px">${esc(t.length > 200 ? t.slice(0, 200) + '…' : t)}</small></div></div>`).join('') : '<div class="it"><small>Rien de copié sur le PC pour l’instant</small></div>';
+        box.onclick = async e => { const it = e.target.closest('[data-ci]'); if (!it) return; const t = L[+it.dataset.ci]; ta.value = t; try { await navigator.clipboard.writeText(t); toast('Copié sur ton téléphone'); } catch (er) { toast('Texte mis dans la zone : copie-le'); } }; return; }
       if (a === 'get') { try { const t = await RL.cmd({ t: 'clipget' }); ta.value = t || ''; ta.select(); try { await navigator.clipboard.writeText(t || ''); toast('Copié sur ton téléphone'); } catch (e) { toast('Texte affiché : sélectionne-le pour le copier'); } } catch (e) { toast(e.message); } }
     });
 };
