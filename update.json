@@ -1,12 +1,11 @@
 {
- "version": "1.57.0",
- "file": "RubbyOS-Setup-1.57.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.57.0.exe",
- "size": 85931634,
+ "version": "1.58.0",
+ "file": "RubbyOS-Setup-1.58.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.58.0.exe",
+ "size": 85908547,
  "mandatory": true,
  "notes": [
-  "🌅 Éclairage nocturne (Centre de contrôle) : écran plus chaud le soir, réglable, et automatique de 21h à 7h si tu veux ; il se retire tout seul pendant les jeux",
-  "⌨️ Win+1…9 : ouvre l’appli n°1…9 de la barre"
+  "🖼️ Fond d’écran du jour : une nouvelle photo magnifique chaque jour (Réglages du PC → Écran)"
  ],
- "sha256": "6b01f8d18ca2457144a79e1887967b38e99e661aad1e18ca231944c515f1526b"
+ "sha256": "666de54a09158a61db9b6e3a16c07232c4c259e20877d6d31ba9fde48974b145"
 }
