@@ -14,7 +14,7 @@
   const WG = { discord: 'Discord.Discord', spotify: 'Spotify.Spotify', steam: 'Valve.Steam', epic: 'EpicGames.EpicGamesLauncher', chrome: 'Google.Chrome', firefox: 'Mozilla.Firefox', vlc: 'VideoLAN.VLC', obs: 'OBSProject.OBSStudio', notion: 'Notion.Notion', minecraft: 'Mojang.MinecraftLauncher', roblox: 'Roblox.Roblox', claude: 'Anthropic.Claude', battlenet: 'Blizzard.BattleNet', ea: 'ElectronicArts.EADesktop', ubisoft: 'Ubisoft.Connect', gog: 'GOG.Galaxy', valorant: 'RiotGames.Valorant.EU', lol: 'RiotGames.LeagueOfLegends.EUW', zip: '7zip.7zip', brave: 'Brave.Brave', telegram: 'Telegram.TelegramDesktop', whatsapp: '9NKSQGP7F2NH' };
   N.wingetIds = WG;
   const POP = [['Claude', 'Anthropic.Claude'], ['Discord', 'Discord.Discord'], ['Steam', 'Valve.Steam'], ['Epic Games', 'EpicGames.EpicGamesLauncher'], ['Spotify', 'Spotify.Spotify'], ['Google Chrome', 'Google.Chrome'], ['Firefox', 'Mozilla.Firefox'], ['VLC', 'VideoLAN.VLC'], ['OBS Studio', 'OBSProject.OBSStudio'], ['7-Zip', '7zip.7zip'], ['Battle.net', 'Blizzard.BattleNet'], ['EA app', 'ElectronicArts.EADesktop'], ['Ubisoft Connect', 'Ubisoft.Connect'], ['Minecraft', 'Mojang.MinecraftLauncher'], ['Roblox', 'Roblox.Roblox'], ['Telegram', 'Telegram.TelegramDesktop']];
-  const jobs = new Map(); const jobListeners = new Set();
+  const jobs = new Map(); const jobListeners = new Set(); let wuRunning = false;
   if (RN.pc.onJob) RN.pc.onJob(j => { jobs.set(j.id, j); jobListeners.forEach(f => { try { f(j); } catch (e) {} }); if (j.state === 'ok' && j.kind !== 'uninstall') { toast(j.msg, j.id); try { RN.apps && RN.apps.list && RN.apps.list(true); } catch (e) {} } else if (j.state === 'err') toast('Appli : ' + j.msg, j.id); });
   N.wingetInstall = id => RN.pc.wgRun('install', id);
 
@@ -22,10 +22,25 @@
   const addQuick = () => { const p = document.getElementById('nvPop'); if (!p || !p.classList.contains('on') || p.querySelector('.pcs-q')) return; const k = p.dataset.k;
     const B = k === 'net' ? [['wifi', '📶 Wi-Fi et réseaux'], ['bt', 'ᛒ Bluetooth']] : k === 'vol' ? [['son', '🔊 Choisir la sortie son'], ['ecran', '🖥️ Écran']] : null; if (!B) return;
     const d = document.createElement('div'); d.className = 'pcs-q'; d.innerHTML = B.map(([t, l]) => `<button class="nv-btn sm" data-pcq="${t}">${l}</button>`).join(''); p.appendChild(d);
+    const live = document.createElement('div'); live.className = 'pcs-ql'; live.innerHTML = '<div class="pcs-load" style="padding:8px 2px"><span class="pcs-spin"></span>…</div>'; p.insertBefore(live, d);
+    const paint = async () => {
+      try {
+        if (k === 'net') { const w = await RN.pc.wifi(); const st = w.state || {}; if (st.none) { live.remove(); return; }
+          live.innerHTML = (w.list || []).slice(0, 6).map(n => `<button class="pcs-qi ${st.ssid === n.ssid ? 'cur' : ''}" data-qw="${esc(n.ssid)}" data-k="${n.known ? 1 : 0}" data-s="${n.secure ? 1 : 0}">${bars(n.signal)}<span>${esc(n.ssid)}</span><small>${st.ssid === n.ssid ? 'Connecté' : n.secure ? '🔒' : ''}</small></button>`).join('') || (w.needLocation ? '<small class="nv-mut">Liste bloquée par Windows : ouvre Wi-Fi et réseaux.</small>' : '<small class="nv-mut">Aucun réseau Wi-Fi.</small>'); }
+        if (k === 'vol') { const a = await RN.pc.audio(); live.innerHTML = '<small class="nv-mut">Sortie</small>' + (a.out || []).map(o => `<button class="pcs-qi ${o.def ? 'cur' : ''}" data-qa="${esc(o.id)}"><span>${o.def ? '🔊' : '🔈'}</span><span>${esc(o.name)}</span><small>${o.def ? '✓' : ''}</small></button>`).join(''); }
+      } catch (e) { live.remove(); }
+    };
+    paint();
+    live.addEventListener('click', async e => { const w = e.target.closest('[data-qw]'), a = e.target.closest('[data-qa]');
+      try {
+        if (a) { await RN.pc.audioSet(a.dataset.qa); return paint(); }
+        if (w) { if (w.classList.contains('cur')) return; if (w.dataset.k !== '1' && w.dataset.s === '1') { p.classList.remove('on'); return N.launch('pcset', { tab: 'wifi' }); }
+          w.querySelector('small').textContent = 'Connexion…'; await RN.pc.wifiConnect(w.dataset.qw, '', w.dataset.k === '1'); toast('Wi-Fi', 'Connecté à ' + w.dataset.qw); return paint(); }
+      } catch (er) { toast('Réglages du PC', clean(er)); paint(); } });
     d.addEventListener('click', e => { const b = e.target.closest('[data-pcq]'); if (!b) return; p.classList.remove('on'); N.launch('pcset', { tab: b.dataset.pcq }); }); };
   let qq = false; const waitPop = () => { const p = document.getElementById('nvPop'); if (!p) return setTimeout(waitPop, 1500); new MutationObserver(() => { if (qq) return; qq = true; setTimeout(() => { qq = false; addQuick(); }, 40); }).observe(p, { childList: true, attributes: true, attributeFilter: ['class'] }); }; waitPop();
 
-  const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis']];
+  const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis'], ['wu', 'Mises à jour Windows']];
   N.app({ id: 'pcset', name: 'Réglages du PC', icon: 'sliders', color: '#0ea5e9', cat: 'Système', system: true, single: true, w: 860, h: 640, desc: 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes et applis — sans passer par Windows.',
     launch(win, args) {
       let tab = (args && args.tab) || N.storage.get('pcset.tab', 'wifi'), alive = true;
@@ -81,6 +96,14 @@
           busy('Imprimantes…'); const l = await RN.pc.printers(); if (tab !== 'impr') return;
           main.innerHTML = `<h2>Imprimantes</h2><section class="rbs-card pcs-list">${l.map(x => `<div class="pcs-it ${x.def ? 'cur' : ''}"><span class="pcs-ic">🖨️</span><div class="pcs-n"><b>${esc(x.name)}</b><small>${x.def ? 'Par défaut' : ''}${x.off ? ' · hors ligne' : ''}</small></div>${x.def ? '<span class="pcs-ok">✓</span>' : `<button class="nv-btn sm" data-pr="${esc(x.name)}">Par défaut</button>`}</div>`).join('') || '<p class="nv-mut">Aucune imprimante.</p>'}</section>`;
         },
+        async wu() {
+          if (wuRunning) { main.innerHTML = '<h2>Mises à jour Windows</h2><div class="pcs-load"><span class="pcs-spin"></span>Installation en cours… Tu peux continuer à utiliser le PC.</div>'; return; }
+          busy('Recherche des mises à jour Windows… (ça peut prendre une minute)'); const u = await RN.pc.wuList(); if (tab !== 'wu') return;
+          main.innerHTML = `<h2>Mises à jour Windows</h2>
+            ${u.reboot ? `<section class="rbs-card"><div class="rbs-row"><div><b>Redémarrage nécessaire</b><p class="nv-mut">Des mises à jour attendent un redémarrage pour se terminer.</p></div><button class="nv-btn sm pri" data-wr="1">Redémarrer</button></div></section>` : ''}
+            <section class="rbs-card">${u.list.length ? `<div class="rbs-row"><div><b>${u.list.length} mise${u.list.length > 1 ? 's' : ''} à jour disponible${u.list.length > 1 ? 's' : ''}</b><p class="nv-mut">Windows te demandera ton accord une fois.</p></div><button class="nv-btn sm pri" data-wi="1">Tout installer</button></div>
+              ${u.list.map(x => `<div class="pcs-it"><span class="pcs-ic">🪟</span><div class="pcs-n"><b title="${esc(x.title)}">${esc(x.title)}</b><small>${x.size ? Math.round(x.size / 1048576) + ' Mo' : ''}</small></div></div>`).join('')}` : '<p class="nv-mut">Windows est à jour ✓</p>'}</section>`;
+        },
         async applis() {
           main.innerHTML = `<h2>Applis</h2>
             <section class="rbs-card"><div class="rbs-row"><input class="nv-in" data-q placeholder="Chercher une appli à installer (ex. Discord, Claude, OBS…)" style="flex:1"><button class="nv-btn sm pri" data-s="1">Chercher</button></div><div class="pcs-list" data-res></div></section>
@@ -116,6 +139,8 @@
           if (d.pr) { await RN.pc.printerDefault(d.pr); return go('impr'); }
           if (d.i || d.u) { const j = await RN.pc.wgRun(d.i ? 'install' : 'upgrade', d.i || d.u); jobs.set(j.id, j); paintJobs(); return; }
           if (d.ua) { main.querySelectorAll('[data-u]').forEach(b => b.click()); return; }
+          if (d.wr) { if (await N.ui.confirm('Redémarrer', 'Redémarrer le PC maintenant pour finir les mises à jour ?', 'Redémarrer')) RN.power('restart'); return; }
+          if (d.wi) { wuRunning = true; go('wu'); toast('Mises à jour Windows', 'Installation lancée'); RN.pc.wuInstall().then(r => { wuRunning = false; toast('Mises à jour Windows', r.nothing ? 'Rien à installer' : r.ok ? (r.reboot ? 'Installées : redémarre le PC pour finir' : 'Installées ✓') : 'Certaines mises à jour ont échoué'); if (tab === 'wu') go('wu'); }).catch(er => { wuRunning = false; toast('Mises à jour Windows', clean(er)); if (tab === 'wu') go('wu'); }); return; }
           if (d.s) return search();
           if (d.inst) { const j = await RN.pc.wgRun('install', d.inst); jobs.set(j.id, j); paintJobs(); return; }
         } catch (er) { toast('Réglages du PC', clean(er)); if (d.c != null || d.pair) go(tab); }

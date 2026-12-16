@@ -329,11 +329,12 @@ async function openInCode(real) {
 }
 N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', cat: 'Système', system: true, single: false, w: 1000, h: 620, desc: 'Tes vrais disques, dossiers et fichiers.',
   async launch(win, args) {
+    const clean = m => String((m && m.message) || m || '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
     const sp = await RN.fs.special().catch(() => ({}));
     const st = { cwd: (args && args.path) || sp.home || 'C:\\', hist: [], fut: [], view: localStorage.getItem('rubby.pcf.view') || 'grid', sort: 'name', dir: 1, q: '', sel: new Set(), hidden: false, items: [] };
     win.body.innerHTML = `<div class="pcf">
       <div class="pcf-bar"><button class="nv-ib" data-a="back" title="Précédent">${N.ic('back', 17)}</button><button class="nv-ib" data-a="fwd" title="Suivant">${N.ic('fwd', 17)}</button><button class="nv-ib" data-a="up" title="Dossier parent">${N.ic('up', 17)}</button><button class="nv-ib" data-a="reload" title="Actualiser">${N.ic('reload', 16)}</button>
-        <div class="pcf-path" data-crumbs></div><label class="pcf-search">${N.ic('search', 14)}<input placeholder="Filtrer ce dossier" data-q></label></div>
+        <div class="pcf-path" data-crumbs></div><label class="pcf-search">${N.ic('search', 14)}<input placeholder="Filtrer (Entrée : chercher partout dedans)" data-q></label></div>
       <div class="pcf-tools"><button class="nv-btn sm" data-a="newdir">${N.ic('plus', 14)} Nouveau dossier</button><button class="nv-btn sm" data-a="newfile">Nouveau fichier texte</button><span class="pcf-sp"></span>
         <button class="nv-btn sm" data-a="cut" title="Couper (Ctrl+X)">${N.ic('cut', 14)}</button><button class="nv-btn sm" data-a="copy" title="Copier (Ctrl+C)">${N.ic('copy', 14)}</button><button class="nv-btn sm" data-a="paste" title="Coller (Ctrl+V)">${N.ic('paste', 14)}</button><button class="nv-btn sm" data-a="rename" title="Renommer (F2)">${N.ic('pen', 14)}</button><button class="nv-btn sm" data-a="del" title="Corbeille (Suppr)">${N.ic('trash', 14)}</button>
         <select class="nv-in" data-sort><option value="name">Nom</option><option value="mtime">Date</option><option value="size">Taille</option><option value="kind">Type</option></select>
@@ -343,7 +344,7 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
     const $ = s => win.body.querySelector(s), main = $('[data-main]');
     const SIDE = [['Accueil', sp.home, 'home'], ['Bureau', sp.desktop, 'desktop2'], ['Documents', sp.documents, 'note'], ['Téléchargements', sp.downloads, 'upload'], ['Images', sp.pictures, 'image'], ['Musique', sp.music, 'music'], ['Vidéos', sp.videos, 'video']].filter(x => x[1]);
     async function side() { const dr = await RN.fs.drives().catch(() => []);
-      $('[data-side]').innerHTML = `<h6>Accès rapide</h6>${SIDE.map(([l, p, ic]) => `<button data-go="${esc(p)}">${N.ic(ic, 16)}<span>${l}</span></button>`).join('')}<h6>Ce PC</h6>${dr.map(d => `<button data-go="${esc(d.path)}" class="drv">${N.ic('server', 16)}<span>Disque ${esc(d.name)}${d.size ? `<small><i style="width:${Math.round((1 - d.free / d.size) * 100)}%"></i></small><em>${fmtB(d.free)} libres sur ${fmtB(d.size)}</em>` : ''}</span></button>`).join('')}`; }
+      $('[data-side]').innerHTML = `<h6>Accès rapide</h6>${SIDE.map(([l, p, ic]) => `<button data-go="${esc(p)}">${N.ic(ic, 16)}<span>${l}</span></button>`).join('')}<h6>Ce PC</h6>${dr.map(d => `<button data-go="${esc(d.path)}" class="drv">${N.ic('server', 16)}<span>Disque ${esc(d.name)}${d.size ? `<small><i style="width:${Math.round((1 - d.free / d.size) * 100)}%"></i></small><em>${fmtB(d.free)} libres sur ${fmtB(d.size)}</em>` : ''}</span></button>`).join('')}${RN.fsx ? `<h6>Autres</h6><button data-a="bin">${N.ic('trash', 16)}<span>Corbeille de Windows</span></button>` : ''}`; }
     const parent = p => { const t = p.replace(/[\\/]+$/, ''); const i = Math.max(t.lastIndexOf('\\'), t.lastIndexOf('/')); if (i < 0) return null; const r = t.slice(0, i + 1); return /^[A-Z]:\\?$/i.test(t) ? null : r; };
     const join = (d, n) => d.replace(/[\\/]+$/, '') + (d.includes('/') && !d.includes('\\') ? '/' : '\\') + n;
     async function go(p, push = true) {
@@ -381,6 +382,10 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
       if ((a === 'copy' || a === 'cut') && s.length) { CLIP = { op: a, paths: s }; draw(); N.notify({ title: a === 'copy' ? 'Copié' : 'Coupé', body: s.length + ' élément(s)' }); }
       if (a === 'paste' && CLIP) { for (const p of CLIP.paths) { const dst = join(st.cwd, p.split(/[\\/]/).pop()); try { CLIP.op === 'copy' ? await RN.fs.copy(p, dst) : await RN.fs.move(p, dst); } catch (e) { N.notify({ title: 'Erreur', body: e.message }); } } if (CLIP.op === 'cut') CLIP = null; go(st.cwd, false); }
       if (a === 'rename' && s.length === 1) { const old = s[0].split(/[\\/]/).pop(); const n = await N.ui.prompt('Renommer', 'Nouveau nom', old); if (!n || n === old) return; try { await RN.fs.rename(s[0], join(st.cwd, n)); go(st.cwd, false); } catch (e) { N.notify({ title: 'Renommage impossible', body: e.message }); } }
+      if (a === 'bin') return N.launch('pcbin');
+      if (a === 'zip' && s.length) { N.notify({ title: 'Compression…', body: s.length + ' élément(s)' }); try { const d = await RN.fsx.zip(s); await go(st.cwd, false); st.sel = new Set([d]); draw(); N.notify({ title: 'Archive créée', body: d.split(/[\\/]/).pop() }); } catch (e) { N.notify({ title: 'Compression impossible', body: clean(e) }); } return; }
+      if (a === 'unzip' && s.length === 1) { N.notify({ title: 'Extraction…', body: s[0].split(/[\\/]/).pop() }); try { const d = await RN.fsx.unzip(s[0]); go(d); } catch (e) { N.notify({ title: 'Extraction impossible', body: clean(e) }); } return; }
+      if (a === 'deep') { const t = $('[data-q]').value.trim(); if (!t) return; main.innerHTML = `<div class="pcf-empty"><p>Recherche de « ${esc(t)} » dans ce dossier et ses sous-dossiers…</p></div>`; try { const r = await RN.fsx.search(st.cwd, t); st.items = r; st.q = ''; $('[data-q]').value = ''; win.setTitle && win.setTitle('Résultats : ' + t); draw(); $('[data-status]').textContent = r.length + ' résultat(s) pour « ' + t + ' »' + (r.length >= 300 ? ' (300 premiers)' : ''); } catch (e) { N.notify({ title: 'Recherche impossible', body: clean(e) }); go(st.cwd, false); } return; }
       if (a === 'del' && s.length) { if (!await N.ui.confirm('Mettre à la corbeille', `${s.length} élément(s) iront dans la corbeille de Windows.`, 'Supprimer', true)) return; for (const p of s) { try { await RN.fs.trash(p); } catch (e) { N.notify({ title: 'Suppression impossible', body: e.message }); } } go(st.cwd, false); }
     }
     win.body.addEventListener('click', e => {
@@ -393,16 +398,19 @@ N.app({ id: 'pcfiles', name: 'Explorateur', icon: 'folder', color: '#f59e0b', ca
     win.body.addEventListener('dblclick', e => { const it = e.target.closest('.pcf-it'); if (it) open(it.dataset.p); if (e.target.closest('[data-crumbs]') && !e.target.closest('button')) { const i = $('[data-pathin]'); i.hidden = false; i.focus(); i.select(); } });
     win.body.addEventListener('keydown', e => {
       if (e.target.matches('[data-pathin]')) { if (e.key === 'Enter') { go(e.target.value.trim()); } if (e.key === 'Escape') e.target.hidden = true; return; }
+      if (e.target.matches('[data-q]') && e.key === 'Enter' && RN.fsx) { act('deep'); return; }
       if (e.target.matches('input')) return;
       const k = e.key.toLowerCase();
       if (e.ctrlKey && k === 'c') act('copy'); else if (e.ctrlKey && k === 'x') act('cut'); else if (e.ctrlKey && k === 'v') act('paste'); else if (e.ctrlKey && k === 'a') { list().forEach(i => st.sel.add(i.path)); draw(); e.preventDefault(); }
       else if (k === 'delete') act('del'); else if (k === 'f2') act('rename'); else if (k === 'enter' && st.sel.size === 1) open(selected()[0]); else if (k === 'backspace' || (e.altKey && k === 'arrowleft')) act('back'); else if (e.altKey && k === 'arrowup') act('up'); else if (k === 'f5') act('reload');
     });
+    win.body.addEventListener('contextmenu', e => { const dv = e.target.closest('.pcf-side .drv'); if (!dv || !RN.fsx) return; e.preventDefault(); e.stopPropagation(); const d = dv.dataset.go;
+      N.shell.menu(e, [{ l: 'Ouvrir', ic: 'ext', f: () => go(d) }, { l: 'Éjecter', ic: 'up', f: async () => { try { await RN.fsx.eject(d); N.notify({ title: 'Tu peux retirer le périphérique', body: d }); side(); } catch (er) { N.notify({ title: 'Éjection impossible', body: clean(er) }); } } }]); }, true);
     win.body.addEventListener('contextmenu', e => {
       const it = e.target.closest('.pcf-it'); if (!it && !e.target.closest('[data-main]')) return; e.preventDefault(); e.stopPropagation();
       if (it && !st.sel.has(it.dataset.p)) { st.sel.clear(); st.sel.add(it.dataset.p); main.querySelectorAll('.pcf-it').forEach(x => x.classList.toggle('sel', st.sel.has(x.dataset.p))); status(); }
       const p = it && it.dataset.p, isCode = p && CODE.test(p);
-      N.shell.menu(e, it ? [{ l: 'Ouvrir', ic: 'ext', f: () => open(p) }, isCode ? { l: 'Ouvrir dans Rubby Code', ic: 'code', f: () => openInCode(p).catch(er => N.notify({ title: 'Ouverture impossible', body: er.message })) } : null, { l: 'Ouvrir avec Windows', ic: 'monitor', f: () => RN.fs.open(p) }, '-', { l: 'Couper', ic: 'cut', f: () => act('cut') }, { l: 'Copier', ic: 'copy', f: () => act('copy') }, { l: 'Copier le chemin', ic: 'copy', f: () => navigator.clipboard.writeText(p) }, RN.link && RN.link.sendFile ? { l: 'Envoyer au téléphone', ic: 'desktop', f: () => RN.link.sendFile(p).then(() => N.notify({ title: 'Envoyé au téléphone', body: p.split(/[\\/]/).pop(), app: 'rubbylink' })).catch(er => N.notify({ title: 'Envoi impossible', body: String(er.message || er).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') })) } : null, { l: 'Renommer', ic: 'pen', f: () => act('rename') }, '-', { l: 'Mettre à la corbeille', ic: 'trash', f: () => act('del') }, { l: 'Propriétés', ic: 'info', f: () => props(p) }].filter(Boolean)
+      N.shell.menu(e, it ? [{ l: 'Ouvrir', ic: 'ext', f: () => open(p) }, isCode ? { l: 'Ouvrir dans Rubby Code', ic: 'code', f: () => openInCode(p).catch(er => N.notify({ title: 'Ouverture impossible', body: er.message })) } : null, { l: 'Ouvrir avec Windows', ic: 'monitor', f: () => RN.fs.open(p) }, RN.fsx && /\.zip$/i.test(p) ? { l: 'Extraire ici', ic: 'down', f: () => act('unzip') } : null, RN.fsx ? { l: 'Compresser en .zip', ic: 'box', f: () => act('zip') } : null, '-', { l: 'Couper', ic: 'cut', f: () => act('cut') }, { l: 'Copier', ic: 'copy', f: () => act('copy') }, { l: 'Copier le chemin', ic: 'copy', f: () => navigator.clipboard.writeText(p) }, RN.link && RN.link.sendFile ? { l: 'Envoyer au téléphone', ic: 'desktop', f: () => RN.link.sendFile(p).then(() => N.notify({ title: 'Envoyé au téléphone', body: p.split(/[\\/]/).pop(), app: 'rubbylink' })).catch(er => N.notify({ title: 'Envoi impossible', body: String(er.message || er).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') })) } : null, { l: 'Renommer', ic: 'pen', f: () => act('rename') }, '-', { l: 'Mettre à la corbeille', ic: 'trash', f: () => act('del') }, { l: 'Propriétés', ic: 'info', f: () => props(p) }].filter(Boolean)
         : [{ l: 'Nouveau dossier', ic: 'plus', f: () => act('newdir') }, { l: 'Nouveau fichier texte', ic: 'note', f: () => act('newfile') }, { l: 'Coller', ic: 'paste', dis: !CLIP, f: () => act('paste') }, '-', { l: 'Actualiser', ic: 'reload', f: () => act('reload') }, { l: 'Ouvrir le terminal ici', ic: 'term', f: () => N.launch('terminal') }]);
     });
     async function props(p) { try { const s = await RN.fs.stat(p); N.ui.dialog({ title: 'Propriétés', html: `<dl class="pcf-props"><dt>Nom</dt><dd>${esc(p.split(/[\\/]/).pop())}</dd><dt>Emplacement</dt><dd>${esc(p)}</dd><dt>Type</dt><dd>${kindOf(p, s.dir)}</dd>${s.dir ? '' : `<dt>Taille</dt><dd>${fmtB(s.size)} (${s.size.toLocaleString('fr-FR')} octets)</dd>`}<dt>Créé le</dt><dd>${new Date(s.ctime).toLocaleString('fr-FR')}</dd><dt>Modifié le</dt><dd>${new Date(s.mtime).toLocaleString('fr-FR')}</dd></dl>` }); } catch (e) {} }
@@ -554,4 +562,17 @@ N.on('booted', ready);
 (function chk() { if (rdy) return; if (document.getElementById('nvBar') && !document.querySelector('.rb-boot, .nv-over.boot')) return setTimeout(ready, 400); setTimeout(chk, 300); })();
 
 })();
-
+(() => { const RN = window.rubbyNative, N = window.NOVA; if (!RN || !N || !RN.fsx) return; const esc = N.esc;
+/* ---------- Corbeille de Windows : voir, restaurer, vider ---------- */
+N.app({ id: 'pcbin', name: 'Corbeille du PC', icon: 'trash', color: '#64748b', cat: 'Système', system: true, single: true, w: 760, h: 520, desc: 'La vraie corbeille de ton PC.',
+  async launch(win) {
+    const clean = m => String((m && m.message) || m || '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+    const draw = async () => { win.body.innerHTML = '<div class="pcs-load" style="padding:30px"><span class="pcs-spin"></span>Chargement de la corbeille…</div>';
+      let l = []; try { l = await RN.fsx.binList(); } catch (e) {}
+      win.body.innerHTML = `<div class="rbw"><div class="rbs-row"><div><b>${l.length ? l.length + ' élément(s) dans la corbeille' : 'La corbeille est vide'}</b></div>${l.length ? '<button class="nv-btn sm" data-empty>Vider la corbeille</button>' : ''}</div>
+        <section class="rbs-card pcs-list">${l.map(x => `<div class="pcs-it"><span class="pcs-ic">🗑️</span><div class="pcs-n"><b>${esc(x.name)}</b><small>${esc(x.from)} · supprimé ${esc(x.when)}</small></div><button class="nv-btn sm" data-res="${esc(x.path)}">Restaurer</button></div>`).join('') || '<p class="nv-mut">Rien ici.</p>'}</section></div>`; };
+    win.body.addEventListener('click', async e => { const r = e.target.closest('[data-res]'); if (r) { r.disabled = true; try { await RN.fsx.binRestore(r.dataset.res); N.notify({ title: 'Restauré', body: r.closest('.pcs-it').querySelector('b').textContent }); } catch (er) { N.notify({ title: 'Restauration impossible', body: clean(er) }); } return draw(); }
+      if (e.target.closest('[data-empty]')) { if (!await N.ui.confirm('Vider la corbeille', 'Tout ce qui est dans la corbeille sera supprimé définitivement.', 'Vider', true)) return; await RN.fsx.binEmpty().catch(() => {}); draw(); } });
+    draw();
+  } });
+})();
