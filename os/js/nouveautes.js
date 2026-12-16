@@ -4,8 +4,9 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026h';
+  const esc = N.esc, ED = 'decembre-2026i';
   const L = [
+    ['✳', 'Claude Code dans Rubby', 'Nouvelle Invite de commandes : un vrai terminal (PowerShell, CMD) avec onglets, et le bouton « Claude Code » (installation officielle en un clic). Clic droit sur un dossier › « Lancer Claude Code ici ».', () => N.launch('pcterm', { kind: 'claude' })],
     ['📌', 'Accès rapide et Récents', 'Explorateur : clic droit sur un dossier › « Épingler à l’accès rapide ». Tes derniers fichiers ouverts sont dans « Récents ».', () => N.launch('pcfiles')],
     ['🎞️', 'Fond d’écran animé', 'Ouvre une vidéo dans la Visionneuse › « Fond animé » : elle tourne en boucle sur ton bureau et se met en pause pendant tes jeux.', () => N.launch('visio')],
     ['🎮', 'Pilote de la carte graphique', 'Réglages du PC › Écran : Rubby te dit si ton pilote NVIDIA / AMD est vieux et t’aide à le mettre à jour.', () => N.launch('pcset', { tab: 'ecran' })],
