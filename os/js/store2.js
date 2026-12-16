@@ -114,8 +114,9 @@ N.app({ id: 'store', name: 'Store', icon: 'store', color: '#0067c0', cat: 'Syst�
         N.ui.dialog({ title: x.n, html: `<p><b>${esc(x.n)}</b> est ajouté à ta bibliothèque.</p><p class="nv-mut">${x.kind === 'game' ? `Ce jeu s’installe avec ${esc(x.launcher)}.` : 'Ce logiciel s’installe depuis son site officiel.'} Dans Rubby OS installable, l’installation se fera directement ici. Pour l’instant, ouvre la page officielle :</p><p><a class="mst-btn" style="display:inline-grid;place-items:center;text-decoration:none" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Ouvrir ${esc(x.url.replace(/^https?:\/\//, '').split('/')[0])} ↗</a></p>` }); return draw(); }
       if ((b = t.closest('[data-act="updall"]'))) { dl = rubbyApps().filter(x => N.isInstalled(x.id)).slice(0, 6).map(x => ({ n: x.n, p: 0 })); const it = setInterval(() => { dl.forEach(d => { d.p = Math.min(100, d.p + 8 + Math.random() * 14 | 0); }); if (dl.every(d => d.p >= 100)) { clearInterval(it); N.notify({ title: 'Toutes tes applis sont à jour', app: 'store' }); } if (view === 'dl') draw(); }, 200); draw(); }
     });
-    win.on('args', a => { if (a && a.show) { item = a.show; go('item'); } });
+    win.on('args', a => { if (a && a.show) { item = a.show; go('item'); } if (a && a.q) { q = String(a.q); go('search'); } });
     if (args.show) { item = args.show; view = 'item'; }
+    if (args.q) { q = String(args.q); view = 'search'; }
     draw();
   } });
 }

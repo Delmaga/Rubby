@@ -527,7 +527,8 @@ function fixNetIcon() {
 let netQ = false; new MutationObserver(() => { if (netQ) return; netQ = true; setTimeout(() => { netQ = false; fixNetIcon(); }, 300); }).observe(document.documentElement, { childList: true, subtree: true });
 
 /* ---------- le vrai Microsoft Store à la place de la Boutique ---------- */
-function useMsStore() { const a = N.apps.store; if (!a) return; a.name = 'Microsoft Store'; a.desc = 'Le Microsoft Store de ton PC.'; a.pcLaunch = () => RN.openExternal('ms-windows-store://home'); }
+/* le Store de Rubby reste le Store (il installe vraiment les applis) ; le Microsoft Store est une appli à part */
+function useMsStore() { if (N.apps.msstore) return; N.app({ id: 'msstore', name: 'Microsoft Store', icon: 'store', color: '#0067c0', cat: 'Système', system: true, desc: 'Le Microsoft Store de ton PC.', launch() {} }); N.apps.msstore.pcLaunch = () => RN.openExternal('ms-windows-store://home'); }
 const launch2 = N.launch;
 N.launch = (id, args) => { const a = N.apps[id]; if (a && a.pcLaunch) { a.pcLaunch(); try { N.shell.toggleStart(false); } catch (e) {} return null; } return launch2(id, args); };
 

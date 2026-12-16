@@ -377,7 +377,8 @@ function startHTML(qs) {
     body = `${apps.length ? `<h6>Applications</h6><div class="nv-sl">${apps.map(id => `<button data-open="${id}">${N.appIcon(id, 28)}<span>${esc(N.appName(id))}</span></button>`).join('')}</div>` : ''}
       ${files.length ? `<h6>Fichiers</h6><div class="nv-sl">${files.map(e => `<button data-path="${esc(e.path)}">${S.fileIcon(e.node, e.name, 20)}<span>${esc(N.vfs.display(e.name, e.node))}<small>${esc(N.vfs.dirname(e.path))}</small></span></button>`).join('')}</div>` : ''}
       ${sets.length ? `<h6>Paramètres</h6><div class="nv-sl">${sets.map(x => `<button data-set="${x[1]}">${N.appIcon('settings', 28)}<span>${esc(x[2])}</span></button>`).join('')}</div>` : ''}
-      ${!apps.length && !files.length && !sets.length ? `<p class="nv-mut" style="padding:10px">Aucun résultat pour « ${esc(qs)} ».</p>` : ''}`;
+      ${N.startExtra ? N.startExtra(qs) : ''}
+      ${!apps.length && !files.length && !sets.length && !(N.startExtra && N.startExtra(qs)) ? `<p class="nv-mut" style="padding:10px">Aucun résultat pour « ${esc(qs)} ».</p>` : ''}`;
   } else if (allApps) body = `<div class="nv-sh"><h6>Toutes les applications</h6><button class="nv-link" data-all="0">‹ Épinglées</button></div><div class="nv-sl">${installed.sort((a, b) => N.appName(a).localeCompare(N.appName(b), 'fr')).map(id => `<button data-open="${id}">${N.appIcon(id, 28)}<span>${esc(N.appName(id))}<small>${esc(N.apps[id].cat)}</small></span></button>`).join('')}</div>`;
   else { const order = s.get('apps.start').filter(id => installed.includes(id)).concat(installed.filter(id => !s.get('apps.start').includes(id)));
     body = `<div class="nv-sh"><h6>Épinglées</h6><button class="nv-link" data-all="1">Toutes les applications ›</button></div><div class="nv-sg">${order.map(id => `<button data-open="${id}">${N.appIcon(id, 40)}<span>${esc(N.appName(id))}</span></button>`).join('')}</div>
@@ -399,6 +400,7 @@ function wireStart() {
     const o = e.target.closest('[data-open]'); if (o) { toggleStart(false); N.sound.play('click'); return N.launch(o.dataset.open); }
     const p = e.target.closest('[data-path]'); if (p) { toggleStart(false); return N.openPath(p.dataset.path); }
     const s = e.target.closest('[data-set]'); if (s) { toggleStart(false); return N.launch('settings', { cat: s.dataset.set }); }
+    const xl = e.target.closest('[data-xlaunch]'); if (xl) { toggleStart(false); let ar; try { ar = JSON.parse(xl.dataset.xargs || 'null'); } catch (er) {} return N.launch(xl.dataset.xlaunch, ar || undefined); }
     const a = e.target.closest('[data-all]'); if (a) { allApps = a.dataset.all === '1'; st.innerHTML = startHTML(''); wireSearch(); return; }
     if (e.target.closest('[data-power]')) S.menu(e, S.powerItems());
   });

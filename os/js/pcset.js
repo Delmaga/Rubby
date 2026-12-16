@@ -43,6 +43,15 @@
   /* fond d'écran du jour */
   async function applyDaily(force) { const w = N.settings.get('look.wall') || {}; if (!force && w.type !== 'daily') return; try { const c = await RN.wallDaily(); N.dailyWall = c.data; N.settings.set('look.wall', { type: 'daily', day: c.day }); if (force) toast('Fond d’écran du jour', c.title || 'Activé'); } catch (e) { if (force) toast('Fond d’écran du jour', /net::|fetch|réseau/i.test(clean(e)) ? 'Pas de connexion à Internet pour l’instant' : clean(e)); } }
   if (RN.wallDaily) { setTimeout(() => applyDaily(false), 3000); setInterval(() => applyDaily(false), 3 * 3600e3); }
+  /* le menu Démarrer trouve aussi les réglages du PC (« wifi », « casque », « résolution »…) et propose d'installer une appli */
+  const KW = [['wifi wi-fi réseau internet connexion', 'wifi', 'Wi-Fi et réseaux'], ['bluetooth casque manette souris enceinte associer', 'bt', 'Bluetooth'], ['son audio casque haut-parleur micro sortie', 'son', 'Sortie son et micro'],
+    ['écran ecran résolution resolution hz fréquence luminosité fond photo', 'ecran', 'Écran'], ['alimentation énergie batterie veille performance démarrage connexion automatique', 'alim', 'Alimentation'], ['imprimante imprimer', 'impr', 'Imprimantes'],
+    ['applis appli installer désinstaller logiciel programme mettre à jour', 'applis', 'Installer / désinstaller des applis'], ['démarrage demarrage lancement automatique', 'demarrage', 'Applis au démarrage'], ['stockage disque espace place nettoyer temporaires', 'stock', 'Stockage'], ['mises à jour windows update', 'wu', 'Mises à jour Windows']];
+  N.startExtra = q => { const ql = String(q || '').toLowerCase().trim(); if (ql.length < 2) return '';
+    const hits = KW.filter(([k, , l]) => k.split(' ').some(w => w.startsWith(ql) || ql.startsWith(w)) || l.toLowerCase().includes(ql));
+    const ic = N.appIcon('pcset', 28);
+    return (hits.length ? `<h6>Réglages du PC</h6><div class="nv-sl">${hits.slice(0, 5).map(([, t, l]) => `<button data-xlaunch="pcset" data-xargs='{"tab":"${t}"}'>${ic}<span>${esc(l)}</span></button>`).join('')}</div>` : '')
+      + (ql.length >= 3 ? `<div class="nv-sl"><button data-xlaunch="store" data-xargs='${esc(JSON.stringify({ q: q }))}'>${N.appIcon('store', 28)}<span>Chercher « ${esc(q)} » dans le Store<small>et l’installer</small></span></button></div>` : ''); };
   const TABS = [['wifi', 'Wi-Fi'], ['bt', 'Bluetooth'], ['son', 'Son'], ['ecran', 'Écran'], ['alim', 'Alimentation'], ['impr', 'Imprimantes'], ['applis', 'Applis'], ['demarrage', 'Au démarrage'], ['stock', 'Stockage'], ['wu', 'Mises à jour Windows']];
   N.app({ id: 'pcset', name: 'Réglages du PC', icon: 'sliders', color: '#0ea5e9', cat: 'Système', system: true, single: true, w: 860, h: 640, desc: 'Wi-Fi, Bluetooth, son, écran, alimentation, imprimantes et applis — sans passer par Windows.',
     launch(win, args) {
