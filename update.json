@@ -1,11 +1,12 @@
 {
- "version": "2.3.2",
- "file": "RubbyOS-Setup-2.3.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.2.exe",
- "size": 86670720,
+ "version": "2.3.3",
+ "file": "RubbyOS-Setup-2.3.3.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.3.exe",
+ "size": 86651397,
  "mandatory": true,
  "notes": [
-  "📱 Allumage : une carte claire « Prise en main après une veille » avec le bouton pour régler Windows en un clic"
+  "🐧 Linux : écran « Activités » flouté, plus propre",
+  "🧹 Messages et Rubby Cloud n’apparaissent plus dans la liste des applis"
  ],
- "sha256": "155408addcc03ba6abce40ada97e039436670555feb8e92773613c19384dfe76"
+ "sha256": "52a131073ccba7942aca4bffe7e68da5515db43558d7c0a3a847ee3794d91dba"
 }
