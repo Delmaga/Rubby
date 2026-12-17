@@ -1,14 +1,20 @@
 {
- "version": "2.4.5",
- "file": "RubbyOS-Setup-2.4.5.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.5.exe",
- "size": 86669080,
+ "version": "2.4.6",
+ "file": "RubbyOS-Setup-2.4.6.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.6.exe",
+ "size": 86674347,
  "mandatory": true,
  "notes": [
-  "⬆️ Rubby Update montre toutes les nouveautés depuis ta version, pas seulement la dernière"
+  "✅ Demande à Rubby « ça marche l’allumage ? » : elle vérifie ton PC point par point"
  ],
- "sha256": "7112584b872157c1e524ae67e97a19712bf3b4008f5881643193e798ba109b01",
+ "sha256": "a0ea1d5398b1ff4cddec0481c276a5a2e7da1cf15ec0afabe500ed3456d69e62",
  "history": [
+  {
+   "version": "2.4.6",
+   "notes": [
+    "✅ Demande à Rubby « ça marche l’allumage ? » : elle vérifie ton PC point par point"
+   ]
+  },
   {
    "version": "2.4.5",
    "notes": [
@@ -265,13 +271,6 @@
    "notes": [
     "⚡ Veille rallumable : marche aussi quand Windows met le PC en veille tout seul (minuteur, écran de verrouillage)",
     "⚡ Après une longue veille, la connexion est renouvelée avant de lire la demande du téléphone"
-   ]
-  },
-  {
-   "version": "1.91.0",
-   "notes": [
-    "🗂️ Explorateur : quand tu glisses un fichier, tu vois ce que tu déplaces et vers quel dossier (comme Windows)",
-    "🔒 Réglages du PC › Alimentation : « Demander la connexion au réveil »"
    ]
   }
  ]
