@@ -1,11 +1,12 @@
 {
- "version": "2.4.1",
- "file": "RubbyOS-Setup-2.4.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.1.exe",
- "size": 86662214,
+ "version": "2.4.2",
+ "file": "RubbyOS-Setup-2.4.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.2.exe",
+ "size": 86676243,
  "mandatory": true,
  "notes": [
-  "📱 Ton téléphone affiche la version de Rubby OS du PC et si la veille Rubby est active"
+  "🪟 Fenêtres façon Windows 11 (bouton fermer rouge, bords fins)",
+  "🐧 Linux : « Activités » montre tes fenêtres ouvertes, comme GNOME"
  ],
- "sha256": "7e05bfb17162c0fee23c3dd0ebcc1a4a7f3b00f369c1fb192de540600d98e6e5"
+ "sha256": "dc7f3481ca1002d1f179cf45bda0b0ca9979eb9f04d1d956afe86afc9b4057a7"
 }
