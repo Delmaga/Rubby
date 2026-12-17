@@ -1,14 +1,22 @@
 {
- "version": "2.4.7",
- "file": "RubbyOS-Setup-2.4.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.7.exe",
- "size": 86664703,
+ "version": "2.4.8",
+ "file": "RubbyOS-Setup-2.4.8.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.8.exe",
+ "size": 86674682,
  "mandatory": true,
  "notes": [
-  "🔒 Verrou Rubby : peut aussi se fermer tout seul quand tu t’absentes (5 min à 1 h, dans Allumage)"
+  "🛡️ Rubby Sécurité vérifie aussi ton verrou Rubby",
+  "🌙 Veille Rubby : avertissement si tu n’as pas encore de code"
  ],
- "sha256": "5dc8508f782b0ccfcd81cab605830c09669f06666cf43dbe7970cd79f5381d0a",
+ "sha256": "e8d93ee2065f773d226da7d795e01fbea71de832bb3a7acd7f34152fb272c78c",
  "history": [
+  {
+   "version": "2.4.8",
+   "notes": [
+    "🛡️ Rubby Sécurité vérifie aussi ton verrou Rubby",
+    "🌙 Veille Rubby : avertissement si tu n’as pas encore de code"
+   ]
+  },
   {
    "version": "2.4.7",
    "notes": [
@@ -263,13 +271,6 @@
    "version": "1.94.0",
    "notes": [
     "⚡ Allumer depuis le téléphone : si le PC dort à moitié (écran éteint), il se rallume tout de suite"
-   ]
-  },
-  {
-   "version": "1.93.0",
-   "notes": [
-    "⚡ Veille rallumable fiabilisée : au réveil, Rubby lit lui-même la demande du téléphone (même si la connexion a expiré)",
-    "📝 Allumage › « Journal » : voir chaque mise en veille et chaque réveil"
    ]
   }
  ]
