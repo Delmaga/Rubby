@@ -485,7 +485,7 @@ Réponds UNIQUEMENT avec un objet JSON : {"dit":"ta réponse","humeur":"un parmi
       }
       if (!r || (!r.dit && !r.actions.length)) { const raw = small(text, feel, C), had = (raw.actions || []).length; r = clean(raw); used = 'integre';
         /* l'action demandée n'existe pas ici (ex. : une action du PC depuis le téléphone, PC éteint) : elle le dit franchement */
-        if (had && !r.actions.length && !r.know && r.meteo == null) r.dit = pick(['Ça, je ne peux le faire que sur ton PC, et je n’arrive pas à le joindre pour l’instant 😕 Il est peut-être éteint ou hors ligne.', 'Il faut que ton PC soit allumé (avec Rubby OS) pour que je fasse ça 🖥️ Là, je n’y ai pas accès.']);
+        if (had && !r.actions.length && !r.know && r.meteo == null) r.dit = pick(['Ça, je ne peux le faire que sur ton PC, et je n’arrive pas à le joindre pour l’instant 😕 Il est peut-être éteint ou en veille : essaie « ⚡ Allumer mon PC » sur l’accueil.', 'Il faut que ton PC soit allumé (avec Rubby OS) pour que je fasse ça 🖥️ Là, je n’y ai pas accès.']);
         /* pas de commande reconnue : conversation libre avec le cerveau sur l'appareil (s'il est là) */
         if (o.chat && !r.actions.length && !r.keep && !r.mind) {
           try { const sys = sysOf(ctx).split('Outils (dans')[0] + 'Réponds directement en texte, naturellement, comme dans une vraie conversation (pas de JSON). Si on te demande une action sur l’ordinateur que tu ne peux pas faire ici, explique gentiment comment faire.';

@@ -84,6 +84,9 @@
     try { await a.sb.storage.from('perso').upload(uid + '/.rubby/alerte.json', new Blob([JSON.stringify(al)], { type: 'application/json' }), { upsert: true }); } catch (e) {}
     try { const ch = a.sb.channel('rubby-alert-' + uid, { config: { broadcast: { self: false } } }); ch.subscribe(s => { if (s === 'SUBSCRIBED') { ch.send({ type: 'broadcast', event: 'intrus', payload: al }); setTimeout(() => { try { a.sb.removeChannel(ch); } catch (e) {} }, 3000); } }); } catch (e) {}
   });
+  /* conseil une fois : veille rallumable active mais Windows demandera le mot de passe au réveil (écran noir sur le téléphone) */
+  setTimeout(async () => { try { if (N.secondary || N.storage.get('wake.tipWl', 0) || !RN.pc || !RN.pc.wakeLock) return; const st = await RN.wake.status(false).catch(() => null), wl = await RN.pc.wakeLock().catch(() => null), light = RN.wake.light ? await RN.wake.light().catch(() => false) : false;
+    if (st && st.smart && st.smart.on && wl && wl.on === true && !light) { N.storage.set('wake.tipWl', Date.now()); N.notify({ title: '📱 Un dernier réglage pour ton téléphone', body: 'Après une veille, Windows demandera ton mot de passe : ton téléphone verrait un écran noir. Ouvre Allumage › « Prise en main après une veille » (un clic + « Oui »).', app: 'allumage' }); } } catch (e) {} }, 45000);
   N.on('account', () => { const a = A(); if (a && a.profile && a.profile.active && a.profile.role !== 'guest') { setTimeout(() => refresh(false), 8000); relay(); setTimeout(shareDemUrl, 12000); } });
   setInterval(shareDemUrl, 6 * 3600e3);
   setInterval(() => { const a = A(); if (a && a.session) refresh(true); }, 6 * 3600e3);
