@@ -342,5 +342,8 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
     const p2 = await k('je veux maigrir vite'); t('maigrir : pas de régime, Fil Santé Jeunes', /0 800 235 236/.test(p2) && !/\d+ ?(kcal|calories|kg)/.test(p2), p2);
     t('adresse : jamais la sienne', /ne donne jamais/.test(await k('donne moi ton adresse'))); }
 
+  { const B = RubbyBrain.create({ store: mkStore(), tools: { rappel: { desc: 'r', run: async () => 'ok' }, volume: { desc: 'v', run: async () => 'ok' } } }); const a = async x => ((await B.ask(x, {})).actions || []).map(y => y.outil).join();
+    t('rappel « de X à 18h »', /rappel/.test(await a('rappelle moi de sortir le chien à 18h'))); t('rappel « de X dans 10 minutes »', /rappel/.test(await a('rappelle moi de faire mes devoirs dans 10 minutes'))); t('monte le son', /volume/.test(await a('monte le son'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
