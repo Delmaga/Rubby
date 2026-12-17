@@ -563,6 +563,8 @@
   /* PC en ligne : ?app=… ouvre directement une appli (depuis une notification du téléphone) */
   if (WEB) { const want = new URLSearchParams(location.search).get('app'); if (want) { let done = false; const offA = N.on('account', () => { if (!done && A.profile && A.allowed(want) && !gateNeeded()) { done = true; setTimeout(() => N.launch(want), 400); try { history.replaceState(null, '', location.pathname); } catch (e) {} if (typeof offA === 'function') offA(); } }); } }
   N.on('booted', () => setTimeout(refresh, 300));
+  /* applis retirées : plus visibles nulle part (menu, Boutique, recherche) */
+  N.on('booted', () => { ['rubbycloud', 'messages'].forEach(id => { if (N.apps[id]) N.apps[id].hidden = true; }); });
   if (N.secondary) setInterval(refresh, 5000);
 })();
 
