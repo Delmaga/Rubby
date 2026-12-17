@@ -6,3 +6,18 @@
 #nvScreen[data-skin="mac"] .pcf-it[data-drop-dir] .pcf-ic svg path{fill:#6cc4f5;stroke:#3aa0e8;stroke-width:1.1}
 #nvScreen[data-skin="linux"] .pcf-it[data-drop-dir] .pcf-ic{color:#c2461a}
 #nvScreen[data-skin="linux"] .pcf-it[data-drop-dir] .pcf-ic svg path{fill:#ec7445;stroke:#c2461a;stroke-width:1.1}
+
+/* ---------- Style Windows : menu Démarrer façon Windows 11 ---------- */
+#nvScreen[data-skin="win"] .nv-start:not(.full){width:640px!important;border-radius:8px!important;background:rgba(36,36,36,.86)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important;backdrop-filter:blur(40px) saturate(1.3);-webkit-backdrop-filter:blur(40px) saturate(1.3)}
+#nvScreen[data-skin="win"].nv-light .nv-start:not(.full){background:rgba(243,243,243,.88)!important;border-color:rgba(0,0,0,.08)!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sq{padding:30px 32px 6px!important;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;border-radius:0!important;position:relative}
+#nvScreen[data-skin="win"] .nv-start #nvSearch{height:36px!important;border-radius:18px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)!important;border-bottom:2px solid var(--acc)!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sbody{padding:10px 32px 14px!important}
+#nvScreen[data-skin="win"] .nv-start h6{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;opacity:1!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sh .nv-link{font-size:12px!important;padding:4px 10px!important;border-radius:4px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)!important;color:inherit!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sg{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:2px!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sg>button{padding:12px 2px 8px!important;border-radius:4px!important;font-size:12px!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sg>button:hover{background:rgba(255,255,255,.06)!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sg .nv-ai{width:32px!important;height:32px!important}
+#nvScreen[data-skin="win"] .nv-start .nv-sq>svg{position:absolute;left:46px;top:40px;width:16px;height:16px;z-index:1;opacity:.75}
+#nvScreen[data-skin="win"] .nv-start #nvSearch{padding-left:38px!important;width:100%!important}
