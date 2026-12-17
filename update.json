@@ -1,11 +1,13 @@
 {
- "version": "2.1.2",
- "file": "RubbyOS-Setup-2.1.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.1.2.exe",
- "size": 86654608,
+ "version": "2.2.0",
+ "file": "RubbyOS-Setup-2.2.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.0.exe",
+ "size": 86643386,
  "mandatory": true,
  "notes": [
-  "🌙 Nouveau : Veille Rubby (écrans éteints, PC joignable sans mot de passe Windows) — en option dans Allumage"
+  "🌌 Minuit tout neuf (aurore animée, barre en verre)",
+  "🫧 macOS en verre liquide (dock, menus, fenêtres)",
+  "🌙 Veille Rubby en option"
  ],
- "sha256": "436cf2ff630468d0b3fddb36d716e917eb8a4e2c0894c39e6a5113440721c057"
+ "sha256": "ae084aff6e6b08a180ec4dc2adf7a77debc33411fa882eb5dd1fc91bb4ea8167"
 }
