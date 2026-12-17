@@ -57,7 +57,7 @@ const RUBBY_GAMES = [['snake', 'Snake', 'Arcade', '#16a34a'], ['g2048', '2048', 
 const art = (seed, txt = '') => `background:url('${N.svgURL(N.art(seed, 300, 400))}') center/cover`;
 const stars = r => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
 
-N.app({ id: 'store', name: 'Store', icon: 'store', color: '#0067c0', cat: 'Système', system: true, single: true, w: 1100, h: 700, size: '18 Mo',
+N.app({ id: 'store', name: 'Boutique', icon: 'store', color: '#0067c0', cat: 'Système', system: true, single: true, w: 1100, h: 700, size: '18 Mo',
   desc: 'Applications et jeux : installe les applis Rubby, découvre les jeux et logiciels PC.',
   launch(win, args) {
     let view = 'home', q = '', cat = '', item = null, slide = 0, dl = [];

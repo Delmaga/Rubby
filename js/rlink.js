@@ -244,7 +244,7 @@ async function cmd(type, payload) {
 }
 function power(a) {
   if (!RL.online) { toast('PC hors ligne'); return; }
-  const q = { lock: 'Verrouiller le PC ? Tu ne pourras plus le déverrouiller depuis le téléphone (l’écran de connexion Windows est protégé).', sleep: 'Mettre le PC en veille ? Il ne sera plus joignable tant qu’on ne le réveille pas sur place.', restart: 'Redémarrer le PC ? Il revient en ligne tout seul si Rubby démarre avec Windows.', shutdown: 'Éteindre le PC ? Il faudra le rallumer sur place.' }[a];
+  const q = { lock: 'Verrouiller le PC ? Si tu as choisi un code Rubby (appli Allumage), c’est le verrou Rubby : tu pourras toujours reprendre la main d’ici. Sinon, c’est l’écran de Windows, que le téléphone ne peut pas déverrouiller.', sleep: 'Mettre le PC en veille ? Tu pourras le rallumer d’ici avec ⚡ Allumer mon PC (si la veille rallumable ou la veille Rubby est activée dans l’appli Allumage du PC).', restart: 'Redémarrer le PC ? Il revient en ligne tout seul si Rubby démarre avec Windows.', shutdown: 'Éteindre le PC ? Si la veille rallumable est activée, il se met en veille à la place pour que tu puisses le rallumer d’ici. Sinon, il faudra le rallumer sur place.' }[a];
   if (q && !confirm(q)) return;
   RL.cmd({ t: 'power', a }).then(() => { toast({ lock: 'PC verrouillé', sleep: 'Mise en veille…', restart: 'Redémarrage…', shutdown: 'Extinction…' }[a]); if (a === 'shutdown' || a === 'sleep') setTimeout(() => toast('Pour le rallumer : bouton central ⚡'), 2600); }).catch(e => toast(e.message));
 }
