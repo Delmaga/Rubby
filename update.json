@@ -1,12 +1,11 @@
 {
- "version": "2.4.0",
- "file": "RubbyOS-Setup-2.4.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.0.exe",
- "size": 86683520,
+ "version": "2.4.1",
+ "file": "RubbyOS-Setup-2.4.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.1.exe",
+ "size": 86662214,
  "mandatory": true,
  "notes": [
-  "🔐 Rubby explique ce qu’elle retient, et oublie tout si tu le demandes",
-  "🦊 Rubby n’est ni ChatGPT ni Gemini : elle le dit"
+  "📱 Ton téléphone affiche la version de Rubby OS du PC et si la veille Rubby est active"
  ],
- "sha256": "b797598837d11723adfa636bbea7bfd6d934e1a8787395c718142b9a742ca213"
+ "sha256": "7e05bfb17162c0fee23c3dd0ebcc1a4a7f3b00f369c1fb192de540600d98e6e5"
 }
