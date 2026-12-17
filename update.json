@@ -1,11 +1,11 @@
 {
- "version": "2.1.1",
- "file": "RubbyOS-Setup-2.1.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.1.1.exe",
- "size": 86667368,
+ "version": "2.1.2",
+ "file": "RubbyOS-Setup-2.1.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.1.2.exe",
+ "size": 86654608,
  "mandatory": true,
  "notes": [
-  "🔧 « Mot de passe au réveil » : si Windows refuse, Rubby demande l’autorisation administrateur"
+  "🌙 Nouveau : Veille Rubby (écrans éteints, PC joignable sans mot de passe Windows) — en option dans Allumage"
  ],
- "sha256": "9dc88dd5939eb9cf29e6bcd99dfd51d41c1b5098f414ac3543935fa7874418f5"
+ "sha256": "436cf2ff630468d0b3fddb36d716e917eb8a4e2c0894c39e6a5113440721c057"
 }
