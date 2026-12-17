@@ -1,15 +1,22 @@
 {
- "version": "2.4.8",
- "file": "RubbyOS-Setup-2.4.8.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.8.exe",
- "size": 86674682,
+ "version": "2.4.9",
+ "file": "RubbyOS-Setup-2.4.9.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.9.exe",
+ "size": 86656457,
  "mandatory": true,
  "notes": [
-  "🛡️ Rubby Sécurité vérifie aussi ton verrou Rubby",
-  "🌙 Veille Rubby : avertissement si tu n’as pas encore de code"
+  "🗣️ « Redémarre le PC », « mets mon PC en veille », « comment va mon PC », « mon PC est sécurisé ? » : Rubby comprend",
+  "🔒 « Verrouille mon PC » utilise ton code Rubby"
  ],
- "sha256": "e8d93ee2065f773d226da7d795e01fbea71de832bb3a7acd7f34152fb272c78c",
+ "sha256": "33a3b9474731e0a0dcc4f72acc4b2e60da174bca13e29c84061a06224f98f922",
  "history": [
+  {
+   "version": "2.4.9",
+   "notes": [
+    "🗣️ « Redémarre le PC », « mets mon PC en veille », « comment va mon PC », « mon PC est sécurisé ? » : Rubby comprend",
+    "🔒 « Verrouille mon PC » utilise ton code Rubby"
+   ]
+  },
   {
    "version": "2.4.8",
    "notes": [
@@ -265,12 +272,6 @@
    "notes": [
     "⚡ Veille rallumable : vérification possible toutes les minutes (Allumage › fréquence)",
     "😴 Sans demande du téléphone, le PC se rendort en quelques secondes"
-   ]
-  },
-  {
-   "version": "1.94.0",
-   "notes": [
-    "⚡ Allumer depuis le téléphone : si le PC dort à moitié (écran éteint), il se rallume tout de suite"
    ]
   }
  ]
