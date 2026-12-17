@@ -1,12 +1,13 @@
 {
- "version": "1.99.1",
- "file": "RubbyOS-Setup-1.99.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.99.1.exe",
- "size": 86655279,
+ "version": "2.0.0",
+ "file": "RubbyOS-Setup-2.0.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.0.0.exe",
+ "size": 86659234,
  "mandatory": true,
  "notes": [
-  "🔓 « Demander la connexion au réveil » décoché : Rubby coupe aussi le verrouillage dynamique et l’écran de veille protégé de Windows",
-  "📝 Journal : affiche tous les verrous de Windows et chaque Éteindre / Veille demandé"
+  "⚡ Veille rallumable renforcée : deux réveils indépendants (le PC ne peut plus rester endormi si l’un saute)",
+  "😴 « Veille » depuis le téléphone utilise aussi la veille rallumable",
+  "📝 Le journal note l’état de la tâche de réveil à chaque réveil"
  ],
- "sha256": "ac33427ed15ec95d5c4a0c071971b530ccc83aa8920c8f3d4397169f6178b28b"
+ "sha256": "eda805c69624c8a45661fc53f66c2814a6b1fd7994f4e8f500afd04e009f2d87"
 }
