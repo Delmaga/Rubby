@@ -1,11 +1,11 @@
 {
- "version": "2.3.7",
- "file": "RubbyOS-Setup-2.3.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.7.exe",
- "size": 86682952,
+ "version": "2.3.8",
+ "file": "RubbyOS-Setup-2.3.8.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.8.exe",
+ "size": 86663802,
  "mandatory": true,
  "notes": [
-  "🌙 Veille rallumable : si le PC croit à tort que quelqu’un est devant lui au réveil, il se rendort tout seul après 5 min"
+  "💡 Rubby t’explique Rubby OS : fond d’écran, thèmes, widgets, Wi-Fi, son, manette…"
  ],
- "sha256": "baf87747a1e80d951294ae4b032d6cc99ea9aa087d2b8629680a94dfbf3d41ac"
+ "sha256": "3ed6ce631d7dfd3787951e3c543a629ee2ab71001ffa0dcf0a08aa51067f1752"
 }
