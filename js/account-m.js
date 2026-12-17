@@ -197,6 +197,10 @@
     sb.channel('m-notices').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notices' }, p => { const n = p.new; if ((!n.to_user || n.to_user === me) && n.from_staff !== me) tell(n.title, n.body); }).subscribe();
     sb.channel('m-msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => { const m = p.new; if (m.sender === me) return; if (isTeam() && !m.from_staff) tell('Support · nouveau message', m.body.slice(0, 140)); else if (m.from_staff) tell('Réponse du support', m.body.slice(0, 140)); }).subscribe();
     sb.channel('m-mail').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mail_box', filter: 'owner=eq.' + me }, p => { if (p.new.folder === 'inbox') tell('Rubby Mail', 'Nouveau message — ouvre Mon PC Rubby en ligne › Rubby Mail'); }).subscribe();
+    /* verrou Rubby : quelqu'un s'est trompé de code devant ton PC */
+    const intrus = a => { if (!a || !a.at) return; const k = 'rubby.m.alerte.' + me; if (+LS.getItem(k) >= a.at) return; LS.setItem(k, String(a.at)); const h = new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); tell('🚨 Quelqu’un essaie d’ouvrir ton PC', `${a.n} mauvais codes Rubby sur ${a.host || 'ton PC'} à ${h}. Si ce n’est pas toi, prends la main depuis Rubby pour voir l’écran.`); try { if (typeof toast === 'function') toast('🚨 ' + a.n + ' mauvais codes sur ' + (a.host || 'ton PC') + ' à ' + h); } catch (e) {} };
+    sb.channel('rubby-alert-' + me, { config: { broadcast: { self: false } } }).on('broadcast', { event: 'intrus' }, ({ payload }) => intrus(payload)).subscribe();
+    sb.storage.from('perso').download(me + '/.rubby/alerte.json').then(async ({ data }) => { if (data && Date.now() - JSON.parse(await data.text()).at < 864e5) intrus(JSON.parse(await data.text())); }).catch(() => {});
     if (isTeam()) sb.channel('m-tk').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tickets' }, p => tell('Nouveau ticket', (p.new.contact_name ? p.new.contact_name + ' : ' : '') + p.new.subject)).subscribe();
   }
 

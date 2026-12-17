@@ -77,6 +77,13 @@
     RN.wake.decide(false);
   });
   let last = null;
+  /* verrou Rubby : quelqu'un se trompe de code devant le PC → alerte sur le téléphone (canal du compte + fichier lu à l'ouverture de l'appli) */
+  if (RN.rlock && RN.rlock.onIntrus) RN.rlock.onIntrus(async d => {
+    const a = A(); if (!a || !a.sb || !a.session) return; const uid = a.session.user.id; let me = ''; try { me = (await RN.info()).host || ''; } catch (e) {}
+    const al = { host: me, at: d.at || Date.now(), n: d.n };
+    try { await a.sb.storage.from('perso').upload(uid + '/.rubby/alerte.json', new Blob([JSON.stringify(al)], { type: 'application/json' }), { upsert: true }); } catch (e) {}
+    try { const ch = a.sb.channel('rubby-alert-' + uid, { config: { broadcast: { self: false } } }); ch.subscribe(s => { if (s === 'SUBSCRIBED') { ch.send({ type: 'broadcast', event: 'intrus', payload: al }); setTimeout(() => { try { a.sb.removeChannel(ch); } catch (e) {} }, 3000); } }); } catch (e) {}
+  });
   N.on('account', () => { const a = A(); if (a && a.profile && a.profile.active && a.profile.role !== 'guest') { setTimeout(() => refresh(false), 8000); relay(); setTimeout(shareDemUrl, 12000); } });
   setInterval(shareDemUrl, 6 * 3600e3);
   setInterval(() => { const a = A(); if (a && a.session) refresh(true); }, 6 * 3600e3);
