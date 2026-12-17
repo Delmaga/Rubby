@@ -1,11 +1,12 @@
 {
- "version": "2.2.8",
- "file": "RubbyOS-Setup-2.2.8.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.8.exe",
- "size": 86649446,
+ "version": "2.3.0",
+ "file": "RubbyOS-Setup-2.3.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.0.exe",
+ "size": 86671213,
  "mandatory": true,
  "notes": [
-  "🚨 Verrou Rubby : si quelqu’un se trompe de code 3 fois, ton téléphone est prévenu"
+  "⏰ Rubby comprend « rappelle-moi de… à 18h / dans 10 min »",
+  "🔊 « Monte le son », « baisse la luminosité »… Rubby règle ton PC"
  ],
- "sha256": "0fdc29cfa19b9e5f52701c3e12f638ea9ac0a446d892bb06d762ad357e8b78d2"
+ "sha256": "9991119e8c758f7dbcf8b7b1edec07702fa7f81d6dafc377999ae8775eabc054"
 }
