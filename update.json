@@ -1,12 +1,11 @@
 {
- "version": "1.96.0",
- "file": "RubbyOS-Setup-1.96.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.96.0.exe",
- "size": 86646555,
+ "version": "1.97.0",
+ "file": "RubbyOS-Setup-1.97.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.97.0.exe",
+ "size": 86642536,
  "mandatory": true,
  "notes": [
-  "🐞 Invite de commandes / Claude Code : le terminal s’ouvre enfin sous Windows",
-  "📝 Allumage › Journal : diagnostic complet de la veille rallumable"
+  "⚡ Veille rallumable : la tâche de réveil de Windows est enfin créée correctement (elle manquait), et recréée toute seule si elle disparaît"
  ],
- "sha256": "cc12250b906851060b73a96b8794681e9bea16f4def0fdd52e975b8fb2b5547c"
+ "sha256": "c456acc153c03d7b89621f691700ee487de083982fe7c597d0f05041af4c5137"
 }
