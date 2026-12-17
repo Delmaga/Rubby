@@ -1,12 +1,278 @@
 {
- "version": "2.4.4",
- "file": "RubbyOS-Setup-2.4.4.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.4.exe",
- "size": 86682791,
+ "version": "2.4.5",
+ "file": "RubbyOS-Setup-2.4.5.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.5.exe",
+ "size": 86669080,
  "mandatory": true,
  "notes": [
-  "📱 Ton téléphone te prévient si Windows demandera le mot de passe au réveil",
-  "✨ Quoi de neuf mis à jour"
+  "⬆️ Rubby Update montre toutes les nouveautés depuis ta version, pas seulement la dernière"
  ],
- "sha256": "31750093c536194e33f4d4922891175b85091aac026e5be8eda487fec45cd973"
+ "sha256": "7112584b872157c1e524ae67e97a19712bf3b4008f5881643193e798ba109b01",
+ "history": [
+  {
+   "version": "2.4.5",
+   "notes": [
+    "⬆️ Rubby Update montre toutes les nouveautés depuis ta version, pas seulement la dernière"
+   ]
+  },
+  {
+   "version": "2.4.4",
+   "notes": [
+    "📱 Ton téléphone te prévient si Windows demandera le mot de passe au réveil",
+    "✨ Quoi de neuf mis à jour"
+   ]
+  },
+  {
+   "version": "2.4.3",
+   "notes": [
+    "🔒 Verrou Rubby renforcé : si quelqu’un ferme Rubby de force, Windows se verrouille avec ton mot de passe",
+    "🍎 macOS : le logo de la barre de menus ouvre un vrai petit menu (À propos, Paramètres, Veille…)"
+   ]
+  },
+  {
+   "version": "2.4.2",
+   "notes": [
+    "🪟 Fenêtres façon Windows 11 (bouton fermer rouge, bords fins)",
+    "🐧 Linux : « Activités » montre tes fenêtres ouvertes, comme GNOME"
+   ]
+  },
+  {
+   "version": "2.4.1",
+   "notes": [
+    "📱 Ton téléphone affiche la version de Rubby OS du PC et si la veille Rubby est active"
+   ]
+  },
+  {
+   "version": "2.4.0",
+   "notes": [
+    "🔐 Rubby explique ce qu’elle retient, et oublie tout si tu le demandes",
+    "🦊 Rubby n’est ni ChatGPT ni Gemini : elle le dit"
+   ]
+  },
+  {
+   "version": "2.3.9",
+   "notes": [
+    "⬆️ Les mises à jour s’installent toutes seules quand tu mets le PC en veille ou que tu l’éteins (Rubby se remet en veille juste après)"
+   ]
+  },
+  {
+   "version": "2.3.8",
+   "notes": [
+    "💡 Rubby t’explique Rubby OS : fond d’écran, thèmes, widgets, Wi-Fi, son, manette…"
+   ]
+  },
+  {
+   "version": "2.3.7",
+   "notes": [
+    "🌙 Veille rallumable : si le PC croit à tort que quelqu’un est devant lui au réveil, il se rendort tout seul après 5 min"
+   ]
+  },
+  {
+   "version": "2.3.6",
+   "notes": [
+    "🛡️ Rubby te protège : inconnus en ligne, photos demandées, fugue… elle te dit quoi faire et qui appeler"
+   ]
+  },
+  {
+   "version": "2.3.5",
+   "notes": [
+    "🔒 « Verrouiller » depuis le téléphone utilise le verrou Rubby (tu peux toujours reprendre la main)",
+    "🛍️ L’appli Store s’appelle maintenant Boutique"
+   ]
+  },
+  {
+   "version": "2.3.4",
+   "notes": [
+    "📐 Rubby t’aide en cours : formules de maths, phrases en anglais, brevet",
+    "⚽ Elle retient ton équipe préférée",
+    "🌌 Minuit : l’aurore se met en pause quand une fenêtre est en plein écran"
+   ]
+  },
+  {
+   "version": "2.3.3",
+   "notes": [
+    "🐧 Linux : écran « Activités » flouté, plus propre",
+    "🧹 Messages et Rubby Cloud n’apparaissent plus dans la liste des applis"
+   ]
+  },
+  {
+   "version": "2.3.2",
+   "notes": [
+    "📱 Allumage : une carte claire « Prise en main après une veille » avec le bouton pour régler Windows en un clic"
+   ]
+  },
+  {
+   "version": "2.3.1",
+   "notes": [
+    "📚 Rubby connaît les grands personnages (Einstein, Napoléon, Marie Curie…)",
+    "🎮 On peut sortir d’un jeu avec Rubby en parlant normalement"
+   ]
+  },
+  {
+   "version": "2.3.0",
+   "notes": [
+    "⏰ Rubby comprend « rappelle-moi de… à 18h / dans 10 min »",
+    "🔊 « Monte le son », « baisse la luminosité »… Rubby règle ton PC"
+   ]
+  },
+  {
+   "version": "2.2.8",
+   "notes": [
+    "🚨 Verrou Rubby : si quelqu’un se trompe de code 3 fois, ton téléphone est prévenu"
+   ]
+  },
+  {
+   "version": "2.2.7",
+   "notes": [
+    "🛍️ Boutique : plus de notes ni de captures inventées"
+   ]
+  },
+  {
+   "version": "2.2.6",
+   "notes": [
+    "🪟 Explorateur façon Windows 11",
+    "🍎 macOS : icônes du bureau rangées à droite"
+   ]
+  },
+  {
+   "version": "2.2.5",
+   "notes": [
+    "🛡️ Rubby refuse le piratage et t’aide à récupérer tes comptes"
+   ]
+  },
+  {
+   "version": "2.2.4",
+   "notes": [
+    "🪟 Menu Démarrer façon Windows 11",
+    "🌌 Minuit : menus et fermeture animés"
+   ]
+  },
+  {
+   "version": "2.2.3",
+   "notes": [
+    "🧠 Rubby en sait plus (jeux vidéo, sport, questions perso)"
+   ]
+  },
+  {
+   "version": "2.2.2",
+   "notes": [
+    "📁 Dossiers pleins aux couleurs de Windows, macOS et Linux",
+    "✍️ Rubby écrit des poèmes et t’aide à réviser"
+   ]
+  },
+  {
+   "version": "2.2.1",
+   "notes": [
+    "🦠 Rubby Sécurité : onglet Antivirus (analyse rapide, mises à jour, menaces)",
+    "🔧 Minuit : les fenêtres ont bien leur fond",
+    "🛍️ Boutique : plus de fausses notes"
+   ]
+  },
+  {
+   "version": "2.2.0",
+   "notes": [
+    "🌌 Minuit tout neuf (aurore animée, barre en verre)",
+    "🫧 macOS en verre liquide (dock, menus, fenêtres)",
+    "🌙 Veille Rubby en option"
+   ]
+  },
+  {
+   "version": "2.1.2",
+   "notes": [
+    "🌙 Nouveau : Veille Rubby (écrans éteints, PC joignable sans mot de passe Windows) — en option dans Allumage"
+   ]
+  },
+  {
+   "version": "2.1.1",
+   "notes": [
+    "🔧 « Mot de passe au réveil » : si Windows refuse, Rubby demande l’autorisation administrateur"
+   ]
+  },
+  {
+   "version": "2.1.0",
+   "notes": [
+    "🔒 Nouveau : verrou Rubby au réveil — ton code devant le PC, et ton téléphone relié passe sans code"
+   ]
+  },
+  {
+   "version": "2.0.2",
+   "notes": [
+    "🔓 « Demander la connexion au réveil » : Rubby lit enfin le vrai réglage de Windows (il était caché)"
+   ]
+  },
+  {
+   "version": "2.0.1",
+   "notes": [
+    "🐞 Veille rallumable : s’active à nouveau sans demander d’autorisation à Windows"
+   ]
+  },
+  {
+   "version": "2.0.0",
+   "notes": [
+    "⚡ Veille rallumable renforcée : deux réveils indépendants (le PC ne peut plus rester endormi si l’un saute)",
+    "😴 « Veille » depuis le téléphone utilise aussi la veille rallumable",
+    "📝 Le journal note l’état de la tâche de réveil à chaque réveil"
+   ]
+  },
+  {
+   "version": "1.99.1",
+   "notes": [
+    "🔓 « Demander la connexion au réveil » décoché : Rubby coupe aussi le verrouillage dynamique et l’écran de veille protégé de Windows",
+    "📝 Journal : affiche tous les verrous de Windows et chaque Éteindre / Veille demandé"
+   ]
+  },
+  {
+   "version": "1.98.0",
+   "notes": [
+    "🖥️ Allumage depuis le téléphone : l’écran se rallume tout seul pour que tu puisses prendre la main"
+   ]
+  },
+  {
+   "version": "1.97.0",
+   "notes": [
+    "⚡ Veille rallumable : la tâche de réveil de Windows est enfin créée correctement (elle manquait), et recréée toute seule si elle disparaît"
+   ]
+  },
+  {
+   "version": "1.96.0",
+   "notes": [
+    "🐞 Invite de commandes / Claude Code : le terminal s’ouvre enfin sous Windows",
+    "📝 Allumage › Journal : diagnostic complet de la veille rallumable"
+   ]
+  },
+  {
+   "version": "1.95.0",
+   "notes": [
+    "⚡ Veille rallumable : vérification possible toutes les minutes (Allumage › fréquence)",
+    "😴 Sans demande du téléphone, le PC se rendort en quelques secondes"
+   ]
+  },
+  {
+   "version": "1.94.0",
+   "notes": [
+    "⚡ Allumer depuis le téléphone : si le PC dort à moitié (écran éteint), il se rallume tout de suite"
+   ]
+  },
+  {
+   "version": "1.93.0",
+   "notes": [
+    "⚡ Veille rallumable fiabilisée : au réveil, Rubby lit lui-même la demande du téléphone (même si la connexion a expiré)",
+    "📝 Allumage › « Journal » : voir chaque mise en veille et chaque réveil"
+   ]
+  },
+  {
+   "version": "1.92.0",
+   "notes": [
+    "⚡ Veille rallumable : marche aussi quand Windows met le PC en veille tout seul (minuteur, écran de verrouillage)",
+    "⚡ Après une longue veille, la connexion est renouvelée avant de lire la demande du téléphone"
+   ]
+  },
+  {
+   "version": "1.91.0",
+   "notes": [
+    "🗂️ Explorateur : quand tu glisses un fichier, tu vois ce que tu déplaces et vers quel dossier (comme Windows)",
+    "🔒 Réglages du PC › Alimentation : « Demander la connexion au réveil »"
+   ]
+  }
+ ]
 }
