@@ -1,11 +1,11 @@
 {
- "version": "1.97.0",
- "file": "RubbyOS-Setup-1.97.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.97.0.exe",
- "size": 86642536,
+ "version": "1.98.0",
+ "file": "RubbyOS-Setup-1.98.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.98.0.exe",
+ "size": 86662824,
  "mandatory": true,
  "notes": [
-  "⚡ Veille rallumable : la tâche de réveil de Windows est enfin créée correctement (elle manquait), et recréée toute seule si elle disparaît"
+  "🖥️ Allumage depuis le téléphone : l’écran se rallume tout seul pour que tu puisses prendre la main"
  ],
- "sha256": "c456acc153c03d7b89621f691700ee487de083982fe7c597d0f05041af4c5137"
+ "sha256": "c38c41f5c97b7ced378fa36fac2edef19c1b955ec6389909193c04b1f3dbb4cb"
 }
