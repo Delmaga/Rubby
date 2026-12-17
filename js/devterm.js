@@ -3,8 +3,8 @@
 (function () {
   const $ = s => document.querySelector(s);
   const LS = localStorage;
-  const devOn = () => { const M = window.RubbyAccount || {}, r = M.profile && M.profile.role; return LS.getItem('rubby.dev') === '1' || r === 'admin'; };
-  window.setDev = v => { LS.setItem('rubby.dev', v ? '1' : '0'); drawDevBtn(); if (typeof toast === 'function') toast(v ? '🛠️ Mode Dev activé' : 'Mode Dev désactivé'); };
+  /* réservé à l'administrateur : pas de bascule accessible à tout le monde */
+  const devOn = () => { const M = window.RubbyAccount || {}; return !!(M.profile && M.profile.role === 'admin'); };
 
   let shell = LS.getItem('rubby.dev.shell') || 'powershell';
   const hist = []; let hi = -1;
@@ -54,10 +54,6 @@
     else if (e.key === 'ArrowUp') { if (hi < hist.length - 1) { hi++; inp().value = hist[hi]; } e.preventDefault(); }
     else if (e.key === 'ArrowDown') { if (hi > 0) { hi--; inp().value = hist[hi]; } else { hi = -1; inp().value = ''; } e.preventDefault(); }
   });
-
-  /* active le mode Dev en tapant 5 fois sur le titre « Rubby » de l'accueil */
-  let taps = 0, tapT = 0;
-  document.addEventListener('click', e => { if (!e.target.closest('#hello')) return; const now = Date.now(); if (now - tapT > 1500) taps = 0; tapT = now; if (++taps >= 5) { taps = 0; setDev(!(LS.getItem('rubby.dev') === '1')); } });
 
   setInterval(drawDevBtn, 2500);
 })();
