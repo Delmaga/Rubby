@@ -1,11 +1,12 @@
 {
- "version": "2.3.9",
- "file": "RubbyOS-Setup-2.3.9.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.9.exe",
- "size": 86674550,
+ "version": "2.4.0",
+ "file": "RubbyOS-Setup-2.4.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.0.exe",
+ "size": 86683520,
  "mandatory": true,
  "notes": [
-  "⬆️ Les mises à jour s’installent toutes seules quand tu mets le PC en veille ou que tu l’éteins (Rubby se remet en veille juste après)"
+  "🔐 Rubby explique ce qu’elle retient, et oublie tout si tu le demandes",
+  "🦊 Rubby n’est ni ChatGPT ni Gemini : elle le dit"
  ],
- "sha256": "cc9e4b97929c5cb85160a2ce10104130eaa3325e9d612d7a05989ef8a90590f0"
+ "sha256": "b797598837d11723adfa636bbea7bfd6d934e1a8787395c718142b9a742ca213"
 }
