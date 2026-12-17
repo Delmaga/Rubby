@@ -1,15 +1,22 @@
 {
- "version": "2.5.4",
- "file": "RubbyOS-Setup-2.5.4.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.4.exe",
- "size": 86685766,
+ "version": "2.5.5",
+ "file": "RubbyOS-Setup-2.5.5.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.5.exe",
+ "size": 86718269,
  "mandatory": true,
  "notes": [
-  "📱 Rubby te prévient une fois s’il reste un réglage pour piloter ton PC depuis ton tel après une veille",
-  "🔧 Quiz d’anglais corrigé"
+  "🍎 macOS : Launchpad plein écran, grandes icônes",
+  "🌙 Veille rallumable plus fiable"
  ],
- "sha256": "04521c999441a9428d82872386a1cee71e73d66b740fb6bc4faebeaa6a61ff73",
+ "sha256": "22c71492a9ad933fb19191a8c018d5ea2bd1257e96f785c5fc8e8c35dde7ace0",
  "history": [
+  {
+   "version": "2.5.5",
+   "notes": [
+    "🍎 macOS : Launchpad plein écran, grandes icônes",
+    "🌙 Veille rallumable plus fiable"
+   ]
+  },
   {
    "version": "2.5.4",
    "notes": [
@@ -263,14 +270,6 @@
    "version": "2.0.1",
    "notes": [
     "🐞 Veille rallumable : s’active à nouveau sans demander d’autorisation à Windows"
-   ]
-  },
-  {
-   "version": "2.0.0",
-   "notes": [
-    "⚡ Veille rallumable renforcée : deux réveils indépendants (le PC ne peut plus rester endormi si l’un saute)",
-    "😴 « Veille » depuis le téléphone utilise aussi la veille rallumable",
-    "📝 Le journal note l’état de la tâche de réveil à chaque réveil"
    ]
   }
  ]
