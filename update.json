@@ -1,13 +1,13 @@
 {
- "version": "2.2.0",
- "file": "RubbyOS-Setup-2.2.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.0.exe",
- "size": 86643386,
+ "version": "2.2.1",
+ "file": "RubbyOS-Setup-2.2.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.1.exe",
+ "size": 86675635,
  "mandatory": true,
  "notes": [
-  "🌌 Minuit tout neuf (aurore animée, barre en verre)",
-  "🫧 macOS en verre liquide (dock, menus, fenêtres)",
-  "🌙 Veille Rubby en option"
+  "🦠 Rubby Sécurité : onglet Antivirus (analyse rapide, mises à jour, menaces)",
+  "🔧 Minuit : les fenêtres ont bien leur fond",
+  "🛍️ Boutique : plus de fausses notes"
  ],
- "sha256": "ae084aff6e6b08a180ec4dc2adf7a77debc33411fa882eb5dd1fc91bb4ea8167"
+ "sha256": "1ec2f167c32521bdd9a7a2f0b5b9a826f50fa7f6ebf654baa284269181b8c2d2"
 }
