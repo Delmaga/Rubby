@@ -95,6 +95,9 @@
       L.push(light ? '✅ Veille Rubby activée : le PC reste joignable' : wl && wl.on === false ? '✅ Pas de mot de passe Windows au réveil' : '⚠️ Windows demande ton mot de passe au réveil : appli Allumage › « Prise en main après une veille »');
       L.push(rl && rl.on ? '✅ Verrou Rubby avec ton code' : '⚠️ Pas de code Rubby : choisis-en un dans l’appli Allumage');
       const ok = smart && (light || (wl && wl.on === false)) && rl && rl.on; return (ok ? 'Tout est prêt ! 🎉\n' : 'Presque ! Il reste à régler :\n') + L.join('\n'); } },
+    bureau: { desc: 'réduit toutes les fenêtres pour montrer le bureau', run: async () => { if (!N.wm || !N.wm.showDesktop) throw new Error('Impossible ici.'); N.wm.showDesktop(); return 'Voilà ton bureau 🖥️'; } },
+    wifi_on: { desc: 'allume le Wi-Fi du PC', run: async () => { if (!RN.pc) throw new Error('Uniquement sur le PC.'); await RN.pc.radio('wifi', true); return 'Wi-Fi allumé 📶'; } },
+    wifi_off: { danger: 1, desc: 'coupe le Wi-Fi du PC (le téléphone ne pourra plus le joindre s’il n’a pas de câble)', run: async () => { if (!RN.pc) throw new Error('Uniquement sur le PC.'); await RN.pc.radio('wifi', false); return 'Wi-Fi coupé.'; } },
     volume: { args: '{"action":"monter|baisser|muet|son|regler","niveau":0-100}', desc: 'volume du PC', run: async a => { if (!RN.pc || !RN.pc.volSet) throw new Error('Uniquement sur le PC.'); const v = (await RN.pc.vol().catch(() => null)) || {}; const cur = typeof v.master === 'number' ? v.master : .5; const act = a.action || 'regler';
       if (act === 'muet') { await RN.pc.volSet(null, true); return 'Son coupé'; } if (act === 'son') { await RN.pc.volSet(null, false); return 'Son remis'; }
       const nv = act === 'monter' ? Math.min(1, cur + .15) : act === 'baisser' ? Math.max(0, cur - .15) : Math.max(0, Math.min(1, (+a.niveau || 50) / 100)); await RN.pc.volSet(nv, false); return 'Volume à ' + Math.round(nv * 100) + ' %'; } },
