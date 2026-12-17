@@ -1,11 +1,11 @@
 {
- "version": "2.3.6",
- "file": "RubbyOS-Setup-2.3.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.6.exe",
- "size": 86653326,
+ "version": "2.3.7",
+ "file": "RubbyOS-Setup-2.3.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.7.exe",
+ "size": 86682952,
  "mandatory": true,
  "notes": [
-  "🛡️ Rubby te protège : inconnus en ligne, photos demandées, fugue… elle te dit quoi faire et qui appeler"
+  "🌙 Veille rallumable : si le PC croit à tort que quelqu’un est devant lui au réveil, il se rendort tout seul après 5 min"
  ],
- "sha256": "77dcf1b33bc6ac0795ae1472d9ae3cb2c620e3c4faaaf35acf241295279ce486"
+ "sha256": "baf87747a1e80d951294ae4b032d6cc99ea9aa087d2b8629680a94dfbf3d41ac"
 }
