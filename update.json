@@ -1,14 +1,20 @@
 {
- "version": "2.4.6",
- "file": "RubbyOS-Setup-2.4.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.6.exe",
- "size": 86674347,
+ "version": "2.4.7",
+ "file": "RubbyOS-Setup-2.4.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.7.exe",
+ "size": 86664703,
  "mandatory": true,
  "notes": [
-  "✅ Demande à Rubby « ça marche l’allumage ? » : elle vérifie ton PC point par point"
+  "🔒 Verrou Rubby : peut aussi se fermer tout seul quand tu t’absentes (5 min à 1 h, dans Allumage)"
  ],
- "sha256": "a0ea1d5398b1ff4cddec0481c276a5a2e7da1cf15ec0afabe500ed3456d69e62",
+ "sha256": "5dc8508f782b0ccfcd81cab605830c09669f06666cf43dbe7970cd79f5381d0a",
  "history": [
+  {
+   "version": "2.4.7",
+   "notes": [
+    "🔒 Verrou Rubby : peut aussi se fermer tout seul quand tu t’absentes (5 min à 1 h, dans Allumage)"
+   ]
+  },
   {
    "version": "2.4.6",
    "notes": [
@@ -264,13 +270,6 @@
    "notes": [
     "⚡ Veille rallumable fiabilisée : au réveil, Rubby lit lui-même la demande du téléphone (même si la connexion a expiré)",
     "📝 Allumage › « Journal » : voir chaque mise en veille et chaque réveil"
-   ]
-  },
-  {
-   "version": "1.92.0",
-   "notes": [
-    "⚡ Veille rallumable : marche aussi quand Windows met le PC en veille tout seul (minuteur, écran de verrouillage)",
-    "⚡ Après une longue veille, la connexion est renouvelée avant de lire la demande du téléphone"
    ]
   }
  ]

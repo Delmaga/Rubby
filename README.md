@@ -1,3 +1,3 @@
 # Téléchargements Rubby OS
 
-Dernière version : [RubbyOS-Setup-2.4.6.exe](https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.6.exe)
+Dernière version : [RubbyOS-Setup-2.4.7.exe](https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.7.exe)
