@@ -1236,3 +1236,5 @@ window.RL_READY = true;
       <button id="rbIosHere" style="border:0;background:transparent;color:#ff8fb1;font-size:14px;margin-top:6px">Continuer quand même dans Safari</button>`;
     document.body.appendChild(d); d.querySelector('#rbIosHere').onclick = () => d.remove(); };
   if (document.body) go(); else addEventListener('DOMContentLoaded', go); })();
+/* « prends la main sur mon PC » demandé à Rubby : on ouvre directement la prise en main */
+if (location.hash === '#controle') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { try { go('con'); } catch (e) {} }, 1500); }

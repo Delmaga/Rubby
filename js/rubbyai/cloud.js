@@ -78,7 +78,7 @@
     C.meteo = v => fn({ action: 'meteo', q: String(v || '').slice(0, 80) });
     C.online = async () => { const s = await C.status(); return !!(s.gemini || s.anthropic); };
     /* demande qui concerne le PC (ouvrir, fichier, sécurité…) : c'est le PC qui doit répondre */
-    C.wantsPc = t => /\b(pc|ordi|ordinateur)\b|\b(ouvre|lance|demarre|ferme|eteins|redemarre|verrouille)\b|fichier|dossier|securite|virus|musique|commande|\b(son|volume|luminosite)\b|plus fort|moins fort|allumage|prise en main|\ben veille\b|redemarre|fenetre|processus|telecharge/.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    C.wantsPc = t => !/(prends? la main|prendre la main|ecran (de|du) (mon )?(pc|ordi)|^ouvre (mon|le) (pc|ordi)$|(pc|ordi) (est )?(allume|en ligne|eteint|en veille)|^(allume|rallume|reveille|demarre) (mon |le )?(pc|ordi))/.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, ' ')) && /\b(pc|ordi|ordinateur)\b|\b(ouvre|lance|demarre|ferme|eteins|redemarre|verrouille)\b|fichier|dossier|securite|virus|musique|commande|\b(son|volume|luminosite)\b|plus fort|moins fort|allumage|prise en main|\ben veille\b|redemarre|fenetre|processus|telecharge/.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
     return C;
   }
   G.RubbyCloud = { create };

@@ -96,6 +96,8 @@
       L.push(rl && rl.on ? '✅ Verrou Rubby avec ton code' : '⚠️ Pas de code Rubby : choisis-en un dans l’appli Allumage');
       const ok = smart && (light || (wl && wl.on === false)) && rl && rl.on; return (ok ? 'Tout est prêt ! 🎉\n' : 'Presque ! Il reste à régler :\n') + L.join('\n'); } },
     capture_ecran: { desc: 'ouvre l’outil de capture d’écran du PC', run: async () => { if (!RN.snip || !RN.snip.start) throw new Error('Uniquement sur le PC.'); await RN.snip.start(); return 'Sélectionne la zone à capturer ✂️'; } },
+    prise_en_main: { desc: 'prise en main depuis le téléphone', run: async () => 'Tu es déjà devant ton PC 😄 La prise en main, c’est depuis l’appli Rubby de ton téléphone.' },
+    pc_allume: { desc: 'le PC est-il allumé', run: async () => 'Oui ! Tu me parles depuis lui 😄' },
     allumer_pc: { desc: 'allume le PC à distance', run: async () => 'Ton PC est déjà allumé 😄 Tu me parles depuis lui !' },
     bureau: { desc: 'réduit toutes les fenêtres pour montrer le bureau', run: async () => { if (!N.wm || !N.wm.showDesktop) throw new Error('Impossible ici.'); N.wm.showDesktop(); return 'Voilà ton bureau 🖥️'; } },
     wifi_on: { desc: 'allume le Wi-Fi du PC', run: async () => { if (!RN.pc) throw new Error('Uniquement sur le PC.'); await RN.pc.radio('wifi', true); return 'Wi-Fi allumé 📶'; } },
