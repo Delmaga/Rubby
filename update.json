@@ -1,11 +1,12 @@
 {
- "version": "1.98.0",
- "file": "RubbyOS-Setup-1.98.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.98.0.exe",
- "size": 86662824,
+ "version": "1.99.1",
+ "file": "RubbyOS-Setup-1.99.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.99.1.exe",
+ "size": 86655279,
  "mandatory": true,
  "notes": [
-  "🖥️ Allumage depuis le téléphone : l’écran se rallume tout seul pour que tu puisses prendre la main"
+  "🔓 « Demander la connexion au réveil » décoché : Rubby coupe aussi le verrouillage dynamique et l’écran de veille protégé de Windows",
+  "📝 Journal : affiche tous les verrous de Windows et chaque Éteindre / Veille demandé"
  ],
- "sha256": "c38c41f5c97b7ced378fa36fac2edef19c1b955ec6389909193c04b1f3dbb4cb"
+ "sha256": "ac33427ed15ec95d5c4a0c071971b530ccc83aa8920c8f3d4397169f6178b28b"
 }
