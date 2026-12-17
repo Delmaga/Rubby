@@ -1,14 +1,22 @@
 {
- "version": "2.5.6",
- "file": "RubbyOS-Setup-2.5.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.6.exe",
- "size": 86683449,
+ "version": "2.5.7",
+ "file": "RubbyOS-Setup-2.5.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.7.exe",
+ "size": 86684723,
  "mandatory": true,
  "notes": [
-  "⚡ « Allume mon PC » à Rubby sur ton tel : elle ouvre directement l’allumage"
+  "⚡ Ton téléphone reçoit « ton PC est allumé » dès qu’il se réveille pour toi",
+  "🗣️ Rubby : « prends la main sur mon PC », « mon PC est allumé ? »"
  ],
- "sha256": "87e132a61cccc65aaa1c5d3728929048f95e6ab3011c8796fd8d8f72034deb3e",
+ "sha256": "a8da16fe61654a1ab5ee571d712735118207c15f7292a04602e933d09d0ea3d1",
  "history": [
+  {
+   "version": "2.5.7",
+   "notes": [
+    "⚡ Ton téléphone reçoit « ton PC est allumé » dès qu’il se réveille pour toi",
+    "🗣️ Rubby : « prends la main sur mon PC », « mon PC est allumé ? »"
+   ]
+  },
   {
    "version": "2.5.6",
    "notes": [
@@ -263,12 +271,6 @@
    "version": "2.1.0",
    "notes": [
     "🔒 Nouveau : verrou Rubby au réveil — ton code devant le PC, et ton téléphone relié passe sans code"
-   ]
-  },
-  {
-   "version": "2.0.2",
-   "notes": [
-    "🔓 « Demander la connexion au réveil » : Rubby lit enfin le vrai réglage de Windows (il était caché)"
    ]
   }
  ]
