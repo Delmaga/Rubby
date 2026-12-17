@@ -1,12 +1,12 @@
 {
- "version": "2.4.3",
- "file": "RubbyOS-Setup-2.4.3.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.3.exe",
- "size": 86675363,
+ "version": "2.4.4",
+ "file": "RubbyOS-Setup-2.4.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.4.exe",
+ "size": 86682791,
  "mandatory": true,
  "notes": [
-  "🔒 Verrou Rubby renforcé : si quelqu’un ferme Rubby de force, Windows se verrouille avec ton mot de passe",
-  "🍎 macOS : le logo de la barre de menus ouvre un vrai petit menu (À propos, Paramètres, Veille…)"
+  "📱 Ton téléphone te prévient si Windows demandera le mot de passe au réveil",
+  "✨ Quoi de neuf mis à jour"
  ],
- "sha256": "eb5e10b8fca3b74291d4c247aedd9c0737bf9351dfd4a65e7b4e3d940cc1c1ac"
+ "sha256": "31750093c536194e33f4d4922891175b85091aac026e5be8eda487fec45cd973"
 }
