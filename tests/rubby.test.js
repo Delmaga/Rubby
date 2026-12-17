@@ -355,5 +355,8 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const B = RubbyBrain.create({ store: mkStore(), tools: { etat_allumage: { desc: 'e', run: async () => 'ok' } } }); const a = async x => ((await B.ask(x, {})).actions || []).map(y => y.outil).join();
     t('« ça marche l’allumage ? » → vérif', /etat_allumage/.test(await a('ça marche l’allumage ?'))); t('« je suis prête pour ce soir » → pas de vérif', !/etat_allumage/.test(await a('je suis prête pour ce soir'))); }
 
+  { const T = {}; ['redemarrer', 'veille', 'infos_pc', 'securite', 'ouvrir_appli'].forEach(k => T[k] = { desc: k, run: async () => 'ok' }); const B = RubbyBrain.create({ store: mkStore(), tools: T }); const a = async x => ((await B.ask(x, {})).actions || []).map(y => y.outil).join();
+    t('« redémarre le pc » → redémarrer (pas ouvrir)', (await a('redémarre le pc')) === 'redemarrer'); t('« mets mon pc en veille » → veille', (await a('mets mon pc en veille')) === 'veille'); t('« comment va mon pc » → infos', (await a('comment va mon pc')) === 'infos_pc'); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
