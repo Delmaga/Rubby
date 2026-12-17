@@ -1,15 +1,20 @@
 {
- "version": "2.5.7",
- "file": "RubbyOS-Setup-2.5.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.7.exe",
- "size": 86684723,
+ "version": "2.6.0",
+ "file": "RubbyOS-Setup-2.6.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.0.exe",
+ "size": 86685083,
  "mandatory": true,
  "notes": [
-  "⚡ Ton téléphone reçoit « ton PC est allumé » dès qu’il se réveille pour toi",
-  "🗣️ Rubby : « prends la main sur mon PC », « mon PC est allumé ? »"
+  "🛰️ RubbyOS Remote Access : tape « !RubbyOS » dans le terminal → lanceur, commande d’accès, analyse, licence RubbyID, puis validation sur ton téléphone"
  ],
- "sha256": "a8da16fe61654a1ab5ee571d712735118207c15f7292a04602e933d09d0ea3d1",
+ "sha256": "6415120d3b6e7b0aae39a377c345c6ea828d136abe4a964a3184abc62cc1e8d7",
  "history": [
+  {
+   "version": "2.6.0",
+   "notes": [
+    "🛰️ RubbyOS Remote Access : tape « !RubbyOS » dans le terminal → lanceur, commande d’accès, analyse, licence RubbyID, puis validation sur ton téléphone"
+   ]
+  },
   {
    "version": "2.5.7",
    "notes": [
@@ -265,12 +270,6 @@
    "version": "2.1.1",
    "notes": [
     "🔧 « Mot de passe au réveil » : si Windows refuse, Rubby demande l’autorisation administrateur"
-   ]
-  },
-  {
-   "version": "2.1.0",
-   "notes": [
-    "🔒 Nouveau : verrou Rubby au réveil — ton code devant le PC, et ton téléphone relié passe sans code"
    ]
   }
  ]
