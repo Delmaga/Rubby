@@ -1,13 +1,12 @@
 {
- "version": "2.2.1",
- "file": "RubbyOS-Setup-2.2.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.1.exe",
- "size": 86675635,
+ "version": "2.2.2",
+ "file": "RubbyOS-Setup-2.2.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.2.exe",
+ "size": 86659183,
  "mandatory": true,
  "notes": [
-  "🦠 Rubby Sécurité : onglet Antivirus (analyse rapide, mises à jour, menaces)",
-  "🔧 Minuit : les fenêtres ont bien leur fond",
-  "🛍️ Boutique : plus de fausses notes"
+  "📁 Dossiers pleins aux couleurs de Windows, macOS et Linux",
+  "✍️ Rubby écrit des poèmes et t’aide à réviser"
  ],
- "sha256": "1ec2f167c32521bdd9a7a2f0b5b9a826f50fa7f6ebf654baa284269181b8c2d2"
+ "sha256": "4e528036f31ead3ea3abbaf56fe6740ab413a2ac3e2058435d6bf1143a630291"
 }
