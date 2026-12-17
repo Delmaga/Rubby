@@ -1,12 +1,12 @@
 {
- "version": "2.4.2",
- "file": "RubbyOS-Setup-2.4.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.2.exe",
- "size": 86676243,
+ "version": "2.4.3",
+ "file": "RubbyOS-Setup-2.4.3.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.3.exe",
+ "size": 86675363,
  "mandatory": true,
  "notes": [
-  "🪟 Fenêtres façon Windows 11 (bouton fermer rouge, bords fins)",
-  "🐧 Linux : « Activités » montre tes fenêtres ouvertes, comme GNOME"
+  "🔒 Verrou Rubby renforcé : si quelqu’un ferme Rubby de force, Windows se verrouille avec ton mot de passe",
+  "🍎 macOS : le logo de la barre de menus ouvre un vrai petit menu (À propos, Paramètres, Veille…)"
  ],
- "sha256": "dc7f3481ca1002d1f179cf45bda0b0ca9979eb9f04d1d956afe86afc9b4057a7"
+ "sha256": "eb5e10b8fca3b74291d4c247aedd9c0737bf9351dfd4a65e7b4e3d940cc1c1ac"
 }
