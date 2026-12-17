@@ -329,7 +329,10 @@ function tick() {
 function wireBar() {
   const h = e => {
     const t = e.target;
-    if (t.closest('#nvStartBtn')) { toggleStart(); return; }
+    if (t.closest('#nvStartBtn')) {
+      /* style macOS : le logo de la barre de menus ouvre un petit menu (comme la pomme), le Launchpad reste dans le dock */
+      if (N.settings.get('bar.layout') === 'mac') { const b = t.closest('#nvStartBtn').getBoundingClientRect(), sc = q('nvScreen').getBoundingClientRect(); return S.menu({ x: b.left - sc.left, y: b.bottom - sc.top + 4 }, [{ l: 'À propos de Rubby OS', ic: 'info', f: () => N.launch('about') }, '-', { l: 'Paramètres…', ic: 'gear', f: () => N.launch('settings') }, { l: 'Boutique…', ic: 'store', f: () => N.launch('store') }, '-', { l: 'Toutes les applications', ic: 'grid', f: () => toggleStart(true) }, '-'].concat(S.powerItems())); }
+      toggleStart(); return; }
     const act = t.closest('[data-act]'); if (act) { if (act.dataset.act === 'search') toggleStart(true, true); if (act.dataset.act === 'desktop') N.wm.showDesktop(); if (act.dataset.act === 'launchpad') toggleStart(true); return; }
     const mb = t.closest('[data-mb]'); if (mb) { S.menuBar(e, mb.dataset.mb); return; }
     const pop = t.closest('[data-pop]'); if (pop) { togglePop(pop.dataset.pop, pop); return; }
