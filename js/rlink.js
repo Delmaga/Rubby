@@ -1238,3 +1238,20 @@ window.RL_READY = true;
   if (document.body) go(); else addEventListener('DOMContentLoaded', go); })();
 /* « prends la main sur mon PC » demandé à Rubby : on ouvre directement la prise en main */
 if (location.hash === '#controle') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { try { go('con'); } catch (e) {} }, 1500); }
+
+/* ---------- Clavier physique quand on prend la main depuis un ordinateur ---------- */
+(function () {
+  const DESKTOP = matchMedia('(pointer:fine)').matches && !('ontouchstart' in window);
+  if (!DESKTOP) return;                                   /* sur mobile, on garde le clavier tactile */
+  const NAMED = { Enter: 1, Backspace: 1, Tab: 1, Escape: 1, Delete: 1, Home: 1, End: 1, PageUp: 1, PageDown: 1, Insert: 1, ArrowLeft: 1, ArrowUp: 1, ArrowRight: 1, ArrowDown: 1, F1: 1, F2: 1, F3: 1, F4: 1, F5: 1, F6: 1, F7: 1, F8: 1, F9: 1, F10: 1, F11: 1, F12: 1 };
+  function active() { const c = document.getElementById('s-con'); return c && c.classList.contains('on') && typeof RL !== 'undefined' && RL.online; }
+  document.addEventListener('keydown', e => {
+    if (!active()) return;
+    const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.id !== 'rkbd') return;  /* ne pas voler les champs de l'appli */
+    const mods = []; if (e.ctrlKey) mods.push('Control'); if (e.altKey) mods.push('Alt'); if (e.metaKey) mods.push('Meta'); if (e.shiftKey) mods.push('Shift');
+    const base = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (mods.length && !['Control', 'Alt', 'Meta', 'Shift'].includes(e.key)) { RL.send({ t: 'combo', keys: mods.concat([base]) }); e.preventDefault(); return; }
+    if (e.key.length === 1) { RL.send({ t: 'txt', s: e.key }); e.preventDefault(); return; }
+    if (NAMED[e.key]) { RL.send({ t: 'k', k: e.key }); e.preventDefault(); }
+  }, true);
+})();
