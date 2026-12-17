@@ -383,7 +383,9 @@ function startHTML(qs) {
       ${!apps.length && !files.length && !sets.length && !(N.startExtra && N.startExtra(qs)) ? `<p class="nv-mut" style="padding:10px">Aucun résultat pour « ${esc(qs)} ».</p>` : ''}`;
   } else if (allApps) body = `<div class="nv-sh"><h6>Toutes les applications</h6><button class="nv-link" data-all="0">‹ Épinglées</button></div><div class="nv-sl">${installed.sort((a, b) => N.appName(a).localeCompare(N.appName(b), 'fr')).map(id => `<button data-open="${id}">${N.appIcon(id, 28)}<span>${esc(N.appName(id))}<small>${esc(N.apps[id].cat)}</small></span></button>`).join('')}</div>`;
   else { const order = s.get('apps.start').filter(id => installed.includes(id)).concat(installed.filter(id => !s.get('apps.start').includes(id)));
-    body = `<div class="nv-sh"><h6>Épinglées</h6><button class="nv-link" data-all="1">Toutes les applications ›</button></div><div class="nv-sg">${order.map(id => `<button data-open="${id}">${N.appIcon(id, 40)}<span>${esc(N.appName(id))}</span></button>`).join('')}</div>
+    /* style Linux : comme l'écran « Activités » de GNOME, les fenêtres ouvertes d'abord */
+    const ov = s.get('look.skin') === 'linux' && N.wm && N.wm.wins.length ? `<h6>Fenêtres ouvertes</h6><div class="nv-wov">${N.wm.wins.map(w => `<button data-wfocus="${w.id}">${N.appIcon(w.app.id, 36)}<span>${esc(w.title || N.appName(w.app.id))}</span></button>`).join('')}</div>` : '';
+    body = ov + `<div class="nv-sh"><h6>Épinglées</h6><button class="nv-link" data-all="1">Toutes les applications ›</button></div><div class="nv-sg">${order.map(id => `<button data-open="${id}">${N.appIcon(id, 40)}<span>${esc(N.appName(id))}</span></button>`).join('')}</div>
       <h6>Récents</h6><div class="nv-sl">${(N.storage.get('recent', [])).filter(p => N.vfs.exists(p)).slice(0, 4).map(p => { const n = N.vfs.node(p); return `<button data-path="${esc(p)}">${S.fileIcon(n, p, 20)}<span>${esc(N.vfs.display(N.vfs.basename(p), n))}<small>${esc(N.vfs.dirname(p))}</small></span></button>`; }).join('') || '<p class="nv-mut" style="padding:4px 10px">Les fichiers ouverts récemment apparaîtront ici.</p>'}</div>`; }
   const u = s.get('sys.user');
   return `<div class="nv-sq">${N.ic('search', 18)}<input id="nvSearch" placeholder="Rechercher des applications, fichiers, paramètres" aria-label="Rechercher" value="${esc(qs || '')}"></div><div class="nv-sbody">${body}</div>
@@ -399,6 +401,7 @@ function wireStart() {
   const st = q('nvStart');
   st.addEventListener('pointerdown', e => e.stopPropagation());
   st.addEventListener('click', e => {
+    const wf = e.target.closest('[data-wfocus]'); if (wf) { toggleStart(false); const w = N.wm.wins.find(x => String(x.id) === wf.dataset.wfocus); if (w) { N.wm.restore(w); N.wm.focus(w); } return; }
     const o = e.target.closest('[data-open]'); if (o) { toggleStart(false); N.sound.play('click'); return N.launch(o.dataset.open); }
     const p = e.target.closest('[data-path]'); if (p) { toggleStart(false); return N.openPath(p.dataset.path); }
     const s = e.target.closest('[data-set]'); if (s) { toggleStart(false); return N.launch('settings', { cat: s.dataset.set }); }

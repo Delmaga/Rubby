@@ -36,3 +36,18 @@
 #nvScreen .nv-start.full.on{backdrop-filter:blur(30px) saturate(1.2)!important;-webkit-backdrop-filter:blur(30px) saturate(1.2)!important}
 #nvScreen.nv-noblur .nv-start.full.on{background:rgb(20,14,22)!important}
 #nvScreen[data-skin="linux"] .nv-start.full.on{background:rgba(24,24,28,.9)!important}
+
+/* ---------- Style Windows : fenêtres comme Windows 11 ---------- */
+#nvScreen[data-skin="win"] .nv-tt button.cl:hover{background:#c42b1c!important;color:#fff!important}
+#nvScreen[data-skin="win"] .nv-tt button.cl:active{background:#b32b1f!important}
+#nvScreen[data-skin="win"] .nv-tt button:not(.cl):hover{background:rgba(255,255,255,.06)!important}
+#nvScreen[data-skin="win"].nv-light .nv-tt button:not(.cl):hover{background:rgba(0,0,0,.05)!important}
+#nvScreen[data-skin="win"] .nv-win:not(.nv-max){border:1px solid rgba(255,255,255,.08);border-radius:8px}
+#nvScreen[data-skin="win"].nv-light .nv-win:not(.nv-max){border-color:rgba(0,0,0,.1)}
+#nvScreen[data-skin="win"] .nv-win.nv-blur .nv-ttl{opacity:.55}
+
+/* Linux « Activités » : fenêtres ouvertes en grandes cartes */
+.nv-wov{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:6px 0 18px}
+.nv-wov>button{width:200px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:inherit;cursor:pointer;transition:transform .15s,background .15s}
+.nv-wov>button:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.nv-wov>button span{font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
