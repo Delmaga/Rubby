@@ -43,7 +43,7 @@ N.themes = {
   windows: { n: 'Style Windows', skin: 'win', font: "'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif", bar: { layout: 'centre', pos: 'bottom', size: 'm' }, look: { mode: 'dark', dark: { pri: '#1c1c1c', sec: '#202020' }, acc: '#4cc2ff', wall: { type: 'preset', i: 5 }, alpha: .84, blur: true, radius: 8 } },
   mac: { n: 'Style macOS', skin: 'mac', font: "-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',system-ui,sans-serif", bar: { layout: 'mac' }, look: { mode: 'dark', dark: { pri: '#1e1e22', sec: '#28282d' }, acc: '#0a84ff', wall: { type: 'preset', i: 6 }, alpha: .72, blur: true, radius: 12 } },
   linux: { n: 'Style Linux', skin: 'linux', font: "Ubuntu,Cantarell,'Noto Sans',system-ui,sans-serif", bar: { layout: 'ubuntu' }, look: { mode: 'dark', dark: { pri: '#1d1d20', sec: '#2a2a2e' }, acc: '#e95420', wall: { type: 'preset', i: 7 }, alpha: .95, blur: false, radius: 12 } },
-  minuit: { n: 'Rubby / Minuit', skin: 'rubby', look: { mode: 'dark', dark: { pri: '#070a16', sec: '#0d1226' }, acc: '#7c9cff', wall: { type: 'preset', i: 1 }, alpha: .7, blur: true, radius: 16 } }
+  minuit: { n: 'Rubby / Minuit', skin: 'rubby', bar: { layout: 'flottant', pos: 'bottom' }, look: { mode: 'dark', dark: { pri: '#070a16', sec: '#0d1226' }, acc: '#7c9cff', wall: { type: 'preset', i: 1 }, alpha: .7, blur: true, radius: 16 } }
 };
 /* thèmes retirés (Système, Rubby clair) : on passe sur Rubby / Minuit */
 N.on && N.on('booted', () => { try { const L = N.settings.data.look || {}; if (L.skin === 'systeme' || ['systeme', 'rose'].includes(L.theme)) N.applyTheme('minuit'); } catch (e) {} });

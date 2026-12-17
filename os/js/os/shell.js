@@ -38,7 +38,7 @@ function applyTheme() {
   set('--panel', N.rgba(m.pri, L.alpha)); set('--win', N.rgba(m.sec, Math.min(1, L.alpha + .06))); set('--solid', m.sec); set('--pri', m.pri);
   set('--line', light ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.1)'); set('--hov', light ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.08)'); set('--field', light ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.06)');
   set('--r', L.radius + 'px'); set('--ic', ICON[L.icon] + 'px'); set('--barh', barH() + 'px');
-  scr.style.fontFamily = L.font || N.os.font; scr.dataset.skin = L.skin || 'rubby'; scr.dataset.lay = s.bar.layout;
+  scr.style.fontFamily = L.font || N.os.font; scr.dataset.skin = L.skin || 'rubby'; scr.dataset.theme = L.theme || ''; scr.dataset.lay = s.bar.layout;
   scr.classList.toggle('nv-light', light); scr.classList.toggle('nv-noblur', !L.blur); scr.classList.toggle('nv-noanim', !L.anim || R.reduced); scr.classList.toggle('nv-noshadow', !L.shadow);
   q('nvWall').style.background = S.wallCSS(L.wall); scr.querySelectorAll('.nv-wall2').forEach(w => { w.style.background = q('nvWall').style.background; });
   q('nvBright').style.opacity = String(1 - s.display.bright);

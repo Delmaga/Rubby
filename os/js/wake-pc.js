@@ -36,19 +36,31 @@
     chan = a.sb.channel('rubby-wake-' + uid, { config: { broadcast: { self: false } } });
     chan.on('broadcast', { event: 'wake' }, async ({ payload: p }) => {
       if (!p || !p.mac) return; let me = ''; try { me = (await RN.info()).host; } catch (e) {}
-      if (p.host && me && p.host.toLowerCase() === me.toLowerCase()) return;   /* c'est moi qu'on veut allumer : je suis déjà allumé */
+      const mine = [me, last && last.host].filter(Boolean).map(x => String(x).toLowerCase());
+      if (p.host && mine.includes(String(p.host).toLowerCase())) {   /* c'est moi qu'on veut allumer : je tourne encore (écran éteint) → je me réveille vraiment */
+        try { if (RN.wake.phoneNow) await RN.wake.phoneNow(); const a2 = A(); if (a2 && a2.sb && a2.session) await a2.sb.storage.from('perso').upload(DEM(), new Blob([JSON.stringify({ host: me, at: Date.now(), done: Date.now() })], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); chan.send({ type: 'broadcast', event: 'awake', payload: { host: me, id: p.id } }); } catch (e) {}
+        return; }
       try { const n = await RN.wake.send(p.mac, p.ip, p.prefix); chan.send({ type: 'broadcast', event: 'sent', payload: { by: me || 'un PC Rubby', n, id: p.id } }); } catch (e) {}
     }).subscribe();
   }
   /* ---------- veille rallumable : au réveil automatique, le téléphone a-t-il demandé l'allumage ? ---------- */
   const DEM = () => A().session.user.id + '/.rubby/allumage-demande.json';
+  /* donne à Rubby (programme principal) un lien de lecture signé vers la demande : il pourra la lire au réveil même si la connexion a expiré */
+  async function shareDemUrl() { try { const a = A(); if (!a || !a.sb || !a.session || !RN.wake.demUrl || N.secondary) return;
+    let r = await a.sb.storage.from('perso').createSignedUrl(DEM(), 60 * 60 * 24 * 30);
+    if (r.error) { await a.sb.storage.from('perso').upload(DEM(), new Blob([JSON.stringify({ at: 0, done: 1 })], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); r = await a.sb.storage.from('perso').createSignedUrl(DEM(), 60 * 60 * 24 * 30); }
+    if (r.data && r.data.signedUrl) await RN.wake.demUrl(r.data.signedUrl); } catch (e) {} }
+  if (RN.wake.onSleeping) RN.wake.onSleeping(() => shareDemUrl());
+  /* Rubby a trouvé la demande tout seul : on la marque traitée et on prévient */
+  if (RN.wake.onPhone) RN.wake.onPhone(async j => { try { const a = A(); if (a && a.sb && a.session) await a.sb.storage.from('perso').upload(DEM(), new Blob([JSON.stringify(Object.assign({}, j, { done: Date.now() }))], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); } catch (e) {} N.notify({ title: 'Rallumé depuis ton téléphone', body: 'Ton PC Rubby est prêt 📱', app: 'allumage' }); });
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
   if (RN.wake.onCheck) RN.wake.onCheck(async sleptAt => {
     let me = ''; try { me = (last && last.host) || (await RN.info()).host || ''; } catch (e) {}
     const t0 = Date.now();
     while (Date.now() - t0 < 60000) {
       try {
         const a = A(); if (a && a.sb && a.session) {
-          const { data, error } = await a.sb.storage.from('perso').download(DEM());
+          const { data, error } = await withTimeout(a.sb.storage.from('perso').download(DEM()), 9000);
           if (!error) {
             let j = null; try { j = data ? JSON.parse(await data.text()) : null; } catch (e) {}
             const forMe = j && !j.done && j.at >= sleptAt - 5 * 60000 && (!j.host || !me || j.host.toLowerCase() === me.toLowerCase());
@@ -56,6 +68,8 @@
             RN.wake.decide(false); return;
           }
           if (error && /not.?found|404|Object not found/i.test(String(error.message || error.statusCode || ''))) { RN.wake.decide(false); return; }
+          /* après une longue veille, le jeton de connexion a expiré : on le renouvelle avant de réessayer */
+          if (error) { try { await a.sb.auth.refreshSession(); } catch (e) {} }
         }
       } catch (e) {}
       await new Promise(r => setTimeout(r, 4000));   /* le réseau revient après la veille : on réessaie */
@@ -63,7 +77,8 @@
     RN.wake.decide(false);
   });
   let last = null;
-  N.on('account', () => { const a = A(); if (a && a.profile && a.profile.active && a.profile.role !== 'guest') { setTimeout(() => refresh(false), 8000); relay(); } });
+  N.on('account', () => { const a = A(); if (a && a.profile && a.profile.active && a.profile.role !== 'guest') { setTimeout(() => refresh(false), 8000); relay(); setTimeout(shareDemUrl, 12000); } });
+  setInterval(shareDemUrl, 6 * 3600e3);
   setInterval(() => { const a = A(); if (a && a.session) refresh(true); }, 6 * 3600e3);
 
   /* ---------- appli ---------- */
@@ -111,21 +126,38 @@
           ${st ? `<section class="rbs-card"><div class="rbs-row"><div><b>🔌 Prise connectée · le plus simple</b><p class="nv-mut">${st.laptop ? '⚠️ Ce PC a une batterie (portable) : cette méthode ne marche pas, utilise plutôt la veille rallumable ci-dessous.' : 'Branche le PC sur une prise connectée Wi-Fi (ex. Tapo P110, type E). Depuis ton téléphone : coupe la prise, <b>attends 30 secondes</b>, rallume-la : le PC démarre. Active aussi l’ouverture de session automatique (Réglages du PC › Énergie).'}</p></div></div>
             ${st.laptop ? '' : `<div class="rbw-ck info"><i>i</i><span><b>Une seule fois dans le BIOS</b> ${st.board ? '(carte mère : ' + esc(st.board) + ')' : ''} : ${acTip(st.board)}</span></div>`}</section>` : ''}
           ${st ? `<section class="rbs-card"><div class="rbs-row"><div><b>Veille rallumable · sans box, sans matériel</b><p class="nv-mut">« Éteindre » met le PC en veille. Toutes les ${(st.smart && st.smart.min) || 5} min il se réveille quelques secondes (écran éteint) pour voir si tu as appuyé sur « ⚡ Allumer » sur ton téléphone : oui → il reste allumé, non → il se rendort. Marche en Wi-Fi comme en câble.</p></div>
-              <select class="nv-in" data-f="min" style="width:auto">${[3, 5, 10, 15, 30].map(m => `<option value="${m}" ${((st.smart && st.smart.min) || 5) === m ? 'selected' : ''}>toutes les ${m} min</option>`).join('')}</select>
+              <select class="nv-in" data-f="min" style="width:auto">${[1, 2, 3, 5, 10, 15, 30].map(m => `<option value="${m}" ${((st.smart && st.smart.min) || 5) === m ? 'selected' : ''}>${m === 1 ? 'toutes les minutes' : 'toutes les ' + m + ' min'}</option>`).join('')}</select>
               <button class="nv-btn sm ${st.smart && st.smart.on ? '' : 'pri'}" data-x="smart" ${busy ? 'disabled' : ''}>${st.smart && st.smart.on ? 'Désactiver' : 'Activer'}</button></div>
-              ${st.smart && st.smart.on ? `<div class="rbs-row"><div><b>Activée ✓</b><p class="nv-mut">Le bouton Éteindre de Rubby et du téléphone met maintenant le PC en veille rallumable.</p></div><button class="nv-btn sm" data-x="sleepnow">Mettre en veille maintenant</button></div>` : ''}</section>` : ''}
+              ${st.smart && st.smart.on ? `<div class="rbs-row"><div><b>Activée ✓</b><p class="nv-mut">Le bouton Éteindre de Rubby et du téléphone met maintenant le PC en veille rallumable.</p></div><button class="nv-btn sm" data-x="sleepnow">Mettre en veille maintenant</button><button class="nv-btn sm" data-x="vlog" style="margin-left:6px">Journal</button></div>` : ''}</section>` : ''}
+          ${RN.rlock ? `<section class="rbs-card" data-rl><div class="rbs-row"><div><b>🔒 Verrou Rubby au réveil</b><p class="nv-mut">Après une veille, Rubby demande ton code devant le PC. Depuis ton téléphone relié, la prise en main passe sans code.</p></div><span data-rlst class="nv-mut">…</span></div>
+            <div class="rbs-row" style="gap:6px;justify-content:flex-end"><button class="nv-btn sm" data-x="rlcode">Choisir mon code</button><button class="nv-btn sm" data-x="rltog">…</button><button class="nv-btn sm" data-x="rlnow">Tester (verrouiller)</button></div>
+            ${RN.wake && RN.wake.light ? `<div class="rbs-row"><div><b>Veille Rubby (écrans éteints)</b><p class="nv-mut">« Mettre en veille » éteint seulement les écrans et verrouille Rubby : le PC reste allumé, donc ton téléphone reprend la main tout de suite, sans mot de passe Windows. Consomme plus qu’une vraie veille.</p></div><input type="checkbox" data-lsl></div>` : ''}</section>` : ''}
           <section class="rbs-card"><div class="rbs-row"><div><b>Ta box</b><p class="nv-mut">Pour te donner la bonne méthode.</p></div><div class="rbw-box">${Object.entries(BOX).map(([k, b]) => `<button class="nv-btn sm ${box === k ? 'pri' : ''}" data-box="${k}">${b.n}</button>`).join('')}</div></div>
             ${box ? `<p class="rbw-tip">${BOX[box].t}</p>` : ''}</section>
           <section class="rbs-card"><div class="rbs-row"><div><b>Sur ton téléphone</b><p class="nv-mut">Rubby Mobile → bouton « ⚡ Allumer mon PC ». Si un autre appareil Rubby OS est allumé chez toi, c’est lui qui allume celui-ci, sans rien installer de plus.</p></div><button class="nv-btn sm" data-x="re">Revérifier</button></div></section>
         </div>`;
       };
+      /* changer la fréquence alors que la veille rallumable est active : on la réenregistre tout de suite */
+      async function rlDraw() { const c = win.body.querySelector('[data-rl]'); if (!c || !RN.rlock) return; try { const ls = c.querySelector('[data-lsl]'); if (ls) ls.checked = await RN.wake.light(); const r = await RN.rlock.get(); c.querySelector('[data-rlst]').textContent = r.on ? 'Activé ✓' : r.hasCode ? 'Désactivé' : 'Pas encore de code'; const t = c.querySelector('[data-x=rltog]'); t.textContent = r.on ? 'Désactiver' : 'Activer'; t.hidden = !r.hasCode; } catch (e) {} }
+      new MutationObserver(() => { const c = win.body.querySelector('[data-rl] [data-rlst]'); if (c && c.textContent === '…') rlDraw(); }).observe(win.body, { childList: true, subtree: true });
+      win.body.addEventListener('change', async e => { if (e.target.matches('[data-lsl]')) { const on = await RN.wake.light(e.target.checked); N.notify({ title: on ? 'Veille Rubby activée' : 'Vraie veille', body: on ? 'Mettre en veille éteindra les écrans, le PC reste joignable.' : 'Mettre en veille endort vraiment le PC.', app: 'allumage' }); return; }
+ const sel = e.target.closest('[data-f="min"]'); if (!sel || !st || !st.smart || !st.smart.on) return; const min = Number(sel.value) || 5; busy = true; draw();
+        try { st.smart = await RN.wake.smart(true, min); publish(st); N.notify({ title: 'Veille rallumable', body: min === 1 ? 'Le PC vérifiera chaque minute si tu veux l’allumer.' : 'Le PC vérifiera toutes les ' + min + ' minutes.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Veille rallumable', body: String(er.message || er).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), app: 'allumage' }); }
+        busy = false; draw(); });
       win.body.addEventListener('click', async e => {
         const b = e.target.closest('[data-box]'); if (b) { box = b.dataset.box; N.storage.set('wake.box', box); return draw(); }
         const x = e.target.closest('[data-x]'); if (!x) return;
         if (x.dataset.x === 'copy' && st && st.mac) { try { await navigator.clipboard.writeText(st.mac); N.notify({ title: 'Copié', body: st.mac, app: 'allumage' }); } catch (er) {} }
         if (x.dataset.x === 're') { st = null; draw(); st = await refresh(true); draw(); }
         if (x.dataset.x === 'smart') { const on = !(st.smart && st.smart.on), min = Number((win.body.querySelector('[data-f="min"]') || {}).value) || 5; busy = true; draw(); try { st.smart = await RN.wake.smart(on, min); publish(st); N.notify({ title: 'Veille rallumable', body: on ? 'Activée : « Éteindre » met le PC en veille rallumable.' : 'Désactivée.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Veille rallumable', body: clean(er), app: 'allumage' }); } busy = false; draw(); }
+        if (x.dataset.x === 'rlcode') { const ask = async t => { let v = null; await N.ui.dialog({ title: 'Verrou Rubby', html: `<p class="nv-mut" style="margin:0 0 8px">${t}</p><input class="nv-in" type="password" inputmode="numeric" maxlength="8" data-rlc style="width:100%;font-size:22px;letter-spacing:.3em;text-align:center">`, buttons: [{ l: 'Annuler', v: 0 }, { l: 'OK', v: 1, pri: true }], onOpen: o => { const i = o.querySelector('[data-rlc]'); i.focus(); i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, ''); v = i.value; }); } }).then(r => { if (!r) v = null; }); return v; };
+          const a1 = await ask('Choisis un code de 4 à 8 chiffres (tu le taperas devant le PC après une veille).'); if (!a1) return; if (!/^\d{4,8}$/.test(a1)) return N.notify({ title: 'Verrou Rubby', body: 'Le code doit faire 4 à 8 chiffres.' });
+          const a2 = await ask('Retape le même code pour confirmer.'); if (a2 !== a1) return N.notify({ title: 'Verrou Rubby', body: 'Les deux codes ne sont pas pareils.' });
+          try { await RN.rlock.set(a1, true); N.notify({ title: 'Verrou Rubby activé 🔒', body: 'Après une veille, ton code sera demandé devant le PC.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Verrou Rubby', body: String(er.message || er).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') }); } rlDraw(); }
+        if (x.dataset.x === 'rltog') { try { const s0 = await RN.rlock.get(); await RN.rlock.set(null, !s0.on); } catch (er) { N.notify({ title: 'Verrou Rubby', body: String(er.message || er).replace(/^Error invoking remote method '[^']+': (Error: )?/, '') }); } rlDraw(); }
+        if (x.dataset.x === 'rlnow') { const s0 = await RN.rlock.get(); if (!s0.on) return N.notify({ title: 'Verrou Rubby', body: 'Choisis d’abord ton code.' }); RN.rlock.now(); }
         if (x.dataset.x === 'sleepnow') RN.wake.sleepNow();
+        if (x.dataset.x === 'vlog' && RN.wake.log) { if (RN.wake.diag) { x.disabled = true; x.textContent = 'Analyse…'; try { await RN.wake.diag(); } catch (e) {} x.disabled = false; x.textContent = 'Journal'; } const t = await RN.wake.log(); N.ui && N.ui.dialog ? N.ui.dialog({ title: 'Journal de la veille rallumable', html: `<pre style="white-space:pre-wrap;font-size:12px;max-height:360px;overflow:auto;margin:0">${N.esc(t || 'Rien pour l’instant : mets le PC en veille puis demande l’allumage depuis le téléphone.')}</pre>`, buttons: [{ l: 'Fermer', v: 1 }] }) : alert(t); }
         if (x.dataset.x === 'prep') { busy = true; draw(); try { st = await RN.wake.prepare(); publish(st); N.notify({ title: 'Allumage à distance', body: st.ready ? 'C’est prêt ! Pense au réglage du BIOS (une seule fois).' : 'Réglé en partie : regarde les points restants.', app: 'allumage' }); } catch (er) { N.notify({ title: 'Allumage à distance', body: clean(er), app: 'allumage' }); } busy = false; draw(); }
       });
       draw(); st = await refresh(false); draw();

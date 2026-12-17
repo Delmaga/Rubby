@@ -9,7 +9,7 @@
    ========================================================================== */
 {
 const N = window.NOVA, R = window.RT;
-const on = () => N.settings.data && N.settings.data.look.skin === 'rubby';
+const on = () => N.settings.data && N.settings.data.look.skin === 'rubby' && N.settings.data.look.theme !== 'minuit';
 const anim = () => N.settings.get('look.anim') && !R.reduced;
 let gid = 0;
 

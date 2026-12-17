@@ -22,7 +22,7 @@
     launch(win) {
       const B = win.body;
       if (!RN || !RN.sec) { B.innerHTML = '<p style="padding:24px">Rubby Sécurité protège le PC sur lequel Rubby OS est installé : ouvre-le depuis ton PC.</p>'; return; }
-      let D = null, tab = 'checks', busy = '';
+      let D = null, AV = null, tab = 'checks', busy = '';
       B.innerHTML = '<div class="rsc"><header></header><nav></nav><main></main></div>';
       const H = B.querySelector('header'), NV = B.querySelector('nav'), M = B.querySelector('main');
       const msg = (t, err) => N.toast ? N.toast(t, err ? 'err' : '') : null;
@@ -36,7 +36,7 @@
           <div class="rsc-act">${fixable.length ? `<button class="nv-btn pri" data-all ${busy ? 'disabled' : ''}>🛡️ Tout corriger (${fixable.length})</button>` : ''}<button class="nv-btn" data-re ${busy ? 'disabled' : ''}>🔄 Analyser à nouveau</button><button class="nv-btn" data-lock>🔒 Verrouiller maintenant</button><button class="nv-btn" data-scan ${busy ? 'disabled' : ''}>🦠 Analyse antivirus</button></div>
           ${busy ? `<p class="rsc-busy">⏳ ${esc(busy)} — accepte la fenêtre Windows « Contrôle de compte d’utilisateur » si elle apparaît.</p>` : ''}</div>`;
       };
-      const nav = () => { NV.innerHTML = [['checks', 'Contrôles'], ['ports', 'Ports ouverts'], ['startup', 'Démarrage'], ['tips', 'Bons réflexes']].map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join(''); };
+      const nav = () => { NV.innerHTML = [['checks', 'Contrôles'], ['av', 'Antivirus'], ['ports', 'Ports ouverts'], ['startup', 'Démarrage'], ['tips', 'Bons réflexes']].map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join(''); };
       const body = () => {
         if (!D) { M.innerHTML = ''; return; }
         if (tab === 'checks') {
@@ -44,6 +44,15 @@
           M.innerHTML = list.map(c => `<div class="rsc-c ${c.ok ? 'ok' : ''}"><span class="rsc-i">${c.ok ? '✅' : c.sev === 'critique' ? '⛔' : '⚠️'}</span><div><b>${esc(c.l)}</b>${c.ok ? '' : `<small>${esc(c.why)}</small>`}</div>
             ${c.ok ? '' : `<em style="background:${SEV[c.sev][1]}">${SEV[c.sev][0]}</em>`}${c.fix ? `<button class="nv-btn pri" data-fix="${c.fix}" ${busy ? 'disabled' : ''}>Corriger</button>` : ''}${c.open ? `<button class="nv-btn" data-open="${c.open}">Ouvrir le réglage</button>` : ''}</div>`).join('') +
             `<p class="nv-mut rsc-note">Les corrections ne touchent qu’aux réglages de sécurité de Windows et demandent ton autorisation. Le chiffrement du disque, l’isolation du noyau et Secure Boot se règlent à la main (Rubby ouvre la bonne page) car ils peuvent demander un redémarrage ou une clé de récupération.</p>`;
+        } else if (tab === 'av') {
+          const A = AV; const t = d => d ? new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'jamais';
+          if (!A) { M.innerHTML = '<p class="nv-mut">Lecture de Microsoft Defender…</p>'; if (RN.sec.av) RN.sec.av().then(r => { AV = r; if (tab === 'av') body(); }); return; }
+          if (A.err) { M.innerHTML = `<p class="nv-mut">${esc(A.err)}</p>`; return; }
+          const row = (ok, l, d) => `<div class="rsc-c ${ok ? 'ok' : ''}"><span class="rsc-i">${ok ? '✅' : '⚠️'}</span><div><b>${l}</b><small>${d}</small></div></div>`;
+          const old = A.sig && Date.now() - new Date(A.sig) > 3 * 864e5;
+          M.innerHTML = row(A.on, 'Antivirus Microsoft Defender', A.on ? 'Actif' : 'Désactivé (ou remplacé par un autre antivirus)') + row(A.rt, 'Protection en temps réel', A.rt ? 'Chaque fichier est vérifié à l’ouverture' : 'Désactivée : les virus ne sont plus bloqués à l’ouverture') + row(!old, 'Définitions de virus', 'Mises à jour le ' + t(A.sig)) + row(!!A.quick, 'Dernière analyse rapide', t(A.quick)) + row(A.tamper, 'Protection contre les falsifications', A.tamper ? 'Un virus ne peut pas couper l’antivirus' : 'Désactivée')
+            + `<div class="rsc-act" style="margin:14px 0"><button class="nv-btn pri" data-avscan ${A.scanning ? 'disabled' : ''}>${A.scanning ? '⏳ Analyse en cours…' : '🔍 Analyse rapide'}</button><button class="nv-btn" data-avup>⬇️ Mettre à jour les définitions</button><button class="nv-btn" data-open="defender">Ouvrir Sécurité Windows</button></div>`
+            + `<h3 style="margin:16px 0 8px">Menaces trouvées récemment</h3>` + (A.threats.length ? `<table class="rsc-t"><tr><th>Menace</th><th>Date</th><th>Traitée</th></tr>${A.threats.map(x => `<tr><td>${esc(x.name || '?')}<br><small class="nv-mut">${esc((x.path || '').slice(0, 90))}</small></td><td>${t(x.at)}</td><td>${/true/i.test(x.res) ? '✅' : '⚠️'}</td></tr>`).join('')}</table>` : '<p class="nv-mut">Aucune menace trouvée récemment. 👍</p>');
         } else if (tab === 'ports') {
           const L = D.raw.listen || [];
           M.innerHTML = `<p class="nv-mut">Programmes qui attendent des connexions depuis le réseau. Le pare-feu bloque ceux que tu n’as pas autorisés ; un programme inconnu ici mérite d’être vérifié.</p>` + (L.length ? `<table class="rsc-t"><tr><th>Port</th><th>Programme</th><th></th></tr>${L.map(p => `<tr><td>${p.port}</td><td>${esc(p.proc)}</td><td>${[135, 139, 445, 3389, 5985].includes(+p.port) ? '<em class="w">Port sensible</em>' : ''}</td></tr>`).join('')}</table>` : '<p>Aucun port ouvert vers le réseau. 👍</p>');
@@ -57,7 +66,10 @@
       const draw = () => { head(); nav(); body(); };
       const run = async (label, fn) => { if (busy) return; busy = label; draw(); try { D = await fn(); msg('✔ ' + label + ' : terminé'); } catch (e) { msg((e.message || String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true); } busy = ''; draw(); };
       const load = async force => { try { D = await RN.sec.audit(force); } catch (e) { M.innerHTML = `<p class="rba-err">${esc(e.message)}</p>`; } draw(); };
-      B.addEventListener('click', e => {
+      B.addEventListener('click', async e => {
+        if (e.target.closest('[data-avscan]')) { AV = Object.assign({}, AV, { scanning: true }); body(); msg('Analyse rapide lancée : ça prend quelques minutes, tu peux continuer à utiliser le PC.'); try { await RN.sec.avScan(); } catch (er) {} AV = null; if (tab === 'av') body(); return; }
+        if (e.target.closest('[data-avup]')) { msg('Mise à jour des définitions…'); try { await RN.sec.avUpdate(); msg('✔ Définitions à jour'); } catch (er) { msg('Mise à jour impossible', true); } AV = null; if (tab === 'av') body(); return; }
+
         const t = e.target.closest('button'); if (!t) return;
         if (t.dataset.t) { tab = t.dataset.t; draw(); }
         else if (t.dataset.fix) run('Correction', () => RN.sec.fix(t.dataset.fix));

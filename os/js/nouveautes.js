@@ -4,8 +4,12 @@
    ========================================================================== */
 (function () {
   const N = window.NOVA, RN = window.rubbyNative || {}; if (!N || !RN.pc) return;
-  const esc = N.esc, ED = 'decembre-2026j';
+  const esc = N.esc, ED = 'decembre-2026m';
   const L = [
+    ['🦠', 'Antivirus dans Rubby Sécurité', 'Nouvel onglet Antivirus : état de Microsoft Defender, analyse rapide, mise à jour des définitions et menaces trouvées.', () => N.launch('rubbysecu')],
+    ['🌌', 'Minuit tout neuf', 'Le thème Rubby / Minuit a une aurore qui bouge doucement, des étoiles, une barre en verre et des fenêtres qui s’ouvrent en douceur.', () => N.applyTheme('minuit')],
+    ['🫧', 'macOS en verre', 'Le style macOS passe en « verre liquide » comme sur iPhone : dock, menus et fenêtres transparents.', () => N.applyTheme('mac')],
+    ['🔒', 'Verrou Rubby au réveil', 'Après une veille, Rubby demande ton code devant le PC. Depuis ton téléphone relié, la prise en main passe sans code. Réglage dans l’appli Allumage.', () => N.launch('allumage')],
     ['🎨', 'Thèmes simplifiés', 'Rubby / Minuit (par défaut), Windows, macOS et Linux. Les thèmes Système et Rubby clair sont retirés.', () => N.launch('settings')],
     ['💻', 'Terminal = le vrai CMD', 'L’appli Terminal ouvre maintenant l’invite de commandes de Windows, avec onglets et Claude Code.', () => N.launch('pcterm', { kind: 'cmd' })],
     ['✳', 'Claude Code dans Rubby', 'Nouvelle Invite de commandes : un vrai terminal (PowerShell, CMD) avec onglets, et le bouton « Claude Code » (installation officielle en un clic). Clic droit sur un dossier › « Lancer Claude Code ici ».', () => N.launch('pcterm', { kind: 'claude' })],
