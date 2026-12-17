@@ -228,7 +228,17 @@ setInterval(async () => {
     if (vPrev) { const dt = (r.timestamp - vPrev.timestamp) / 1000; const kb = (r.bytesReceived - vPrev.bytesReceived) * 8 / 1000 / dt; RC.vstat = Math.round(r.framesPerSecond || (r.framesDecoded - vPrev.framesDecoded) / dt) + ' i/s · ' + (kb >= 1000 ? (kb / 1000).toFixed(1) + ' Mb/s' : Math.round(kb) + ' kb/s'); }
     vPrev = r; } }); } catch (e) {}
 }, 2000);
-RL.on('stream', s => { const v = document.getElementById('rcVid'); if (!v) return; v.srcObject = s || null; v.muted = RC.muted; if (s) v.play().catch(() => {}); RC.streaming = !!s; rcOverlay(); });
+RL.on('stream', s => { const v = document.getElementById('rcVid'); if (!v) return; v.srcObject = s || null; v.muted = RC.muted; if (s) v.play().catch(() => {}); RC.streaming = !!s; rcOverlay(); })
+/* écran tout noir pendant plusieurs secondes : en général l'écran de verrouillage de Windows (protégé, il ne se filme pas) → on explique */
+{ let blackN = 0, hintShown = false; const cv = document.createElement('canvas'); cv.width = 32; cv.height = 18; const cx = cv.getContext('2d', { willReadFrequently: true });
+  setInterval(() => { const v = document.getElementById('rcVid'); if (!v || !RC.streaming || !RL.online || v.readyState < 2 || document.hidden) { blackN = 0; return; }
+    try { cx.drawImage(v, 0, 0, 32, 18); const d = cx.getImageData(0, 0, 32, 18).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); blackN = m < 12 ? blackN + 1 : 0; } catch (e) { return; }
+    const box = document.getElementById('rcBlack');
+    if (blackN >= 4 && !hintShown) { hintShown = true; const b = document.createElement('div'); b.id = 'rcBlack'; b.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;z-index:5;padding:12px 14px;border-radius:14px;background:rgba(20,20,28,.92);color:#fff;font-size:13px;line-height:1.45;box-shadow:0 10px 30px #0008';
+      b.innerHTML = '<b>Écran tout noir ?</b><br>C’est sûrement l’écran de verrouillage de Windows : il est protégé, ton téléphone ne peut ni le voir ni le toucher. Pour l’éviter : sur le PC, appli <b>Allumage</b> › « Prise en main après une veille » (une fois, devant le PC), ou active la <b>veille Rubby</b>. <button style="margin-left:6px;border:0;border-radius:8px;padding:4px 10px;background:#ffffff22;color:#fff" data-x>OK</button>';
+      b.querySelector('[data-x]').onclick = () => b.remove(); const host = document.getElementById('rview'); if (host) host.appendChild(b); }
+    if (blackN === 0 && box) { box.remove(); hintShown = false; }
+  }, 1500); };
 RL.on('error', m => toast('PC : ' + (m.msg || 'erreur')));
 
 function startPoll() { if (RL.cfg) RL.connect(); }
