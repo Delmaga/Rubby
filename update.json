@@ -1,15 +1,20 @@
 {
- "version": "2.4.9",
- "file": "RubbyOS-Setup-2.4.9.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.4.9.exe",
- "size": 86656457,
+ "version": "2.5.0",
+ "file": "RubbyOS-Setup-2.5.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.0.exe",
+ "size": 86667366,
  "mandatory": true,
  "notes": [
-  "🗣️ « Redémarre le PC », « mets mon PC en veille », « comment va mon PC », « mon PC est sécurisé ? » : Rubby comprend",
-  "🔒 « Verrouille mon PC » utilise ton code Rubby"
+  "🗣️ Rubby : « montre mon bureau », « active / coupe le Wi-Fi », « cherche mes photos de… »"
  ],
- "sha256": "33a3b9474731e0a0dcc4f72acc4b2e60da174bca13e29c84061a06224f98f922",
+ "sha256": "c0816b351470e14e6ef9df154260e937c3981333825d736d674ce8c1f401457e",
  "history": [
+  {
+   "version": "2.5.0",
+   "notes": [
+    "🗣️ Rubby : « montre mon bureau », « active / coupe le Wi-Fi », « cherche mes photos de… »"
+   ]
+  },
   {
    "version": "2.4.9",
    "notes": [
@@ -265,13 +270,6 @@
    "notes": [
     "🐞 Invite de commandes / Claude Code : le terminal s’ouvre enfin sous Windows",
     "📝 Allumage › Journal : diagnostic complet de la veille rallumable"
-   ]
-  },
-  {
-   "version": "1.95.0",
-   "notes": [
-    "⚡ Veille rallumable : vérification possible toutes les minutes (Allumage › fréquence)",
-    "😴 Sans demande du téléphone, le PC se rendort en quelques secondes"
    ]
   }
  ]
