@@ -358,5 +358,8 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const T = {}; ['redemarrer', 'veille', 'infos_pc', 'securite', 'ouvrir_appli'].forEach(k => T[k] = { desc: k, run: async () => 'ok' }); const B = RubbyBrain.create({ store: mkStore(), tools: T }); const a = async x => ((await B.ask(x, {})).actions || []).map(y => y.outil).join();
     t('« redémarre le pc » → redémarrer (pas ouvrir)', (await a('redémarre le pc')) === 'redemarrer'); t('« mets mon pc en veille » → veille', (await a('mets mon pc en veille')) === 'veille'); t('« comment va mon pc » → infos', (await a('comment va mon pc')) === 'infos_pc'); }
 
+  { const T = {}; ['allumer_pc', 'prise_en_main', 'pc_allume', 'ouvrir_appli'].forEach(k => T[k] = { desc: k, run: async () => 'ok' }); const B = RubbyBrain.create({ store: mkStore(), tools: T }); const a = async x => ((await B.ask(x, {})).actions || []).map(y => y.outil).join();
+    t('« allume mon pc » → allumage', (await a('allume mon pc')) === 'allumer_pc'); t('« prends la main sur mon pc » → prise en main', (await a('prends la main sur mon pc')) === 'prise_en_main'); t('« mon pc est allumé ? » → état', (await a('mon pc est allumé ?')) === 'pc_allume'); t('« démarre fortnite » → ouvrir', (await a('démarre fortnite')) === 'ouvrir_appli'); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();
