@@ -1,12 +1,11 @@
 {
- "version": "2.3.1",
- "file": "RubbyOS-Setup-2.3.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.1.exe",
- "size": 86674876,
+ "version": "2.3.2",
+ "file": "RubbyOS-Setup-2.3.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.2.exe",
+ "size": 86670720,
  "mandatory": true,
  "notes": [
-  "📚 Rubby connaît les grands personnages (Einstein, Napoléon, Marie Curie…)",
-  "🎮 On peut sortir d’un jeu avec Rubby en parlant normalement"
+  "📱 Allumage : une carte claire « Prise en main après une veille » avec le bouton pour régler Windows en un clic"
  ],
- "sha256": "32c6a369a9326f63832c21be688225c18e66bda9a5cd45d7b1ce0e2e75535b5f"
+ "sha256": "155408addcc03ba6abce40ada97e039436670555feb8e92773613c19384dfe76"
 }
