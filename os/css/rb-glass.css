@@ -36,3 +36,9 @@
 #nvScreen[data-skin="mac"].nv-noblur .nv-dock,#nvScreen[data-skin="mac"].nv-noblur .nv-bar.menubar,#nvScreen[data-skin="mac"].nv-noblur .nv-win{backdrop-filter:none;-webkit-backdrop-filter:none}
 #nvScreen[data-skin="mac"].nv-noblur .nv-dock{background:rgba(40,40,46,.92)!important}
 #nvScreen[data-skin="mac"].nv-light .nv-win{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.2)),rgba(246,246,250,.66)!important}
+
+/* Launchpad : grandes icônes, pas de « Récents » ni de barre d’utilisateur */
+#nvScreen[data-skin="mac"] .nv-start.full .nv-sg ~ h6,#nvScreen[data-skin="mac"] .nv-start.full .nv-sg ~ .nv-sl,#nvScreen[data-skin="mac"] .nv-start.full .nv-sf{display:none!important}
+#nvScreen[data-skin="mac"] .nv-start.full{background:rgba(20,20,26,.35)!important;border:0!important;box-shadow:none!important}
+#nvScreen[data-skin="mac"] .nv-start.full .nv-sh h6{opacity:0}
+#nvScreen[data-skin="mac"] .nv-start.full #nvSearch{max-width:260px;margin:0 auto;display:block;border-radius:10px!important;text-align:center}
