@@ -1,12 +1,12 @@
 {
- "version": "1.95.0",
- "file": "RubbyOS-Setup-1.95.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.95.0.exe",
- "size": 86657495,
+ "version": "1.96.0",
+ "file": "RubbyOS-Setup-1.96.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.96.0.exe",
+ "size": 86646555,
  "mandatory": true,
  "notes": [
-  "⚡ Veille rallumable : vérification possible toutes les minutes (Allumage › fréquence)",
-  "😴 Sans demande du téléphone, le PC se rendort en quelques secondes"
+  "🐞 Invite de commandes / Claude Code : le terminal s’ouvre enfin sous Windows",
+  "📝 Allumage › Journal : diagnostic complet de la veille rallumable"
  ],
- "sha256": "780c4898eb61ebbad843f95a601759684986a4fcfe27738c4f3931e5c64a623e"
+ "sha256": "cc12250b906851060b73a96b8794681e9bea16f4def0fdd52e975b8fb2b5547c"
 }
