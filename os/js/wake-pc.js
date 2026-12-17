@@ -52,7 +52,9 @@
     if (r.data && r.data.signedUrl) await RN.wake.demUrl(r.data.signedUrl); } catch (e) {} }
   if (RN.wake.onSleeping) RN.wake.onSleeping(() => shareDemUrl());
   /* Rubby a trouvé la demande tout seul : on la marque traitée et on prévient */
-  if (RN.wake.onPhone) RN.wake.onPhone(async j => { try { const a = A(); if (a && a.sb && a.session) await a.sb.storage.from('perso').upload(DEM(), new Blob([JSON.stringify(Object.assign({}, j, { done: Date.now() }))], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); } catch (e) {} N.notify({ title: 'Rallumé depuis ton téléphone', body: 'Ton PC Rubby est prêt 📱', app: 'allumage' }); });
+  /* prévient le téléphone : « ton PC est allumé, tu peux prendre la main » (même si la page d'allumage est fermée) */
+  const tellPhone = async () => { for (let i = 0; i < 6; i++) { const a = A(); if (a && a.sb && a.session) { try { const uid = a.session.user.id; let me = ''; try { me = (await RN.info()).host || ''; } catch (e) {} const ch = a.sb.channel('rubby-alert-' + uid, { config: { broadcast: { self: false } } }); ch.subscribe(s2 => { if (s2 === 'SUBSCRIBED') { ch.send({ type: 'broadcast', event: 'awake', payload: { host: me, at: Date.now() } }); setTimeout(() => { try { a.sb.removeChannel(ch); } catch (e) {} }, 3000); } }); } catch (e) {} return; } await new Promise(r => setTimeout(r, 5000)); } };
+  if (RN.wake.onPhone) RN.wake.onPhone(async j => { tellPhone(); try { const a = A(); if (a && a.sb && a.session) await a.sb.storage.from('perso').upload(DEM(), new Blob([JSON.stringify(Object.assign({}, j, { done: Date.now() }))], { type: 'application/json' }), { upsert: true, cacheControl: '0' }); } catch (e) {} N.notify({ title: 'Rallumé depuis ton téléphone', body: 'Ton PC Rubby est prêt 📱', app: 'allumage' }); });
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
   if (RN.wake.onCheck) RN.wake.onCheck(async sleptAt => {
     let me = ''; try { me = (last && last.host) || (await RN.info()).host || ''; } catch (e) {}
