@@ -44,3 +44,7 @@
 #nvScreen[data-theme="minuit"]:not(.nv-noanim) .nv-win.nv-closing{animation:mnClose .2s cubic-bezier(.4,0,1,1) forwards!important}
 @keyframes mnClose{to{opacity:0;transform:scale(.94) translateY(6px);filter:blur(4px)}}
 #nvScreen[data-theme="minuit"] .nv-start:not(.full){border-radius:20px!important;border:1px solid rgba(150,175,255,.18)!important;background:linear-gradient(180deg,rgba(22,28,56,.82),rgba(10,14,32,.88))!important;box-shadow:0 30px 70px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)!important}
+
+/* économie : pas d'aurore animée si les animations sont coupées, ou quand une fenêtre occupe tout l'écran */
+#nvScreen[data-theme="minuit"] .nv-wall::after{will-change:transform}
+#nvScreen[data-theme="minuit"].nv-noanim .nv-wall::after,#nvScreen[data-theme="minuit"].nv-noanim .nv-wall::before,#nvScreen[data-theme="minuit"]:has(.nv-win.nv-max:not(.nv-min)) .nv-wall::after,#nvScreen[data-theme="minuit"]:has(.nv-win.nv-max:not(.nv-min)) .nv-wall::before{animation:none}
