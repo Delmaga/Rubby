@@ -1,11 +1,12 @@
 {
- "version": "2.2.3",
- "file": "RubbyOS-Setup-2.2.3.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.3.exe",
- "size": 86681382,
+ "version": "2.2.4",
+ "file": "RubbyOS-Setup-2.2.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.4.exe",
+ "size": 86665926,
  "mandatory": true,
  "notes": [
-  "🧠 Rubby en sait plus (jeux vidéo, sport, questions perso)"
+  "🪟 Menu Démarrer façon Windows 11",
+  "🌌 Minuit : menus et fermeture animés"
  ],
- "sha256": "027a10f0d4de36229a4c572d0dc82e693d50656500e14d7d1439954e1e0b04d6"
+ "sha256": "add658ccd5646b27d6d8dfc54ad48f0458b40aa7b09bb445249925435df5cbb2"
 }
