@@ -1,15 +1,20 @@
 {
- "version": "2.5.5",
- "file": "RubbyOS-Setup-2.5.5.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.5.exe",
- "size": 86718269,
+ "version": "2.5.6",
+ "file": "RubbyOS-Setup-2.5.6.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.6.exe",
+ "size": 86683449,
  "mandatory": true,
  "notes": [
-  "🍎 macOS : Launchpad plein écran, grandes icônes",
-  "🌙 Veille rallumable plus fiable"
+  "⚡ « Allume mon PC » à Rubby sur ton tel : elle ouvre directement l’allumage"
  ],
- "sha256": "22c71492a9ad933fb19191a8c018d5ea2bd1257e96f785c5fc8e8c35dde7ace0",
+ "sha256": "87e132a61cccc65aaa1c5d3728929048f95e6ab3011c8796fd8d8f72034deb3e",
  "history": [
+  {
+   "version": "2.5.6",
+   "notes": [
+    "⚡ « Allume mon PC » à Rubby sur ton tel : elle ouvre directement l’allumage"
+   ]
+  },
   {
    "version": "2.5.5",
    "notes": [
@@ -264,12 +269,6 @@
    "version": "2.0.2",
    "notes": [
     "🔓 « Demander la connexion au réveil » : Rubby lit enfin le vrai réglage de Windows (il était caché)"
-   ]
-  },
-  {
-   "version": "2.0.1",
-   "notes": [
-    "🐞 Veille rallumable : s’active à nouveau sans demander d’autorisation à Windows"
    ]
   }
  ]
