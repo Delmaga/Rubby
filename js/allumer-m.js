@@ -94,6 +94,8 @@
     };
   }
   window.RubbyWake = { open };
+  /* « allume mon PC » demandé à Rubby : on ouvre directement la page d'allumage */
+  if (location.hash === '#allumer') { history.replaceState(null, '', location.pathname + location.search); const go = () => (M.uid && M.uid() ? open() : setTimeout(go, 800)); setTimeout(go, 1200); }
 
   /* bouton central : allumé → prendre la main ; éteint → l'allumer */
   window.togglePower = function () {
