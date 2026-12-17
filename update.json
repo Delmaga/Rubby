@@ -1,11 +1,12 @@
 {
- "version": "2.2.5",
- "file": "RubbyOS-Setup-2.2.5.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.5.exe",
- "size": 86661020,
+ "version": "2.2.6",
+ "file": "RubbyOS-Setup-2.2.6.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.6.exe",
+ "size": 86642093,
  "mandatory": true,
  "notes": [
-  "🛡️ Rubby refuse le piratage et t’aide à récupérer tes comptes"
+  "🪟 Explorateur façon Windows 11",
+  "🍎 macOS : icônes du bureau rangées à droite"
  ],
- "sha256": "2d2001f8b0f7b4fa05d1db53fc2cb865ecf982cd68b8c48b49a66d520c0383ef"
+ "sha256": "130fec10f77ccae4c900579ba05f81f4dac2147236d3adb34ce9673c4639a00b"
 }
