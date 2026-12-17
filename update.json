@@ -1,11 +1,11 @@
 {
- "version": "2.2.7",
- "file": "RubbyOS-Setup-2.2.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.7.exe",
- "size": 86660422,
+ "version": "2.2.8",
+ "file": "RubbyOS-Setup-2.2.8.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.8.exe",
+ "size": 86649446,
  "mandatory": true,
  "notes": [
-  "🛍️ Boutique : plus de notes ni de captures inventées"
+  "🚨 Verrou Rubby : si quelqu’un se trompe de code 3 fois, ton téléphone est prévenu"
  ],
- "sha256": "6a29dccb85214f1f33afb4650c838f1a937ff49aa5cdc3a2aa3779f4bf5cafa3"
+ "sha256": "0fdc29cfa19b9e5f52701c3e12f638ea9ac0a446d892bb06d762ad357e8b78d2"
 }
