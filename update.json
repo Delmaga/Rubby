@@ -1,14 +1,20 @@
 {
- "version": "2.6.2",
- "file": "RubbyOS-Setup-2.6.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.2.exe",
- "size": 86673181,
+ "version": "2.6.3",
+ "file": "RubbyOS-Setup-2.6.3.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.3.exe",
+ "size": 86672203,
  "mandatory": true,
  "notes": [
-  "🧑‍💻 Console Dev : un compte « que des commandes », hors-ligne, accès complet. Tape « dev » dans le terminal, ou « Console Dev » sur l’écran de connexion. Code perso, shell réel + commandes Rubby."
+  "🔒 Console Dev réservée à l’administrateur : seul le compte admin peut créer le code, et l’entrée reste cachée tant qu’elle n’est pas configurée"
  ],
- "sha256": "8daa1171d5d2298cbb057934652d2e440710c5a63277b672d3096cc3108ab635",
+ "sha256": "e6368676dfa6f18b07baed48d8820c3bfec149fdda55ecfee3ee90a7551b3646",
  "history": [
+  {
+   "version": "2.6.3",
+   "notes": [
+    "🔒 Console Dev réservée à l’administrateur : seul le compte admin peut créer le code, et l’entrée reste cachée tant qu’elle n’est pas configurée"
+   ]
+  },
   {
    "version": "2.6.2",
    "notes": [
@@ -262,14 +268,6 @@
     "🦠 Rubby Sécurité : onglet Antivirus (analyse rapide, mises à jour, menaces)",
     "🔧 Minuit : les fenêtres ont bien leur fond",
     "🛍️ Boutique : plus de fausses notes"
-   ]
-  },
-  {
-   "version": "2.2.0",
-   "notes": [
-    "🌌 Minuit tout neuf (aurore animée, barre en verre)",
-    "🫧 macOS en verre liquide (dock, menus, fenêtres)",
-    "🌙 Veille Rubby en option"
    ]
   }
  ]
