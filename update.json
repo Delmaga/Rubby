@@ -1,11 +1,11 @@
 {
- "version": "2.0.1",
- "file": "RubbyOS-Setup-2.0.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.0.1.exe",
- "size": 86647540,
+ "version": "2.0.2",
+ "file": "RubbyOS-Setup-2.0.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.0.2.exe",
+ "size": 86650436,
  "mandatory": true,
  "notes": [
-  "🐞 Veille rallumable : s’active à nouveau sans demander d’autorisation à Windows"
+  "🔓 « Demander la connexion au réveil » : Rubby lit enfin le vrai réglage de Windows (il était caché)"
  ],
- "sha256": "4c658ed03d1a322ac51fc9657a38cf4470b368f94c594d10da353d44845736ff"
+ "sha256": "f48b33f41cf551b82307d0bbd6216720de00c9ff1c2e6e7650ae77fac7c00b87"
 }
