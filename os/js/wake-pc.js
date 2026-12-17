@@ -19,7 +19,7 @@
   let lastSig = '';
   async function publish(st) {
     const a = A(); if (!a || !a.sb || !a.session || N.secondary || !st || !st.mac) return;
-    const card = { smart: st.smart || null, host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, laptop: st.laptop, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), ver: await RN.info().then(i => i.version || '').catch(() => ''), light: !!(await (RN.wake.light ? RN.wake.light().catch(() => false) : false)), winLock: RN.pc && RN.pc.wakeLock ? await RN.pc.wakeLock().then(r => r && typeof r.on === 'boolean' ? r.on : null).catch(() => null) : null, at: Date.now() };
+    const card = { smart: st.smart || null, host: st.host, mac: st.mac, ip: st.ip, prefix: st.prefix, gw: st.gw, wired: st.wired, ready: st.ready, board: st.board, laptop: st.laptop, checks: st.checks.map(c => ({ id: c.id, ok: c.ok })), ver: await RN.info().then(i => i.version || '').catch(() => ''), light: !!(await (RN.wake.light ? RN.wake.light().catch(() => false) : false)), rlock: RN.rlock ? await RN.rlock.get().then(r => !!(r && r.on)).catch(() => null) : null, winLock: RN.pc && RN.pc.wakeLock ? await RN.pc.wakeLock().then(r => r && typeof r.on === 'boolean' ? r.on : null).catch(() => null) : null, at: Date.now() };
     const sig = JSON.stringify(Object.assign({}, card, { at: 0 })); if (sig === lastSig) return;
     let all = { pcs: {} };
     try { const { data } = await a.sb.storage.from('perso').download(path()); if (data) { const j = JSON.parse(await data.text()); if (j && j.pcs) all = j; } } catch (e) {}
