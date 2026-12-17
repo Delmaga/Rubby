@@ -42,7 +42,7 @@
         if (tab === 'checks') {
           const order = { critique: 0, haute: 1, moyenne: 2 }, list = D.checks.slice().sort((a, b) => a.ok - b.ok || order[a.sev] - order[b.sev]);
           M.innerHTML = list.map(c => `<div class="rsc-c ${c.ok ? 'ok' : ''}"><span class="rsc-i">${c.ok ? '✅' : c.sev === 'critique' ? '⛔' : '⚠️'}</span><div><b>${esc(c.l)}</b>${c.ok ? '' : `<small>${esc(c.why)}</small>`}</div>
-            ${c.ok ? '' : `<em style="background:${SEV[c.sev][1]}">${SEV[c.sev][0]}</em>`}${c.fix ? `<button class="nv-btn pri" data-fix="${c.fix}" ${busy ? 'disabled' : ''}>Corriger</button>` : ''}${c.open ? `<button class="nv-btn" data-open="${c.open}">Ouvrir le réglage</button>` : ''}</div>`).join('') +
+            ${c.ok ? '' : `<em style="background:${SEV[c.sev][1]}">${SEV[c.sev][0]}</em>`}${c.fix ? `<button class="nv-btn pri" data-fix="${c.fix}" ${busy ? 'disabled' : ''}>Corriger</button>` : ''}${c.open ? `<button class="nv-btn" data-open="${c.open}">Ouvrir le réglage</button>` : ''}${c.app && !c.ok ? `<button class="nv-btn pri" data-app="${c.app}">Régler</button>` : ''}</div>`).join('') +
             `<p class="nv-mut rsc-note">Les corrections ne touchent qu’aux réglages de sécurité de Windows et demandent ton autorisation. Le chiffrement du disque, l’isolation du noyau et Secure Boot se règlent à la main (Rubby ouvre la bonne page) car ils peuvent demander un redémarrage ou une clé de récupération.</p>`;
         } else if (tab === 'av') {
           const A = AV; const t = d => d ? new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'jamais';
@@ -65,8 +65,12 @@
       };
       const draw = () => { head(); nav(); body(); };
       const run = async (label, fn) => { if (busy) return; busy = label; draw(); try { D = await fn(); msg('✔ ' + label + ' : terminé'); } catch (e) { msg((e.message || String(e)).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true); } busy = ''; draw(); };
-      const load = async force => { try { D = await RN.sec.audit(force); } catch (e) { M.innerHTML = `<p class="rba-err">${esc(e.message)}</p>`; } draw(); };
+      const load = async force => { try { D = await RN.sec.audit(force);
+          /* contrôles Rubby : verrou avec code, et mot de passe au réveil coupé sans verrou */
+          if (D && RN.rlock) { const rl = await RN.rlock.get().catch(() => null), wl = RN.pc && RN.pc.wakeLock ? await RN.pc.wakeLock().catch(() => null) : null; D = Object.assign({}, D, { checks: D.checks.filter(c => !/^rubby-/.test(c.id)).concat([{ id: 'rubby-lock', l: 'Verrou Rubby avec ton code', ok: !!(rl && rl.on), sev: wl && wl.on === false ? 'critique' : 'haute', why: wl && wl.on === false ? 'Windows ne demande plus de mot de passe au réveil : sans code Rubby, n’importe qui devant le PC peut l’utiliser.' : 'Après une veille, Rubby demande ton code devant le PC (ton téléphone passe sans code).', app: 'allumage' }]) }); }
+        } catch (e) { M.innerHTML = `<p class="rba-err">${esc(e.message)}</p>`; } draw(); };
       B.addEventListener('click', async e => {
+        const ap = e.target.closest('[data-app]'); if (ap) { N.launch(ap.dataset.app); return; }
         if (e.target.closest('[data-avscan]')) { AV = Object.assign({}, AV, { scanning: true }); body(); msg('Analyse rapide lancée : ça prend quelques minutes, tu peux continuer à utiliser le PC.'); try { await RN.sec.avScan(); } catch (er) {} AV = null; if (tab === 'av') body(); return; }
         if (e.target.closest('[data-avup]')) { msg('Mise à jour des définitions…'); try { await RN.sec.avUpdate(); msg('✔ Définitions à jour'); } catch (er) { msg('Mise à jour impossible', true); } AV = null; if (tab === 'av') body(); return; }
 
