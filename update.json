@@ -1,11 +1,12 @@
 {
- "version": "1.94.0",
- "file": "RubbyOS-Setup-1.94.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.94.0.exe",
- "size": 86633669,
+ "version": "1.95.0",
+ "file": "RubbyOS-Setup-1.95.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-1.95.0.exe",
+ "size": 86657495,
  "mandatory": true,
  "notes": [
-  "⚡ Allumer depuis le téléphone : si le PC dort à moitié (écran éteint), il se rallume tout de suite"
+  "⚡ Veille rallumable : vérification possible toutes les minutes (Allumage › fréquence)",
+  "😴 Sans demande du téléphone, le PC se rendort en quelques secondes"
  ],
- "sha256": "2fd9e06f1a716b1d2e8d5b9f82e2f3ce480e811f74160a386da5096e00fef814"
+ "sha256": "780c4898eb61ebbad843f95a601759684986a4fcfe27738c4f3931e5c64a623e"
 }
