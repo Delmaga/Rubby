@@ -1,13 +1,12 @@
 {
- "version": "2.3.4",
- "file": "RubbyOS-Setup-2.3.4.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.4.exe",
- "size": 86668913,
+ "version": "2.3.5",
+ "file": "RubbyOS-Setup-2.3.5.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.5.exe",
+ "size": 86705765,
  "mandatory": true,
  "notes": [
-  "📐 Rubby t’aide en cours : formules de maths, phrases en anglais, brevet",
-  "⚽ Elle retient ton équipe préférée",
-  "🌌 Minuit : l’aurore se met en pause quand une fenêtre est en plein écran"
+  "🔒 « Verrouiller » depuis le téléphone utilise le verrou Rubby (tu peux toujours reprendre la main)",
+  "🛍️ L’appli Store s’appelle maintenant Boutique"
  ],
- "sha256": "8a30b08980293069aa997c245d15bb9abd8e1802797d4f713dd9819c18b41a40"
+ "sha256": "8fa6007e76cad6bb3764bc0c4ca028c9eae83a42075f7e8344b27c7a085288a0"
 }
