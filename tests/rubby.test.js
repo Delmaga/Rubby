@@ -334,5 +334,8 @@ const mkStore = (mem = {}) => ({ mem, get: (k, d) => k in mem ? JSON.parse(JSON.
   { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => (await B.ask(x, {})).dit;
     t('ciel bleu', /lumière/.test(await k('pourquoi le ciel est bleu ?'))); t('planètes', /8 planètes/.test(await k('combien de planètes il y a'))); t('conjugaison', /nous mangeons/.test(await k('conjugue manger au présent'))); }
 
+  { const B = RubbyBrain.create({ store: mkStore(), tools: {} }); const k = async x => (await B.ask(x, {})).dit;
+    t('poème original', /\n.*\n/.test(await k('écris moi un poème sur la neige'))); t('révisions', /révis/i.test(await k('aide moi à réviser l’histoire'))); t('veille Rubby expliquée', /écrans/.test(await k('c’est quoi la veille rubby ?'))); }
+
   console.log(`\nRubby : ${ok} tests réussis, ${ko} échoué(s)`); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(ko ? 1 : 0);
 })();

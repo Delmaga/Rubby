@@ -1,0 +1,8 @@
+/* dossiers pleins, aux couleurs de chaque système */
+#nvScreen .pcf-it[data-drop-dir] .pcf-ic svg path{fill:color-mix(in srgb,currentColor 30%,transparent)}
+#nvScreen[data-skin="win"] .pcf-it[data-drop-dir] .pcf-ic{color:#e8a92c}
+#nvScreen[data-skin="win"] .pcf-it[data-drop-dir] .pcf-ic svg path{fill:#ffcf4d;stroke:#d99a1e;stroke-width:1.2}
+#nvScreen[data-skin="mac"] .pcf-it[data-drop-dir] .pcf-ic{color:#3aa0e8}
+#nvScreen[data-skin="mac"] .pcf-it[data-drop-dir] .pcf-ic svg path{fill:#6cc4f5;stroke:#3aa0e8;stroke-width:1.1}
+#nvScreen[data-skin="linux"] .pcf-it[data-drop-dir] .pcf-ic{color:#c2461a}
+#nvScreen[data-skin="linux"] .pcf-it[data-drop-dir] .pcf-ic svg path{fill:#ec7445;stroke:#c2461a;stroke-width:1.1}
