@@ -76,10 +76,12 @@ function place(items) {
   let list = items.slice();
   if (a === 'nom') list.sort((x, y) => (x.trash - y.trash) || N.vfs.display(x.name, x.node).localeCompare(N.vfs.display(y.name, y.node), 'fr'));
   if (a === 'type') list.sort((x, y) => (x.trash - y.trash) || N.vfs.typeLabel(x.node).localeCompare(N.vfs.typeLabel(y.node), 'fr') || x.name.localeCompare(y.name, 'fr'));
-  const xy = (c, r) => ({ x: A.x + 8 + c * g.w, y: A.y + r * g.h });
+  /* macOS : les icônes du bureau se rangent à droite, comme sur un Mac */
+  const R2L = N.settings.get('look.skin') === 'mac';
+  const xy = (c, r) => ({ x: R2L ? A.x + A.w - 8 - (c + 1) * g.w : A.x + 8 + c * g.w, y: A.y + r * g.h });
   if (a === 'libre' || a === 'grille') list.forEach(it => {
     const p = POS[keyOf(it)]; if (!p) return;
-    let c = Math.max(0, Math.round((p.x - A.x - 8) / g.w)), r = Math.min(rows - 1, Math.max(0, Math.round((p.y - A.y) / g.h)));
+    let c = Math.max(0, Math.round((R2L ? A.x + A.w - 8 - g.w - p.x : p.x - A.x - 8) / g.w)), r = Math.min(rows - 1, Math.max(0, Math.round((p.y - A.y) / g.h)));
     if (a === 'libre') { taken.add(c + ':' + r); out[keyOf(it)] = { x: Math.min(N.W - g.w, Math.max(A.x, p.x)), y: Math.min(A.y + A.h - g.h + 20, Math.max(A.y, p.y)) }; return; }
     while (taken.has(c + ':' + r)) { r++; if (r >= rows) { r = 0; c++; } }
     taken.add(c + ':' + r); out[keyOf(it)] = xy(c, r);

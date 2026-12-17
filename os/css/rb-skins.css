@@ -21,3 +21,13 @@
 #nvScreen[data-skin="win"] .nv-start .nv-sg .nv-ai{width:32px!important;height:32px!important}
 #nvScreen[data-skin="win"] .nv-start .nv-sq>svg{position:absolute;left:46px;top:40px;width:16px;height:16px;z-index:1;opacity:.75}
 #nvScreen[data-skin="win"] .nv-start #nvSearch{padding-left:38px!important;width:100%!important}
+
+/* ---------- Style Windows : Explorateur façon Windows 11 (barre de commandes plate) ---------- */
+#nvScreen[data-skin="win"] .pcf-tools .nv-btn,#nvScreen[data-skin="win"] .pcf-tools select{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:4px!important}
+#nvScreen[data-skin="win"] .pcf-tools .nv-btn:hover,#nvScreen[data-skin="win"] .pcf-tools select:hover{background:rgba(255,255,255,.06)!important}
+#nvScreen[data-skin="win"].nv-light .pcf-tools .nv-btn:hover{background:rgba(0,0,0,.05)!important}
+#nvScreen[data-skin="win"] .pcf-tools{border-bottom:1px solid rgba(255,255,255,.06)}
+#nvScreen[data-skin="win"] .pcf-path{border-radius:4px!important}
+#nvScreen[data-skin="win"] .pcf-it{border-radius:4px!important}
+#nvScreen[data-skin="win"] .pcf-it:hover{background:rgba(255,255,255,.05)!important}
+#nvScreen[data-skin="win"] .pcf-it.sel,#nvScreen[data-skin="win"] .pcf-it.on{background:rgba(96,165,250,.18)!important;outline:1px solid rgba(96,165,250,.35)}
