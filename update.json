@@ -1,12 +1,11 @@
 {
- "version": "2.2.6",
- "file": "RubbyOS-Setup-2.2.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.6.exe",
- "size": 86642093,
+ "version": "2.2.7",
+ "file": "RubbyOS-Setup-2.2.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.2.7.exe",
+ "size": 86660422,
  "mandatory": true,
  "notes": [
-  "🪟 Explorateur façon Windows 11",
-  "🍎 macOS : icônes du bureau rangées à droite"
+  "🛍️ Boutique : plus de notes ni de captures inventées"
  ],
- "sha256": "130fec10f77ccae4c900579ba05f81f4dac2147236d3adb34ce9673c4639a00b"
+ "sha256": "6a29dccb85214f1f33afb4650c838f1a937ff49aa5cdc3a2aa3779f4bf5cafa3"
 }
