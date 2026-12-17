@@ -1,11 +1,11 @@
 {
- "version": "2.3.8",
- "file": "RubbyOS-Setup-2.3.8.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.8.exe",
- "size": 86663802,
+ "version": "2.3.9",
+ "file": "RubbyOS-Setup-2.3.9.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.3.9.exe",
+ "size": 86674550,
  "mandatory": true,
  "notes": [
-  "💡 Rubby t’explique Rubby OS : fond d’écran, thèmes, widgets, Wi-Fi, son, manette…"
+  "⬆️ Les mises à jour s’installent toutes seules quand tu mets le PC en veille ou que tu l’éteins (Rubby se remet en veille juste après)"
  ],
- "sha256": "3ed6ce631d7dfd3787951e3c543a629ee2ab71001ffa0dcf0a08aa51067f1752"
+ "sha256": "cc9e4b97929c5cb85160a2ce10104130eaa3325e9d612d7a05989ef8a90590f0"
 }
