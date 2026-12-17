@@ -1,14 +1,22 @@
 {
- "version": "2.5.3",
- "file": "RubbyOS-Setup-2.5.3.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.3.exe",
- "size": 86677272,
+ "version": "2.5.4",
+ "file": "RubbyOS-Setup-2.5.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.4.exe",
+ "size": 86685766,
  "mandatory": true,
  "notes": [
-  "📚 Rubby connaît plein de choses pour l’école : histoire, géo, SVT, physique"
+  "📱 Rubby te prévient une fois s’il reste un réglage pour piloter ton PC depuis ton tel après une veille",
+  "🔧 Quiz d’anglais corrigé"
  ],
- "sha256": "30456ee39cead900535430e0f484ba7eb2de7fc854fae2d21532a51435234af1",
+ "sha256": "04521c999441a9428d82872386a1cee71e73d66b740fb6bc4faebeaa6a61ff73",
  "history": [
+  {
+   "version": "2.5.4",
+   "notes": [
+    "📱 Rubby te prévient une fois s’il reste un réglage pour piloter ton PC depuis ton tel après une veille",
+    "🔧 Quiz d’anglais corrigé"
+   ]
+  },
   {
    "version": "2.5.3",
    "notes": [
@@ -263,13 +271,6 @@
     "⚡ Veille rallumable renforcée : deux réveils indépendants (le PC ne peut plus rester endormi si l’un saute)",
     "😴 « Veille » depuis le téléphone utilise aussi la veille rallumable",
     "📝 Le journal note l’état de la tâche de réveil à chaque réveil"
-   ]
-  },
-  {
-   "version": "1.99.1",
-   "notes": [
-    "🔓 « Demander la connexion au réveil » décoché : Rubby coupe aussi le verrouillage dynamique et l’écran de veille protégé de Windows",
-    "📝 Journal : affiche tous les verrous de Windows et chaque Éteindre / Veille demandé"
    ]
   }
  ]
