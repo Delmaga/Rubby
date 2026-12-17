@@ -1,14 +1,20 @@
 {
- "version": "2.6.0",
- "file": "RubbyOS-Setup-2.6.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.0.exe",
- "size": 86685083,
+ "version": "2.6.1",
+ "file": "RubbyOS-Setup-2.6.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.1.exe",
+ "size": 86692531,
  "mandatory": true,
  "notes": [
-  "🛰️ RubbyOS Remote Access : tape « !RubbyOS » dans le terminal → lanceur, commande d’accès, analyse, licence RubbyID, puis validation sur ton téléphone"
+  "⌨️ Terminal à distance : ton téléphone (mode Dev) peut lancer de vraies commandes PowerShell/cmd sur ce PC"
  ],
- "sha256": "6415120d3b6e7b0aae39a377c345c6ea828d136abe4a964a3184abc62cc1e8d7",
+ "sha256": "5315c7c2b0e4c1e5d94b45b832bc8145053c53efa3c881bdd2616dc8c27e6039",
  "history": [
+  {
+   "version": "2.6.1",
+   "notes": [
+    "⌨️ Terminal à distance : ton téléphone (mode Dev) peut lancer de vraies commandes PowerShell/cmd sur ce PC"
+   ]
+  },
   {
    "version": "2.6.0",
    "notes": [
@@ -264,12 +270,6 @@
    "version": "2.1.2",
    "notes": [
     "🌙 Nouveau : Veille Rubby (écrans éteints, PC joignable sans mot de passe Windows) — en option dans Allumage"
-   ]
-  },
-  {
-   "version": "2.1.1",
-   "notes": [
-    "🔧 « Mot de passe au réveil » : si Windows refuse, Rubby demande l’autorisation administrateur"
    ]
   }
  ]
