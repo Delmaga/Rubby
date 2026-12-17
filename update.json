@@ -1,14 +1,20 @@
 {
- "version": "2.6.1",
- "file": "RubbyOS-Setup-2.6.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.1.exe",
- "size": 86692531,
+ "version": "2.6.2",
+ "file": "RubbyOS-Setup-2.6.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.2.exe",
+ "size": 86673181,
  "mandatory": true,
  "notes": [
-  "⌨️ Terminal à distance : ton téléphone (mode Dev) peut lancer de vraies commandes PowerShell/cmd sur ce PC"
+  "🧑‍💻 Console Dev : un compte « que des commandes », hors-ligne, accès complet. Tape « dev » dans le terminal, ou « Console Dev » sur l’écran de connexion. Code perso, shell réel + commandes Rubby."
  ],
- "sha256": "5315c7c2b0e4c1e5d94b45b832bc8145053c53efa3c881bdd2616dc8c27e6039",
+ "sha256": "8daa1171d5d2298cbb057934652d2e440710c5a63277b672d3096cc3108ab635",
  "history": [
+  {
+   "version": "2.6.2",
+   "notes": [
+    "🧑‍💻 Console Dev : un compte « que des commandes », hors-ligne, accès complet. Tape « dev » dans le terminal, ou « Console Dev » sur l’écran de connexion. Code perso, shell réel + commandes Rubby."
+   ]
+  },
   {
    "version": "2.6.1",
    "notes": [
@@ -264,12 +270,6 @@
     "🌌 Minuit tout neuf (aurore animée, barre en verre)",
     "🫧 macOS en verre liquide (dock, menus, fenêtres)",
     "🌙 Veille Rubby en option"
-   ]
-  },
-  {
-   "version": "2.1.2",
-   "notes": [
-    "🌙 Nouveau : Veille Rubby (écrans éteints, PC joignable sans mot de passe Windows) — en option dans Allumage"
    ]
   }
  ]
