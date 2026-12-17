@@ -1,14 +1,20 @@
 {
- "version": "2.5.0",
- "file": "RubbyOS-Setup-2.5.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.0.exe",
- "size": 86667366,
+ "version": "2.5.1",
+ "file": "RubbyOS-Setup-2.5.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.1.exe",
+ "size": 86668969,
  "mandatory": true,
  "notes": [
-  "🗣️ Rubby : « montre mon bureau », « active / coupe le Wi-Fi », « cherche mes photos de… »"
+  "✂️ « Fais une capture d’écran » : Rubby ouvre l’outil de capture"
  ],
- "sha256": "c0816b351470e14e6ef9df154260e937c3981333825d736d674ce8c1f401457e",
+ "sha256": "dc45cba34a992fe8851655a5d9d3108f34ba279f8b9a4e9affe8cc8d4077a2ad",
  "history": [
+  {
+   "version": "2.5.1",
+   "notes": [
+    "✂️ « Fais une capture d’écran » : Rubby ouvre l’outil de capture"
+   ]
+  },
   {
    "version": "2.5.0",
    "notes": [
@@ -263,13 +269,6 @@
    "version": "1.97.0",
    "notes": [
     "⚡ Veille rallumable : la tâche de réveil de Windows est enfin créée correctement (elle manquait), et recréée toute seule si elle disparaît"
-   ]
-  },
-  {
-   "version": "1.96.0",
-   "notes": [
-    "🐞 Invite de commandes / Claude Code : le terminal s’ouvre enfin sous Windows",
-    "📝 Allumage › Journal : diagnostic complet de la veille rallumable"
    ]
   }
  ]
