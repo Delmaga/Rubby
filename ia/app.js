@@ -76,7 +76,7 @@
   function chips() { const C = $('chips'); if (!C) return; const m = store.get('mind', {}) || {}, last = (brain.history().slice().reverse().find(h => h.r === 'a') || {}).t || '';
     let L; if (m.game && m.game.type === 'quiz') L = [['⏹️ Stop', 'stop']]; else if (m.game) L = [['🤷 Je donne ma langue', 'je sais pas'], ['⏹️ Stop', 'stop']];
     else if (m.offer || /(je continue|une autre|tu en veux un autre|je cherche pour toi|tu veux que je cherche|je t’en dis plus|on en refait une|tu veux un rappel)\s*\?/i.test(last)) L = [['👍 Oui', 'oui'], ['👎 Non merci', 'non merci']];
-    else { const I = IDEES.slice().sort(() => Math.random() - .5); L = I.slice(0, 4); }
+    else { const I = IDEES.slice().sort(() => Math.random() - .5); L = [['⚡ Mon PC', 'mon pc est allumé ?']].concat(I.slice(0, 3)); }
     C.innerHTML = L.map(([l, v]) => `<button type="button" data-say="${esc(v)}">${esc(l)}</button>`).join(''); }
   $('chips') && ($('chips').onclick = e => { const b = e.target.closest('[data-say]'); if (b) send(b.dataset.say); });
   $('f').onsubmit = e => { e.preventDefault(); send(inp.value); };
