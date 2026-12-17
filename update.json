@@ -1,13 +1,11 @@
 {
- "version": "2.0.0",
- "file": "RubbyOS-Setup-2.0.0.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.0.0.exe",
- "size": 86659234,
+ "version": "2.0.1",
+ "file": "RubbyOS-Setup-2.0.1.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.0.1.exe",
+ "size": 86647540,
  "mandatory": true,
  "notes": [
-  "⚡ Veille rallumable renforcée : deux réveils indépendants (le PC ne peut plus rester endormi si l’un saute)",
-  "😴 « Veille » depuis le téléphone utilise aussi la veille rallumable",
-  "📝 Le journal note l’état de la tâche de réveil à chaque réveil"
+  "🐞 Veille rallumable : s’active à nouveau sans demander d’autorisation à Windows"
  ],
- "sha256": "eda805c69624c8a45661fc53f66c2814a6b1fd7994f4e8f500afd04e009f2d87"
+ "sha256": "4c658ed03d1a322ac51fc9657a38cf4470b368f94c594d10da353d44845736ff"
 }
