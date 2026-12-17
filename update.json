@@ -1,11 +1,11 @@
 {
- "version": "2.0.2",
- "file": "RubbyOS-Setup-2.0.2.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.0.2.exe",
- "size": 86650436,
+ "version": "2.1.0",
+ "file": "RubbyOS-Setup-2.1.0.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.1.0.exe",
+ "size": 86643630,
  "mandatory": true,
  "notes": [
-  "🔓 « Demander la connexion au réveil » : Rubby lit enfin le vrai réglage de Windows (il était caché)"
+  "🔒 Nouveau : verrou Rubby au réveil — ton code devant le PC, et ton téléphone relié passe sans code"
  ],
- "sha256": "f48b33f41cf551b82307d0bbd6216720de00c9ff1c2e6e7650ae77fac7c00b87"
+ "sha256": "fc889d7361b15fa5ec5ae74f4cf2cccb4b24d23ef8a26f54508838b26714a718"
 }
