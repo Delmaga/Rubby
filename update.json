@@ -1,14 +1,22 @@
 {
- "version": "2.5.1",
- "file": "RubbyOS-Setup-2.5.1.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.1.exe",
- "size": 86668969,
+ "version": "2.5.2",
+ "file": "RubbyOS-Setup-2.5.2.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.5.2.exe",
+ "size": 86713170,
  "mandatory": true,
  "notes": [
-  "✂️ « Fais une capture d’écran » : Rubby ouvre l’outil de capture"
+  "📱 Ton téléphone affiche « Prêt pour ce soir ? » : veille rallumable, écran noir, code Rubby",
+  "🔋 Animations en pause pendant le verrou Rubby (moins de consommation)"
  ],
- "sha256": "dc45cba34a992fe8851655a5d9d3108f34ba279f8b9a4e9affe8cc8d4077a2ad",
+ "sha256": "0736ead3f6cd6436147e5ae7525995141c279f617400a2658164f5b0624d58cc",
  "history": [
+  {
+   "version": "2.5.2",
+   "notes": [
+    "📱 Ton téléphone affiche « Prêt pour ce soir ? » : veille rallumable, écran noir, code Rubby",
+    "🔋 Animations en pause pendant le verrou Rubby (moins de consommation)"
+   ]
+  },
   {
    "version": "2.5.1",
    "notes": [
@@ -263,12 +271,6 @@
    "version": "1.98.0",
    "notes": [
     "🖥️ Allumage depuis le téléphone : l’écran se rallume tout seul pour que tu puisses prendre la main"
-   ]
-  },
-  {
-   "version": "1.97.0",
-   "notes": [
-    "⚡ Veille rallumable : la tâche de réveil de Windows est enfin créée correctement (elle manquait), et recréée toute seule si elle disparaît"
    ]
   }
  ]
