@@ -95,6 +95,7 @@
       L.push(light ? '✅ Veille Rubby activée : le PC reste joignable' : wl && wl.on === false ? '✅ Pas de mot de passe Windows au réveil' : '⚠️ Windows demande ton mot de passe au réveil : appli Allumage › « Prise en main après une veille »');
       L.push(rl && rl.on ? '✅ Verrou Rubby avec ton code' : '⚠️ Pas de code Rubby : choisis-en un dans l’appli Allumage');
       const ok = smart && (light || (wl && wl.on === false)) && rl && rl.on; return (ok ? 'Tout est prêt ! 🎉\n' : 'Presque ! Il reste à régler :\n') + L.join('\n'); } },
+    capture_ecran: { desc: 'ouvre l’outil de capture d’écran du PC', run: async () => { if (!RN.snip || !RN.snip.start) throw new Error('Uniquement sur le PC.'); await RN.snip.start(); return 'Sélectionne la zone à capturer ✂️'; } },
     bureau: { desc: 'réduit toutes les fenêtres pour montrer le bureau', run: async () => { if (!N.wm || !N.wm.showDesktop) throw new Error('Impossible ici.'); N.wm.showDesktop(); return 'Voilà ton bureau 🖥️'; } },
     wifi_on: { desc: 'allume le Wi-Fi du PC', run: async () => { if (!RN.pc) throw new Error('Uniquement sur le PC.'); await RN.pc.radio('wifi', true); return 'Wi-Fi allumé 📶'; } },
     wifi_off: { danger: 1, desc: 'coupe le Wi-Fi du PC (le téléphone ne pourra plus le joindre s’il n’a pas de câble)', run: async () => { if (!RN.pc) throw new Error('Uniquement sur le PC.'); await RN.pc.radio('wifi', false); return 'Wi-Fi coupé.'; } },

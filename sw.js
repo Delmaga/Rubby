@@ -1,5 +1,5 @@
 /* Service worker Rubby : réseau d'abord (toujours la dernière version), cache pour le hors-ligne */
-const CACHE='rubby-v236';
+const CACHE='rubby-v237';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
