@@ -1,17 +1,22 @@
 {
- "version": "2.6.7",
- "file": "RubbyOS-Setup-2.6.7.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.7.exe",
- "size": 86694050,
+ "version": "2.6.9",
+ "file": "RubbyOS-Setup-2.6.9.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.9.exe",
+ "size": 86668888,
  "mandatory": true,
  "notes": [
-  "Console Dev : commandes admin pour gérer les comptes (users, user <login> role/on/off/password/2fa).",
-  "Un intrus qui tente le mode dev tombe sur un escape-game qui tourne en rond et ne débloque jamais rien.",
-  "Au bout : il faut le vrai triptyque code Dev + 2FA + Face ID/empreinte.",
-  "Les commandes admin réutilisent le serveur rubby-admin (jamais de mot de passe exposé)."
+  "Nouvelle icone « Console Dev » directement dans le menu (categorie Outils) : plus besoin du terminal pour l ouvrir.",
+  "Coherence du code d installation admin cote bureau."
  ],
- "sha256": "6a35da79fb8fcd28ce45a44e42143e9ac9e6a76da8dee7c51832d2e0bf0bf4ea",
+ "sha256": "f72810e2070bddb6076f90a541720d0b064de127c55b832b9fc9dbd87e39276c",
  "history": [
+  {
+   "version": "2.6.9",
+   "notes": [
+    "Nouvelle icone « Console Dev » directement dans le menu (categorie Outils) : plus besoin du terminal pour l ouvrir.",
+    "Coherence du code d installation admin cote bureau."
+   ]
+  },
   {
    "version": "2.6.7",
    "notes": [
@@ -274,12 +279,6 @@
    "notes": [
     "🪟 Explorateur façon Windows 11",
     "🍎 macOS : icônes du bureau rangées à droite"
-   ]
-  },
-  {
-   "version": "2.2.5",
-   "notes": [
-    "🛡️ Rubby refuse le piratage et t’aide à récupérer tes comptes"
    ]
   }
  ]
