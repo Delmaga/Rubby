@@ -1,14 +1,28 @@
 {
- "version": "2.6.3",
- "file": "RubbyOS-Setup-2.6.3.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.3.exe",
- "size": 86672203,
+ "version": "2.6.4",
+ "file": "RubbyOS-Setup-2.6.4.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.4.exe",
+ "size": 86694644,
  "mandatory": true,
  "notes": [
-  "🔒 Console Dev réservée à l’administrateur : seul le compte admin peut créer le code, et l’entrée reste cachée tant qu’elle n’est pas configurée"
+  "Mode Jeu renforcé : quand tu joues en plein écran, Rubby ne touche plus à rien.",
+  "Fini le cmd qui clignote en pleine partie (toutes les tâches de fond se mettent en pause).",
+  "Ton jeu ne se fait plus voler le focus : il ne saute plus sur l'autre écran et ne passe plus en arrière-plan.",
+  "Le verrou d'inactivité ne se déclenche plus pendant que tu joues (même à la manette).",
+  "Les petits widgets (musique, appel) se rangent pendant le jeu et quand une appli est devant."
  ],
- "sha256": "e6368676dfa6f18b07baed48d8820c3bfec149fdda55ecfee3ee90a7551b3646",
+ "sha256": "5b477a7116bdb8721a66fee0962790dbac497d9c97357caa2540fcab2dd83920",
  "history": [
+  {
+   "version": "2.6.4",
+   "notes": [
+    "Mode Jeu renforcé : quand tu joues en plein écran, Rubby ne touche plus à rien.",
+    "Fini le cmd qui clignote en pleine partie (toutes les tâches de fond se mettent en pause).",
+    "Ton jeu ne se fait plus voler le focus : il ne saute plus sur l'autre écran et ne passe plus en arrière-plan.",
+    "Le verrou d'inactivité ne se déclenche plus pendant que tu joues (même à la manette).",
+    "Les petits widgets (musique, appel) se rangent pendant le jeu et quand une appli est devant."
+   ]
+  },
   {
    "version": "2.6.3",
    "notes": [
@@ -260,14 +274,6 @@
    "notes": [
     "📁 Dossiers pleins aux couleurs de Windows, macOS et Linux",
     "✍️ Rubby écrit des poèmes et t’aide à réviser"
-   ]
-  },
-  {
-   "version": "2.2.1",
-   "notes": [
-    "🦠 Rubby Sécurité : onglet Antivirus (analyse rapide, mises à jour, menaces)",
-    "🔧 Minuit : les fenêtres ont bien leur fond",
-    "🛍️ Boutique : plus de fausses notes"
    ]
   }
  ]
