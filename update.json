@@ -1,18 +1,26 @@
 {
- "version": "2.6.4",
- "file": "RubbyOS-Setup-2.6.4.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.4.exe",
- "size": 86694644,
+ "version": "2.6.5",
+ "file": "RubbyOS-Setup-2.6.5.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.5.exe",
+ "size": 86685682,
  "mandatory": true,
  "notes": [
-  "Mode Jeu renforcé : quand tu joues en plein écran, Rubby ne touche plus à rien.",
-  "Fini le cmd qui clignote en pleine partie (toutes les tâches de fond se mettent en pause).",
-  "Ton jeu ne se fait plus voler le focus : il ne saute plus sur l'autre écran et ne passe plus en arrière-plan.",
-  "Le verrou d'inactivité ne se déclenche plus pendant que tu joues (même à la manette).",
-  "Les petits widgets (musique, appel) se rangent pendant le jeu et quand une appli est devant."
+  "Glisser-déposer : sors un fichier de Rubby vers Discord, Chrome ou un mail (vrai drag Windows).",
+  "Compte Développeur : créé par Rubby avec un code généré, rangé dans un fichier RUBBY-CODE-DEV.txt que toi seul retrouves.",
+  "Terminal du téléphone : accessible sur TOUS les comptes, mais verrouillé par ton code Dev (jamais ouvert à tout le monde).",
+  "0 interface pour le compte Dev : que des commandes, fonctionne hors-ligne."
  ],
- "sha256": "5b477a7116bdb8721a66fee0962790dbac497d9c97357caa2540fcab2dd83920",
+ "sha256": "c6d5c5f2981100e7329e65d023f11a9cd0c5e468ccf2fd94c82e3501dfdca605",
  "history": [
+  {
+   "version": "2.6.5",
+   "notes": [
+    "Glisser-déposer : sors un fichier de Rubby vers Discord, Chrome ou un mail (vrai drag Windows).",
+    "Compte Développeur : créé par Rubby avec un code généré, rangé dans un fichier RUBBY-CODE-DEV.txt que toi seul retrouves.",
+    "Terminal du téléphone : accessible sur TOUS les comptes, mais verrouillé par ton code Dev (jamais ouvert à tout le monde).",
+    "0 interface pour le compte Dev : que des commandes, fonctionne hors-ligne."
+   ]
+  },
   {
    "version": "2.6.4",
    "notes": [
@@ -267,13 +275,6 @@
    "version": "2.2.3",
    "notes": [
     "🧠 Rubby en sait plus (jeux vidéo, sport, questions perso)"
-   ]
-  },
-  {
-   "version": "2.2.2",
-   "notes": [
-    "📁 Dossiers pleins aux couleurs de Windows, macOS et Linux",
-    "✍️ Rubby écrit des poèmes et t’aide à réviser"
    ]
   }
  ]
