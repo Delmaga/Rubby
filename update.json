@@ -1,17 +1,26 @@
 {
- "version": "2.6.6",
- "file": "RubbyOS-Setup-2.6.6.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.6.exe",
- "size": 86660776,
+ "version": "2.6.7",
+ "file": "RubbyOS-Setup-2.6.7.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.7.exe",
+ "size": 86694050,
  "mandatory": true,
  "notes": [
-  "Compte Développeur : double authentification TOTP (Google Authenticator) en plus du code.",
-  "À la 1re ouverture, Rubby génère ton code Dev ET ta clé TOTP, et les range dans RUBBY-CODE-DEV.txt.",
-  "Les fois suivantes : code Dev + code à 6 chiffres de ton appli d'authentification.",
-  "Moteur TOTP standard (RFC 6238), vérifié contre les codes officiels."
+  "Console Dev : commandes admin pour gérer les comptes (users, user <login> role/on/off/password/2fa).",
+  "Un intrus qui tente le mode dev tombe sur un escape-game qui tourne en rond et ne débloque jamais rien.",
+  "Au bout : il faut le vrai triptyque code Dev + 2FA + Face ID/empreinte.",
+  "Les commandes admin réutilisent le serveur rubby-admin (jamais de mot de passe exposé)."
  ],
- "sha256": "b04487eca5a28ba326e0ce4628bd4c4b3e21011a6902c01fcdc0a151129464ab",
+ "sha256": "6a35da79fb8fcd28ce45a44e42143e9ac9e6a76da8dee7c51832d2e0bf0bf4ea",
  "history": [
+  {
+   "version": "2.6.7",
+   "notes": [
+    "Console Dev : commandes admin pour gérer les comptes (users, user <login> role/on/off/password/2fa).",
+    "Un intrus qui tente le mode dev tombe sur un escape-game qui tourne en rond et ne débloque jamais rien.",
+    "Au bout : il faut le vrai triptyque code Dev + 2FA + Face ID/empreinte.",
+    "Les commandes admin réutilisent le serveur rubby-admin (jamais de mot de passe exposé)."
+   ]
+  },
   {
    "version": "2.6.6",
    "notes": [
@@ -271,13 +280,6 @@
    "version": "2.2.5",
    "notes": [
     "🛡️ Rubby refuse le piratage et t’aide à récupérer tes comptes"
-   ]
-  },
-  {
-   "version": "2.2.4",
-   "notes": [
-    "🪟 Menu Démarrer façon Windows 11",
-    "🌌 Minuit : menus et fermeture animés"
    ]
   }
  ]
