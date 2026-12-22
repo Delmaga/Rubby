@@ -1,15 +1,22 @@
 {
- "version": "2.6.9",
- "file": "RubbyOS-Setup-2.6.9.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.9.exe",
- "size": 86668888,
+ "version": "2.6.10",
+ "file": "RubbyOS-Setup-2.6.10.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.10.exe",
+ "size": 86697919,
  "mandatory": true,
  "notes": [
-  "Nouvelle icone « Console Dev » directement dans le menu (categorie Outils) : plus besoin du terminal pour l ouvrir.",
-  "Coherence du code d installation admin cote bureau."
+  "Correctif important : le compte admin a de nouveau acces a TOUT (terminal, code, fichiers, mail), plus seulement aux apps Rubby.",
+  "L admin passe desormais avant les restrictions de role."
  ],
- "sha256": "f72810e2070bddb6076f90a541720d0b064de127c55b832b9fc9dbd87e39276c",
+ "sha256": "1c11c78cc3e0333845052176ba2f9d7d8a5ef4bc144bd80cdc29d8adbba7a355",
  "history": [
+  {
+   "version": "2.6.10",
+   "notes": [
+    "Correctif important : le compte admin a de nouveau acces a TOUT (terminal, code, fichiers, mail), plus seulement aux apps Rubby.",
+    "L admin passe desormais avant les restrictions de role."
+   ]
+  },
   {
    "version": "2.6.9",
    "notes": [
@@ -272,13 +279,6 @@
    "version": "2.2.7",
    "notes": [
     "🛍️ Boutique : plus de notes ni de captures inventées"
-   ]
-  },
-  {
-   "version": "2.2.6",
-   "notes": [
-    "🪟 Explorateur façon Windows 11",
-    "🍎 macOS : icônes du bureau rangées à droite"
    ]
   }
  ]
