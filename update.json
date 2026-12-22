@@ -1,17 +1,26 @@
 {
- "version": "2.6.5",
- "file": "RubbyOS-Setup-2.6.5.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.5.exe",
- "size": 86685682,
+ "version": "2.6.6",
+ "file": "RubbyOS-Setup-2.6.6.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.6.exe",
+ "size": 86660776,
  "mandatory": true,
  "notes": [
-  "Glisser-déposer : sors un fichier de Rubby vers Discord, Chrome ou un mail (vrai drag Windows).",
-  "Compte Développeur : créé par Rubby avec un code généré, rangé dans un fichier RUBBY-CODE-DEV.txt que toi seul retrouves.",
-  "Terminal du téléphone : accessible sur TOUS les comptes, mais verrouillé par ton code Dev (jamais ouvert à tout le monde).",
-  "0 interface pour le compte Dev : que des commandes, fonctionne hors-ligne."
+  "Compte Développeur : double authentification TOTP (Google Authenticator) en plus du code.",
+  "À la 1re ouverture, Rubby génère ton code Dev ET ta clé TOTP, et les range dans RUBBY-CODE-DEV.txt.",
+  "Les fois suivantes : code Dev + code à 6 chiffres de ton appli d'authentification.",
+  "Moteur TOTP standard (RFC 6238), vérifié contre les codes officiels."
  ],
- "sha256": "c6d5c5f2981100e7329e65d023f11a9cd0c5e468ccf2fd94c82e3501dfdca605",
+ "sha256": "b04487eca5a28ba326e0ce4628bd4c4b3e21011a6902c01fcdc0a151129464ab",
  "history": [
+  {
+   "version": "2.6.6",
+   "notes": [
+    "Compte Développeur : double authentification TOTP (Google Authenticator) en plus du code.",
+    "À la 1re ouverture, Rubby génère ton code Dev ET ta clé TOTP, et les range dans RUBBY-CODE-DEV.txt.",
+    "Les fois suivantes : code Dev + code à 6 chiffres de ton appli d'authentification.",
+    "Moteur TOTP standard (RFC 6238), vérifié contre les codes officiels."
+   ]
+  },
   {
    "version": "2.6.5",
    "notes": [
@@ -269,12 +278,6 @@
    "notes": [
     "🪟 Menu Démarrer façon Windows 11",
     "🌌 Minuit : menus et fermeture animés"
-   ]
-  },
-  {
-   "version": "2.2.3",
-   "notes": [
-    "🧠 Rubby en sait plus (jeux vidéo, sport, questions perso)"
    ]
   }
  ]
