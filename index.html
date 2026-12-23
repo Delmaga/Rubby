@@ -15,7 +15,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overscroll-behavior:none;user-select:none;-webkit-user-select:none;font:16px/1.4 var(--font);background:var(--bg)}
 #app{max-width:540px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;color:var(--txt);font-family:var(--font);
-  background:radial-gradient(70% 50% at 10% -5%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 60%),radial-gradient(60% 45% at 100% 10%,color-mix(in srgb,var(--acc2) 22%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .3s}
+  background:radial-gradient(78% 56% at 6% -8%,color-mix(in srgb,var(--acc) 32%,transparent),transparent 56%),radial-gradient(66% 50% at 104% 4%,color-mix(in srgb,var(--acc2) 30%,transparent),transparent 58%),radial-gradient(100% 65% at 50% 118%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .3s}
 .scr{flex:1;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(26px + var(--safe));display:none;animation:in .28s ease}
 .scr.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
@@ -688,7 +688,7 @@ document.addEventListener('pointerdown',e=>{try{const t=e.target.closest('button
   if(sk==='rubby'){for(let i=0;i<6;i++){const d=document.createElement('i');d.className='rb-drop';const a=Math.random()*Math.PI*2,r=24+Math.random()*34;d.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--s:${6+Math.random()*9}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-18}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),760);}}
   else if(sk==='systeme'){const d=document.createElement('i');d.className='rb-ring';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),480);}
 }catch(_){}},{passive:true});
-const APP_VERSION = '4.7.1';
+const APP_VERSION = '4.7.2';
 applyTheme(); applyBig(); drawLauncher(); drawBar(); tickClock(); setInterval(tickClock,15000);
 if('serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
 checkUpdate();

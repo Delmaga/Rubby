@@ -4,9 +4,11 @@
   const css = document.createElement('style');
   css.textContent = `
   #rbIaCard{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;padding:14px 16px;border:0;border-radius:20px;color:#fff;text-align:left;cursor:pointer;
-    background:linear-gradient(120deg,#ff5e9a,#c026d3 55%,#7c3aed);box-shadow:0 12px 30px -8px rgba(192,38,211,.55);position:relative;overflow:hidden}
+    background:linear-gradient(125deg,#ff6ba6 0%,#d12ad8 48%,#7c3aed 100%);box-shadow:0 16px 40px -10px rgba(192,38,211,.7),0 2px 0 0 rgba(255,255,255,.14) inset;position:relative;overflow:hidden}
+  #rbIaCard::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:rbiaShine 5.5s ease-in-out infinite;pointer-events:none}
+  @keyframes rbiaShine{0%,70%{left:-60%}100%{left:130%}}
   #rbIaCard::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 85% -20%,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
-  #rbIaCard .rbia-av{flex:0 0 52px;width:52px;height:52px;border-radius:16px;overflow:hidden;background:#fff3;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #fff4}
+  #rbIaCard .rbia-av{flex:0 0 54px;width:54px;height:54px;border-radius:17px;overflow:hidden;background:#fff3;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #fff6,0 0 0 3px rgba(255,255,255,.18),0 6px 16px -4px rgba(0,0,0,.4);position:relative;z-index:1}
   #rbIaCard .rbia-av img{width:100%;height:100%;object-fit:cover}
   #rbIaCard .rbia-t{flex:1;min-width:0}
   #rbIaCard .rbia-t b{display:block;font-size:17px;font-weight:800}
