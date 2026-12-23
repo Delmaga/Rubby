@@ -1,14 +1,20 @@
 {
- "version": "2.6.13",
- "file": "RubbyOS-Setup-2.6.13.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.13.exe",
- "size": 86708425,
+ "version": "2.6.14",
+ "file": "RubbyOS-Setup-2.6.14.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.14.exe",
+ "size": 86695093,
  "mandatory": true,
  "notes": [
-  "Rubby IA : 4e vague de connaissances (ecole, sante, nature, espace, maths) — 317 sujets au total."
+  "Rubby IA change de visage : fini l avatar humain, place a un noyau de MICRO-PARTICULES vivant facon Jarvis (tourne, respire, pulse quand elle parle, couleur selon l humeur)."
  ],
- "sha256": "24cc959b2143f038dd81df69606246f7e02572ef23c0fbc8e30f7a77cea77801",
+ "sha256": "9bfaed3843e6c19a657e4746c24705e9d5ade694d2a35223814ef8050517f566",
  "history": [
+  {
+   "version": "2.6.14",
+   "notes": [
+    "Rubby IA change de visage : fini l avatar humain, place a un noyau de MICRO-PARTICULES vivant facon Jarvis (tourne, respire, pulse quand elle parle, couleur selon l humeur)."
+   ]
+  },
   {
    "version": "2.6.13",
    "notes": [
@@ -271,13 +277,6 @@
    "version": "2.3.2",
    "notes": [
     "📱 Allumage : une carte claire « Prise en main après une veille » avec le bouton pour régler Windows en un clic"
-   ]
-  },
-  {
-   "version": "2.3.1",
-   "notes": [
-    "📚 Rubby connaît les grands personnages (Einstein, Napoléon, Marie Curie…)",
-    "🎮 On peut sortir d’un jeu avec Rubby en parlant normalement"
    ]
   }
  ]
