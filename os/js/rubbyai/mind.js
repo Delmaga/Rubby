@@ -412,7 +412,29 @@
     ["je me suis dispute|comment se reconcilier|je me suis fache avec", "Une dispute, ça arrive même entre bons amis 💗 Attends d’être calme, va lui parler, dis ce que tu as ressenti sans accuser, et écoute sa version. Un vrai « pardon » répare beaucoup de choses !"],
     ["c est quoi le rugby|^le rugby", "Le rugby 🏉 se joue à 15 (ou à 7) par équipe avec un ballon ovale. Le but : aplatir le ballon derrière la ligne adverse (un essai) ! On se passe le ballon vers l’arrière, jamais vers l’avant."],
     ["c est quoi la formule 1|formule 1|^la f1\\b", "La Formule 1 🏎️, c’est le championnat des voitures de course les plus rapides du monde : plus de 300 km/h ! Les pilotes s’affrontent sur des circuits dans plusieurs pays."],
-    ["c est quoi le basket|^le basket|basket ball", "Le basket 🏀 se joue à 5 contre 5 : il faut mettre le ballon dans le panier adverse, à 3,05 m de haut. Un panier vaut 2 points, ou 3 de loin !"]
+    ["c est quoi le basket|^le basket|basket ball", "Le basket 🏀 se joue à 5 contre 5 : il faut mettre le ballon dans le panier adverse, à 3,05 m de haut. Un panier vaut 2 points, ou 3 de loin !"],
+    ["c est quoi un verbe|un verbe","Un verbe 📝, c’est un mot qui dit une action ou un état : manger, courir, être, avoir… C’est le mot qui se conjugue (hier / aujourd’hui / demain) !"],
+    ["c est quoi un nom commun|c est quoi un nom\\b", "Un nom 📝 désigne une personne, un animal, une chose ou une idée : chat, école, bonheur… Le nom propre, lui, prend une majuscule (Paris, Timeo)."],
+    ["c est quoi un adjectif|un adjectif", "Un adjectif 📝, c’est un mot qui décrit un nom : grand, rouge, gentil, rapide… Dans « un gros chat noir », gros et noir sont des adjectifs !"],
+    ["c est quoi une syllabe|une syllabe", "Une syllabe, c’est un morceau de mot qu’on dit d’un seul coup 🗣️ « cho-co-lat » a 3 syllabes !"],
+    ["c est quoi un synonyme|un synonyme", "Un synonyme, c’est un mot qui veut dire presque la même chose qu’un autre 🔁 Exemple : content = heureux = joyeux !"],
+    ["c est quoi un contraire|c est quoi un antonyme", "Un contraire (ou antonyme), c’est un mot qui veut dire l’inverse ↔️ grand ≠ petit, chaud ≠ froid, jour ≠ nuit !"],
+    ["c est quoi une moyenne|calculer une moyenne|comment calculer une moyenne", "La moyenne 🧮 : tu additionnes toutes les notes, puis tu divises par le nombre de notes. Exemple : 12 et 16 → (12 + 16) ÷ 2 = 14 !"],
+    ["c est quoi un angle droit|angle droit", "Un angle droit 📐, c’est un angle « bien carré » de 90°, comme le coin d’une feuille ou d’une table !"],
+    ["astuce table de 9|table de 9", "Astuce de la table de 9 ✋ : écris 0 à 9, puis 9 à 0 juste à côté → 09, 18, 27, 36, 45, 54, 63, 72, 81, 90 ! Ou sur tes doigts : baisse le doigt du nombre, les dizaines à gauche, les unités à droite."],
+    ["c est quoi un carre|c est quoi un rectangle|difference carre rectangle", "Un carré ⬜ a 4 côtés égaux et 4 angles droits. Un rectangle ▭ a aussi 4 angles droits, mais des côtés longs et des côtés courts !"],
+    ["pourquoi se laver les mains", "Se laver les mains 🧼 enlève les microbes invisibles qu’on attrape partout. Ça évite plein de maladies ! 30 secondes avec du savon, c’est l’idéal."],
+    ["pourquoi se brosser les dents|combien de fois se brosser les dents", "On se brosse les dents 🪥 au moins 2 fois par jour, 2 minutes, pour enlever le sucre et les microbes qui font les caries. Le soir, c’est le plus important !"],
+    ["combien d heures dormir|combien de temps dormir|combien faut il dormir", "Un enfant a besoin d’environ 9 à 11 heures de sommeil 😴, un ado un peu moins, un adulte 7 à 9 h. Bien dormir aide à grandir, à retenir et à être de bonne humeur !"],
+    ["pourquoi prendre le petit dejeuner|pourquoi manger le matin|c est quoi le petit dejeuner", "Le petit-déjeuner 🥐, c’est le plein d’énergie après la nuit : il aide ton cerveau à bien démarrer et à mieux se concentrer à l’école !"],
+    ["pourquoi boire de l eau|combien d eau boire par jour", "Boire de l’eau 💧 aide tout ton corps à fonctionner : le sang, le cerveau, les muscles… Environ 1 à 1,5 litre par jour pour un enfant, et plus quand il fait chaud ou qu’on bouge !"],
+    ["c est quoi une graine|comment pousse une plante", "Une graine 🌱, c’est un bébé plante endormi ! Avec de l’eau, de la chaleur et de la lumière, elle se réveille, sort une racine puis une tige… et la plante grandit !"],
+    ["pourquoi les plantes sont vertes|c est quoi la chlorophylle", "Les plantes sont vertes grâce à la chlorophylle 🌿, une substance qui capte la lumière du soleil pour fabriquer leur nourriture (la photosynthèse) !"],
+    ["c est quoi une chaine alimentaire|chaine alimentaire", "La chaîne alimentaire 🦗🐸🐍, c’est qui mange qui : l’herbe nourrit le criquet, le criquet nourrit la grenouille, la grenouille nourrit le serpent… Tout est relié !"],
+    ["c est quoi un ecosysteme|un ecosysteme", "Un écosystème 🌳, c’est un endroit (forêt, mare, océan…) où les êtres vivants et leur milieu vivent ensemble et dépendent les uns des autres."],
+    ["c est quoi une eclipse|une eclipse", "Une éclipse 🌑 arrive quand un astre en cache un autre. Éclipse de Soleil : la Lune passe devant le Soleil. Éclipse de Lune : la Terre met la Lune dans son ombre !"],
+    ["pourquoi economiser|c est quoi l epargne|economiser de l argent", "Économiser 💰, c’est garder un peu d’argent de côté au lieu de tout dépenser, pour un projet ou un imprévu. Astuce : mettre une petite part de côté dès qu’on reçoit de l’argent !"],
+    ["numero d urgence|qui appeler en cas d urgence|numero des pompiers|numero du samu", "Les numéros d’urgence 🚨 : 15 (SAMU, santé), 17 (police), 18 (pompiers), et 112 partout en Europe. En cas de danger, préviens vite un adulte — ces appels sont gratuits."]
   ].map(([k, v]) => [new RegExp(k), v]);
   const reflect = t => { let x = ' ' + smsFix(String(t).trim()).replace(/[.!…]+$/, '') + ' '; const tmp = []; SWAP.forEach(([re, to], i) => { x = x.replace(re, () => { tmp.push(to); return '§' + (tmp.length - 1) + '§'; }); });
     return x.replace(/§(\d+)§/g, (_, i) => tmp[+i]).replace(/\btu (as|es|vais|fais|peux|dois|sais|veux)\b/g, 'tu $1').replace(/\s+/g, ' ').trim(); };

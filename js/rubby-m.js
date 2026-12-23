@@ -26,6 +26,12 @@
     const M = window.RubbyAccount || {}, p = M.profile, home = document.getElementById('s-home');
     /* on retire l'ancienne boule si elle traîne encore */
     const old = document.getElementById('rbIaBtn'); if (old) old.remove();
+    /* en-tête vivant : salut selon l'heure + prénom, et la date du jour */
+    try {
+      const hh = document.getElementById('hello'), ss = document.querySelector('#s-home .sub');
+      if (hh) { const nm = (p && p.display_name) || ''; const hr = new Date().getHours(); const g = hr < 6 ? 'Bonne nuit' : hr < 12 ? 'Bonjour' : hr < 18 ? 'Bon après-midi' : 'Bonsoir'; hh.textContent = nm ? (g + ' ' + nm + ' 👋') : 'Rubby'; }
+      if (ss) { const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); ss.textContent = d.charAt(0).toUpperCase() + d.slice(1); }
+    } catch (e) {}
     if (!p || p.role === 'guest' || !home) { const c = document.getElementById('rbIaCard'); if (c) c.remove(); return tick; }
     if (!document.getElementById('rbIaCard')) {
       const c = document.createElement('button');
