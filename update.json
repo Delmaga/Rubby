@@ -1,14 +1,20 @@
 {
- "version": "2.6.14",
- "file": "RubbyOS-Setup-2.6.14.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.14.exe",
- "size": 86695093,
+ "version": "2.6.15",
+ "file": "RubbyOS-Setup-2.6.15.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.15.exe",
+ "size": 86696974,
  "mandatory": true,
  "notes": [
-  "Rubby IA change de visage : fini l avatar humain, place a un noyau de MICRO-PARTICULES vivant facon Jarvis (tourne, respire, pulse quand elle parle, couleur selon l humeur)."
+  "Console Dev : nouvelles commandes 'claude' (ouvre claude.ai) et 'opera'/'gx' (ouvre Opera GX) — pour dev directement depuis ton compte Dev."
  ],
- "sha256": "9bfaed3843e6c19a657e4746c24705e9d5ade694d2a35223814ef8050517f566",
+ "sha256": "5b2c9bec9e6cf3b5be29e4f270695a1fac567caafd1b149d699f8640740c4eb8",
  "history": [
+  {
+   "version": "2.6.15",
+   "notes": [
+    "Console Dev : nouvelles commandes 'claude' (ouvre claude.ai) et 'opera'/'gx' (ouvre Opera GX) — pour dev directement depuis ton compte Dev."
+   ]
+  },
   {
    "version": "2.6.14",
    "notes": [
@@ -271,12 +277,6 @@
    "notes": [
     "🐧 Linux : écran « Activités » flouté, plus propre",
     "🧹 Messages et Rubby Cloud n’apparaissent plus dans la liste des applis"
-   ]
-  },
-  {
-   "version": "2.3.2",
-   "notes": [
-    "📱 Allumage : une carte claire « Prise en main après une veille » avec le bouton pour régler Windows en un clic"
    ]
   }
  ]
