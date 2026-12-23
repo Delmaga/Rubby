@@ -1,15 +1,22 @@
 {
- "version": "2.6.16",
- "file": "RubbyOS-Setup-2.6.16.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.16.exe",
- "size": 86712172,
+ "version": "2.6.17",
+ "file": "RubbyOS-Setup-2.6.17.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.17.exe",
+ "size": 86691807,
  "mandatory": true,
  "notes": [
-  "Rubby IA : les micro-particules se TRANSFORMENT selon le sujet (carotte, coeur, etoile, code, animaux...) avec les vraies couleurs, puis reviennent a la sphere.",
-  "Moins de reponses robotiques (moins de 'note')."
+  "Cerveau avance : moteur du vrai modele LOCAL implemente (Ollama, prive, sans abonnement). Une fois installe, Rubby comprend et converse vraiment ; sinon elle garde son cerveau fait-maison.",
+  "Garde-fou enfant renforce pour le modele."
  ],
- "sha256": "ee8e849c28335a8c7bc1ea5b3cef2b0685d8bc416f2013daf8adafc1f3836dde",
+ "sha256": "7696cfff6f4214cb308258773403c04c2e3a031b58867b13856647429f4f76c4",
  "history": [
+  {
+   "version": "2.6.17",
+   "notes": [
+    "Cerveau avance : moteur du vrai modele LOCAL implemente (Ollama, prive, sans abonnement). Une fois installe, Rubby comprend et converse vraiment ; sinon elle garde son cerveau fait-maison.",
+    "Garde-fou enfant renforce pour le modele."
+   ]
+  },
   {
    "version": "2.6.16",
    "notes": [
@@ -270,14 +277,6 @@
    "notes": [
     "🔒 « Verrouiller » depuis le téléphone utilise le verrou Rubby (tu peux toujours reprendre la main)",
     "🛍️ L’appli Store s’appelle maintenant Boutique"
-   ]
-  },
-  {
-   "version": "2.3.4",
-   "notes": [
-    "📐 Rubby t’aide en cours : formules de maths, phrases en anglais, brevet",
-    "⚽ Elle retient ton équipe préférée",
-    "🌌 Minuit : l’aurore se met en pause quand une fenêtre est en plein écran"
    ]
   }
  ]
