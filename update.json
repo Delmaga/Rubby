@@ -1,14 +1,20 @@
 {
- "version": "2.6.12",
- "file": "RubbyOS-Setup-2.6.12.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.12.exe",
- "size": 86683184,
+ "version": "2.6.13",
+ "file": "RubbyOS-Setup-2.6.13.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.13.exe",
+ "size": 86708425,
  "mandatory": true,
  "notes": [
-  "Rubby IA : 3e vague de connaissances (monuments, musique, nourriture, espace, sports, amitie, revisions) — 295 sujets au total."
+  "Rubby IA : 4e vague de connaissances (ecole, sante, nature, espace, maths) — 317 sujets au total."
  ],
- "sha256": "e31dbd1edcd3c3e936e434616b5f47a31c45e1453551a13ebb3a2c34e4efe4f5",
+ "sha256": "24cc959b2143f038dd81df69606246f7e02572ef23c0fbc8e30f7a77cea77801",
  "history": [
+  {
+   "version": "2.6.13",
+   "notes": [
+    "Rubby IA : 4e vague de connaissances (ecole, sante, nature, espace, maths) — 317 sujets au total."
+   ]
+  },
   {
    "version": "2.6.12",
    "notes": [
@@ -272,13 +278,6 @@
    "notes": [
     "📚 Rubby connaît les grands personnages (Einstein, Napoléon, Marie Curie…)",
     "🎮 On peut sortir d’un jeu avec Rubby en parlant normalement"
-   ]
-  },
-  {
-   "version": "2.3.0",
-   "notes": [
-    "⏰ Rubby comprend « rappelle-moi de… à 18h / dans 10 min »",
-    "🔊 « Monte le son », « baisse la luminosité »… Rubby règle ton PC"
    ]
   }
  ]
