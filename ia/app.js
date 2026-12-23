@@ -55,7 +55,7 @@
     d.onclick = async e => { if (e.target.closest('[data-y]')) { d.remove(); const res = await brain.run(a, true); add('a', res.ok ? '✅ ' + (res.msg || 'C’est fait') : '😕 ' + res.msg); } if (e.target.closest('[data-n]')) { d.remove(); add('a', 'D’accord, je ne fais rien.'); } }; }
   let spont = 0, nextGap = (3 + Math.random() * 4) * 60000, openedAt = Date.now();
   async function send(t) {
-    t = t.trim(); if (!t) return; const t0 = Date.now(); spont = 0; inp.value = ''; inp.style.height = ''; add('u', t); typing(true);
+    t = t.trim(); if (!t) return; const t0 = Date.now(); spont = 0; inp.value = ''; inp.style.height = ''; add('u', t); try { STAGE && STAGE.reactText && STAGE.reactText(t); } catch (e) {} typing(true);   /* les particules prennent la forme du sujet dès que tu l'écris */
     let rep = null; const forPc = cloud.wantsPc(t); if (forPc) { try {   /* elle a son propre cerveau ici : le PC n'est sollicité que pour les demandes qui le concernent */ rep = await cloud.ask(t, DEVICE, 30000, forPc); } catch (e) {} }
     if (rep && rep.dit) { typing(false); add('a', rep.dit + (rep.results && rep.results.length ? '\n\n' + rep.results.join('\n') : ''), 'depuis ' + (rep.pc || 'ton PC')); (rep.pending || []).filter(a => TOOLS[a.outil]).forEach(confirmCard); speak(rep.dit); cloud.pull().then(d => d && brain.merge(d)).catch(() => {}); st(rep.pc); return { dit: rep.dit, humeur: rep.humeur }; }
     const r = await brain.ask(t, { user: me && me.display_name, where: 'appli Rubby sur le ' + DEVICE + ' (le PC est éteint ou hors ligne : pas d’accès au PC)', role: 'utilisateur' }, { maxSteps: 4, exec: async a => { const res = await brain.run(a); return res.ok ? res.msg : { erreur: res.msg }; } });
