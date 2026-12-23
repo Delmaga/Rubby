@@ -1,15 +1,20 @@
 {
- "version": "2.6.11",
- "file": "RubbyOS-Setup-2.6.11.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.11.exe",
- "size": 86704776,
+ "version": "2.6.12",
+ "file": "RubbyOS-Setup-2.6.12.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.12.exe",
+ "size": 86683184,
  "mandatory": true,
  "notes": [
-  "Rubby IA beaucoup plus savante : +115 nouvelles connaissances (espace, animaux, corps humain, capitales, sciences, histoire, techno…).",
-  "Les questions « c est quoi… » passent toujours par son savoir d abord."
+  "Rubby IA : 3e vague de connaissances (monuments, musique, nourriture, espace, sports, amitie, revisions) — 295 sujets au total."
  ],
- "sha256": "ddafeee7b1164a9c3f301ba57758ce44b38c443991b6f739906c8d5434efa1fe",
+ "sha256": "e31dbd1edcd3c3e936e434616b5f47a31c45e1453551a13ebb3a2c34e4efe4f5",
  "history": [
+  {
+   "version": "2.6.12",
+   "notes": [
+    "Rubby IA : 3e vague de connaissances (monuments, musique, nourriture, espace, sports, amitie, revisions) — 295 sujets au total."
+   ]
+  },
   {
    "version": "2.6.11",
    "notes": [
@@ -274,12 +279,6 @@
    "notes": [
     "⏰ Rubby comprend « rappelle-moi de… à 18h / dans 10 min »",
     "🔊 « Monte le son », « baisse la luminosité »… Rubby règle ton PC"
-   ]
-  },
-  {
-   "version": "2.2.8",
-   "notes": [
-    "🚨 Verrou Rubby : si quelqu’un se trompe de code 3 fois, ton téléphone est prévenu"
    ]
   }
  ]
