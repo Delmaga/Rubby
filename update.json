@@ -1,14 +1,22 @@
 {
- "version": "2.6.15",
- "file": "RubbyOS-Setup-2.6.15.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.15.exe",
- "size": 86696974,
+ "version": "2.6.16",
+ "file": "RubbyOS-Setup-2.6.16.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.16.exe",
+ "size": 86712172,
  "mandatory": true,
  "notes": [
-  "Console Dev : nouvelles commandes 'claude' (ouvre claude.ai) et 'opera'/'gx' (ouvre Opera GX) — pour dev directement depuis ton compte Dev."
+  "Rubby IA : les micro-particules se TRANSFORMENT selon le sujet (carotte, coeur, etoile, code, animaux...) avec les vraies couleurs, puis reviennent a la sphere.",
+  "Moins de reponses robotiques (moins de 'note')."
  ],
- "sha256": "5b2c9bec9e6cf3b5be29e4f270695a1fac567caafd1b149d699f8640740c4eb8",
+ "sha256": "ee8e849c28335a8c7bc1ea5b3cef2b0685d8bc416f2013daf8adafc1f3836dde",
  "history": [
+  {
+   "version": "2.6.16",
+   "notes": [
+    "Rubby IA : les micro-particules se TRANSFORMENT selon le sujet (carotte, coeur, etoile, code, animaux...) avec les vraies couleurs, puis reviennent a la sphere.",
+    "Moins de reponses robotiques (moins de 'note')."
+   ]
+  },
   {
    "version": "2.6.15",
    "notes": [
@@ -270,13 +278,6 @@
     "📐 Rubby t’aide en cours : formules de maths, phrases en anglais, brevet",
     "⚽ Elle retient ton équipe préférée",
     "🌌 Minuit : l’aurore se met en pause quand une fenêtre est en plein écran"
-   ]
-  },
-  {
-   "version": "2.3.3",
-   "notes": [
-    "🐧 Linux : écran « Activités » flouté, plus propre",
-    "🧹 Messages et Rubby Cloud n’apparaissent plus dans la liste des applis"
    ]
   }
  ]
