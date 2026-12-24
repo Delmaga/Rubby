@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rubby OS — Le système et l'assistante IA faits maison</title>
+<meta name="claude:search" content="Site officiel de Rubby OS, un système d'exploitation fait maison avec une assistante IA nommée Rubby. On y découvre Rubby OS pour PC, Rubby Mobile et Rubby IA, et on peut ouvrir ou enregistrer le Terminal portable. Page d'accueil sombre et premium d'un projet logiciel personnel.">
+<meta name="description" content="Rubby OS : un système d'exploitation et une assistante IA faits maison. Découvre Rubby OS (PC), Rubby Mobile et Rubby IA, et récupère le Terminal portable.">
+<meta name="keywords" content="Rubby OS, Rubby, Rubby IA, Rubby Mobile, système d'exploitation, assistante IA, terminal portable">
+<meta name="author" content="Rubby OS">
+<meta property="og:title" content="Rubby OS — Le système et l'assistante IA faits maison">
+<meta property="og:description" content="Un système d'exploitation et une assistante IA, créés de A à Z. Découvre Rubby OS, Rubby Mobile et Rubby IA.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#07070d; --bg2:#0d0d1a; --card:#12121f; --line:#23233a;
+  --ink:#f3f1ff; --mut:#a7a3c8; --mut2:#6f6b93;
+  --pink:#ff5fa2; --violet:#8b5cf6; --cyan:#34d6e6;
+  --grad:linear-gradient(120deg,#ff5fa2,#8b5cf6 55%,#34d6e6);
+  --r:20px;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(1100px 600px at 15% -8%,rgba(255,95,162,.20),transparent 60%),
+    radial-gradient(1000px 650px at 92% 4%,rgba(52,214,230,.16),transparent 55%),
+    radial-gradient(900px 700px at 50% 110%,rgba(139,92,246,.22),transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<style>
+.nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(7,7,13,.62);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px;font-size:19px}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--grad);box-shadow:0 0 22px rgba(139,92,246,.6);flex:0 0 auto}
+.nlinks{display:flex;gap:22px;font-size:14px;color:var(--mut)}
+.nlinks a{text-decoration:none}.nlinks a:hover{color:var(--ink)}
+@media(max-width:620px){.nlinks{display:none}}
+</style>
+<nav class="nav"><div class="wrap">
+  <div class="brand"><span class="dot"></span>Rubby&nbsp;OS</div>
+  <div class="nlinks">
+    <a href="#produits">Produits</a>
+    <a href="#terminal">Terminal</a>
+    <a href="#ia">Rubby IA</a>
+    <a href="#telecharger">Télécharger</a>
+  </div>
+</div></nav>
+
+<!-- HERO -->
+<style>
+.hero{text-align:center;padding:92px 0 70px}
+.badge{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:7px 15px;margin-bottom:26px}
+.hero h1{font-size:clamp(42px,8vw,78px);line-height:1.02;margin:0 0 20px;font-weight:900;letter-spacing:-1.5px}
+.hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(17px,2.6vw,21px);color:var(--mut);max-width:640px;margin:0 auto 36px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;text-decoration:none;padding:15px 26px;border-radius:14px;transition:transform .15s,box-shadow .15s;border:1px solid transparent}
+.btn.p{background:var(--grad);color:#0a0a12;box-shadow:0 10px 34px rgba(139,92,246,.42)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 14px 42px rgba(139,92,246,.55)}
+.btn.s{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--ink)}
+.btn.s:hover{transform:translateY(-2px);border-color:var(--violet)}
+.orb{width:min(300px,62vw);height:min(300px,62vw);margin:10px auto 40px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff,rgba(255,95,162,.9) 18%,rgba(139,92,246,.85) 48%,rgba(52,214,230,.7) 74%,transparent 78%);
+  filter:blur(.4px);box-shadow:0 0 90px rgba(139,92,246,.55),inset 0 0 60px rgba(255,255,255,.25);animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-16px) scale(1.03)}}
+</style>
+<header class="hero"><div class="wrap">
+  <span class="badge">Fait maison · de A à Z</span>
+  <div class="orb"></div>
+  <h1>Voici <span class="g">Rubby</span>.<br>Ton système. Ton amie IA.</h1>
+  <p>Un système d'exploitation complet et une assistante intelligente, pensés et codés entièrement à la main. Sur PC, sur mobile, et une IA qui te parle vraiment.</p>
+  <div class="cta">
+    <a class="btn p" href="#telecharger">⬇️ Récupérer Rubby OS</a>
+    <a class="btn s" href="#terminal">🖥️ Le Terminal</a>
+  </div>
+</div></header>
+
+<!-- PRODUITS -->
+<style>
+.sec{padding:60px 0}
+.sec h2{font-size:clamp(28px,5vw,40px);margin:0 0 10px;font-weight:850;letter-spacing:-.5px;text-align:center}
+.sec .lead{text-align:center;color:var(--mut);max-width:560px;margin:0 auto 42px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card),#0e0e19);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-4px);border-color:var(--violet)}
+.card .ic{font-size:30px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:20px;font-weight:800}
+.card p{margin:0;color:var(--mut);font-size:14.5px}
+</style>
+<section class="sec" id="produits"><div class="wrap">
+  <h2>Trois Rubby, un seul univers</h2>
+  <p class="lead">Le même cerveau, la même amie, partout où tu es.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">💻</div><h3>Rubby OS</h3><p>Le système complet pour PC : bureau, apps, jeux, sécurité, comptes et mises à jour automatiques. Ton ordinateur, version Rubby.</p></div>
+    <div class="card"><div class="ic">📱</div><h3>Rubby Mobile</h3><p>Rubby dans ta poche : accueil personnalisé, apps, appels, musique et même la VR. La même expérience, sur ton téléphone.</p></div>
+    <div class="card"><div class="ic">💠</div><h3>Rubby IA</h3><p>Une assistante en micro-particules qui change de forme selon le sujet, comprend, discute et t'aide — sans jamais prétendre être humaine.</p></div>
+  </div>
+</div></section>
+
+<!-- TERMINAL -->
+<style>
+.term{background:linear-gradient(180deg,#0c0c17,#0a0a12);border:1px solid var(--line);border-radius:26px;padding:40px 34px;margin:10px 0}
+.term-head{display:flex;align-items:center;gap:9px;margin-bottom:18px}
+.term-head i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.d1{background:#ff5f56}.d2{background:#ffbd2e}.d3{background:#27c93f}
+.console{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;background:#05050b;border:1px solid var(--line);border-radius:14px;padding:18px 18px;color:#c9f7d8;overflow:auto}
+.console .u{color:var(--cyan)}.console .c{color:var(--mut2)}
+</style>
+<section class="sec" id="terminal"><div class="wrap">
+  <h2>Le Terminal portable</h2>
+  <p class="lead">Un terminal Rubby complet dans une seule page. Plus de 100 commandes, un escape-game anti-intrus, aucune trace. Ouvre-le depuis n'importe où.</p>
+  <div class="term">
+    <div class="term-head"><i class="d1"></i><i class="d2"></i><i class="d3"></i><span style="color:var(--mut);font-size:13px;margin-left:8px">rubby-terminal</span></div>
+    <div class="console">
+<span class="c"># Rubby OS Terminal — prêt</span><br>
+<span class="u">rubby&gt;</span> help<br>
+&nbsp;&nbsp;connect · sys · apps · net · clean · lock ...<br>
+<span class="u">rubby&gt;</span> connect<br>
+&nbsp;&nbsp;🔒 Signature requise + validation Face ID sur ton téléphone<br>
+<span class="c"># accès sécurisé — personne ne passe sans toi</span>
+    </div>
+    <div class="cta" style="margin-top:24px">
+      <a class="btn p" href="terminal.html" target="_blank" rel="noopener">🖥️ Ouvrir le Terminal</a>
+    </div>
+  </div>
+</div></section>
+
+<!-- IA -->
+<section class="sec" id="ia"><div class="wrap">
+  <h2>Rubby IA, en micro-particules</h2>
+  <p class="lead">Tu parles d'une carotte, elle prend la forme d'une carotte. Tu parles de code, elle devient des lignes de code. Une amie bienveillante qui reste une IA, et le dit.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🎨</div><h3>Elle se transforme</h3><p>Des particules qui morphent selon ce que tu dis, avec les vraies couleurs. Jamais la même, toujours vivante.</p></div>
+    <div class="card"><div class="ic">🧠</div><h3>Elle comprend</h3><p>Un cerveau fait maison, enrichissable avec un modèle privé local — sans abonnement, tout reste chez toi.</p></div>
+    <div class="card"><div class="ic">🛡️</div><h3>Elle protège</h3><p>Pensée pour être sûre : elle refuse l'inapproprié et oriente vers de l'aide quand ça ne va pas.</p></div>
+  </div>
+</div></section>
+
+<!-- TELECHARGER -->
+<style>
+.dl{text-align:center;background:linear-gradient(120deg,rgba(255,95,162,.10),rgba(139,92,246,.12),rgba(52,214,230,.10));border:1px solid var(--line);border-radius:26px;padding:56px 30px}
+.dl h2{margin:0 0 12px}
+.dl p{color:var(--mut);max-width:520px;margin:0 auto 30px}
+</style>
+<section class="sec" id="telecharger"><div class="wrap">
+  <div class="dl">
+    <h2>Récupère Rubby</h2>
+    <p>Ouvre le Terminal portable directement, ou enregistre-le pour l'emporter partout, sur une clé USB.</p>
+    <div class="cta">
+      <a class="btn p" href="terminal.html" target="_blank" rel="noopener">🖥️ Ouvrir / enregistrer le Terminal</a>
+      <a class="btn s" href="https://github.com/Delmaga/rubby" target="_blank" rel="noopener">📦 Le code sur GitHub</a>
+    </div>
+  </div>
+</div></section>
+
+<!-- FOOTER -->
+<style>
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:34px 0 60px;text-align:center;color:var(--mut2);font-size:13.5px}
+.foot .brand{justify-content:center;font-size:16px;color:var(--mut);margin-bottom:10px}
+</style>
+<footer class="foot"><div class="wrap">
+  <div class="brand"><span class="dot"></span>Rubby OS</div>
+  Fait maison, de A à Z. © Rubby OS.
+</div></footer>
+
+</body>
+</html>
