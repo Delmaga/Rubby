@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RubbyOS Terminal</title>
+<style>
+  :root{--bg:#04060c;--fg:#b9d4ff;--grn:#2fe08a;--cya:#5fd8ff;--red:#ff6b6b;--yel:#ffcf4d;--mut:#5e7db0;--vio:#b07cff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+  #wrap{height:100%;display:flex;flex-direction:column;font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace}
+  #scan{position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(90,150,255,.035) 0 2px,transparent 2px 4px);animation:sc 10s linear infinite}
+  #glow{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(120% 90% at 50% 0,rgba(80,120,255,.10),transparent 60%)}
+  @keyframes sc{to{background-position:0 420px}}
+  #top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 12px;color:var(--mut);font-size:12px;letter-spacing:.08em;border-bottom:1px solid #12223f;z-index:6}
+  #dot{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn)}
+  #out{flex:1;overflow:auto;padding:14px 16px;color:var(--fg);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;z-index:6}
+  #out a{color:var(--cya)}
+  #line{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px 16px;border-top:1px solid #12223f;z-index:6}
+  #ps{color:var(--grn);white-space:nowrap}
+  #in{flex:1;background:none;border:0;outline:none;color:#eaf3ff;font:14px ui-monospace,monospace;caret-color:var(--grn)}
+  .g{color:var(--grn)}.c{color:var(--cya)}.r{color:var(--red)}.y{color:var(--yel)}.m{color:var(--mut)}.v{color:var(--vio)}.b{font-weight:700}
+  #out::-webkit-scrollbar{width:8px}#out::-webkit-scrollbar-thumb{background:#1a2b4d;border-radius:8px}
+  .cursor{display:inline-block;width:9px;height:16px;background:var(--grn);vertical-align:-2px;animation:bl 1.1s step-end infinite;box-shadow:0 0 8px var(--grn)}
+  @keyframes bl{50%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="scan"></div><div id="glow"></div>
+<div id="wrap">
+  <div id="top"><span id="dot"></span> RUBBYOS TERMINAL — DELMAGA R11 · PORTABLE <span class="m" id="loc" style="margin-left:auto"></span></div>
+  <div id="out"></div>
+  <div id="line"><span id="ps" class="g">guest@rubbyos:~$</span><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus></div>
+</div>
+<script>
+"use strict";
+/* =======================================================================
+   RUBBYOS TERMINAL — fichier autonome, portable (clé USB / n'importe quel navigateur).
+   Aucune dépendance. Ne laisse aucune trace : rien n'est installé, tout vit en mémoire.
+   La vraie sécurité n'est PAS ce terminal : c'est ton compte Rubby + l'approbation
+   Face ID sur ton téléphone, côté rubby-os.app. Ce terminal est le lanceur.
+   ======================================================================= */
+const DOMAIN = "https://rubby-os.app";
+const SIG_HASH = "bdcb29c209e10b553058e0475ea47dcb1fe1e667fba9e507911f7fc6af148893"; /* empreinte de ta commande d'accès — le texte n'apparaît nulle part */
+const out = document.getElementById("out"), inp = document.getElementById("in"), ps = document.getElementById("ps");
+const enc = new TextEncoder();
+const sha = async s => { const b = await crypto.subtle.digest("SHA-256", enc.encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); };
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function w(t, cls) { const s = document.createElement("span"); if (cls) s.className = cls; s.innerHTML = esc(t); out.appendChild(s); out.scrollTop = out.scrollHeight; }
+function wl(t, cls) { w((t == null ? "" : t) + "\n", cls); }
+function wraw(h) { const d = document.createElement("div"); d.innerHTML = h; out.appendChild(d); out.scrollTop = out.scrollHeight; }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let state = { auth: false, tries: 0, lock: 0, dir: "~", eg: null };
+const hist = []; let hi = -1;
+
+/* ---- système de fichiers fictif (escape game) ---- */
+const FS = {
+  "~": { type: "dir", kids: ["readme.txt", "projets", ".cache", "logs", "DELMAGA"] },
+  "~/readme.txt": { type: "file", body: "RubbyOS Terminal — accès restreint.\nLes invités n'ont que les commandes publiques. Tape !Rhelp.\nIndice : tout commence dans un répertoire oublié." },
+  "~/projets": { type: "dir", kids: ["r11.md", "notes.txt"] },
+  "~/projets/r11.md": { type: "file", body: "# R11\nSéquence partielle retrouvée : 7 - ? - 3 - ? - 9\nLe reste est 'cassé'. cf. .cache" },
+  "~/projets/notes.txt": { type: "file", body: "Ne jamais écrire la clé finale ici.\nLes fragments suffisent à qui sait relier." },
+  "~/.cache": { type: "dir", kids: ["frag_a.bin", "frag_b.bin"] },
+  "~/.cache/frag_a.bin": { type: "file", body: "FRAGMENT A // pièce 2 = 5 // pièce 4 = 1" },
+  "~/.cache/frag_b.bin": { type: "file", body: "FRAGMENT B // la porte veut la somme des pièces 2 et 4, puis le mot 'MINUIT'." },
+  "~/logs": { type: "dir", kids: ["access.log"] },
+  "~/logs/access.log": { type: "file", body: "[sealed] tentatives non autorisées journalisées." },
+  "~/DELMAGA": { type: "dir", kids: ["LAST_KEY.lock"] },
+  "~/DELMAGA/LAST_KEY.lock": { type: "file", body: "Verrou final. Donne la séquence complète (5 chiffres) + le mot. Ex: 75319 MINUIT" }
+};
+function resolve(p) { if (!p || p === "~") return "~"; if (p === "..") { const a = state.dir.split("/"); a.pop(); return a.join("/") || "~"; } if (p.startsWith("~")) return p.replace(/\/$/, ""); if (p === ".") return state.dir; return (state.dir === "~" ? "~/" + p : state.dir + "/" + p).replace(/\/$/, ""); }
+
+/* ---- registre de commandes (100+) ---- */
+const now = () => new Date();
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const bar = p => { const n = Math.round(p / 5); return "[" + "#".repeat(n) + "-".repeat(20 - n) + "] " + p + "%"; };
+let battery = null; try { navigator.getBattery && navigator.getBattery().then(b => battery = b); } catch (e) {}
+function gl() { try { const c = document.createElement("canvas").getContext("webgl"); const d = c.getExtension("WEBGL_debug_renderer_info"); return d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : "GPU masqué"; } catch (e) { return "?"; } }
+
+const C = {};
+const add = (names, help, fn, hidden) => { names.split(",").forEach(n => C[n] = { fn, help, hidden, name: names.split(",")[0] }); };
+
+/* --- infos (réelles, lues par le navigateur) --- */
+add("help,!rhelp,commands,cmds", "liste les commandes", async () => {
+  wl("Commandes RubbyOS — " + Object.values(C).filter((v, i, a) => a.indexOf(v) === i && !v.hidden).length + " dispo", "c b");
+  const seen = new Set(); const items = [];
+  for (const k in C) { const c = C[k]; if (c.hidden || seen.has(c.name)) continue; seen.add(c.name); items.push([c.name, c.help]); }
+  items.sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [n, h] of items) wl("  " + n.padEnd(14) + " " + h, "m");
+  wl("\nAstuce : les commandes d'accès ne sont pas listées ici. 😉", "y");
+});
+add("version,ver", "version du terminal", () => wl("RubbyOS Terminal v11.0 — DelMaga R11 (portable)", "c"));
+add("about,rubby,rubbyos-info", "à propos", () => { wl("RubbyOS — édition DelMaga R11", "v b"); wl("Terminal portable d'accès distant. Vrai verrou : compte + Face ID.", "m"); });
+add("whoami", "qui es-tu", () => wl(state.auth ? "delmaga (admin, session ouverte)" : "guest (non authentifié)", state.auth ? "g" : "m"));
+add("date", "date du jour", () => wl(now().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })));
+add("time,heure", "heure", () => wl(now().toLocaleTimeString("fr-FR")));
+add("tz,timezone", "fuseau horaire", () => wl(Intl.DateTimeFormat().resolvedOptions().timeZone));
+add("uptime", "temps depuis l'ouverture", () => wl(Math.round((Date.now() - BOOT) / 1000) + " s"));
+add("clear,cls", "efface l'écran", () => out.innerHTML = "");
+add("echo", "répète le texte", (a) => wl(a.join(" ")));
+add("hostname,host", "nom de la machine locale", () => wl(location.hostname || "machine-locale"));
+add("lang,langue", "langue du navigateur", () => wl(navigator.language + "  (" + (navigator.languages || []).join(", ") + ")"));
+add("screen,res", "résolution d'écran", () => wl(screen.width + "x" + screen.height + " @ " + Math.round(devicePixelRatio * 100) + "% (fenêtre " + innerWidth + "x" + innerHeight + ")"));
+add("browser,agent,ua", "navigateur", () => wl(navigator.userAgent));
+add("platform,os", "plateforme", () => wl(navigator.platform + " · " + (navigator.userAgentData ? navigator.userAgentData.platform : "")));
+add("cores,cpu", "cœurs logiques", () => wl((navigator.hardwareConcurrency || "?") + " cœurs logiques"));
+add("mem,ram", "mémoire (approx.)", () => wl((navigator.deviceMemory ? navigator.deviceMemory + " Go (approx.)" : "non communiqué par le navigateur")));
+add("gpu", "carte graphique", () => wl(gl()));
+add("battery,batterie", "batterie", () => wl(battery ? Math.round(battery.level * 100) + "% " + (battery.charging ? "(en charge)" : "") : "non disponible"));
+add("online,net", "état réseau", () => wl(navigator.onLine ? "en ligne" : "hors ligne"));
+add("touch", "écran tactile ?", () => wl(("ontouchstart" in window) ? "oui" : "non"));
+add("cookies", "cookies activés ?", () => wl(navigator.cookieEnabled ? "oui" : "non"));
+add("dpr", "densité de pixels", () => wl(String(devicePixelRatio)));
+add("color,theme", "thème couleur préféré", () => wl(matchMedia("(prefers-color-scheme:dark)").matches ? "sombre" : "clair"));
+add("sysinfo,info", "résumé système", () => { ["os", "browser", "cores", "mem", "gpu", "screen", "lang", "tz", "online"].forEach(k => { wl(k.padEnd(9) + ": ", "m"); }); C.os.fn([]); });
+add("ip,myip", "adresse IP publique", () => wl("Nécessite le réseau. Après connexion, ton IP publique est affichée côté rubby-os.app.", "y"));
+add("ping", "test de latence (simulé)", async (a) => { const h = a[0] || "rubby-os.app"; for (let i = 0; i < 4; i++) { await wait(260); wl("64 octets depuis " + h + " : temps=" + (8 + Math.floor(Math.random() * 30)) + " ms"); } });
+
+/* --- faux système de fichiers (escape game) --- */
+add("ls,dir", "liste le dossier", (a) => { const d = FS[resolve(a[0] || ".")]; if (!d) return wl("répertoire introuvable", "r"); if (d.type !== "dir") return wl(resolve(a[0]) + " n'est pas un dossier", "r"); d.kids.forEach(k => wl("  " + k, FS[resolve((a[0] ? a[0] + "/" : "") + k)] && FS[(state.dir === "~" ? "~/" : state.dir + "/") + k] ? "" : (k.includes(".") ? "" : "c"))); });
+add("cd", "change de dossier", (a) => { const t = resolve(a[0] || "~"); if (FS[t] && FS[t].type === "dir") { state.dir = t; ps.textContent = (state.auth ? "delmaga" : "guest") + "@rubbyos:" + t + "$"; } else wl("répertoire introuvable", "r"); });
+add("pwd", "dossier courant", () => wl(state.dir));
+add("cat,type,read", "affiche un fichier", (a) => { if (!a[0]) return wl("usage: cat <fichier>", "y"); const f = FS[resolve(a[0])]; if (!f) return wl("fichier introuvable", "r"); if (f.type !== "file") return wl("c'est un dossier", "r"); wl(f.body); });
+add("tree", "arborescence", () => { const walk = (p, d) => { const n = FS[p]; if (!n) return; wl("  ".repeat(d) + p.split("/").pop(), n.type === "dir" ? "c" : "m"); if (n.type === "dir") n.kids.forEach(k => walk(p + "/" + k, d + 1)); }; walk("~", 0); });
+add("find", "cherche un fichier", (a) => { const q = (a[0] || "").toLowerCase(); Object.keys(FS).forEach(k => { if (k.toLowerCase().includes(q)) wl("  " + k); }); });
+add("stat", "infos d'un fichier", (a) => { const f = FS[resolve(a[0] || "")]; wl(f ? resolve(a[0]) + " · " + f.type + (f.body ? " · " + f.body.length + " octets" : "") : "introuvable", f ? "m" : "r"); });
+add("df", "espace disque (simulé)", () => wl("RUBBY:  " + bar(42) + "  128 Go"));
+add("mount", "volumes (simulé)", () => { wl("RUBBY:   clé USB portable   (lecture seule)", "m"); wl("MEM:     mémoire volatile   (effacée à la fermeture)", "m"); });
+
+/* --- "hacker" / fun (décor) --- */
+add("matrix", "pluie de code", async () => { const ch = "01RUBBYOSDELMAGA".split(""); for (let i = 0; i < 14; i++) { let r = ""; for (let j = 0; j < 46; j++) r += pick(ch); wl(r, "g"); await wait(70); } });
+add("scan,nmap", "scan réseau (simulé)", async () => { wl("Scan en cours…", "m"); const ports = [22, 80, 443, 3389, 5900, 8080]; for (const p of ports) { await wait(220); wl("port " + p + "/tcp  " + pick(["open", "filtered", "closed"])); } wl("Scan terminé — données fictives.", "y"); });
+add("trace,traceroute", "route (simulée)", async () => { for (let i = 1; i <= 6; i++) { await wait(200); wl(i + "  " + [10, 0, 0, 1 + i].join(".") + "  " + (i * 7) + " ms"); } });
+add("hack,exploit,inject,payload,bruteforce,crack,sniff,keygen", "… non.", () => { wl("Nope. 🙅 Ce terminal ne sert qu'à TON ordinateur, avec TON accord.", "y"); wl("La seule « clé » qui marche : ton compte + Face ID.", "m"); });
+add("decrypt,encrypt", "chiffrement (démo)", (a) => { const t = a.join(" ") || "RUBBY"; wl([...t].map(c => c.charCodeAt(0).toString(16)).join(" "), "c"); });
+add("hash", "SHA-256 d'un texte", async (a) => { if (!a.length) return wl("usage: hash <texte>", "y"); wl(await sha(a.join(" ")), "c"); });
+add("base64", "encode en base64", (a) => { try { wl(btoa(unescape(encodeURIComponent(a.join(" "))))); } catch (e) { wl("err", "r"); } });
+add("rot13", "chiffre ROT13", (a) => wl(a.join(" ").replace(/[a-z]/gi, c => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); })));
+add("morse", "texte -> morse", (a) => { const M = { a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....", i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.", q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-", y: "-.--", z: "--..", " ": "/" }; wl(a.join(" ").toLowerCase().split("").map(c => M[c] || "").join(" ")); });
+add("binary,bin", "texte -> binaire", (a) => wl([...a.join(" ")].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" "), "c"));
+add("hex", "texte -> hexa", (a) => wl([...a.join(" ")].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join(" "), "c"));
+add("calc", "petite calculatrice", (a) => { try { if (!/^[-0-9+*/%.() ]+$/.test(a.join(""))) throw 0; wl(String(Function("return (" + a.join("") + ")")())); } catch (e) { wl("expression invalide", "r"); } });
+add("rand,random", "nombre aléatoire", (a) => wl(String(Math.floor(Math.random() * (parseInt(a[0]) || 100)) + 1)));
+add("coin,pileface", "pile ou face", () => wl(pick(["🪙 Pile", "🪙 Face"]), "y"));
+add("dice,dé,roll", "lance un dé", () => wl("🎲 " + (Math.floor(Math.random() * 6) + 1), "y"));
+add("8ball", "boule magique", (a) => wl(pick(["Oui.", "Non.", "Peut-être.", "Certainement.", "N'y compte pas.", "Redemande plus tard."]), "v"));
+add("fortune", "citation", () => wl(pick(["Le vrai verrou, c'est l'accord du propriétaire.", "Un bon mot de passe ne se stocke pas, il se hache.", "Ce qui est caché finit toujours par fuiter — sauf ton accord.", "Minuit n'est pas une heure, c'est un état d'esprit."]), "v"));
+add("cowsay", "la vache qui parle", (a) => { const t = a.join(" ") || "Meuh"; wraw('<pre class="y"> ' + "_".repeat(t.length + 2) + "\n< " + esc(t) + " >\n " + "-".repeat(t.length + 2) + "\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||</pre>"); });
+add("ascii,banner", "banniere RubbyOS", () => { wl("R U B B Y O S", "c b"); wl("DelMaga R11 — terminal portable", "m"); });
+add("motd", "message du jour", () => wl(pick(["Bienvenue, voyageur. Rien ici n'ouvre sans l'accord du maître.", "Tu peux regarder. Tu ne peux pas entrer. Pas sans la clé vivante.", "Chaque porte fausse te fait perdre du temps. La vraie est ailleurs."]), "v"));
+add("history,hist", "historique des commandes", () => hist.slice().reverse().forEach((h, i) => wl("  " + (i + 1) + "  " + h, "m")));
+
+/* --- Rubby / connexion (certaines cachées du help) --- */
+add("status,rstatus", "état RubbyOS", () => { wl("session   : " + (state.auth ? "AUTORISÉE" : "invité"), state.auth ? "g" : "m"); wl("verrou    : actif (compte + Face ID)", "m"); wl("relais    : rubby-os.app (WebRTC chiffré)", "m"); });
+add("license,rid", "info licence", () => wl(state.auth ? "Licence vérifiée côté serveur à la connexion." : "Connecte-toi d'abord.", state.auth ? "g" : "y"));
+add("wake,allumer", "allumer le PC distant", () => { if (!state.auth) return wl("Accès requis.", "r"); wl("Demande d'allumage envoyée → valide sur ton téléphone.", "c"); setTimeout(() => open(DOMAIN + "/#allumer", "_blank"), 600); });
+add("sessions,who", "sessions ouvertes", () => wl(state.auth ? "1 session (toi) · expire dans 15 min" : "aucune", "m"));
+add("logout,exit,quit", "ferme la session", () => { state.auth = false; ps.textContent = "guest@rubbyos:~$"; wl("Session fermée. La mémoire est effacée.", "y"); });
+
+/* commandes CACHÉES du help (login / accès) : signalées hidden */
+add("connect,remote,desktop,prendre-main", "", async () => {
+  if (!state.auth) return wl("Accès refusé. Commande d'accès requise.", "r");
+  wl("Ouverture de la session distante sécurisée…", "c");
+  wl("→ validation obligatoire sur ton téléphone (Face ID).", "y");
+  await wait(700); open(DOMAIN, "_blank");
+}, true);
+
+/* ---- !RubbyOS : escape game pour les intrus, accès réel pour toi ---- */
+async function rubbyLauncher(arg) {
+  const sig = (arg || "").trim();
+  if (sig) { /* si on fournit la signature directement */
+    if (await sha(sig) === SIG_HASH) return grantAccess();
+    state.tries++; wl("Commande d'accès invalide.", "r");
+    if (state.tries >= 3) { state.lock = Date.now() + 30000; wl("Trop de tentatives — verrouillage temporaire. Événement journalisé.", "r"); }
+    return;
+  }
+  /* pas de signature -> ESCAPE PROTOCOL */
+  startEscape();
+}
+function grantAccess() {
+  state.auth = true; state.tries = 0; ps.textContent = "delmaga@rubbyos:~$";
+  wraw('<pre class="g b">╔══════════════════════════════════╗\n║   ACCÈS AUTORISÉ — DELMAGA R11   ║\n╚══════════════════════════════════╝</pre>');
+  wl("Bienvenue. Tape « connect » pour ouvrir la session distante (validation sur ton téléphone).", "c");
+}
+function startEscape() {
+  state.eg = { lvl: 1 };
+  wraw('<pre class="v b">RUBBYOS ESCAPE PROTOCOL — NIVEAU 1 : THE FORGOTTEN DIRECTORY</pre>');
+  wl("Un intrus ? Prouve que tu connais les lieux.", "m");
+  wl("Explore les répertoires (ls, cd, cat). Un dossier a été 'oublié'.", "m");
+  wl("Quand tu as l'indice, tape :  answer <ta réponse>", "y");
+}
+add("answer,rep", "", async (a) => {
+  if (!state.eg) return wl("Rien à résoudre. (Essaie !RubbyOS)", "y");
+  const v = a.join(" ").trim().toUpperCase();
+  if (state.eg.lvl === 1) {
+    if (/C?ACHE|\.CACHE|FORGOTTEN|OUBLI/.test(v)) { state.eg.lvl = 2; wraw('<pre class="v b">NIVEAU 2 : THE BROKEN SEQUENCE</pre>'); wl("La séquence est brisée : 7 - ? - 3 - ? - 9. Trouve les pièces (cf. .cache) et donne les 5 chiffres.", "y"); }
+    else wl("Pas tout à fait. Cherche le dossier caché.", "r");
+  } else if (state.eg.lvl === 2) {
+    if (v.replace(/[^0-9]/g, "") === "75319") { state.eg.lvl = 3; wraw('<pre class="v b">NIVEAU 3 : THE LAST KEY</pre>'); wl("Dernier verrou (~/DELMAGA/LAST_KEY.lock) : la séquence complète + le mot. Ex: 75319 MINUIT", "y"); }
+    else wl("Séquence incorrecte.", "r");
+  } else if (state.eg.lvl === 3) {
+    if (/75319/.test(v) && /MINUIT/.test(v)) { state.eg = null; wraw('<pre class="g b">ÉNIGMES RÉSOLUES.</pre>'); wl("Bien joué. Mais les énigmes n'ouvrent RIEN : l'accès réel demande la commande d'accès + ton téléphone.", "y"); wl("C'est voulu : faire perdre du temps aux curieux, jamais les laisser entrer.", "m"); }
+    else wl("Clé finale incorrecte. Les curieux perdent leur temps ici. 🙂", "r");
+  }
+}, true);
+
+/* ---- boucle ---- */
+const BOOT = Date.now();
+async function run(raw) {
+  const line = raw.trim(); if (!line) return;
+  hist.unshift(line); hi = -1;
+  w((state.auth ? "delmaga" : "guest") + "@rubbyos:" + state.dir + "$ ", "g"); wl(line);
+  if (state.lock && Date.now() < state.lock) return wl("Verrouillé. Réessaie dans " + Math.ceil((state.lock - Date.now()) / 1000) + " s.", "r");
+  const parts = line.split(/\s+/); let cmd = parts[0].toLowerCase(); const args = parts.slice(1);
+  /* déclencheurs spéciaux */
+  if (/^!?rubbyos(\.|$)/i.test(cmd) || cmd === "!rubby") { const full = line.trim(); const bare = /^!?rubbyos$/i.test(full) || /^!?rubby$/i.test(full); return rubbyLauncher(bare ? "" : full); }
+  cmd = cmd.replace(/^!/, "");
+  const c = C[cmd];
+  if (!c) { wl("commande inconnue : " + cmd + "  (tape !Rhelp)", "r"); return; }
+  try { await c.fn(args); } catch (e) { wl("erreur: " + (e && e.message || e), "r"); }
+}
+inp.addEventListener("keydown", async e => {
+  if (e.key === "Enter") { const v = inp.value; inp.value = ""; await run(v); }
+  else if (e.key === "ArrowUp") { if (hi < hist.length - 1) { hi++; inp.value = hist[hi]; } e.preventDefault(); }
+  else if (e.key === "ArrowDown") { if (hi > 0) { hi--; inp.value = hist[hi]; } else { hi = -1; inp.value = ""; } e.preventDefault(); }
+});
+document.addEventListener("click", () => inp.focus());
+/* clé retirée / page fermée : on efface tout de la mémoire */
+addEventListener("beforeunload", () => { state = { auth: false }; try { out.innerHTML = ""; } catch (e) {} });
+
+/* ---- boot ---- */
+(async function boot() {
+  try { document.getElementById("loc").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  const lines = [["RUBBYOS TERMINAL — DELMAGA R11", "c b"], ["chargement du noyau portable .......... ok", "m"], ["aucune installation · aucune trace .... ok", "m"], ["canal sécurisé (rubby-os.app) ......... prêt", "m"], ["politique ............................. NO CONNECTION WITHOUT OWNER APPROVAL", "g"], ["", ""]];
+  for (const [t, cl] of lines) { wl(t, cl); await wait(170); }
+  wl("Tape !Rhelp pour les commandes. Pour entrer : !RubbyOS", "y");
+  wl("", ""); inp.focus();
+})();
+</script>
+</body>
+</html>
