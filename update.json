@@ -1,15 +1,20 @@
 {
- "version": "2.6.17",
- "file": "RubbyOS-Setup-2.6.17.exe",
- "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.17.exe",
- "size": 86691807,
+ "version": "2.6.18",
+ "file": "RubbyOS-Setup-2.6.18.exe",
+ "url": "https://raw.githubusercontent.com/Delmaga/Rubby/downloads/RubbyOS-Setup-2.6.18.exe",
+ "size": 86714409,
  "mandatory": true,
  "notes": [
-  "Cerveau avance : moteur du vrai modele LOCAL implemente (Ollama, prive, sans abonnement). Une fois installe, Rubby comprend et converse vraiment ; sinon elle garde son cerveau fait-maison.",
-  "Garde-fou enfant renforce pour le modele."
+  "Déblocage : le verrou par code est réinitialisé une fois, remets ton code dans Allumage"
  ],
- "sha256": "7696cfff6f4214cb308258773403c04c2e3a031b58867b13856647429f4f76c4",
+ "sha256": "160c5209f998358e517212e130ca1c54a7be5313c7de37355c16f96c61a24dbe",
  "history": [
+  {
+   "version": "2.6.18",
+   "notes": [
+    "Déblocage : le verrou par code est réinitialisé une fois, remets ton code dans Allumage"
+   ]
+  },
   {
    "version": "2.6.17",
    "notes": [
@@ -270,13 +275,6 @@
    "version": "2.3.6",
    "notes": [
     "🛡️ Rubby te protège : inconnus en ligne, photos demandées, fugue… elle te dit quoi faire et qui appeler"
-   ]
-  },
-  {
-   "version": "2.3.5",
-   "notes": [
-    "🔒 « Verrouiller » depuis le téléphone utilise le verrou Rubby (tu peux toujours reprendre la main)",
-    "🛍️ L’appli Store s’appelle maintenant Boutique"
    ]
   }
  ]
